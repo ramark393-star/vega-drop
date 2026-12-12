@@ -7,44 +7,6 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <nav id="navbar" class="navbar"></nav>
-  <main class="container">
-    <div class="header-row">
-      <div>
-        <h1>Shop / Merchant Portal</h1>
-        <p class="muted">Manage menu items and accept incoming orders</p>
-      </div>
-      <span class="status-pill">● Live Sync Active</span>
-    </div>
-
-    <div class="grid-2">
-      <div class="card">
-        <h2>Add Menu Item</h2>
-        <div class="form-group">
-          <label>Item Name</label>
-          <input type="text" id="itemName" placeholder="e.g. Mutton Biryani" />
-        </div>
-        <div class="form-group">
-          <label>Price (₹)</label>
-          <input type="number" id="itemPrice" placeholder="e.g. 280" min="1" />
-        </div>
-        <div class="form-group">
-          <label>Category</label>
-          <input type="text" id="itemCat" placeholder="e.g. Main Course" value="Main Course" />
-        </div>
-        <button class="btn btn-primary" onclick="onAddItem()">+ Add Item</button>
-      </div>
-
-      <div class="card">
-        <h2>Menu Items</h2><!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VEGA-DROP | Shop Portal</title>
-  <link rel="stylesheet" href="style.css" />
-</head>
-<body>
   <nav class="navbar">
     <a class="brand" href="index.html">VEGA-DROP</a>
     <div class="nav-links">
@@ -205,65 +167,6 @@
 
     window.addEventListener('storage', render);
     render();
-  </script>
-</body>
-</html>
-        <div id="menuList"></div>
-      </div>
-    </div>
-
-    <div class="card">
-      <h2>Incoming &amp; Active Orders</h2>
-      <div id="shopOrders"></div>
-    </div>
-  </main>
-  <script src="shared.js"></script>
-  <script>
-    renderNavbar('shop');
-    function onAddItem() {
-      const name = document.getElementById('itemName').value.trim();
-      const price = document.getElementById('itemPrice').value;
-      const cat = document.getElementById('itemCat').value.trim() || 'General';
-      if (!name || !price) return alert('Enter item name and price');
-      addMenuItem(name, price, cat);
-      document.getElementById('itemName').value = '';
-      document.getElementById('itemPrice').value = '';
-      renderShop();
-    }
-    function onDeleteItem(id) {
-      deleteMenuItem(id);
-      renderShop();
-    }
-    function onAcceptOrder(id) {
-      updateOrderStatus(id, 'Accepted');
-      renderShop();
-    }
-    function renderShop() {
-      const menu = getMenu();
-      document.getElementById('menuList').innerHTML = menu.length
-        ? menu.map(m => `
-          <div class="list-item">
-            <div><strong>${m.name}</strong><div class="muted">${m.category} • ${formatINR(m.price)}</div></div>
-            <button class="btn btn-danger btn-sm" onclick="onDeleteItem(${m.id})">Delete</button>
-          </div>`).join('')
-        : '<p class="muted">No menu items yet.</p>';
-
-      const orders = getOrders();
-      document.getElementById('shopOrders').innerHTML = orders.length
-        ? orders.map(o => `
-          <div class="list-item">
-            <div>
-              <strong>${o.id} — ${o.itemName} × ${o.qty}</strong>
-              <div class="muted">${o.customer} • ${o.address} • ${formatINR(o.total)}</div>
-            </div>
-            <div style="display:flex; gap:8px; align-items:center;">
-              <span class="badge badge-${o.status.replace(/\s+/g,'')}">${o.status}</span>
-              ${o.status === 'Pending' ? `<button class="btn btn-success btn-sm" onclick="onAcceptOrder('${o.id}')">Accept Order</button>` : ''}
-            </div>
-          </div>`).join('')
-        : '<p class="muted">No orders yet.</p>';
-    }
-    setupLiveSync(renderShop);
   </script>
 </body>
 </html>
