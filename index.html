@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VEGA-DROP | Admin Portal</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <nav id="navbar" class="navbar"></nav>
+  <main class="container">
+    <div class="header-row">
+      <div>
+        <h1>Admin Portal</h1>
+        <p class="muted">Live platform overview, revenue metrics &amp; global settings</p>
+      </div>
+      <span class="status-pill" id="syncStatus">● Live Sync Active</span>
+    </div>
+
+    <div class="grid">
+      <div class="card"><div class="kpi-label">Total Orders</div><div class="kpi-val" id="kpiOrders">0</div></div>
+      <div class="card"><div class="kpi-label">Delivery Fees</div><div class="kpi-val" id="kpiFees">₹0</div></div>
+      <div class="card"><div class="kpi-label">Rider Payout</div><div class="kpi-val" id="kpiPayout">₹0</div></div>
+      <div class="card"><div class="kpi-label">Net Revenue</div><div class="kpi-val" id="kpiNet">₹0</div></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>Platform Settings</h2>
+        <div class="form-group">
+          <label>Delivery Fee (₹)</label>
+          <input type="number" id="setFee" min="0" />
+        </div>
+        <div class="form-group">
+          <label>Rider Payout Share (%)</label>
+          <input type="number" id="setShare" min="0" max="100" />
+        </div>
+        <div class="form-group">
+          <label>Store Status</label>
+          <select id="setOpen">
+            <option value="true">Open</option>
+            <option value="false">Closed</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" onclick="onSaveSettings()">Save Settings</button>
+        <span class="muted" id="saveMsg" style="margin-left:10px;"></span>
+      </div>
+
+      <div class="card">
+        <h2>Quick Portal Links</h2>
+        <p class="muted" style="margin-bottom:14px;">Open any portal in a new tab to test live cross-tab sync:</p>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <a class="btn btn-primary" href="shop.html">🏪 Open Shop / Merchant Portal</a>
+          <a class="btn btn-warn" href="rider.html">🛵 Open Rider Partner Portal</a>
+          <a class="btn btn-success" href="customer.html">🛒 Open Customer Ordering Portal</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>All Live Orders</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>Customer</th><th>Item</th><th>Total</th><th>Delivery Fee</th><th>Rider Payout</th><th>Status</th></tr></thead>
+          <tbody id="adminOrders"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+  <script src="shared.js"></script>
+  <script>
+    renderNavbar('admin');
+    const s = getSettings();
+    document.getElementById('setFee').value = s.deliveryFee;
+    document.getElementById('setShare').value = s.riderSharePercent;
+    document.getElementById('setOpen').value = String(s.storeOpen);
+
+    function onSaveSettings() {
+      saveSettings({
+        deliveryFee: Number(document.getElementById('setFee').value),
+        riderSharePercent: Number(document.getElementById('setShare').value),
+        storeOpen: document.getElementById('setOpen').value === 'true'
+      });
+      document.getElementById('saveMsg').textContent = 'Saved!';
+      setTimeout(() => document.getElementById('saveMsg').textContent = '', 2000);
+    }
+
+    function renderAdmin() {
+      const orders = getOrders();
+      const totalOrders = orders.length;
+      const totalFees = orders.reduce((sum, o) => sum + Number(o.deliveryFee), 0);
+      const totalPayout = orders.reduce((sum, o) => sum + Number(o.riderPayout), 0);
+      const netRev = totalFees - totalPayout;
+      document.getElementById('kpiOrders').textContent = totalOrders;
+      document.getElementById('kpiFees').textContent = formatINR(totalFees);
+      document.getElementById('kpiPayout').textContent = formatINR(totalPayout);
+      document.getElementById('kpiNet').textContent = formatINR(netRev);
+      document.getElementById('adminOrders').innerHTML = orders.map(o => `
+        <tr>
+          <td>${o.id}</td>
+          <td>${o.customer}</td>
+          <td>${o.itemName} × ${o.qty}</td>
+          <td>${formatINR(o.total)}</td>
+          <td>${formatINR(o.deliveryFee)}</td>
+          <td>${formatINR(o.riderPayout)}</td>
+          <td><span class="badge badge-${o.status.replace(/\s+/g,'')}">${o.status}</span></td>
+        </tr>
+      `).join('');
+    }
+    setupLiveSync(renderAdmin);
+  </script>
+</body>
+</html>
