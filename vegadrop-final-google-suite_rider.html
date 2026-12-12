@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#38bdf8" />
+  <meta name="title" content="VEGA-DROP Rider — Delivery Fleet & GPS App" />
+  <meta name="description" content="VEGA-DROP Rider App with Automatic Base + Per-KM Earnings, Customer Tips, OTP & Live GPS." />
+  <meta name="robots" content="index, follow" />
+  <link rel="manifest" href="manifest-rider.json" />
+  <link rel="icon" href="icon-rider.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon-rider.svg" />
+  <title>VEGA-DROP Rider — Delivery Fleet & GPS App</title>
+  <link rel="stylesheet" href="rider.css" />
+</head>
+<body>
+  <div id="app"></div>
+  <script>
+    
+    const ADMIN_WA = '919494612961';
+    const ADMIN_MOBILE = '9494612961';
+    let deferredPrompt = null;
+    let splashShown = false;
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      const b = document.getElementById('pwa-btn');
+      if (b) b.style.display = 'inline-block';
+    });
+
+    async function installHomeScreenApp() {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+      } else {
+        alert('📲 మొబైల్ హోమ్ స్క్రీన్‌పై యాప్‌లా సెట్ చేసుకోవడానికి:\n\n1. Chrome కుడివైపు పైన 3 చుక్కలు (⋮) నొక్కండి.\n2. "Add to Home screen" (లేదా Install App) నొక్కండి.\n3. వెంటనే మీ మొబైల్ హోమ్ స్క్రీన్‌పై VEGA-DROP RIDER యాప్ ఐకాన్ వచ్చేస్తుంది!');
+      }
+    }
+
+    function hideSplashOnce() {
+      if (splashShown) return;
+      splashShown = true;
+      setTimeout(() => {
+        const el = document.getElementById('splash-screen');
+        if (el) el.classList.add('hide');
+      }, 1500);
+    }
+
+    function waPhone(p) {
+      const d = String(p || '').replace(/\D/g, '');
+      if (!d) return '';
+      return d.length === 10 ? '91' + d : d;
+    }
+    function waUrl(phone, msg) { return 'https://wa.me/' + waPhone(phone) + '?text=' + encodeURIComponent(msg); }
+    function adminWaUrl(msg) { return 'https://wa.me/' + ADMIN_WA + '?text=' + encodeURIComponent(msg); }
+    function googleSearchUrl(q) { return 'https://www.google.com/search?q=' + encodeURIComponent(q); }
+    function genOtp() { return String(Math.floor(1000 + Math.random() * 9000)); }
+
+    function buildUpiPayLink(upiId, payeeName, amount, note) {
+      const cleanUpi = (upiId || '').trim();
+      if (!cleanUpi) return '';
+      return 'upi://pay?pa=' + encodeURIComponent(cleanUpi) +
+             '&pn=' + encodeURIComponent(payeeName || 'VEGA-DROP') +
+             '&am=' + encodeURIComponent(String(amount || 0)) +
+             '&cu=INR&tn=' + encodeURIComponent(note || 'VEGA-DROP Payment');
+    }
+
+    // Automatic Pricing & Split Calculator:
+    // - Base Delivery Fee: ₹40 (Rider ₹30 + Company ₹10)
+    // - Extra Distance (> baseKm): ₹2/km (Rider ₹1.40/km [70%] + Company ₹0.60/km [30%])
+    // - Hidden Restaurant Item Margin: 20% (configurable 10-20% by Admin, never shown to Restaurant)
+    function calcOrderFinancials(baseItemPrice, qty, distanceKm, tipAmt, rules) {
+      const r = rules || {};
+      const hiddenMarginPct = Number(r.hiddenMarginPct ?? 20);
+      const baseDelFee = Number(r.baseDelFee ?? 40);
+      const riderBasePay = Number(r.riderBasePay ?? 30);
+      const companyBasePay = Math.max(0, baseDelFee - riderBasePay); // ₹10 default
+      const baseKm = Number(r.baseKm ?? 3);
+      const perKmRate = Number(r.perKmRate ?? 2);
+      const riderKmSharePct = Number(r.riderKmSharePct ?? 70); // 70% of ₹2 = ₹1.40/km to Rider, ₹0.60/km to Company
+      const packingCharge = Number(r.packingCharge ?? 10);
+
+      const restaurantItemTotal = Math.round(baseItemPrice * qty);
+      const hiddenMarginAmt = Math.round((restaurantItemTotal * hiddenMarginPct) / 100);
+      const customerItemTotal = restaurantItemTotal + hiddenMarginAmt;
+
+      const extraKm = Math.max(0, Number(distanceKm || 0) - baseKm);
+      const distanceCharge = Math.round(extraKm * perKmRate * 100) / 100;
+      const riderKmPay = Math.round(((distanceCharge * riderKmSharePct) / 100) * 100) / 100;
+      const companyKmPay = Math.round((distanceCharge - riderKmPay) * 100) / 100;
+
+      const totalDeliveryCharge = Math.round((baseDelFee + distanceCharge) * 100) / 100;
+      const totalRiderEarning = Math.round((riderBasePay + riderKmPay + Number(tipAmt || 0)) * 100) / 100;
+      const totalCompanyEarning = Math.round((companyBasePay + companyKmPay + hiddenMarginAmt + packingCharge) * 100) / 100;
+      const customerGrandTotal = Math.round((customerItemTotal + packingCharge + totalDeliveryCharge + Number(tipAmt || 0)) * 100) / 100;
+
+      return {
+        restaurantItemTotal,
+        hiddenMarginAmt,
+        customerItemTotal,
+        packingCharge,
+        baseDelFee,
+        extraKm,
+        distanceCharge,
+        totalDeliveryCharge,
+        riderBasePay,
+        riderKmPay,
+        totalRiderEarning,
+        companyBasePay,
+        companyKmPay,
+        totalCompanyEarning,
+        customerGrandTotal
+      };
+    }
+
+    function renderTopChrome(isLoggedIn) {
+      const gUrl = googleSearchUrl('VEGA-DROP RIDER');
+      const splashHtml = !splashShown ? `
+        <div id="splash-screen">
+          <img src="icon-rider.svg" alt="VEGA-DROP RIDER" class="splash-logo" />
+          <div class="splash-brand">VEGA-DROP RIDER</div>
+          <div class="splash-te">స్వాగతం — రైడర్ డెలివరీ ఫ్లీట్</div>
+          <div class="splash-sub">Base ₹30 + Distance Earnings, Tips & Live GPS</div>
+          <div class="splash-bar"><div class="splash-fill"></div></div>
+        </div>
+      ` : '';
+      return `
+        ${splashHtml}
+        <header>
+          <div class="brand-wrap">
+            <img src="icon-rider.svg" alt="Logo" class="brand-icon-mini" />
+            <div>
+              <div class="brand-title">VEGA-DROP RIDER</div>
+              <span class="brand-sub">Fleet, Distance Payouts & Live GPS</span>
+            </div>
+          </div>
+          <div class="header-right">
+            <a href="${gUrl}" target="_blank" class="btn btn-outline btn-sm">🔍 Google</a>
+            ${isLoggedIn ? '<button class="btn btn-danger btn-sm" onclick="setUser(null)">Logout</button>' : ''}
+          </div>
+        </header>
+        <div class="install-strip">
+          <span>📲 మొబైల్ హోమ్ స్క్రీన్ యాప్ (No APK)</span>
+          <button id="pwa-btn" class="btn btn-primary btn-sm" onclick="installHomeScreenApp()">+ Add to Home Screen</button>
+        </div>
+      `;
+    }
+
+    const KEY = 'vd_exec_rider_v4';
+    const SESS = 'vd_exec_rider_sess_v4';
+    const REC = 'vd_exec_rider_rec_v4';
+    let tab = 'tasks';
+
+    function getStore() {
+      try {
+        return JSON.parse(localStorage.getItem(KEY)) || {
+          riderUser: null, gps: '', tasks: [],
+          adminControl: { adminMobile: ADMIN_MOBILE, adminPin: '9494612961', hiddenMarginPct: 20, baseDelFee: 40, riderBasePay: 30, baseKm: 3, perKmRate: 2, riderKmSharePct: 70, packingCharge: 10, upiId: '', paymentLink: '', appNotice: '' }
+        };
+      } catch (e) {
+        return { riderUser: null, gps: '', tasks: [], adminControl: {} };
+      }
+    }
+    function saveStore(s) { localStorage.setItem(KEY, JSON.stringify(s)); render(); }
+    function getUser() { try { return JSON.parse(sessionStorage.getItem(SESS)); } catch (e) { return null; } }
+    function setUser(u) { if (u) sessionStorage.setItem(SESS, JSON.stringify(u)); else sessionStorage.removeItem(SESS); render(); }
+
+    
+    let adminOverrideUnlocked = false;
+
+    function unlockAdminControl() {
+      const s = getStore();
+      const mob = document.getElementById('adm-ov-mob').value.replace(/\D/g, '').slice(-10);
+      const pin = document.getElementById('adm-ov-pin').value.trim();
+      const savedPin = (s.adminControl && s.adminControl.adminPin) || '9494612961';
+      if (mob !== ADMIN_MOBILE || pin !== savedPin) {
+        return alert('❌ తప్పు Admin Mobile (9494612961) లేదా Admin Access PIN!');
+      }
+      adminOverrideUnlocked = true;
+      render();
+    }
+
+    function saveAdminControlInApp() {
+      const s = getStore();
+      s.adminControl = Object.assign(s.adminControl || {}, {
+        adminMobile: ADMIN_MOBILE,
+        adminPin: document.getElementById('adm-new-pin').value.trim() || '9494612961',
+        hiddenMarginPct: Number(document.getElementById('adm-margin').value) || 20,
+        baseDelFee: Number(document.getElementById('adm-bfee').value) || 40,
+        riderBasePay: Number(document.getElementById('adm-rbase').value) || 30,
+        baseKm: Number(document.getElementById('adm-bkm').value) || 3,
+        perKmRate: Number(document.getElementById('adm-kmrate').value) || 2,
+        riderKmSharePct: Number(document.getElementById('adm-kmpct').value) || 70,
+        packingCharge: Number(document.getElementById('adm-pack').value) || 10,
+        upiId: document.getElementById('adm-upi-id').value.trim(),
+        paymentLink: document.getElementById('adm-pay-link').value.trim(),
+        appNotice: document.getElementById('adm-notice').value.trim()
+      });
+      saveStore(s);
+      alert('✅ Admin మార్పులు & ధరల నియమాలు సేవ్ అయ్యాయి!');
+    }
+
+    function addAdminOfferInApp() {
+      const code = document.getElementById('adm-of-code').value.trim().toUpperCase();
+      const title = document.getElementById('adm-of-title').value.trim();
+      const discount = Number(document.getElementById('adm-of-disc').value) || 0;
+      if (!code || !title || !discount) return alert('ఆఫర్ కోడ్, వివరాలు మరియు డిస్కౌంట్ నమోదు చేయండి.');
+      const s = getStore();
+      s.adminOffers = s.adminOffers || [];
+      s.adminOffers.unshift({ id: 'AOF-' + Date.now(), code, title, discount });
+      saveStore(s);
+    }
+
+    function delAdminOfferInApp(id) {
+      const s = getStore();
+      s.adminOffers = (s.adminOffers || []).filter(x => x.id !== id);
+      saveStore(s);
+    }
+
+    function adminResetThisApp() {
+      if (confirm('⚠️ ఈ యాప్ డేటాను పూర్తిగా రీసెట్ చేయాలా? (Admin Control మాత్రమే ఇది చేయగలదు)')) {
+        localStorage.removeItem(KEY);
+        sessionStorage.removeItem(SESS);
+        adminOverrideUnlocked = false;
+        render();
+      }
+    }
+
+    function sendWhatsappHelpText(userObj) {
+      const issue = document.getElementById('help-msg').value.trim();
+      if (!issue) return alert('దయచేసి మీ సమస్యను టెక్స్ట్ రూపంలో రాయండి.');
+      const sender = userObj ? `${userObj.name} (${userObj.phone})` : 'Guest User';
+      const msg = `🆘 *VEGA-DROP Help & Support (Rider App)*\nUser: ${sender}\nసమస్య / సందేశం:\n${issue}\n\n(దయచేసి WhatsApp Text లోనే రిప్లై ఇవ్వండి — No Calls)`;
+      window.open(adminWaUrl(msg), '_blank');
+    }
+
+    function renderHelpSupportCard(userObj) {
+      return `
+        <div class="card">
+          <div class="card-title"><span>💬 Help & Support (WhatsApp Text Only)</span></div>
+          <p style="font-size:0.8rem;color:var(--muted);margin-bottom:10px;">
+            📵 <strong>నేరుగా కాల్స్ వద్దు.</strong> మీ సమస్యను కింద టైప్ చేసి WhatsApp టెక్స్ట్ పంపండి — Admin పరిశీలించి WhatsApp లోనే పరిష్కారం (Reply) ఇస్తారు.
+          </p>
+          <label>మీ సమస్య / ప్రశ్న (Write your message)</label>
+          <textarea id="help-msg" rows="3" placeholder="ఇక్కడ మీ సమస్యను వివరించండి..."></textarea>
+          <button class="btn btn-wa" onclick="sendWhatsappHelpText(getUser())">📲 Send WhatsApp Support Text (9494612961)</button>
+        </div>
+      `;
+    }
+
+    function renderAdminAccessCard(s) {
+      const ac = Object.assign({
+        adminMobile: ADMIN_MOBILE, adminPin: '9494612961',
+        hiddenMarginPct: 20, baseDelFee: 40, riderBasePay: 30,
+        baseKm: 3, perKmRate: 2, riderKmSharePct: 70, packingCharge: 10,
+        upiId: '', paymentLink: '', appNotice: ''
+      }, s.adminControl || {});
+
+      if (!adminOverrideUnlocked) {
+        return `
+          <div class="card" style="border-color: #10b981;">
+            <div class="card-title"><span>🛡️ Admin Master Access (Rider App)</span></div>
+            <p style="font-size:0.8rem;color:var(--muted);margin-bottom:10px;">
+              కమిషన్ శాతం (10-20%), డెలివరీ స్ప్లిట్ (₹40 -> ₹30/₹10, ₹2/km), ప్యాకింగ్ ఛార్జీలు, ఆఫర్లు మరియు UPI లింక్‌లు మార్చడానికి Admin లాగిన్ అవసరం.
+            </p>
+            <div class="row">
+              <div><label>Admin Mobile</label><input type="tel" maxlength="10" id="adm-ov-mob" placeholder="9494612961" /></div>
+              <div><label>Admin Access PIN</label><input type="password" id="adm-ov-pin" placeholder="Admin PIN" /></div>
+            </div>
+            <button class="btn btn-primary" onclick="unlockAdminControl()">🔓 Unlock Admin Controls</button>
+          </div>
+        `;
+      }
+
+      const offersList = s.adminOffers || [];
+      return `
+        <div class="card" style="border-color: #10b981;">
+          <div class="card-title">
+            <span>🛡️ Admin Master Control — Active</span>
+            <button class="btn btn-outline btn-sm" onclick="adminOverrideUnlocked=false;render()">Lock</button>
+          </div>
+          <div class="row">
+            <div><label>Hidden Item Commission (10-20%)</label><input type="number" id="adm-margin" value="${ac.hiddenMarginPct}" /></div>
+            <div><label>Packing Charge (₹)</label><input type="number" id="adm-pack" value="${ac.packingCharge}" /></div>
+          </div>
+          <div class="row">
+            <div><label>Base Delivery Fee (₹)</label><input type="number" id="adm-bfee" value="${ac.baseDelFee}" /></div>
+            <div><label>Rider Base Pay (₹) [Rest to Company]</label><input type="number" id="adm-rbase" value="${ac.riderBasePay}" /></div>
+          </div>
+          <div class="row">
+            <div><label>Base Included KM</label><input type="number" id="adm-bkm" value="${ac.baseKm}" /></div>
+            <div><label>Extra KM Rate (₹/km)</label><input type="number" id="adm-kmrate" value="${ac.perKmRate}" /></div>
+          </div>
+          <label>Rider Share on Extra KM (%) [70% = ₹1.40 Rider + ₹0.60 Company]</label>
+          <input type="number" id="adm-kmpct" value="${ac.riderKmSharePct}" />
+          <div class="row">
+            <div><label>PhonePe / GPay UPI ID</label><input id="adm-upi-id" value="${ac.upiId || ''}" placeholder="9494612961@ybl" /></div>
+            <div><label>Direct Payment Link</label><input id="adm-pay-link" value="${ac.paymentLink || ''}" placeholder="https://..." /></div>
+          </div>
+          <div class="row">
+            <div><label>App Banner / Notice</label><input id="adm-notice" value="${ac.appNotice || ''}" placeholder="ప్రకటన" /></div>
+            <div><label>Change Admin PIN</label><input id="adm-new-pin" value="${ac.adminPin || '9494612961'}" /></div>
+          </div>
+          <div class="row" style="margin-bottom:12px;">
+            <button class="btn btn-primary" onclick="saveAdminControlInApp()">💾 Save All Rules</button>
+            <button class="btn btn-danger" onclick="adminResetThisApp()">🗑️ Reset App Data</button>
+          </div>
+
+          <div style="border-top:1px solid var(--border);padding-top:12px;">
+            <div class="card-title"><span>🎁 Admin Offers & Promo Codes</span></div>
+            <div class="row">
+              <div><label>Offer Code</label><input id="adm-of-code" placeholder="VEGA20" /></div>
+              <div><label>Discount (₹)</label><input type="number" id="adm-of-disc" placeholder="20" /></div>
+            </div>
+            <label>Offer Description</label><input id="adm-of-title" placeholder="ఆఫర్ వివరాలు" />
+            <button class="btn btn-primary btn-sm" onclick="addAdminOfferInApp()">+ Add Admin Offer</button>
+            <div style="margin-top:10px;">
+              ${offersList.map(o => `
+                <div class="offer-pill">
+                  <span><strong>${o.code}</strong>: ${o.title} (-₹${o.discount})</span>
+                  <button class="btn btn-danger btn-sm" onclick="delAdminOfferInApp('${o.id}')">✕</button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+
+    function registerRider() {
+      const name = document.getElementById('r-name').value.trim();
+      const phone = document.getElementById('r-phone').value.trim();
+      const bike = document.getElementById('r-bike').value.trim();
+      const area = document.getElementById('r-area').value.trim();
+      const riderUpi = document.getElementById('r-upi').value.trim();
+      const username = document.getElementById('r-user').value.trim();
+      const password = document.getElementById('r-pass').value.trim();
+      if (!name || !phone || !bike || !username || !password) return alert('అన్ని వివరాలు తప్పనిసరి.');
+      const s = getStore();
+      s.riderUser = { name, phone, bike, area, riderUpi, username, password, online: true };
+      sessionStorage.setItem(REC, JSON.stringify({ username, password, phone }));
+      saveStore(s);
+
+      const adminMsg = `🔔 *VEGA-DROP New Rider Registration*\nRider: ${name}\nBike: ${bike}\nWhatsApp: ${phone}\nArea: ${area}\nదయచేసి Admin Portal లో Approve చేయండి.`;
+      if (confirm('రైడర్ రిజిస్ట్రేషన్ పూర్తయింది! Admin (9494612961) కి WhatsApp ద్వారా Approval రిక్వెస్ట్ పంపాలా?')) {
+        window.open(adminWaUrl(adminMsg), '_blank');
+      }
+    }
+
+    function loginRider() {
+      const u = document.getElementById('l-user').value.trim();
+      const p = document.getElementById('l-pass').value.trim();
+      const s = getStore();
+      if (!s.riderUser || s.riderUser.username !== u || s.riderUser.password !== p) return alert('తప్పు వివరాలు లేదా ఇంకా రిజిస్టర్ కాలేదు.');
+      setUser(s.riderUser);
+    }
+
+    function refreshGps() {
+      if (!navigator.geolocation) return alert('మీ బ్రౌజర్ GPS సపోర్ట్ చేయడం లేదు.');
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const s = getStore();
+          s.gps = pos.coords.latitude.toFixed(5) + ', ' + pos.coords.longitude.toFixed(5);
+          saveStore(s);
+          alert('Live GPS Location అప్‌డేట్ అయింది: ' + s.gps);
+        },
+        () => alert('దయచేసి ఫోన్‌లో GPS / Location ఆన్ చేయండి.')
+      );
+    }
+
+    function addDeliveryTask() {
+      const s = getStore();
+      const orderId = document.getElementById('t-oid').value.trim();
+      const shopAddr = document.getElementById('t-saddr').value.trim();
+      const custAddr = document.getElementById('t-caddr').value.trim();
+      const custPhone = document.getElementById('t-cphone').value.trim();
+      const pickOtp = document.getElementById('t-potp').value.trim();
+      const delOtp = document.getElementById('t-dotp').value.trim();
+      const distKm = Number(document.getElementById('t-km').value) || 3;
+      const tip = Math.max(0, Number(document.getElementById('t-tip').value) || 0);
+      if (!orderId || !pickOtp || !delOtp) return alert('Order ID, Pickup OTP మరియు Delivery OTP తప్పనిసరి.');
+
+      const calc = calcOrderFinancials(0, 1, distKm, tip, s.adminControl);
+      s.tasks.unshift({
+        id: 'T-' + Date.now(), orderId, shopAddr, custAddr, custPhone, pickOtp, delOtp,
+        distKm,
+        basePay: calc.riderBasePay,
+        kmPay: calc.riderKmPay,
+        tip,
+        fee: Math.round((calc.riderBasePay + calc.riderKmPay) * 100) / 100,
+        status: 'ACCEPTED'
+      });
+      saveStore(s);
+    }
+
+    function checkPickupOtp(id) {
+      const val = document.getElementById('in-pick-' + id).value.trim();
+      const s = getStore();
+      const t = s.tasks.find(x => x.id === id);
+      if (!t || val !== t.pickOtp) return alert('❌ తప్పు Pickup OTP!');
+      t.status = 'PICKED';
+      saveStore(s);
+      alert('✅ Pickup OTP వెరిఫై అయింది!');
+    }
+
+    function checkDeliveryOtp(id) {
+      const val = document.getElementById('in-del-' + id).value.trim();
+      const s = getStore();
+      const t = s.tasks.find(x => x.id === id);
+      if (!t || val !== t.delOtp) return alert('❌ తప్పు Delivery OTP!');
+      t.status = 'DELIVERED';
+      saveStore(s);
+      alert('🎉 Delivery OTP వెరిఫై అయింది! బేస్ ₹' + t.basePay + ' + డిస్టెన్స్ ₹' + t.kmPay + ' + టిప్ ₹' + t.tip + ' జమ అయ్యాయి.');
+    }
+
+    function saveRiderProfile() {
+      const s = getStore();
+      s.riderUser.name = document.getElementById('pr-name').value.trim();
+      s.riderUser.phone = document.getElementById('pr-phone').value.trim();
+      s.riderUser.bike = document.getElementById('pr-bike').value.trim();
+      s.riderUser.riderUpi = document.getElementById('pr-upi').value.trim();
+      s.riderUser.area = document.getElementById('pr-area').value.trim();
+      s.riderUser.password = document.getElementById('pr-pass').value.trim();
+      saveStore(s);
+      setUser(s.riderUser);
+      alert('రైడర్ ప్రొఫైల్ సేవ్ అయింది!');
+    }
+
+    function render() {
+      const s = getStore();
+      const user = getUser();
+      const rec = JSON.parse(sessionStorage.getItem(REC) || 'null');
+      const chrome = renderTopChrome(!!user);
+      const ac = s.adminControl || {};
+
+      if (!user) {
+        const recBox = rec ? `
+          <div class="receipt-box">
+            <h4>✅ రిజిస్ట్రేషన్ పూర్తయింది! మీ రైడర్ లాగిన్ వివరాలు:</h4>
+            <div class="cred-row"><span>Username:</span><strong>${rec.username}</strong></div>
+            <div class="cred-row"><span>Password:</span><strong>${rec.password}</strong></div>
+            <button class="btn btn-primary" style="margin-top:8px;" onclick="setUser(getStore().riderUser)">🚀 ఇప్పుడే Login అవ్వండి</button>
+          </div>
+        ` : '';
+        document.getElementById('app').innerHTML = chrome + `<div class="container">
+          ${recBox}
+          <div class="card">
+            <div class="card-title"><span>🔐 Rider Partner Login</span></div>
+            <label>Username</label><input id="l-user" value="${rec ? rec.username : ''}" placeholder="Username" />
+            <label>Password</label><input type="password" id="l-pass" value="${rec ? rec.password : ''}" placeholder="Password" />
+            <button class="btn btn-primary" onclick="loginRider()">Login to Rider App</button>
+          </div>
+          <div class="card">
+            <div class="card-title"><span>📝 New Rider Registration</span></div>
+            <div class="row">
+              <div><label>Rider Full Name</label><input id="r-name" placeholder="మీ పేరు" /></div>
+              <div><label>WhatsApp Number</label><input id="r-phone" placeholder="10 digit number" /></div>
+            </div>
+            <div class="row">
+              <div><label>Vehicle / Bike Number</label><input id="r-bike" placeholder="AP16..." /></div>
+              <div><label>Rider UPI ID (For Tips & Payouts)</label><input id="r-upi" placeholder="rider@ybl" /></div>
+            </div>
+            <label>Working Area</label><input id="r-area" placeholder="విజయవాడ" />
+            <div class="row">
+              <div><label>Create Username</label><input id="r-user" placeholder="యూజర్ నేమ్" /></div>
+              <div><label>Create Password</label><input type="password" id="r-pass" placeholder="పాస్‌వర్డ్" /></div>
+            </div>
+            <button class="btn btn-primary" onclick="registerRider()">Register Rider & Get Login Details</button>
+          </div>
+          ${renderHelpSupportCard(null)}
+          ${renderAdminAccessCard(s)}
+        </div>`;
+        hideSplashOnce();
+        return;
+      }
+
+      const done = s.tasks.filter(x => x.status === 'DELIVERED');
+      const totalFeeEarn = Math.round(done.reduce((a, b) => a + (b.fee || 0), 0) * 100) / 100;
+      const totalTipEarn = Math.round(done.reduce((a, b) => a + (b.tip || 0), 0) * 100) / 100;
+      const mapUrl = s.gps ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(s.gps) : '';
+
+      let body = `
+        ${ac.appNotice ? `<div class="lock-badge">📢 <strong>Admin Notice:</strong> ${ac.appNotice}</div>` : ''}
+        <div class="sub-tabs">
+          <button class="sub-btn ${tab==='tasks'?'active':''}" onclick="tab='tasks';render()">🛵 Deliveries & Tips</button>
+          <button class="sub-btn ${tab==='gps'?'active':''}" onclick="tab='gps';render()">📍 Live GPS</button>
+          <button class="sub-btn ${tab==='support'?'active':''}" onclick="tab='support';render()">💬 Help Support</button>
+          <button class="sub-btn ${tab==='profile'?'active':''}" onclick="tab='profile';render()">👤 Profile</button>
+          <button class="sub-btn ${tab==='admin'?'active':''}" onclick="tab='admin';render()">🛡️ Admin</button>
+        </div>
+      `;
+
+      if (tab === 'tasks') {
+        body += `
+          <div class="stats-grid">
+            <div class="stat-card"><div class="stat-label">Completed Deliveries</div><div class="stat-val">${done.length}</div></div>
+            <div class="stat-card"><div class="stat-label">Total Earnings (Fee + Tips)</div><div class="stat-val accent">₹${totalFeeEarn + totalTipEarn}</div></div>
+            <div class="stat-card"><div class="stat-label">Base + Distance Pay</div><div class="stat-val">₹${totalFeeEarn}</div></div>
+            <div class="stat-card"><div class="stat-label">🎁 Customer Tips Earned</div><div class="stat-val accent">₹${totalTipEarn}</div></div>
+          </div>
+          <div class="card">
+            <div class="card-title"><span>➕ Start New Delivery Task</span></div>
+            <div class="row">
+              <div><label>Order ID</label><input id="t-oid" placeholder="VD-..." /></div>
+              <div><label>Total Distance (KM)</label><input type="number" id="t-km" value="3" min="1" /></div>
+            </div>
+            <div class="row">
+              <div><label>🎁 Customer Tip (₹)</label><input type="number" id="t-tip" value="0" placeholder="Tip amount" /></div>
+              <div><label>Customer WhatsApp</label><input id="t-cphone" placeholder="10 digits" /></div>
+            </div>
+            <div class="row">
+              <div><label>Pickup Shop Address</label><input id="t-saddr" placeholder="షాప్ అడ్రస్" /></div>
+              <div><label>Customer Drop Address</label><input id="t-caddr" placeholder="కస్టమర్ అడ్రస్" /></div>
+            </div>
+            <div class="row">
+              <div><label>Shop Pickup OTP</label><input id="t-potp" maxlength="4" placeholder="Pickup OTP" /></div>
+              <div><label>Customer Delivery OTP</label><input id="t-dotp" maxlength="4" placeholder="Delivery OTP" /></div>
+            </div>
+            <button class="btn btn-primary" onclick="addDeliveryTask()">Add Delivery Task</button>
+          </div>
+          <div class="card">
+            <div class="card-title"><span>📋 Active Deliveries</span></div>
+            ${s.tasks.length === 0 ? '<p style="color:var(--muted);font-size:0.85rem;">డెలివరీ టాస్క్‌లు లేవు.</p>' : s.tasks.map(t => {
+              const shopMap = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(t.shopAddr || 'Vijayawada');
+              const custMap = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(t.custAddr || 'Vijayawada');
+              const collectUpi = user.riderUpi || ac.upiId || '';
+              const collectLink = buildUpiPayLink(collectUpi, user.name, (t.fee + (t.tip || 0)), 'VEGA-DROP ' + t.orderId);
+              const custWa = t.custPhone ? waUrl(t.custPhone, `🛵 *VEGA-DROP Rider On The Way*\nOrder: ${t.orderId}\nRider: ${user.name} (${user.phone})${t.tip ? '\n🎁 Thank you for ₹' + t.tip + ' Rider Tip!' : ''}${mapUrl ? '\nLive GPS: ' + mapUrl : ''}`) : '';
+              return `
+                <div class="order-item">
+                  <div class="order-top">
+                    <strong>${t.orderId} (${t.distKm || 3} KM) • Pay: ₹${t.fee} ${t.tip ? '+ 🎁 Tip: ₹' + t.tip : ''}</strong>
+                    <span class="badge st-${t.status}">${t.status}</span>
+                  </div>
+                  <div style="font-size:0.8rem;color:var(--muted);">
+                    Base: ₹${t.basePay || 30} + Distance: ₹${t.kmPay || 0} | Pickup: ${t.shopAddr} → Drop: ${t.custAddr}
+                  </div>
+                  <div class="actions-wrap">
+                    <a href="${shopMap}" target="_blank" class="btn btn-outline btn-sm">🗺️ Shop Map</a>
+                    <a href="${custMap}" target="_blank" class="btn btn-outline btn-sm">📍 Customer Map</a>
+                    ${collectLink ? `<a href="${collectLink}" class="btn btn-upi btn-sm">💳 PhonePe / GPay Collect</a>` : ''}
+                  </div>
+                  ${t.status === 'ACCEPTED' ? `
+                    <div class="actions-wrap">
+                      <input id="in-pick-${t.id}" maxlength="4" class="otp-input" placeholder="Pickup OTP" />
+                      <button class="btn btn-primary btn-sm" onclick="checkPickupOtp('${t.id}')">🔐 Verify Pickup OTP</button>
+                    </div>
+                  ` : ''}
+                  ${t.status === 'PICKED' ? `
+                    <div class="actions-wrap">
+                      <input id="in-del-${t.id}" maxlength="4" class="otp-input" placeholder="Delivery OTP" />
+                      <button class="btn btn-primary btn-sm" onclick="checkDeliveryOtp('${t.id}')">🏁 Verify Delivery OTP</button>
+                      ${custWa ? `<a href="${custWa}" target="_blank" class="btn btn-wa btn-sm">📲 WhatsApp Customer</a>` : ''}
+                    </div>
+                  ` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      } else if (tab === 'gps') {
+        const shareWa = mapUrl ? waUrl('', `📍 *VEGA-DROP Rider Live GPS*\nRider: ${user.name}\nGoogle Maps: ${mapUrl}`) : '';
+        body += `
+          <div class="card">
+            <div class="card-title"><span>🛰️ Rider Live GPS Location</span></div>
+            <p style="font-size:0.84rem;color:var(--muted);margin-bottom:10px;">GPS Coordinates: <strong style="color:var(--accent)">${s.gps || 'Not fetched yet'}</strong></p>
+            <div class="row">
+              <button class="btn btn-primary" onclick="refreshGps()">📡 Get My Live GPS</button>
+              ${mapUrl ? `<a href="${mapUrl}" target="_blank" class="btn btn-outline">🗺️ Open Google Maps</a>` : ''}
+            </div>
+            ${shareWa ? `<div style="margin-top:10px;"><a href="${shareWa}" target="_blank" class="btn btn-wa">📲 Share Live GPS on WhatsApp</a></div>` : ''}
+          </div>
+        `;
+      } else if (tab === 'support') {
+        body += renderHelpSupportCard(user);
+      } else if (tab === 'profile') {
+        body += `
+          <div class="card">
+            <div class="card-title"><span>👤 Rider Profile</span></div>
+            <div class="row">
+              <div><label>Name</label><input id="pr-name" value="${user.name}" /></div>
+              <div><label>WhatsApp</label><input id="pr-phone" value="${user.phone}" /></div>
+            </div>
+            <div class="row">
+              <div><label>Bike Number</label><input id="pr-bike" value="${user.bike}" /></div>
+              <div><label>Rider UPI ID (PhonePe / GPay)</label><input id="pr-upi" value="${user.riderUpi || ''}" placeholder="rider@ybl" /></div>
+            </div>
+            <div class="row">
+              <div><label>Area</label><input id="pr-area" value="${user.area || ''}" /></div>
+              <div><label>Password</label><input id="pr-pass" value="${user.password}" /></div>
+            </div>
+            <button class="btn btn-primary" onclick="saveRiderProfile()">Save Profile</button>
+          </div>
+        `;
+      } else if (tab === 'admin') {
+        body += renderAdminAccessCard(s);
+      }
+
+      document.getElementById('app').innerHTML = chrome + `<div class="container">${body}</div>`;
+      hideSplashOnce();
+    }
+    render();
+  </script>
+
+<div style="position:fixed;bottom:0;left:0;right:0;background:rgba(8,12,22,0.94);backdrop-filter:blur(12px);border-top:1px solid rgba(255,255,255,0.12);display:grid;grid-template-columns:repeat(4,1fr);z-index:900;padding:6px 4px;text-align:center;font-size:0.72rem;font-weight:700;">
+  <a href="index.html" style="color:#c084fc;text-decoration:none;padding:4px;">🛍️ Customer</a>
+  <a href="shop.html" style="color:#f59e0b;text-decoration:none;padding:4px;">🏪 Restaurant</a>
+  <a href="rider.html" style="color:#38bdf8;text-decoration:none;padding:4px;">🛵 Rider</a>
+  <a href="admin.html" style="color:#10b981;text-decoration:none;padding:4px;">🛡️ Admin</a>
+</div>
+</body>
+
+</html>

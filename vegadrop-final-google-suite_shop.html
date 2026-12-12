@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f59e0b" />
+  <meta name="title" content="VEGA-DROP Partner — Restaurant Brand & Menu Studio" />
+  <meta name="description" content="VEGA-DROP Partner App for Restaurants to showcase Brand Image, Menu Items, Coupons & Live Orders." />
+  <meta name="robots" content="index, follow" />
+  <link rel="manifest" href="manifest-shop.json" />
+  <link rel="icon" href="icon-shop.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon-shop.svg" />
+  <title>VEGA-DROP Partner — Restaurant Brand & Menu Studio</title>
+  <link rel="stylesheet" href="shop.css" />
+</head>
+<body>
+  <div id="app"></div>
+  <script>
+    
+    const ADMIN_WA = '919494612961';
+    const ADMIN_MOBILE = '9494612961';
+    let deferredPrompt = null;
+    let splashShown = false;
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      const b = document.getElementById('pwa-btn');
+      if (b) b.style.display = 'inline-block';
+    });
+
+    async function installHomeScreenApp() {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+      } else {
+        alert('📲 మొబైల్ హోమ్ స్క్రీన్‌పై యాప్‌లా సెట్ చేసుకోవడానికి:\n\n1. Chrome కుడివైపు పైన 3 చుక్కలు (⋮) నొక్కండి.\n2. "Add to Home screen" (లేదా Install App) నొక్కండి.\n3. వెంటనే మీ మొబైల్ హోమ్ స్క్రీన్‌పై VEGA-DROP PARTNER యాప్ ఐకాన్ వచ్చేస్తుంది!');
+      }
+    }
+
+    function hideSplashOnce() {
+      if (splashShown) return;
+      splashShown = true;
+      setTimeout(() => {
+        const el = document.getElementById('splash-screen');
+        if (el) el.classList.add('hide');
+      }, 1500);
+    }
+
+    function waPhone(p) {
+      const d = String(p || '').replace(/\D/g, '');
+      if (!d) return '';
+      return d.length === 10 ? '91' + d : d;
+    }
+    function waUrl(phone, msg) { return 'https://wa.me/' + waPhone(phone) + '?text=' + encodeURIComponent(msg); }
+    function adminWaUrl(msg) { return 'https://wa.me/' + ADMIN_WA + '?text=' + encodeURIComponent(msg); }
+    function googleSearchUrl(q) { return 'https://www.google.com/search?q=' + encodeURIComponent(q); }
+    function genOtp() { return String(Math.floor(1000 + Math.random() * 9000)); }
+
+    function buildUpiPayLink(upiId, payeeName, amount, note) {
+      const cleanUpi = (upiId || '').trim();
+      if (!cleanUpi) return '';
+      return 'upi://pay?pa=' + encodeURIComponent(cleanUpi) +
+             '&pn=' + encodeURIComponent(payeeName || 'VEGA-DROP') +
+             '&am=' + encodeURIComponent(String(amount || 0)) +
+             '&cu=INR&tn=' + encodeURIComponent(note || 'VEGA-DROP Payment');
+    }
+
+    // Automatic Pricing & Split Calculator:
+    // - Base Delivery Fee: ₹40 (Rider ₹30 + Company ₹10)
+    // - Extra Distance (> baseKm): ₹2/km (Rider ₹1.40/km [70%] + Company ₹0.60/km [30%])
+    // - Hidden Restaurant Item Margin: 20% (configurable 10-20% by Admin, never shown to Restaurant)
+    function calcOrderFinancials(baseItemPrice, qty, distanceKm, tipAmt, rules) {
+      const r = rules || {};
+      const hiddenMarginPct = Number(r.hiddenMarginPct ?? 20);
+      const baseDelFee = Number(r.baseDelFee ?? 40);
+      const riderBasePay = Number(r.riderBasePay ?? 30);
+      const companyBasePay = Math.max(0, baseDelFee - riderBasePay); // ₹10 default
+      const baseKm = Number(r.baseKm ?? 3);
+      const perKmRate = Number(r.perKmRate ?? 2);
+      const riderKmSharePct = Number(r.riderKmSharePct ?? 70); // 70% of ₹2 = ₹1.40/km to Rider, ₹0.60/km to Company
+      const packingCharge = Number(r.packingCharge ?? 10);
+
+      const restaurantItemTotal = Math.round(baseItemPrice * qty);
+      const hiddenMarginAmt = Math.round((restaurantItemTotal * hiddenMarginPct) / 100);
+      const customerItemTotal = restaurantItemTotal + hiddenMarginAmt;
+
+      const extraKm = Math.max(0, Number(distanceKm || 0) - baseKm);
+      const distanceCharge = Math.round(extraKm * perKmRate * 100) / 100;
+      const riderKmPay = Math.round(((distanceCharge * riderKmSharePct) / 100) * 100) / 100;
+      const companyKmPay = Math.round((distanceCharge - riderKmPay) * 100) / 100;
+
+      const totalDeliveryCharge = Math.round((baseDelFee + distanceCharge) * 100) / 100;
+      const totalRiderEarning = Math.round((riderBasePay + riderKmPay + Number(tipAmt || 0)) * 100) / 100;
+      const totalCompanyEarning = Math.round((companyBasePay + companyKmPay + hiddenMarginAmt + packingCharge) * 100) / 100;
+      const customerGrandTotal = Math.round((customerItemTotal + packingCharge + totalDeliveryCharge + Number(tipAmt || 0)) * 100) / 100;
+
+      return {
+        restaurantItemTotal,
+        hiddenMarginAmt,
+        customerItemTotal,
+        packingCharge,
+        baseDelFee,
+        extraKm,
+        distanceCharge,
+        totalDeliveryCharge,
+        riderBasePay,
+        riderKmPay,
+        totalRiderEarning,
+        companyBasePay,
+        companyKmPay,
+        totalCompanyEarning,
+        customerGrandTotal
+      };
+    }
+
+    function renderTopChrome(isLoggedIn) {
+      const gUrl = googleSearchUrl('VEGA-DROP PARTNER');
+      const splashHtml = !splashShown ? `
+        <div id="splash-screen">
+          <img src="icon-shop.svg" alt="VEGA-DROP PARTNER" class="splash-logo" />
+          <div class="splash-brand">VEGA-DROP PARTNER</div>
+          <div class="splash-te">స్వాగతం — రెస్టారెంట్ & షాప్ స్టూడియో</div>
+          <div class="splash-sub">Brand Image, Menu Pricing, Coupons & Live Orders</div>
+          <div class="splash-bar"><div class="splash-fill"></div></div>
+        </div>
+      ` : '';
+      return `
+        ${splashHtml}
+        <header>
+          <div class="brand-wrap">
+            <img src="icon-shop.svg" alt="Logo" class="brand-icon-mini" />
+            <div>
+              <div class="brand-title">VEGA-DROP PARTNER</div>
+              <span class="brand-sub">Restaurant Brand, Menu & Offers Studio</span>
+            </div>
+          </div>
+          <div class="header-right">
+            <a href="${gUrl}" target="_blank" class="btn btn-outline btn-sm">🔍 Google</a>
+            ${isLoggedIn ? '<button class="btn btn-danger btn-sm" onclick="setUser(null)">Logout</button>' : ''}
+          </div>
+        </header>
+        <div class="install-strip">
+          <span>📲 మొబైల్ హోమ్ స్క్రీన్ యాప్ (No APK)</span>
+          <button id="pwa-btn" class="btn btn-primary btn-sm" onclick="installHomeScreenApp()">+ Add to Home Screen</button>
+        </div>
+      `;
+    }
+
+    const KEY = 'vd_exec_shop_v4';
+    const SESS = 'vd_exec_shop_sess_v4';
+    const REC = 'vd_exec_shop_rec_v4';
+    let tab = 'orders';
+
+    function getStore() {
+      try {
+        return JSON.parse(localStorage.getItem(KEY)) || {
+          shopUser: null, menu: [], shopOffers: [], orders: [],
+          adminControl: { adminMobile: ADMIN_MOBILE, adminPin: '9494612961', hiddenMarginPct: 20, baseDelFee: 40, riderBasePay: 30, baseKm: 3, perKmRate: 2, riderKmSharePct: 70, packingCharge: 10, upiId: '', paymentLink: '', appNotice: '' },
+          adminOffers: []
+        };
+      } catch (e) {
+        return { shopUser: null, menu: [], shopOffers: [], orders: [], adminControl: {}, adminOffers: [] };
+      }
+    }
+    function saveStore(s) { localStorage.setItem(KEY, JSON.stringify(s)); render(); }
+    function getUser() { try { return JSON.parse(sessionStorage.getItem(SESS)); } catch (e) { return null; } }
+    function setUser(u) { if (u) sessionStorage.setItem(SESS, JSON.stringify(u)); else sessionStorage.removeItem(SESS); render(); }
+
+    
+    let adminOverrideUnlocked = false;
+
+    function unlockAdminControl() {
+      const s = getStore();
+      const mob = document.getElementById('adm-ov-mob').value.replace(/\D/g, '').slice(-10);
+      const pin = document.getElementById('adm-ov-pin').value.trim();
+      const savedPin = (s.adminControl && s.adminControl.adminPin) || '9494612961';
+      if (mob !== ADMIN_MOBILE || pin !== savedPin) {
+        return alert('❌ తప్పు Admin Mobile (9494612961) లేదా Admin Access PIN!');
+      }
+      adminOverrideUnlocked = true;
+      render();
+    }
+
+    function saveAdminControlInApp() {
+      const s = getStore();
+      s.adminControl = Object.assign(s.adminControl || {}, {
+        adminMobile: ADMIN_MOBILE,
+        adminPin: document.getElementById('adm-new-pin').value.trim() || '9494612961',
+        hiddenMarginPct: Number(document.getElementById('adm-margin').value) || 20,
+        baseDelFee: Number(document.getElementById('adm-bfee').value) || 40,
+        riderBasePay: Number(document.getElementById('adm-rbase').value) || 30,
+        baseKm: Number(document.getElementById('adm-bkm').value) || 3,
+        perKmRate: Number(document.getElementById('adm-kmrate').value) || 2,
+        riderKmSharePct: Number(document.getElementById('adm-kmpct').value) || 70,
+        packingCharge: Number(document.getElementById('adm-pack').value) || 10,
+        upiId: document.getElementById('adm-upi-id').value.trim(),
+        paymentLink: document.getElementById('adm-pay-link').value.trim(),
+        appNotice: document.getElementById('adm-notice').value.trim()
+      });
+      saveStore(s);
+      alert('✅ Admin మార్పులు & ధరల నియమాలు సేవ్ అయ్యాయి!');
+    }
+
+    function addAdminOfferInApp() {
+      const code = document.getElementById('adm-of-code').value.trim().toUpperCase();
+      const title = document.getElementById('adm-of-title').value.trim();
+      const discount = Number(document.getElementById('adm-of-disc').value) || 0;
+      if (!code || !title || !discount) return alert('ఆఫర్ కోడ్, వివరాలు మరియు డిస్కౌంట్ నమోదు చేయండి.');
+      const s = getStore();
+      s.adminOffers = s.adminOffers || [];
+      s.adminOffers.unshift({ id: 'AOF-' + Date.now(), code, title, discount });
+      saveStore(s);
+    }
+
+    function delAdminOfferInApp(id) {
+      const s = getStore();
+      s.adminOffers = (s.adminOffers || []).filter(x => x.id !== id);
+      saveStore(s);
+    }
+
+    function adminResetThisApp() {
+      if (confirm('⚠️ ఈ యాప్ డేటాను పూర్తిగా రీసెట్ చేయాలా? (Admin Control మాత్రమే ఇది చేయగలదు)')) {
+        localStorage.removeItem(KEY);
+        sessionStorage.removeItem(SESS);
+        adminOverrideUnlocked = false;
+        render();
+      }
+    }
+
+    function sendWhatsappHelpText(userObj) {
+      const issue = document.getElementById('help-msg').value.trim();
+      if (!issue) return alert('దయచేసి మీ సమస్యను టెక్స్ట్ రూపంలో రాయండి.');
+      const sender = userObj ? `${userObj.name} (${userObj.phone})` : 'Guest User';
+      const msg = `🆘 *VEGA-DROP Help & Support (Restaurant App)*\nUser: ${sender}\nసమస్య / సందేశం:\n${issue}\n\n(దయచేసి WhatsApp Text లోనే రిప్లై ఇవ్వండి — No Calls)`;
+      window.open(adminWaUrl(msg), '_blank');
+    }
+
+    function renderHelpSupportCard(userObj) {
+      return `
+        <div class="card">
+          <div class="card-title"><span>💬 Help & Support (WhatsApp Text Only)</span></div>
+          <p style="font-size:0.8rem;color:var(--muted);margin-bottom:10px;">
+            📵 <strong>నేరుగా కాల్స్ వద్దు.</strong> మీ సమస్యను కింద టైప్ చేసి WhatsApp టెక్స్ట్ పంపండి — Admin పరిశీలించి WhatsApp లోనే పరిష్కారం (Reply) ఇస్తారు.
+          </p>
+          <label>మీ సమస్య / ప్రశ్న (Write your message)</label>
+          <textarea id="help-msg" rows="3" placeholder="ఇక్కడ మీ సమస్యను వివరించండి..."></textarea>
+          <button class="btn btn-wa" onclick="sendWhatsappHelpText(getUser())">📲 Send WhatsApp Support Text (9494612961)</button>
+        </div>
+      `;
+    }
+
+    function renderAdminAccessCard(s) {
+      const ac = Object.assign({
+        adminMobile: ADMIN_MOBILE, adminPin: '9494612961',
+        hiddenMarginPct: 20, baseDelFee: 40, riderBasePay: 30,
+        baseKm: 3, perKmRate: 2, riderKmSharePct: 70, packingCharge: 10,
+        upiId: '', paymentLink: '', appNotice: ''
+      }, s.adminControl || {});
+
+      if (!adminOverrideUnlocked) {
+        return `
+          <div class="card" style="border-color: #10b981;">
+            <div class="card-title"><span>🛡️ Admin Master Access (Restaurant App)</span></div>
+            <p style="font-size:0.8rem;color:var(--muted);margin-bottom:10px;">
+              కమిషన్ శాతం (10-20%), డెలివరీ స్ప్లిట్ (₹40 -> ₹30/₹10, ₹2/km), ప్యాకింగ్ ఛార్జీలు, ఆఫర్లు మరియు UPI లింక్‌లు మార్చడానికి Admin లాగిన్ అవసరం.
+            </p>
+            <div class="row">
+              <div><label>Admin Mobile</label><input type="tel" maxlength="10" id="adm-ov-mob" placeholder="9494612961" /></div>
+              <div><label>Admin Access PIN</label><input type="password" id="adm-ov-pin" placeholder="Admin PIN" /></div>
+            </div>
+            <button class="btn btn-primary" onclick="unlockAdminControl()">🔓 Unlock Admin Controls</button>
+          </div>
+        `;
+      }
+
+      const offersList = s.adminOffers || [];
+      return `
+        <div class="card" style="border-color: #10b981;">
+          <div class="card-title">
+            <span>🛡️ Admin Master Control — Active</span>
+            <button class="btn btn-outline btn-sm" onclick="adminOverrideUnlocked=false;render()">Lock</button>
+          </div>
+          <div class="row">
+            <div><label>Hidden Item Commission (10-20%)</label><input type="number" id="adm-margin" value="${ac.hiddenMarginPct}" /></div>
+            <div><label>Packing Charge (₹)</label><input type="number" id="adm-pack" value="${ac.packingCharge}" /></div>
+          </div>
+          <div class="row">
+            <div><label>Base Delivery Fee (₹)</label><input type="number" id="adm-bfee" value="${ac.baseDelFee}" /></div>
+            <div><label>Rider Base Pay (₹) [Rest to Company]</label><input type="number" id="adm-rbase" value="${ac.riderBasePay}" /></div>
+          </div>
+          <div class="row">
+            <div><label>Base Included KM</label><input type="number" id="adm-bkm" value="${ac.baseKm}" /></div>
+            <div><label>Extra KM Rate (₹/km)</label><input type="number" id="adm-kmrate" value="${ac.perKmRate}" /></div>
+          </div>
+          <label>Rider Share on Extra KM (%) [70% = ₹1.40 Rider + ₹0.60 Company]</label>
+          <input type="number" id="adm-kmpct" value="${ac.riderKmSharePct}" />
+          <div class="row">
+            <div><label>PhonePe / GPay UPI ID</label><input id="adm-upi-id" value="${ac.upiId || ''}" placeholder="9494612961@ybl" /></div>
+            <div><label>Direct Payment Link</label><input id="adm-pay-link" value="${ac.paymentLink || ''}" placeholder="https://..." /></div>
+          </div>
+          <div class="row">
+            <div><label>App Banner / Notice</label><input id="adm-notice" value="${ac.appNotice || ''}" placeholder="ప్రకటన" /></div>
+            <div><label>Change Admin PIN</label><input id="adm-new-pin" value="${ac.adminPin || '9494612961'}" /></div>
+          </div>
+          <div class="row" style="margin-bottom:12px;">
+            <button class="btn btn-primary" onclick="saveAdminControlInApp()">💾 Save All Rules</button>
+            <button class="btn btn-danger" onclick="adminResetThisApp()">🗑️ Reset App Data</button>
+          </div>
+
+          <div style="border-top:1px solid var(--border);padding-top:12px;">
+            <div class="card-title"><span>🎁 Admin Offers & Promo Codes</span></div>
+            <div class="row">
+              <div><label>Offer Code</label><input id="adm-of-code" placeholder="VEGA20" /></div>
+              <div><label>Discount (₹)</label><input type="number" id="adm-of-disc" placeholder="20" /></div>
+            </div>
+            <label>Offer Description</label><input id="adm-of-title" placeholder="ఆఫర్ వివరాలు" />
+            <button class="btn btn-primary btn-sm" onclick="addAdminOfferInApp()">+ Add Admin Offer</button>
+            <div style="margin-top:10px;">
+              ${offersList.map(o => `
+                <div class="offer-pill">
+                  <span><strong>${o.code}</strong>: ${o.title} (-₹${o.discount})</span>
+                  <button class="btn btn-danger btn-sm" onclick="delAdminOfferInApp('${o.id}')">✕</button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+
+    function registerShop() {
+      const name = document.getElementById('r-name').value.trim();
+      const shopName = document.getElementById('r-shop').value.trim();
+      const phone = document.getElementById('r-phone').value.trim();
+      const addr = document.getElementById('r-addr').value.trim();
+      const shopUpi = document.getElementById('r-upi').value.trim();
+      const username = document.getElementById('r-user').value.trim();
+      const password = document.getElementById('r-pass').value.trim();
+      if (!name || !shopName || !phone || !username || !password) return alert('అన్ని వివరాలు తప్పనిసరి.');
+      const s = getStore();
+      s.shopUser = { name, shopName, phone, addr, shopUpi, brandImage: '', username, password };
+      sessionStorage.setItem(REC, JSON.stringify({ username, password, phone }));
+      saveStore(s);
+
+      const adminMsg = `🔔 *VEGA-DROP New Shop Registration*\nShop: ${shopName}\nOwner: ${name}\nWhatsApp: ${phone}\nArea: ${addr}\nదయచేసి Admin Portal లో Approve చేయండి.`;
+      if (confirm('రిజిస్ట్రేషన్ పూర్తయింది! Admin (9494612961) కి WhatsApp ద్వారా Approval రిక్వెస్ట్ పంపాలా?')) {
+        window.open(adminWaUrl(adminMsg), '_blank');
+      }
+    }
+
+    function loginShop() {
+      const u = document.getElementById('l-user').value.trim();
+      const p = document.getElementById('l-pass').value.trim();
+      const s = getStore();
+      if (!s.shopUser || s.shopUser.username !== u || s.shopUser.password !== p) return alert('తప్పు వివరాలు లేదా ఇంకా రిజిస్టర్ కాలేదు.');
+      setUser(s.shopUser);
+    }
+
+    function handleBrandImageUpload(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const s = getStore();
+        s.shopUser.brandImage = e.target.result;
+        saveStore(s);
+        setUser(s.shopUser);
+        alert('✅ మీ రెస్టారెంట్ బ్రాండ్ ఇమేజ్ అప్‌లోడ్ అయింది!');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveBrandImageUrl() {
+      const url = document.getElementById('brand-img-url').value.trim();
+      if (!url) return alert('ఇమేజ్ లింక్ నమోదు చేయండి.');
+      const s = getStore();
+      s.shopUser.brandImage = url;
+      saveStore(s);
+      setUser(s.shopUser);
+      alert('✅ బ్రాండ్ ఇమేజ్ సేవ్ అయింది!');
+    }
+
+    function addMenu() {
+      const name = document.getElementById('m-name').value.trim();
+      const price = Number(document.getElementById('m-price').value);
+      if (!name || !price) return alert('ఐటమ్ పేరు మరియు ధర నమోదు చేయండి.');
+      const s = getStore();
+      s.menu.push({ id: 'M-' + Date.now(), name, price });
+      saveStore(s);
+    }
+
+    function delMenu(id) {
+      const s = getStore();
+      s.menu = s.menu.filter(x => x.id !== id);
+      saveStore(s);
+    }
+
+    function addShopOffer() {
+      const code = document.getElementById('so-code').value.trim().toUpperCase();
+      const title = document.getElementById('so-title').value.trim();
+      const discount = Number(document.getElementById('so-disc').value) || 0;
+      if (!code || !title || !discount) return alert('కూపన్ కోడ్, వివరాలు మరియు డిస్కౌంట్ నమోదు చేయండి.');
+      const s = getStore();
+      s.shopOffers = s.shopOffers || [];
+      s.shopOffers.unshift({ id: 'SO-' + Date.now(), code, title, discount });
+      saveStore(s);
+    }
+
+    function delShopOffer(id) {
+      const s = getStore();
+      s.shopOffers = (s.shopOffers || []).filter(x => x.id !== id);
+      saveStore(s);
+    }
+
+    function recordOrder() {
+      const custName = document.getElementById('o-cname').value.trim();
+      const custPhone = document.getElementById('o-cphone').value.trim();
+      const custAddr = document.getElementById('o-caddr').value.trim();
+      const itemText = document.getElementById('o-item').value.trim();
+      const amount = Number(document.getElementById('o-amt').value);
+      const riderPhone = document.getElementById('o-rphone').value.trim();
+      if (!custName || !custPhone || !itemText || !amount) return alert('కస్టమర్ మరియు ఐటమ్ వివరాలు నింపండి.');
+      const s = getStore();
+      const order = {
+        id: 'VD-' + Math.floor(1000 + Math.random() * 9000),
+        custName, custPhone, custAddr, itemText, amount, riderPhone,
+        pickupOtp: genOtp(), deliveryOtp: genOtp(), status: 'ACCEPTED'
+      };
+      s.orders.unshift(order);
+      saveStore(s);
+    }
+
+    function saveShopProfile() {
+      const s = getStore();
+      s.shopUser.name = document.getElementById('pr-name').value.trim();
+      s.shopUser.shopName = document.getElementById('pr-shop').value.trim();
+      s.shopUser.phone = document.getElementById('pr-phone').value.trim();
+      s.shopUser.shopUpi = document.getElementById('pr-upi').value.trim();
+      s.shopUser.addr = document.getElementById('pr-addr').value.trim();
+      s.shopUser.password = document.getElementById('pr-pass').value.trim();
+      saveStore(s);
+      setUser(s.shopUser);
+      alert('షాప్ ప్రొఫైల్ సేవ్ అయింది!');
+    }
+
+    function render() {
+      const s = getStore();
+      const user = getUser();
+      const rec = JSON.parse(sessionStorage.getItem(REC) || 'null');
+      const chrome = renderTopChrome(!!user);
+      const ac = s.adminControl || {};
+
+      if (!user) {
+        const recBox = rec ? `
+          <div class="receipt-box">
+            <h4>✅ రిజిస్ట్రేషన్ పూర్తయింది! మీ షాప్ లాగిన్ వివరాలు:</h4>
+            <div class="cred-row"><span>Username:</span><strong>${rec.username}</strong></div>
+            <div class="cred-row"><span>Password:</span><strong>${rec.password}</strong></div>
+            <button class="btn btn-primary" style="margin-top:8px;" onclick="setUser(getStore().shopUser)">🚀 ఇప్పుడే Login అవ్వండి</button>
+          </div>
+        ` : '';
+        document.getElementById('app').innerHTML = chrome + `<div class="container">
+          ${recBox}
+          <div class="card">
+            <div class="card-title"><span>🔐 Shop / Restaurant Login</span></div>
+            <label>Username</label><input id="l-user" value="${rec ? rec.username : ''}" placeholder="Username" />
+            <label>Password</label><input type="password" id="l-pass" value="${rec ? rec.password : ''}" placeholder="Password" />
+            <button class="btn btn-primary" onclick="loginShop()">Login to Shop</button>
+          </div>
+          <div class="card">
+            <div class="card-title"><span>📝 New Shop / Restaurant Registration</span></div>
+            <div class="row">
+              <div><label>Owner Name</label><input id="r-name" placeholder="యజమాని పేరు" /></div>
+              <div><label>Shop / Restaurant Name</label><input id="r-shop" placeholder="షాప్ పేరు" /></div>
+            </div>
+            <div class="row">
+              <div><label>Shop WhatsApp Number</label><input id="r-phone" placeholder="10 digit number" /></div>
+              <div><label>Shop UPI ID (PhonePe / GPay)</label><input id="r-upi" placeholder="shop@ybl" /></div>
+            </div>
+            <label>Shop Address / Area</label><input id="r-addr" placeholder="ప్రాంతం" />
+            <div class="row">
+              <div><label>Create Username</label><input id="r-user" placeholder="యూజర్ నేమ్" /></div>
+              <div><label>Create Password</label><input type="password" id="r-pass" placeholder="పాస్‌వర్డ్" /></div>
+            </div>
+            <button class="btn btn-primary" onclick="registerShop()">Register Shop & Get Login Details</button>
+          </div>
+          ${renderHelpSupportCard(null)}
+          ${renderAdminAccessCard(s)}
+        </div>`;
+        hideSplashOnce();
+        return;
+      }
+
+      const brandBanner = user.brandImage
+        ? `<img src="${user.brandImage}" alt="${user.shopName}" class="brand-banner-preview" />`
+        : '';
+
+      let body = `
+        ${brandBanner}
+        ${ac.appNotice ? `<div class="lock-badge">📢 <strong>Notice:</strong> ${ac.appNotice}</div>` : ''}
+        <div class="sub-tabs">
+          <button class="sub-btn ${tab==='orders'?'active':''}" onclick="tab='orders';render()">📦 Orders & OTP</button>
+          <button class="sub-btn ${tab==='menu'?'active':''}" onclick="tab='menu';render()">🍽️ Menu</button>
+          <button class="sub-btn ${tab==='brand'?'active':''}" onclick="tab='brand';render()">🎨 Brand & Offers</button>
+          <button class="sub-btn ${tab==='support'?'active':''}" onclick="tab='support';render()">💬 Help Support</button>
+          <button class="sub-btn ${tab==='profile'?'active':''}" onclick="tab='profile';render()">👤 Profile</button>
+          <button class="sub-btn ${tab==='admin'?'active':''}" onclick="tab='admin';render()">🛡️ Admin</button>
+        </div>
+      `;
+
+      if (tab === 'orders') {
+        body += `
+          <div class="card">
+            <div class="card-title"><span>➕ Confirm Order & Send OTP</span></div>
+            <div class="row">
+              <div><label>Customer Name</label><input id="o-cname" placeholder="కస్టమర్ పేరు" /></div>
+              <div><label>Customer WhatsApp</label><input id="o-cphone" placeholder="10 digit number" /></div>
+            </div>
+            <label>Customer Address</label><input id="o-caddr" placeholder="డెలివరీ అడ్రస్" />
+            <div class="row">
+              <div><label>Ordered Items</label><input id="o-item" placeholder="ఉదా: Chicken Biryani × 2" /></div>
+              <div><label>Your Item Bill (₹)</label><input type="number" id="o-amt" placeholder="₹" /></div>
+            </div>
+            <label>Assigned Rider WhatsApp (Optional)</label><input id="o-rphone" placeholder="రైడర్ వాట్సాప్ నంబర్" />
+            <button class="btn btn-primary" onclick="recordOrder()">✅ Confirm Order & Generate OTPs</button>
+          </div>
+          <div class="card">
+            <div class="card-title"><span>📋 Active Shop Orders</span></div>
+            ${s.orders.length === 0 ? '<p style="color:var(--muted);font-size:0.85rem;">ఇంకా ఆర్డర్లు లేవు.</p>' : s.orders.map(o => {
+              const payUpi = user.shopUpi || ac.upiId || '';
+              const upiDeepLink = buildUpiPayLink(payUpi, user.shopName, o.amount, 'Order ' + o.id);
+              const custWa = waUrl(o.custPhone, `✅ *Order Accepted: ${user.shopName}*\nOrder ID: ${o.id}\nItems: ${o.itemText}\nItem Bill: ₹${o.amount}\n🔐 మీ *Delivery OTP: ${o.deliveryOtp}*`);
+              const riderWa = o.riderPhone ? waUrl(o.riderPhone, `🛵 *VEGA-DROP Pickup Ready*\nOrder: ${o.id}\nShop: ${user.shopName} (${user.addr})\nDrop: ${o.custName} (${o.custAddr})`) : '';
+              return `
+                <div class="order-item">
+                  <div class="order-top">
+                    <strong>${o.id} • ${o.itemText}</strong>
+                    <span class="badge st-ACCEPTED">₹${o.amount}</span>
+                  </div>
+                  <div style="font-size:0.82rem;color:var(--muted);">
+                    Customer: ${o.custName} (${o.custPhone}) • ${o.custAddr}<br/>
+                    <span class="otp-pill">🔐 Rider Pickup OTP: ${o.pickupOtp}</span>
+                  </div>
+                  <div class="actions-wrap">
+                    <a href="${custWa}" target="_blank" class="btn btn-wa btn-sm">📲 Send OTP to Customer</a>
+                    ${upiDeepLink ? `<a href="${upiDeepLink}" class="btn btn-upi btn-sm">💳 PhonePe / GPay ₹${o.amount}</a>` : ''}
+                    ${riderWa ? `<a href="${riderWa}" target="_blank" class="btn btn-outline btn-sm">🛵 Alert Rider WA</a>` : ''}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      } else if (tab === 'menu') {
+        body += `
+          <div class="card">
+            <div class="card-title"><span>➕ Add Item to ${user.shopName}</span></div>
+            <p style="font-size:0.78rem;color:var(--muted);margin-bottom:10px;">
+              మీరు పెట్టిన అసలు ఐటమ్ ధర (Your Item Price) ఇక్కడ నమోదు చేయండి.
+            </p>
+            <div class="row">
+              <input id="m-name" placeholder="Item Name (ఉదా: Special Biryani)" />
+              <input type="number" id="m-price" placeholder="Your Price (₹)" />
+            </div>
+            <button class="btn btn-primary" onclick="addMenu()">+ Add Item to Menu</button>
+          </div>
+          <div class="card">
+            <div class="card-title"><span>🍽️ Your Menu List</span></div>
+            ${s.menu.length === 0 ? '<p style="color:var(--muted);font-size:0.85rem;">మెనూ ఖాళీగా ఉంది.</p>' : s.menu.map(m => `
+              <div class="menu-row">
+                <strong>${m.name}</strong>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span style="color:var(--accent);font-weight:700;">₹${m.price}</span>
+                  <button class="btn btn-danger btn-sm" onclick="delMenu('${m.id}')">✕</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else if (tab === 'brand') {
+        const shopOffers = s.shopOffers || [];
+        body += `
+          <div class="card">
+            <div class="card-title"><span>🎨 Restaurant Brand Image / Banner</span></div>
+            <p style="font-size:0.78rem;color:var(--muted);margin-bottom:10px;">
+              కస్టమర్లకు మీ రెస్టారెంట్ ఆకర్షణీయంగా కనిపించడానికి మీ బ్రాండ్ ఇమేజ్ అప్‌లోడ్ చేయండి:
+            </p>
+            <label>Upload Photo from Mobile Gallery</label>
+            <input type="file" accept="image/*" onchange="handleBrandImageUpload(this)" />
+            <label>Or Paste Brand Image URL</label>
+            <div class="row">
+              <input id="brand-img-url" value="${user.brandImage && !user.brandImage.startsWith('data:') ? user.brandImage : ''}" placeholder="https://..." />
+              <button class="btn btn-primary btn-sm" onclick="saveBrandImageUrl()">Save Image</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>🎟️ Create Restaurant Coupons & Special Offers</span></div>
+            <div class="row">
+              <div><label>Coupon Code</label><input id="so-code" placeholder="ఉదా: ABHI30" /></div>
+              <div><label>Discount (₹)</label><input type="number" id="so-disc" placeholder="30" /></div>
+            </div>
+            <label>Offer Description</label>
+            <input id="so-title" placeholder="ఉదా: ఫ్యామిలీ ప్యాక్ ఆర్డర్‌పై ₹30 తగ్గింపు" />
+            <button class="btn btn-primary" onclick="addShopOffer()">+ Publish Restaurant Coupon</button>
+            <div style="margin-top:12px;">
+              ${shopOffers.length === 0 ? '<p style="color:var(--muted);font-size:0.82rem;">మీరు ఇంకా కూపన్ ఆఫర్లు పెట్టలేదు.</p>' : shopOffers.map(o => `
+                <div class="offer-pill">
+                  <div><strong>${o.code}</strong> — ${o.title} (<span style="color:var(--accent)">-₹${o.discount}</span>)</div>
+                  <button class="btn btn-danger btn-sm" onclick="delShopOffer('${o.id}')">✕</button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      } else if (tab === 'support') {
+        body += renderHelpSupportCard(user);
+      } else if (tab === 'profile') {
+        body += `
+          <div class="card">
+            <div class="card-title"><span>👤 Shop Profile</span></div>
+            <div class="row">
+              <div><label>Owner Name</label><input id="pr-name" value="${user.name}" /></div>
+              <div><label>Shop Name</label><input id="pr-shop" value="${user.shopName}" /></div>
+            </div>
+            <div class="row">
+              <div><label>WhatsApp</label><input id="pr-phone" value="${user.phone}" /></div>
+              <div><label>Shop UPI ID (PhonePe / GPay)</label><input id="pr-upi" value="${user.shopUpi || ''}" placeholder="shop@ybl" /></div>
+            </div>
+            <div class="row">
+              <div><label>Address</label><input id="pr-addr" value="${user.addr || ''}" /></div>
+              <div><label>Password</label><input id="pr-pass" value="${user.password}" /></div>
+            </div>
+            <button class="btn btn-primary" onclick="saveShopProfile()">Save Profile</button>
+          </div>
+        `;
+      } else if (tab === 'admin') {
+        body += renderAdminAccessCard(s);
+      }
+
+      document.getElementById('app').innerHTML = chrome + `<div class="container">${body}</div>`;
+      hideSplashOnce();
+    }
+    render();
+  </script>
+
+<div style="position:fixed;bottom:0;left:0;right:0;background:rgba(8,12,22,0.94);backdrop-filter:blur(12px);border-top:1px solid rgba(255,255,255,0.12);display:grid;grid-template-columns:repeat(4,1fr);z-index:900;padding:6px 4px;text-align:center;font-size:0.72rem;font-weight:700;">
+  <a href="index.html" style="color:#c084fc;text-decoration:none;padding:4px;">🛍️ Customer</a>
+  <a href="shop.html" style="color:#f59e0b;text-decoration:none;padding:4px;">🏪 Restaurant</a>
+  <a href="rider.html" style="color:#38bdf8;text-decoration:none;padding:4px;">🛵 Rider</a>
+  <a href="admin.html" style="color:#10b981;text-decoration:none;padding:4px;">🛡️ Admin</a>
+</div>
+</body>
+
+</html>
