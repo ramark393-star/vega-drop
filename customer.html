@@ -7,102 +7,194 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <nav id="navbar" class="navbar"></nav>
-  <main class="container">
-    <div class="header-row">
-      <div>
-        <h1>Customer Ordering Portal</h1>
-        <p class="muted">Place a new order &amp; track your delivery status live</p>
-      </div>
-      <span class="status-pill" id="storeBadge">● Store Open</span>
+  <nav class="navbar">
+    <a class="brand" href="index.html">VEGA-DROP</a>
+    <div class="nav-links">
+      <a href="index.html">Admin</a>
+      <a href="shop.html">Shop</a>
+      <a href="rider.html">Rider</a>
+      <a href="customer.html" class="active">Customer</a>
+      <button id="logoutBtn" class="btn btn-danger btn-sm hidden" onclick="onLogout()">Logout</button>
     </div>
+  </nav>
 
-    <div class="grid-2">
-      <div class="card">
-        <h2>Place New Order</h2>
-        <div class="form-group">
-          <label>Select Menu Item</label>
-          <select id="ordItem" onchange="updatePreview()"></select>
+  <main class="container">
+    <div id="authArea"></div>
+
+    <div id="appArea" class="hidden">
+      <div class="header-row">
+        <div>
+          <h1>Customer Ordering Portal</h1>
+          <p class="muted" id="custWelcome">Place an order &amp; track your delivery live</p>
         </div>
-        <div class="form-group">
-          <label>Quantity</label>
-          <input type="number" id="ordQty" value="1" min="1" onchange="updatePreview()" />
+        <div class="flex-row">
+          <span class="status-pill" id="storeBadge">● Store Open</span>
         </div>
-        <div class="form-group">
-          <label>Your Name</label>
-          <input type="text" id="ordName" placeholder="e.g. Anitha Reddy" />
-        </div>
-        <div class="form-group">
-          <label>Phone Number</label>
-          <input type="text" id="ordPhone" placeholder="e.g. 9876543210" />
-        </div>
-        <div class="form-group">
-          <label>Delivery Address</label>
-          <input type="text" id="ordAddr" placeholder="e.g. Patamata, Vijayawada" />
-        </div>
-        <p class="muted" id="ordPreview" style="margin-bottom:12px;"></p>
-        <button class="btn btn-success" onclick="onPlaceOrder()">Place Order</button>
       </div>
 
-      <div class="card">
-        <h2>Live Order Tracking</h2>
-        <div id="custOrders"></div>
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('order', this)">Order &amp; Track</button>
+        <button class="tab-btn" onclick="switchTab('profile', this)">My Profile</button>
       </div>
+
+      <section id="tab_order">
+        <div id="lastOrderBox" class="alert hidden"></div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h2>Place New Order</h2>
+            <div class="form-group">
+              <label>Select Menu Item</label>
+              <select id="ordItem" onchange="updatePreview()"></select>
+            </div>
+            <div class="form-group">
+              <label>Quantity</label>
+              <input type="number" id="ordQty" value="1" min="1" onchange="updatePreview()" />
+            </div>
+            <div class="form-group">
+              <label>Payment Method (Admin Enabled)</label>
+              <select id="ordPay" onchange="updatePreview()"></select>
+            </div>
+            <p class="muted" id="payInfo" style="margin-bottom:8px;"></p>
+            <p class="muted" id="ordPreview" style="margin-bottom:12px;"></p>
+            <button class="btn btn-success" onclick="onPlaceOrder()">Place Order</button>
+          </div>
+
+          <div class="card">
+            <h2>Live Order Tracking</h2>
+            <div id="custOrders"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab_profile" class="hidden">
+        <div id="profileBox"></div>
+      </section>
     </div>
   </main>
+
   <script src="shared.js"></script>
   <script>
-    renderNavbar('customer');
-    function loadMenuOptions() {
-      const sel = document.getElementById('ordItem');
-      const prev = sel.value;
-      const menu = getMenu();
-      sel.innerHTML = menu.map(m => `<option value="${m.id}">${m.name} (${formatINR(m.price)})</option>`).join('');
-      if (prev && menu.some(m => String(m.id) === prev)) sel.value = prev;
-      updatePreview();
+    function switchTab(name, btn) {
+      ['order', 'profile'].forEach(t => {
+        document.getElementById('tab_' + t).classList.toggle('hidden', t !== name);
+      });
+      document.querySelectorAll('.tabs .tab-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
     }
+
+    function onLogout() { logoutUser('customer'); render(); }
+
     function updatePreview() {
       const menu = getMenu();
-      const item = menu.find(m => m.id === Number(document.getElementById('ordItem').value));
-      const qty = Math.max(1, Number(document.getElementById('ordQty').value || 1));
       const s = getSettings();
-      if (!item) { document.getElementById('ordPreview').textContent = ''; return; }
-      const total = item.price * qty + Number(s.deliveryFee);
-      document.getElementById('ordPreview').textContent = `Subtotal: ${formatINR(item.price * qty)} + Delivery: ${formatINR(s.deliveryFee)} = Total: ${formatINR(total)}`;
+      const itemSel = document.getElementById('ordItem');
+      const qtyEl = document.getElementById('ordQty');
+      const payEl = document.getElementById('ordPay');
+      if (!itemSel || !qtyEl) return;
+      const item = menu.find(m => m.id === Number(itemSel.value));
+      const qty = Math.max(1, Number(qtyEl.value || 1));
+      if (item) {
+        const sub = item.price * qty;
+        const fee = Number(s.deliveryFee);
+        document.getElementById('ordPreview').textContent = `Subtotal: ₹${sub} + Delivery Fee: ₹${fee} = Total: ₹${sub + fee}`;
+      }
+      const payVal = payEl ? payEl.value : '';
+      let info = '';
+      if (payVal === 'UPI' && s.merchantUpiId) info = `Pay to Merchant UPI ID: ${s.merchantUpiId}`;
+      if (payVal === 'Online' && s.gatewayKeyId) info = `Online Gateway Enabled (Key: ${s.gatewayKeyId})`;
+      document.getElementById('payInfo').textContent = info;
     }
+
     function onPlaceOrder() {
+      const user = getCurrentUser('customer');
+      if (!user) return;
       const s = getSettings();
       if (!s.storeOpen) return alert('Store is currently closed by Admin.');
       const itemId = document.getElementById('ordItem').value;
       const qty = document.getElementById('ordQty').value;
-      const name = document.getElementById('ordName').value.trim();
-      const phone = document.getElementById('ordPhone').value.trim();
-      const addr = document.getElementById('ordAddr').value.trim();
-      if (!name || !phone || !addr) return alert('Please fill name, phone, and address');
-      placeOrder(name, phone, addr, itemId, qty);
-      document.getElementById('ordName').value = '';
-      document.getElementById('ordPhone').value = '';
-      document.getElementById('ordAddr').value = '';
-      renderCustomer();
+      const paymentMethod = document.getElementById('ordPay').value;
+      if (!paymentMethod) return alert('No payment method is enabled by Admin.');
+      const order = placeOrder({ customerUser: user, itemId, qty, paymentMethod });
+      if (!order) return;
+
+      const shopWaMsg = `New VegaDrop Order ${order.id}!\nItem: ${order.itemName} x ${order.qty}\nTotal: ₹${order.total} (${order.paymentMethod})\nCustomer: ${order.customer} (${order.phone})\nAddress: ${order.address}\nRider Pickup OTP: ${order.pickupOtp}`;
+      const box = document.getElementById('lastOrderBox');
+      box.classList.remove('hidden');
+      box.innerHTML = `
+        <strong>Order ${order.id} Placed!</strong> Pickup OTP: <span class="otp-box">${order.pickupOtp}</span> | Your Delivery OTP: <span class="otp-box">${order.deliveryOtp}</span>
+        <div style="margin-top:8px;">
+          <a class="btn btn-wa btn-sm" href="${waLink(order.shopWhatsapp, shopWaMsg)}" target="_blank" rel="noopener">Send Order + Pickup OTP to Shop WhatsApp</a>
+        </div>`;
+      render();
     }
-    function renderCustomer() {
+
+    function render() {
+      const user = getCurrentUser('customer');
+      const authEl = document.getElementById('authArea');
+      const appEl = document.getElementById('appArea');
+      const logoutBtn = document.getElementById('logoutBtn');
+      if (!user) {
+        authEl.classList.remove('hidden');
+        appEl.classList.add('hidden');
+        logoutBtn.classList.add('hidden');
+        renderAuthSection('authArea', 'customer', 'cust1', render);
+        return;
+      }
+      authEl.classList.add('hidden');
+      appEl.classList.remove('hidden');
+      logoutBtn.classList.remove('hidden');
+      document.getElementById('custWelcome').textContent = `Welcome, ${user.name} (${user.whatsapp}) • ${user.address || 'No address set'}`;
+
       const s = getSettings();
-      document.getElementById('storeBadge').textContent = s.storeOpen ? '● Store Open' : '● Store Closed';
-      document.getElementById('storeBadge').style.color = s.storeOpen ? 'var(--success)' : 'var(--danger)';
-      loadMenuOptions();
-      const orders = getOrders();
-      document.getElementById('custOrders').innerHTML = orders.length
-        ? orders.map(o => `
+      const badge = document.getElementById('storeBadge');
+      badge.textContent = s.storeOpen ? '● Store Open' : '● Store Closed';
+      badge.style.color = s.storeOpen ? 'var(--success)' : 'var(--danger)';
+
+      const sel = document.getElementById('ordItem');
+      const prevItem = sel.value;
+      const menu = getMenu();
+      sel.innerHTML = menu.map(m => `<option value="${m.id}">${m.name} (${m.shopName || 'Shop'}) — ₹${m.price}</option>`).join('');
+      if (prevItem && menu.some(m => String(m.id) === prevItem)) sel.value = prevItem;
+
+      const paySel = document.getElementById('ordPay');
+      const prevPay = paySel.value;
+      const payOpts = [];
+      if (s.payCOD) payOpts.push('<option value="COD">Cash on Delivery (COD)</option>');
+      if (s.payUPI) payOpts.push('<option value="UPI">UPI</option>');
+      if (s.payOnline) payOpts.push('<option value="Online">Online Gateway</option>');
+      paySel.innerHTML = payOpts.join('') || '<option value="">No Payment Options Enabled</option>';
+      if (prevPay && payOpts.some(o => o.includes(`value="${prevPay}"`))) paySel.value = prevPay;
+
+      updatePreview();
+
+      const users = getUsers();
+      const orders = getOrders().filter(o => o.customerId === user.id || o.phone === user.whatsapp);
+      document.getElementById('custOrders').innerHTML = orders.map(o => {
+        const rider = users.find(u => u.id === o.riderId) || users.find(u => u.role === 'rider' && u.approved && u.online);
+        const shopWaMsg = `Order ${o.id}: ${o.itemName} x ${o.qty} (₹${o.total}, ${o.paymentMethod}). Pickup OTP: ${o.pickupOtp}. Customer: ${o.customer}, ${o.address}`;
+        return `
           <div class="list-item">
             <div>
-              <strong>${o.id} — ${o.itemName} × ${o.qty}</strong>
-              <div class="muted">${o.customer} • ${o.address} • ${formatINR(o.total)}</div>
+              <strong>${o.id}</strong> — ${o.itemName} × ${o.qty} (₹${o.total} • ${o.paymentMethod || 'COD'})
+              <div class="muted">Shop: ${o.shopName || ''} • ${o.createdAt}</div>
+              <div style="margin-top:6px;">
+                <span class="muted">Your Delivery OTP:</span> <span class="otp-box">${o.deliveryOtp}</span>
+              </div>
             </div>
-            <span class="badge badge-${o.status.replace(/\s+/g,'')}">${o.status}</span>
-          </div>`).join('')
-        : '<p class="muted">No orders placed yet.</p>';
+            <div class="flex-row">
+              <span class="badge badge-${o.status}">${o.status}</span>
+              <a class="btn btn-wa btn-sm" href="${waLink(o.shopWhatsapp, shopWaMsg)}" target="_blank" rel="noopener">Send Order + Pickup OTP to Shop WA</a>
+              ${rider ? `<a class="btn btn-primary btn-sm" href="${mapsLink(rider.lat + ',' + rider.lng)}" target="_blank" rel="noopener">Track Rider Live GPS</a>` : ''}
+            </div>
+          </div>`;
+      }).join('') || '<p class="muted">You have not placed any orders yet.</p>';
+
+      renderProfileSection('profileBox', 'customer', user, render);
     }
-    setupLiveSync(renderCustomer);
+
+    window.addEventListener('storage', render);
+    render();
   </script>
 </body>
 </html>
