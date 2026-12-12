@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VEGA-DROP | Customer Portal</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <nav id="navbar" class="navbar"></nav>
+  <main class="container">
+    <div class="header-row">
+      <div>
+        <h1>Customer Ordering Portal</h1>
+        <p class="muted">Place a new order &amp; track your delivery status live</p>
+      </div>
+      <span class="status-pill" id="storeBadge">● Store Open</span>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>Place New Order</h2>
+        <div class="form-group">
+          <label>Select Menu Item</label>
+          <select id="ordItem" onchange="updatePreview()"></select>
+        </div>
+        <div class="form-group">
+          <label>Quantity</label>
+          <input type="number" id="ordQty" value="1" min="1" onchange="updatePreview()" />
+        </div>
+        <div class="form-group">
+          <label>Your Name</label>
+          <input type="text" id="ordName" placeholder="e.g. Anitha Reddy" />
+        </div>
+        <div class="form-group">
+          <label>Phone Number</label>
+          <input type="text" id="ordPhone" placeholder="e.g. 9876543210" />
+        </div>
+        <div class="form-group">
+          <label>Delivery Address</label>
+          <input type="text" id="ordAddr" placeholder="e.g. Patamata, Vijayawada" />
+        </div>
+        <p class="muted" id="ordPreview" style="margin-bottom:12px;"></p>
+        <button class="btn btn-success" onclick="onPlaceOrder()">Place Order</button>
+      </div>
+
+      <div class="card">
+        <h2>Live Order Tracking</h2>
+        <div id="custOrders"></div>
+      </div>
+    </div>
+  </main>
+  <script src="shared.js"></script>
+  <script>
+    renderNavbar('customer');
+    function loadMenuOptions() {
+      const sel = document.getElementById('ordItem');
+      const prev = sel.value;
+      const menu = getMenu();
+      sel.innerHTML = menu.map(m => `<option value="${m.id}">${m.name} (${formatINR(m.price)})</option>`).join('');
+      if (prev && menu.some(m => String(m.id) === prev)) sel.value = prev;
+      updatePreview();
+    }
+    function updatePreview() {
+      const menu = getMenu();
+      const item = menu.find(m => m.id === Number(document.getElementById('ordItem').value));
+      const qty = Math.max(1, Number(document.getElementById('ordQty').value || 1));
+      const s = getSettings();
+      if (!item) { document.getElementById('ordPreview').textContent = ''; return; }
+      const total = item.price * qty + Number(s.deliveryFee);
+      document.getElementById('ordPreview').textContent = `Subtotal: ${formatINR(item.price * qty)} + Delivery: ${formatINR(s.deliveryFee)} = Total: ${formatINR(total)}`;
+    }
+    function onPlaceOrder() {
+      const s = getSettings();
+      if (!s.storeOpen) return alert('Store is currently closed by Admin.');
+      const itemId = document.getElementById('ordItem').value;
+      const qty = document.getElementById('ordQty').value;
+      const name = document.getElementById('ordName').value.trim();
+      const phone = document.getElementById('ordPhone').value.trim();
+      const addr = document.getElementById('ordAddr').value.trim();
+      if (!name || !phone || !addr) return alert('Please fill name, phone, and address');
+      placeOrder(name, phone, addr, itemId, qty);
+      document.getElementById('ordName').value = '';
+      document.getElementById('ordPhone').value = '';
+      document.getElementById('ordAddr').value = '';
+      renderCustomer();
+    }
+    function renderCustomer() {
+      const s = getSettings();
+      document.getElementById('storeBadge').textContent = s.storeOpen ? '● Store Open' : '● Store Closed';
+      document.getElementById('storeBadge').style.color = s.storeOpen ? 'var(--success)' : 'var(--danger)';
+      loadMenuOptions();
+      const orders = getOrders();
+      document.getElementById('custOrders').innerHTML = orders.length
+        ? orders.map(o => `
+          <div class="list-item">
+            <div>
+              <strong>${o.id} — ${o.itemName} × ${o.qty}</strong>
+              <div class="muted">${o.customer} • ${o.address} • ${formatINR(o.total)}</div>
+            </div>
+            <span class="badge badge-${o.status.replace(/\s+/g,'')}">${o.status}</span>
+          </div>`).join('')
+        : '<p class="muted">No orders placed yet.</p>';
+    }
+    setupLiveSync(renderCustomer);
+  </script>
+</body>
+</html>
