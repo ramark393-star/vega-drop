@@ -7,60 +7,207 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <nav id="navbar" class="navbar"></nav>
+  <nav class="navbar">
+    <a class="brand" href="index.html">VEGA-DROP</a>
+    <div class="nav-links">
+      <a href="index.html">Admin</a>
+      <a href="shop.html">Shop</a>
+      <a href="rider.html" class="active">Rider</a>
+      <a href="customer.html">Customer</a>
+      <button id="logoutBtn" class="btn btn-danger btn-sm hidden" onclick="onLogout()">Logout</button>
+    </div>
+  </nav>
+
   <main class="container">
-    <div class="header-row">
-      <div>
-        <h1>Rider Partner Portal</h1>
-        <p class="muted">Pick up accepted orders, complete deliveries &amp; track earnings</p>
+    <div id="authArea"></div>
+
+    <div id="appArea" class="hidden">
+      <div class="header-row">
+        <div>
+          <h1>Rider Partner Portal</h1>
+          <p class="muted" id="riderWelcome">Verify OTPs, update Live GPS &amp; track earnings</p>
+        </div>
+        <div class="flex-row">
+          <button id="dutyBtn" class="btn btn-sm" onclick="onToggleDuty()">Duty</button>
+          <span class="status-pill">● Live Sync</span>
+        </div>
       </div>
-      <span class="status-pill">● Live Sync Active</span>
-    </div>
 
-    <div class="grid">
-      <div class="card"><div class="kpi-label">Completed Deliveries</div><div class="kpi-val" id="riderDelivered">0</div></div>
-      <div class="card"><div class="kpi-label">Active / Ready Tasks</div><div class="kpi-val" id="riderActive">0</div></div>
-      <div class="card"><div class="kpi-label">Total Rider Earnings</div><div class="kpi-val" id="riderEarnings">₹0</div></div>
-    </div>
+      <div id="approvalBanner" class="alert alert-warn hidden">
+        <strong>Pending Admin Approval:</strong> Your rider account is awaiting Admin approval. You cannot take orders until approved.
+        <a id="askApprovalWa" class="btn btn-wa btn-sm" style="margin-left:10px;" target="_blank" rel="noopener">Notify Admin on WA (9494612961)</a>
+      </div>
 
-    <div class="card">
-      <h2>Delivery Tasks</h2>
-      <div id="riderOrders"></div>
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('tasks', this)">Deliveries &amp; Live GPS</button>
+        <button class="tab-btn" onclick="switchTab('profile', this)">My Profile</button>
+      </div>
+
+      <section id="tab_tasks">
+        <div class="grid">
+          <div class="card"><div class="kpi-label">Completed Deliveries</div><div class="kpi-val" id="riderDelivered">0</div></div>
+          <div class="card"><div class="kpi-label">Active / Ready Tasks</div><div class="kpi-val" id="riderActive">0</div></div>
+          <div class="card"><div class="kpi-label">Total Rider Earnings</div><div class="kpi-val" id="riderEarnings">₹0</div></div>
+        </div>
+
+        <div class="card">
+          <div class="header-row" style="margin-bottom:8px;">
+            <div>
+              <h2>Live GPS Location</h2>
+              <p class="muted" id="gpsCoordsText">Coordinates: Not updated yet</p>
+            </div>
+            <div class="flex-row">
+              <button class="btn btn-primary btn-sm" onclick="onUpdateGPS()">Update Live GPS</button>
+              <a id="viewGpsMapBtn" class="btn btn-secondary btn-sm" target="_blank" rel="noopener">View in Google Maps</a>
+            </div>
+          </div>
+          <div id="gpsStatus" class="muted"></div>
+        </div>
+
+        <div class="card">
+          <h2>Delivery Tasks</h2>
+          <div id="riderOrders"></div>
+        </div>
+      </section>
+
+      <section id="tab_profile" class="hidden">
+        <div id="profileBox"></div>
+      </section>
     </div>
   </main>
+
   <script src="shared.js"></script>
   <script>
-    renderNavbar('rider');
-    function setStatus(id, status) {
-      updateOrderStatus(id, status);
-      renderRider();
+    function switchTab(name, btn) {
+      ['tasks', 'profile'].forEach(t => {
+        document.getElementById('tab_' + t).classList.toggle('hidden', t !== name);
+      });
+      document.querySelectorAll('.tabs .tab-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
     }
-    function renderRider() {
+
+    function onLogout() { logoutUser('rider'); render(); }
+
+    function onToggleDuty() {
+      const user = getCurrentUser('rider');
+      if (!user) return;
+      toggleRiderOnline(user.id);
+      render();
+    }
+
+    function onUpdateGPS() {
+      const user = getCurrentUser('rider');
+      if (!user) return;
+      const statusEl = document.getElementById('gpsStatus');
+      if (!navigator.geolocation) {
+        statusEl.textContent = 'Geolocation is not supported by this browser.';
+        return;
+      }
+      statusEl.textContent = 'Fetching GPS coordinates...';
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          updateRiderGPS(user.id, pos.coords.latitude.toFixed(6), pos.coords.longitude.toFixed(6));
+          statusEl.textContent = 'Live GPS updated!';
+          render();
+        },
+        (err) => {
+          statusEl.textContent = 'GPS Error: ' + err.message;
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    }
+
+    function onVerifyPickup(orderId) {
+      const user = getCurrentUser('rider');
+      if (!user || !user.approved) return alert('Rider must be approved by Admin.');
+      if (!user.online) return alert('Switch Duty to Online first.');
+      const otp = document.getElementById('pOtp_' + orderId).value;
+      const res = verifyPickupOtp(orderId, otp, user);
+      if (!res.ok) return alert(res.msg);
+      render();
+    }
+
+    function onVerifyDelivery(orderId) {
+      const otp = document.getElementById('dOtp_' + orderId).value;
+      const res = verifyDeliveryOtp(orderId, otp);
+      if (!res.ok) return alert(res.msg);
+      render();
+    }
+
+    function render() {
+      const user = getCurrentUser('rider');
+      const authEl = document.getElementById('authArea');
+      const appEl = document.getElementById('appArea');
+      const logoutBtn = document.getElementById('logoutBtn');
+      if (!user) {
+        authEl.classList.remove('hidden');
+        appEl.classList.add('hidden');
+        logoutBtn.classList.add('hidden');
+        renderAuthSection('authArea', 'rider', 'rider1', render);
+        return;
+      }
+      authEl.classList.add('hidden');
+      appEl.classList.remove('hidden');
+      logoutBtn.classList.remove('hidden');
+      document.getElementById('riderWelcome').textContent = `${user.name} (${user.extra || 'Rider'}) | WA: ${user.whatsapp}`;
+
+      const dutyBtn = document.getElementById('dutyBtn');
+      dutyBtn.textContent = user.online ? 'Duty: ONLINE (Go Offline)' : 'Duty: OFFLINE (Go Online)';
+      dutyBtn.className = 'btn btn-sm ' + (user.online ? 'btn-success' : 'btn-secondary');
+
+      const banner = document.getElementById('approvalBanner');
+      if (!user.approved) {
+        banner.classList.remove('hidden');
+        document.getElementById('askApprovalWa').href = waLink(ADMIN_WHATSAPP, `VegaDrop New Rider Registration: ${user.name} (${user.username}, WA: ${user.whatsapp}) is awaiting Admin approval.`);
+      } else {
+        banner.classList.add('hidden');
+      }
+
+      document.getElementById('gpsCoordsText').textContent = `Coordinates: ${user.lat}, ${user.lng} ${user.gpsUpdatedAt ? '(Updated: ' + user.gpsUpdatedAt + ')' : ''}`;
+      document.getElementById('viewGpsMapBtn').href = mapsLink(user.lat + ',' + user.lng);
+
       const orders = getOrders();
       const delivered = orders.filter(o => o.status === 'Delivered');
-      const active = orders.filter(o => o.status === 'Accepted' || o.status === 'Picked Up');
-      const earnings = delivered.reduce((sum, o) => sum + Number(o.riderPayout), 0);
+      const active = orders.filter(o => o.status === 'Accepted' || o.status === 'PickedUp');
+      const earnings = delivered.reduce((sum, o) => sum + Number(o.riderPayout || 0), 0);
 
       document.getElementById('riderDelivered').textContent = delivered.length;
       document.getElementById('riderActive').textContent = active.length;
-      document.getElementById('riderEarnings').textContent = formatINR(earnings);
+      document.getElementById('riderEarnings').textContent = '₹' + earnings;
 
-      document.getElementById('riderOrders').innerHTML = orders.length
-        ? orders.map(o => `
+      document.getElementById('riderOrders').innerHTML = orders.map(o => {
+        const liveGpsUrl = mapsLink(user.lat + ',' + user.lng);
+        const shareGpsText = `Hi ${o.customer}, I am ${user.name}, your VegaDrop Rider for Order ${o.id}. Track my Live GPS: ${liveGpsUrl}`;
+        return `
           <div class="list-item">
-            <div>
-              <strong>${o.id} — ${o.itemName} × ${o.qty}</strong>
-              <div class="muted">${o.customer} (${o.phone}) • ${o.address} • Payout: ${formatINR(o.riderPayout)}</div>
+            <div style="flex:1;min-width:240px;">
+              <strong>${o.id}</strong> — ${o.itemName} × ${o.qty} <span class="badge badge-${o.status}">${o.status}</span>
+              <div class="muted">Shop: ${o.shopName || ''} (${o.shopAddress || ''})</div>
+              <div class="muted">Customer: ${o.customer} (${o.phone}) • ${o.address} • Payout: ₹${o.riderPayout}</div>
+              <div class="flex-row" style="margin-top:8px;">
+                <a class="btn btn-secondary btn-sm" href="${mapsLink(o.shopAddress || o.shopName)}" target="_blank" rel="noopener">Shop Map</a>
+                <a class="btn btn-secondary btn-sm" href="${mapsLink(o.address)}" target="_blank" rel="noopener">Customer GPS Map</a>
+                <a class="btn btn-wa btn-sm" href="${waLink(o.phone, shareGpsText)}" target="_blank" rel="noopener">Share Live GPS to Customer WA</a>
+              </div>
             </div>
-            <div style="display:flex; gap:8px; align-items:center;">
-              <span class="badge badge-${o.status.replace(/\s+/g,'')}">${o.status}</span>
-              ${o.status === 'Accepted' ? `<button class="btn btn-warn btn-sm" onclick="setStatus('${o.id}','Picked Up')">Pick Up</button>` : ''}
-              ${o.status === 'Picked Up' ? `<button class="btn btn-success btn-sm" onclick="setStatus('${o.id}','Delivered')">Mark Delivered</button>` : ''}
+            <div class="flex-row">
+              ${o.status === 'Accepted' && user.approved ? `
+                <input id="pOtp_${o.id}" placeholder="Pickup OTP" style="width:120px;" />
+                <button class="btn btn-warn btn-sm" onclick="onVerifyPickup('${o.id}')">Verify Pickup OTP</button>
+              ` : ''}
+              ${o.status === 'PickedUp' && user.approved ? `
+                <input id="dOtp_${o.id}" placeholder="Delivery OTP" style="width:120px;" />
+                <button class="btn btn-success btn-sm" onclick="onVerifyDelivery('${o.id}')">Verify Delivery OTP</button>
+              ` : ''}
             </div>
-          </div>`).join('')
-        : '<p class="muted">No deliveries available.</p>';
+          </div>`;
+      }).join('') || '<p class="muted">No delivery tasks available.</p>';
+
+      renderProfileSection('profileBox', 'rider', user, render);
     }
-    setupLiveSync(renderRider);
+
+    window.addEventListener('storage', render);
+    render();
   </script>
 </body>
 </html>
