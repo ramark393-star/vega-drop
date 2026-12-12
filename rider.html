@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VEGA-DROP | Rider Portal</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <nav id="navbar" class="navbar"></nav>
+  <main class="container">
+    <div class="header-row">
+      <div>
+        <h1>Rider Partner Portal</h1>
+        <p class="muted">Pick up accepted orders, complete deliveries &amp; track earnings</p>
+      </div>
+      <span class="status-pill">● Live Sync Active</span>
+    </div>
+
+    <div class="grid">
+      <div class="card"><div class="kpi-label">Completed Deliveries</div><div class="kpi-val" id="riderDelivered">0</div></div>
+      <div class="card"><div class="kpi-label">Active / Ready Tasks</div><div class="kpi-val" id="riderActive">0</div></div>
+      <div class="card"><div class="kpi-label">Total Rider Earnings</div><div class="kpi-val" id="riderEarnings">₹0</div></div>
+    </div>
+
+    <div class="card">
+      <h2>Delivery Tasks</h2>
+      <div id="riderOrders"></div>
+    </div>
+  </main>
+  <script src="shared.js"></script>
+  <script>
+    renderNavbar('rider');
+    function setStatus(id, status) {
+      updateOrderStatus(id, status);
+      renderRider();
+    }
+    function renderRider() {
+      const orders = getOrders();
+      const delivered = orders.filter(o => o.status === 'Delivered');
+      const active = orders.filter(o => o.status === 'Accepted' || o.status === 'Picked Up');
+      const earnings = delivered.reduce((sum, o) => sum + Number(o.riderPayout), 0);
+
+      document.getElementById('riderDelivered').textContent = delivered.length;
+      document.getElementById('riderActive').textContent = active.length;
+      document.getElementById('riderEarnings').textContent = formatINR(earnings);
+
+      document.getElementById('riderOrders').innerHTML = orders.length
+        ? orders.map(o => `
+          <div class="list-item">
+            <div>
+              <strong>${o.id} — ${o.itemName} × ${o.qty}</strong>
+              <div class="muted">${o.customer} (${o.phone}) • ${o.address} • Payout: ${formatINR(o.riderPayout)}</div>
+            </div>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <span class="badge badge-${o.status.replace(/\s+/g,'')}">${o.status}</span>
+              ${o.status === 'Accepted' ? `<button class="btn btn-warn btn-sm" onclick="setStatus('${o.id}','Picked Up')">Pick Up</button>` : ''}
+              ${o.status === 'Picked Up' ? `<button class="btn btn-success btn-sm" onclick="setStatus('${o.id}','Delivered')">Mark Delivered</button>` : ''}
+            </div>
+          </div>`).join('')
+        : '<p class="muted">No deliveries available.</p>';
+    }
+    setupLiveSync(renderRider);
+  </script>
+</body>
+</html>
