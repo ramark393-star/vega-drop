@@ -36,7 +36,178 @@
       </div>
 
       <div class="card">
-        <h2>Menu Items</h2>
+        <h2>Menu Items</h2><!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VEGA-DROP | Shop Portal</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <nav class="navbar">
+    <a class="brand" href="index.html">VEGA-DROP</a>
+    <div class="nav-links">
+      <a href="index.html">Admin</a>
+      <a href="shop.html" class="active">Shop</a>
+      <a href="rider.html">Rider</a>
+      <a href="customer.html">Customer</a>
+      <button id="logoutBtn" class="btn btn-danger btn-sm hidden" onclick="onLogout()">Logout</button>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div id="authArea"></div>
+
+    <div id="appArea" class="hidden">
+      <div class="header-row">
+        <div>
+          <h1>Shop / Restaurant Portal</h1>
+          <p class="muted" id="shopWelcome">Manage menu items and accept incoming orders</p>
+        </div>
+        <span class="status-pill">● Live Sync</span>
+      </div>
+
+      <div id="approvalBanner" class="alert alert-warn hidden">
+        <strong>Pending Admin Approval:</strong> Your shop is not yet approved by Admin. You cannot accept orders until approved.
+        <a id="askApprovalWa" class="btn btn-wa btn-sm" style="margin-left:10px;" target="_blank" rel="noopener">Notify Admin on WA (9494612961)</a>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('orders', this)">Menu &amp; Orders</button>
+        <button class="tab-btn" onclick="switchTab('profile', this)">My Profile</button>
+      </div>
+
+      <section id="tab_orders">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Add Menu Item</h2>
+            <div class="form-group"><label>Item Name</label><input type="text" id="itemName" placeholder="e.g. Mutton Biryani" /></div>
+            <div class="form-group"><label>Price (₹)</label><input type="number" id="itemPrice" placeholder="e.g. 280" min="1" /></div>
+            <div class="form-group"><label>Category</label><input type="text" id="itemCat" value="Main Course" /></div>
+            <button class="btn btn-primary" onclick="onAddItem()">+ Add Item</button>
+          </div>
+          <div class="card">
+            <h2>Menu Items</h2>
+            <div id="menuList"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Incoming &amp; Active Orders</h2>
+          <div id="shopOrders"></div>
+        </div>
+      </section>
+
+      <section id="tab_profile" class="hidden">
+        <div id="profileBox"></div>
+      </section>
+    </div>
+  </main>
+
+  <script src="shared.js"></script>
+  <script>
+    function switchTab(name, btn) {
+      ['orders', 'profile'].forEach(t => {
+        document.getElementById('tab_' + t).classList.toggle('hidden', t !== name);
+      });
+      document.querySelectorAll('.tabs .tab-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+    }
+
+    function onLogout() { logoutUser('shop'); render(); }
+
+    function onAddItem() {
+      const user = getCurrentUser('shop');
+      if (!user) return;
+      const name = document.getElementById('itemName').value.trim();
+      const price = document.getElementById('itemPrice').value;
+      const cat = document.getElementById('itemCat').value.trim() || 'General';
+      if (!name || !price) return alert('Enter item name and price');
+      addMenuItem(name, price, cat, user);
+      document.getElementById('itemName').value = '';
+      document.getElementById('itemPrice').value = '';
+      render();
+    }
+
+    function onDeleteItem(id) {
+      deleteMenuItem(id);
+      render();
+    }
+
+    function onAcceptOrder(id) {
+      const user = getCurrentUser('shop');
+      if (!user || !user.approved) return alert('Shop must be approved by Admin before accepting orders.');
+      acceptOrder(id);
+      render();
+    }
+
+    function render() {
+      const user = getCurrentUser('shop');
+      const authEl = document.getElementById('authArea');
+      const appEl = document.getElementById('appArea');
+      const logoutBtn = document.getElementById('logoutBtn');
+      if (!user) {
+        authEl.classList.remove('hidden');
+        appEl.classList.add('hidden');
+        logoutBtn.classList.add('hidden');
+        renderAuthSection('authArea', 'shop', 'shop1', render);
+        return;
+      }
+      authEl.classList.add('hidden');
+      appEl.classList.remove('hidden');
+      logoutBtn.classList.remove('hidden');
+      document.getElementById('shopWelcome').textContent = `${user.name} (${user.username}) | WA: ${user.whatsapp}`;
+
+      const banner = document.getElementById('approvalBanner');
+      if (!user.approved) {
+        banner.classList.remove('hidden');
+        document.getElementById('askApprovalWa').href = waLink(ADMIN_WHATSAPP, `VegaDrop New Shop Registration: ${user.name} (${user.username}, WA: ${user.whatsapp}) is awaiting Admin approval.`);
+      } else {
+        banner.classList.add('hidden');
+      }
+
+      const menu = getMenu().filter(m => m.shopId === user.id || user.id === 'u_shop1');
+      document.getElementById('menuList').innerHTML = menu.map(m => `
+        <div class="list-item">
+          <div><strong>${m.name}</strong><div class="muted">${m.category} • ₹${m.price}</div></div>
+          <button class="btn btn-danger btn-sm" onclick="onDeleteItem(${m.id})">Delete</button>
+        </div>`).join('') || '<p class="muted">No menu items yet.</p>';
+
+      const riders = getUsers().filter(u => u.role === 'rider' && u.approved && !u.suspended);
+      const availRider = riders.find(r => r.online) || riders[0];
+
+      const orders = getOrders().filter(o => o.shopId === user.id || user.id === 'u_shop1');
+      document.getElementById('shopOrders').innerHTML = orders.map(o => {
+        const custWaMsg = `Hello ${o.customer}, your VegaDrop Order ${o.id} (${o.itemName}) Delivery OTP is: ${o.deliveryOtp}. Share this OTP with the rider upon delivery.`;
+        const riderWaMsg = `VegaDrop Pickup Alert! Order ${o.id} at ${o.shopName} (${o.shopAddress}). Pickup OTP: ${o.pickupOtp}. Deliver to ${o.customer} (${o.address}).`;
+        return `
+          <div class="list-item">
+            <div>
+              <strong>${o.id}</strong> — ${o.itemName} × ${o.qty} (₹${o.total} • ${o.paymentMethod || 'COD'})
+              <div class="muted">Customer: ${o.customer} (${o.phone}) • ${o.address}</div>
+              <div style="margin-top:6px;">
+                <span class="muted">Rider Pickup OTP:</span> <span class="otp-box">${o.pickupOtp}</span>
+                ${o.riderName ? `<span class="muted" style="margin-left:8px;">Rider: ${o.riderName}</span>` : ''}
+              </div>
+            </div>
+            <div class="flex-row">
+              <span class="badge badge-${o.status}">${o.status}</span>
+              ${o.status === 'Pending' && user.approved ? `<button class="btn btn-success btn-sm" onclick="onAcceptOrder('${o.id}')">Accept Order</button>` : ''}
+              <a class="btn btn-wa btn-sm" href="${waLink(o.phone, custWaMsg)}" target="_blank" rel="noopener">Send Delivery OTP to Customer WA</a>
+              ${availRider ? `<a class="btn btn-warn btn-sm" href="${waLink(availRider.whatsapp, riderWaMsg)}" target="_blank" rel="noopener">Alert Rider (${availRider.name}) WA</a>` : '<span class="muted">No approved rider</span>'}
+            </div>
+          </div>`;
+      }).join('') || '<p class="muted">No orders yet.</p>';
+
+      renderProfileSection('profileBox', 'shop', user, render);
+    }
+
+    window.addEventListener('storage', render);
+    render();
+  </script>
+</body>
+</html>
         <div id="menuList"></div>
       </div>
     </div>
