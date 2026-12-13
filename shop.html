@@ -4,145 +4,172 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <meta name="theme-color" content="#f59e0b">
-<title>VEGA-DROP - Restaurant Studio</title>
+<title>VEGA-DROP - Restaurant Studio v11</title>
 <style>
 :root{--bg:#120c06;--card:#1f150a;--bd:#422a12;--p:#f59e0b;--o:#ea580c;--tx:#fffbeb;--mt:#a8a29e}
 *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
-body{background:var(--bg);color:var(--tx);padding-bottom:76px;min-height:100vh}
-.splash{position:fixed;inset:0;background:radial-gradient(circle at top,#451a03,var(--bg));display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;transition:opacity .4s}
+body{background:var(--bg);color:var(--tx);padding-bottom:24px;min-height:100vh}
+.splash{position:fixed;inset:0;background:radial-gradient(circle at top,#451a03,var(--bg));display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:99;transition:opacity .4s}
 .splash.hide{opacity:0;pointer-events:none}
-header{background:linear-gradient(135deg,#271708,#3b2009);padding:14px 16px;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
-.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;background:linear-gradient(90deg,var(--p),var(--o));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+header{background:linear-gradient(135deg,#271708,#3b2009);padding:14px 16px;border-bottom:1px solid var(--bd);display:flex;justify-content:space-between;align-items:center}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;background:linear-gradient(90deg,var(--p),#fde68a);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
 .wrap{max-width:640px;margin:0 auto;padding:14px}
 .tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:14px;padding-bottom:4px}
-.tab{background:var(--card);border:1px solid var(--bd);color:var(--mt);padding:8px 12px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+.tab{background:var(--card);border:1px solid var(--bd);color:var(--mt);padding:8px 12px;border-radius:10px;font-size:13px;white-space:nowrap;cursor:pointer}
 .tab.active{background:linear-gradient(135deg,var(--p),var(--o));color:#120c06;border-color:transparent;font-weight:800}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
 h3{font-size:15px;margin-bottom:10px;color:#fde68a}
-input,select,textarea{width:100%;background:#0c0804;border:1px solid var(--bd);color:var(--tx);padding:10px 12px;border-radius:10px;margin-bottom:10px;font-size:14px}
+input,select,textarea{width:100%;background:#0c0804;border:1px solid var(--bd);color:var(--tx);padding:10px 12px;border-radius:10px;margin-bottom:8px;font-size:14px}
 .btn{width:100%;background:linear-gradient(135deg,var(--p),var(--o));color:#120c06;border:none;padding:11px 14px;border-radius:10px;font-weight:800;cursor:pointer;font-size:14px}
 .btn-sm{padding:7px 10px;font-size:12px;width:auto}
 .btn-out{background:transparent;border:1px solid var(--p);color:#fde68a}
+.btn-on{background:#16a34a;color:#fff}
+.btn-off{background:#dc2626;color:#fff}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .muted{color:var(--mt);font-size:12px}
-.badge{background:#451a03;color:#fde68a;padding:3px 8px;border-radius:99px;font-size:11px;font-weight:700}
-.bnav{position:fixed;bottom:0;left:0;right:0;background:#181007;border-top:1px solid var(--bd);display:grid;grid-template-columns:repeat(4,1fr);z-index:60}
-.bnav a{text-decoration:none;color:var(--mt);text-align:center;padding:10px 4px;font-size:11px;font-weight:600}
-.bnav a.act{color:var(--p)}
-.logo-prev{width:72px;height:72px;border-radius:12px;object-fit:cover;border:1px solid var(--bd);margin-bottom:8px}
+.badge{background:#451a03;color:#fde68a;padding:4px 10px;border-radius:99px;font-size:11px;font-weight:700;border:1px solid var(--bd);cursor:pointer}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.78);display:none;align-items:center;justify-content:center;z-index:100;padding:16px}
+.modal.show{display:flex}
+.modal-box{background:var(--card);border:1px solid var(--p);border-radius:16px;padding:18px;width:100%;max-width:380px}
 </style>
 </head>
 <body>
 <div id="splash" class="splash">
-<svg width="72" height="72" viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="18" fill="url(#sg)"/><path d="M16 26h32l-3-10H19l-3 10z" stroke="#120c06" stroke-width="3" fill="rgba(255,255,255,0.2)"/><path d="M20 26v20h24V26" stroke="#120c06" stroke-width="3"/><rect x="27" y="34" width="10" height="12" fill="#120c06"/><defs><linearGradient id="sg" x1="0" y1="0" x2="64" y2="64"><stop stop-color="#f59e0b"/><stop offset="1" stop-color="#ea580c"/></linearGradient></defs></svg>
-<h2 style="margin-top:14px;color:#fde68a">VEGA-DROP</h2>
-<p class="muted" style="margin-top:4px">Restaurant Gold Studio</p>
+  <svg width="72" height="72" viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="18" fill="url(#sg)"/><path d="M18 26h28l-3 22H21l-3-22z" stroke="#120c06" stroke-width="3" fill="rgba(255,255,255,0.25)"/><path d="M24 26v-4a8 8 0 0116 0v4" stroke="#120c06" stroke-width="3"/><defs><linearGradient id="sg" x1="0" y1="0" x2="64" y2="64"><stop stop-color="#f59e0b"/><stop offset="1" stop-color="#ea580c"/></linearGradient></defs></svg>
+  <h2 style="margin-top:14px;color:#fde68a">VEGA-DROP</h2>
+  <p class="muted" style="margin-top:4px">Restaurant Gold Studio v11</p>
 </div>
 <header>
-<div class="brand">
-<svg width="28" height="28" viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="16" fill="url(#sg2)"/><path d="M16 26h32l-3-10H19l-3 10z" stroke="#120c06" stroke-width="4"/><path d="M20 26v20h24V26" stroke="#120c06" stroke-width="4"/><defs><linearGradient id="sg2" x1="0" y1="0" x2="64" y2="64"><stop stop-color="#f59e0b"/><stop offset="1" stop-color="#ea580c"/></linearGradient></defs></svg>
-<span>VEGA-DROP SHOP</span>
-</div>
-<span class="badge" id="shopBadge">Partner</span>
+  <div class="brand">
+    <svg width="28" height="28" viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="16" fill="url(#sg2)"/><path d="M18 26h28l-3 22H21l-3-22z" stroke="#120c06" stroke-width="4"/><defs><linearGradient id="sg2" x1="0" y1="0" x2="64" y2="64"><stop stop-color="#f59e0b"/><stop offset="1" stop-color="#ea580c"/></linearGradient></defs></svg>
+    <span>VEGA-DROP SHOP</span>
+  </div>
+  <div class="row">
+    <button class="badge" id="dutyBtn" onclick="openDutyModal()" style="display:none">Duty OFF</button>
+    <span class="badge" id="shopBadge">Partner</span>
+  </div>
 </header>
 <div class="wrap">
-<div class="tabs">
-<button class="tab active" onclick="setTab('menu')">Menu Studio</button>
-<button class="tab" onclick="setTab('orders')">Orders & OTP</button>
-<button class="tab" onclick="setTab('offers')">Brand & Coupons</button>
-<button class="tab" onclick="setTab('account')">Shop Account</button>
-<button class="tab" onclick="setTab('support')">Support</button>
-<button class="tab" onclick="setTab('admin')">Admin Access</button>
+  <div class="tabs">
+    <button class="tab active" onclick="setTab('menu')">Menu Studio</button>
+    <button class="tab" onclick="setTab('orders')">Orders & OTP</button>
+    <button class="tab" onclick="setTab('offers')">Brand & Coupons</button>
+    <button class="tab" onclick="setTab('account')">Shop Account</button>
+    <button class="tab" onclick="setTab('support')">Support</button>
+  </div>
+  <div id="view"></div>
 </div>
-<div id="view"></div>
+<div id="dutyModal" class="modal">
+  <div class="modal-box">
+    <h3>Shop Duty ON / OFF</h3>
+    <p class="muted" id="dutyMsg" style="margin-bottom:14px">Select your shop live status:</p>
+    <div class="row" style="margin-bottom:10px">
+      <button class="btn btn-on" onclick="setShopDuty(true)">Duty ON</button>
+      <button class="btn btn-off" onclick="setShopDuty(false)">Duty OFF</button>
+    </div>
+    <button class="btn btn-out" onclick="closeDutyModal()">Close</button>
+  </div>
 </div>
-<nav class="bnav">
-<a href="customer.html">Customer</a>
-<a href="shop.html" class="act">Shop</a>
-<a href="rider.html">Rider</a>
-<a href="admin.html">Admin</a>
-</nav>
 <script>
-const ADMIN_WA='9494612961';
-const K={SHOPS:'vd_shops',MENU:'vd_menu',ORDERS:'vd_orders',CUR:'vd_cur_shop',OFFERS:'vd_offers'};
+const ADM_WA='9494612961';
+const K={SHOPS:'vd_shops',MENU:'vd_menu',ORDERS:'vd_orders',SESS:'vd_cur_shop',OFFERS:'vd_offers'};
 const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const sv=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
 let tab='menu';
-setTimeout(()=>document.getElementById('splash').classList.add('hide'),1200);
+setTimeout(()=>document.getElementById('splash').classList.add('hide'),1000);
+function waAlert(msg){window.open('https://wa.me/91'+ADM_WA+'?text='+encodeURIComponent(msg),'_blank')}
+function getShop(){
+  const s=ld(K.SESS,null);if(!s)return null;
+  return ld(K.SHOPS,[]).find(x=>x.id===s.id)||s;
+}
+function openDutyModal(){
+  const s=getShop();if(!s)return alert('Please login first');
+  document.getElementById('dutyMsg').textContent=s.duty?'Current Status: Duty ON (Shop is Live)':'Current Status: Duty OFF (Shop is Offline)';
+  document.getElementById('dutyModal').classList.add('show');
+}
+function closeDutyModal(){document.getElementById('dutyModal').classList.remove('show');}
+function setShopDuty(val){
+  const s=getShop();if(!s)return;
+  const shops=ld(K.SHOPS,[]).map(x=>x.id===s.id?{...x,duty:val}:x);
+  sv(K.SHOPS,shops);
+  const updated=shops.find(x=>x.id===s.id)||{...s,duty:val};
+  sv(K.SESS,updated);closeDutyModal();render();
+}
 function setTab(t){
-tab=t;
-document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.textContent.toLowerCase().includes(t)));
-render();
+  tab=t;
+  document.querySelectorAll('.tab').forEach(b=>{
+    const txt=b.textContent.toLowerCase();
+    const act=(t==='menu'&&txt.includes('menu'))||(t==='orders'&&txt.includes('order'))||(t==='offers'&&txt.includes('brand'))||(t==='account'&&txt.includes('account'))||(t==='support'&&txt.includes('support'));
+    b.classList.toggle('active',act);
+  });
+  render();
 }
 function regShop(){
-const n=document.getElementById('sn').value.trim(),m=document.getElementById('sm').value.trim(),p=document.getElementById('sp').value.trim(),a=document.getElementById('sa').value.trim(),c=document.getElementById('sc').value.trim();
-if(!n||!m||!p)return alert('Fill all fields');
-const list=ld(K.SHOPS,[]);
-const s={id:'S'+Date.now().toString().slice(-4),name:n,mobile:m,pass:p,area:a,category:c||'Restaurant',approved:false,img:''};
-list.push(s);sv(K.SHOPS,list);sv(K.CUR,s);
-alert('Shop registered! ID: '+s.id+' (Pending Admin Approval)');
-render();
+  const n=document.getElementById('sn').value.trim(),m=document.getElementById('sm').value.trim(),c=document.getElementById('sc').value.trim(),p=document.getElementById('sp').value.trim();
+  if(!n||!m||!c||!p)return alert('Please fill all fields');
+  const shops=ld(K.SHOPS,[]);
+  if(shops.some(x=>x.mobile===m))return alert('Mobile already registered. Please login.');
+  const sh={id:'S'+Date.now(),name:n,mobile:m,cat:c,pass:p,approved:false,duty:false};
+  shops.push(sh);sv(K.SHOPS,shops);sv(K.SESS,sh);
+  alert('Shop One-Time Registration complete!');render();openDutyModal();
 }
 function loginShop(){
-const m=document.getElementById('lm').value.trim(),p=document.getElementById('lp').value.trim();
-const s=ld(K.SHOPS,[]).find(x=>x.mobile===m&&x.pass===p);
-if(!s)return alert('Invalid shop credentials');
-sv(K.CUR,s);render();
+  const m=document.getElementById('lm').value.trim(),p=document.getElementById('lp').value.trim();
+  const sh=ld(K.SHOPS,[]).find(x=>x.mobile===m&&x.pass===p);
+  if(!sh)return alert('Invalid mobile or password');
+  sv(K.SESS,sh);render();openDutyModal();
 }
-function addItem(){
-const s=ld(K.CUR,null);if(!s)return alert('Login to your shop first');
-const n=document.getElementById('mn').value.trim(),pr=Number(document.getElementById('mp').value);
-if(!n||!pr)return alert('Enter item name and price');
-const m=ld(K.MENU,[]);
-m.push({id:'M'+Date.now().toString().slice(-5),shopId:s.id,name:n,price:pr});
-sv(K.MENU,m);render();
+function addMenu(){
+  const s=getShop();if(!s)return alert('Login first');
+  const n=document.getElementById('mn').value.trim(),p=Number(document.getElementById('mp').value);
+  if(!n||!p)return alert('Enter item name and price');
+  const menu=ld(K.MENU,[]);
+  menu.unshift({id:'M'+Date.now(),shopId:s.id,name:n,price:p});
+  sv(K.MENU,menu);render();
 }
-function delItem(id){sv(K.MENU,ld(K.MENU,[]).filter(x=>x.id!==id));render()}
-function uploadImg(e){
-const f=e.target.files[0];if(!f)return;
-const r=new FileReader();
-r.onload=()=>{
-const s=ld(K.CUR,null);if(!s)return;
-s.img=r.result;sv(K.CUR,s);
-const all=ld(K.SHOPS,[]).map(x=>x.id===s.id?s:x);sv(K.SHOPS,all);
-render();
-};
-r.readAsDataURL(f);
+function delMenu(id){sv(K.MENU,ld(K.MENU,[]).filter(x=>x.id!==id));render();}
+function setOrdStatus(id,st){
+  sv(K.ORDERS,ld(K.ORDERS,[]).map(o=>o.id===id?{...o,status:st}:o));render();
 }
-function addCoupon(){
-const code=document.getElementById('cc').value.trim().toUpperCase(),title=document.getElementById('ct').value.trim();
-if(!code||!title)return alert('Enter code & offer title');
-const o=ld(K.OFFERS,[]);o.push({id:'O'+Date.now().toString().slice(-4),code,title});sv(K.OFFERS,o);render();
+function addOffer(){
+  const code=document.getElementById('oc').value.trim().toUpperCase(),title=document.getElementById('ot').value.trim();
+  if(!code||!title)return alert('Enter promo code and description');
+  const offers=ld(K.OFFERS,[]);offers.unshift({id:'OF'+Date.now(),code,title});sv(K.OFFERS,offers);render();
 }
-function markReady(id){
-const ords=ld(K.ORDERS,[]).map(o=>o.id===id?{...o,status:'Ready for Pickup'}:o);
-sv(K.ORDERS,ords);render();
-}
+function delOffer(id){sv(K.OFFERS,ld(K.OFFERS,[]).filter(x=>x.id!==id));render();}
 function render(){
-const s=ld(K.CUR,null);
-document.getElementById('shopBadge').textContent=s?s.name:'Guest';
-const v=document.getElementById('view');
-if(tab==='menu'){
-const items=s?ld(K.MENU,[]).filter(m=>m.shopId===s.id):[];
-v.innerHTML=`<div class="card"><h3>Add Menu Item (Net Settlement Price)</h3><input id="mn" placeholder="Dish / Item Name"><input id="mp" type="number" placeholder="Your Menu Price (₹)"><button class="btn" onclick="addItem()">Add Item</button></div>
-<div class="card"><h3>Your Menu Items</h3>${items.length?items.map(m=>`<div class="row" style="margin-bottom:8px"><span>${m.name} - <b>₹${m.price}</b></span><button class="btn btn-sm btn-out" onclick="delItem('${m.id}')">Remove</button></div>`).join(''):'<p class="muted">No items added yet.</p>'}</div>`;
-}else if(tab==='orders'){
-const ords=s?ld(K.ORDERS,[]).filter(o=>o.shopId===s.id):[];
-v.innerHTML=ords.length?ords.map(o=>`<div class="card"><div class="row"><b>${o.id}</b><span class="badge">${o.status}</span></div><div class="muted">Pickup OTP: <b>${o.pickupOtp}</b> | Delivery OTP: <b>${o.delOtp}</b></div><div style="margin-top:6px">${o.items.map(i=>i.name+' x'+i.qty).join(', ')}</div>${o.status==='Pending'?`<button class="btn btn-sm" style="margin-top:8px" onclick="markReady('${o.id}')">Mark Ready for Pickup</button>`:''}</div>`).join(''):'<div class="card"><p class="muted">No orders for your shop yet.</p></div>';
-}else if(tab==='offers'){
-const offs=ld(K.OFFERS,[]);
-v.innerHTML=`<div class="card"><h3>Brand Image Upload</h3>${s&&s.img?`<img src="${s.img}" class="logo-prev">`:''}<input type="file" accept="image/*" onchange="uploadImg(event)"></div>
-<div class="card"><h3>Create Coupon Offer</h3><input id="cc" placeholder="Coupon Code (e.g. VEGASAVE)"><input id="ct" placeholder="Offer Title (e.g. 10% Off)"><button class="btn" onclick="addCoupon()">Publish Coupon</button></div>
-<div class="card"><h3>Active Coupons</h3>${offs.map(o=>`<div class="row" style="margin-bottom:6px"><span><b>${o.code}</b> - ${o.title}</span><span class="badge">Live</span></div>`).join('')||'<p class="muted">No coupons yet</p>'}</div>`;
-}else if(tab==='account'){
-v.innerHTML=(s?`<div class="card"><h3>${s.name}</h3><p class="muted">ID: ${s.id} | Status: ${s.approved?'Approved':'Pending Approval'}</p><button class="btn btn-out" style="margin-top:10px" onclick="localStorage.removeItem('${K.CUR}');render()">Logout</button></div>`:'')+
-`<div class="card"><h3>Register Restaurant / Shop</h3><input id="sn" placeholder="Shop Name"><input id="sm" placeholder="Mobile Number"><input id="sp" type="password" placeholder="Password"><input id="sa" placeholder="Area / Address"><input id="sc" placeholder="Category (Food/Bakery)"><button class="btn" onclick="regShop()">Register Shop</button></div>
-<div class="card"><h3>Shop Login</h3><input id="lm" placeholder="Mobile"><input id="lp" type="password" placeholder="Password"><button class="btn btn-out" onclick="loginShop()">Login</button></div>`;
-}else if(tab==='support'){
-v.innerHTML=`<div class="card"><h3>WhatsApp Shop Support</h3><p class="muted" style="margin-bottom:10px">Support: ${ADMIN_WA}</p><a class="btn" style="display:block;text-align:center;text-decoration:none" href="https://wa.me/91${ADMIN_WA}?text=${encodeURIComponent('Hello VEGA-DROP Admin, Shop Partner support needed.')}" target="_blank">Chat on WhatsApp</a></div>`;
-}else if(tab==='admin'){
-v.innerHTML=`<div class="card"><h3>Admin Access</h3><a class="btn" style="display:block;text-align:center;text-decoration:none" href="admin.html">Open Admin Control</a></div>`;
-}
+  const s=getShop();
+  const db=document.getElementById('dutyBtn');
+  document.getElementById('shopBadge').textContent=s?s.name:'Partner';
+  if(s){db.style.display='inline-block';db.textContent=s.duty?'Duty ON':'Duty OFF';db.style.background=s.duty?'#16a34a':'#7f1d1d';db.style.color='#fff';}
+  else{db.style.display='none';}
+  const v=document.getElementById('view');
+  if(!s){
+    const shops=ld(K.SHOPS,[]);
+    if(shops.length===0){
+      v.innerHTML=`<div class="card"><h3>One-Time Shop Registration</h3><p class="muted" style="margin-bottom:8px">Register once — registration will not appear again.</p><input id="sn" placeholder="Shop / Restaurant Name"><input id="sm" placeholder="Mobile Number"><input id="sc" placeholder="Category (e.g. Tiffins, Biryani)"><input id="sp" type="password" placeholder="Create Password"><button class="btn" onclick="regShop()">Register Shop</button></div>`;
+    }else{
+      v.innerHTML=`<div class="card"><h3>Shop Login</h3><input id="lm" placeholder="Mobile Number"><input id="lp" type="password" placeholder="Password"><button class="btn" onclick="loginShop()">Login</button></div>`;
+    }
+    return;
+  }
+  if(tab==='menu'){
+    const menu=ld(K.MENU,[]).filter(m=>m.shopId===s.id);
+    v.innerHTML=`<div class="card"><div class="row"><h3>${s.name}</h3><button class="btn btn-sm" onclick="openDutyModal()">${s.duty?'Duty ON':'Duty OFF'}</button></div><p class="muted">Status: ${s.approved?'Approved by Admin':'Pending Admin Approval'}</p></div>
+      <div class="card"><h3>Add Menu Item</h3><input id="mn" placeholder="Item Name"><input id="mp" type="number" placeholder="Base Price (₹)"><button class="btn" onclick="addMenu()">Add Item</button></div>
+      <div class="card"><h3>Your Menu (${menu.length})</h3>${menu.length?menu.map(m=>`<div class="row" style="padding:8px 0;border-bottom:1px solid var(--bd)"><span>${m.name} • ₹${m.price}</span><button class="btn btn-sm btn-out" onclick="delMenu('${m.id}')">Remove</button></div>`).join(''):'<p class="muted">No items added yet.</p>'}</div>`;
+  }else if(tab==='orders'){
+    const orders=ld(K.ORDERS,[]).filter(o=>!o.shopId||o.shopId===s.id);
+    v.innerHTML=`<div class="card"><h3>Live Orders</h3>${orders.length?orders.map(o=>`<div style="padding:10px 0;border-bottom:1px solid var(--bd)"><div class="row"><b>#${o.id} (${o.custName||'Customer'})</b><span class="badge">${o.status}</span></div><div class="muted" style="margin:4px 0">${o.items.map(i=>i.name+' x'+i.qty).join(', ')} • ₹${o.total}</div><div class="row"><button class="btn btn-sm" onclick="setOrdStatus('${o.id}','ACCEPTED')">Accept</button><button class="btn btn-sm btn-out" onclick="setOrdStatus('${o.id}','READY')">Ready</button></div></div>`).join(''):'<p class="muted">No orders yet.</p>'}</div>`;
+  }else if(tab==='offers'){
+    const offers=ld(K.OFFERS,[]);
+    v.innerHTML=`<div class="card"><h3>Add Coupon / Offer</h3><input id="oc" placeholder="Promo Code (e.g. VEGA10)"><input id="ot" placeholder="Offer Title (e.g. 10% Off)"><button class="btn" onclick="addOffer()">Publish Offer</button></div>
+      <div class="card"><h3>Active Offers</h3>${offers.length?offers.map(o=>`<div class="row" style="padding:6px 0"><span><b>${o.code}</b> — ${o.title}</span><button class="btn btn-sm btn-out" onclick="delOffer('${o.id}')">Delete</button></div>`).join(''):'<p class="muted">No offers.</p>'}</div>`;
+  }else if(tab==='account'){
+    v.innerHTML=`<div class="card"><h3>Shop Profile</h3><p class="muted" style="margin-bottom:6px">Name: ${s.name}</p><p class="muted" style="margin-bottom:6px">Mobile: ${s.mobile}</p><p class="muted" style="margin-bottom:10px">Category: ${s.cat}</p><button class="btn" style="margin-bottom:8px" onclick="openDutyModal()">Change Duty ON / OFF</button><button class="btn btn-out" onclick="localStorage.removeItem('${K.SESS}');render()">Logout</button></div>`;
+  }else if(tab==='support'){
+    v.innerHTML=`<div class="card"><h3>Shop Support</h3><button class="btn" onclick="waAlert('VEGA-DROP Shop Support: ${s.name}')">WhatsApp Admin (${ADM_WA})</button></div>`;
+  }
 }
 render();
 </script>
