@@ -1,0 +1,106 @@
+name: VegaDrop 100% Auto-Backup & Sync
+
+on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - 'backups/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  auto-backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository with full history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Create timestamped 100% snapshot & manifest
+        id: snapshot
+        run: |
+          TS=$(date -u +"%Y-%m-%d_%H-%M-%S")
+          echo "ts=$TS" >> $GITHUB_OUTPUT
+          SNAP_DIR="backups/snapshots/$TS"
+          LATEST_DIR="backups/latest"
+          mkdir -p "$SNAP_DIR" "$LATEST_DIR" backups/archives
+
+          rsync -a --exclude='.git' --exclude='backups' ./ "$SNAP_DIR/"
+          rsync -a --delete --exclude='.git' --exclude='backups' ./ "$LATEST_DIR/"
+
+          tar -czf "backups/archives/vegadrop-full-$TS.tar.gz" --exclude='backups/archives' .
+
+          cat <<EOF > "$SNAP_DIR/backup-manifest.json"
+          {
+            "timestamp": "$TS",
+            "commit": "${{ github.sha }}",
+            "actor": "${{ github.actor }}",
+            "branch": "main",
+            "status": "100%_BACKED_UP"
+          }
+          EOF
+          cp "$SNAP_DIR/backup-manifest.json" "$LATEST_DIR/backup-manifest.json"
+
+      - name: Upload Backup Archive Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: vegadrop-backup-${{ steps.snapshot.outputs.ts }}
+          path: backups/archives/vegadrop-full-${{ steps.snapshot.outputs.ts }}.tar.gz
+          retention-days: 90
+
+      - name: Create GitHub Release Backup
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: backup-${{ steps.snapshot.outputs.ts }}
+          name: "VegaDrop 100% Backup (${{ steps.snapshot.outputs.ts }})"
+          body: "Automated 100% full repository & file-history backup for commit ${{ github.sha }}."
+          files: backups/archives/vegadrop-full-${{ steps.snapshot.outputs.ts }}.tar.gz
+
+      - name: Commit & Push Backup Snapshot
+        run: |
+          git config user.name "VegaDrop Auto-Backup Bot"
+          git config user.email "backup-bot@users.noreply.github.com"
+          git add backups/
+          git diff --staged --quiet || git commit -m "chore(backup): 100% auto-backup snapshot ${{ steps.snapshot.outputs.ts }} [skip ci]"
+          git push
+
+  sync-subdomains:
+    needs: auto-backup
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - src: customer.html
+            repo: vegadrop-customer
+          - src: rider.html
+            repo: vegadrop-rider
+          - src: shop.html
+            repo: vegadrop-shop
+          - src: admin.html
+            repo: vegadrop-admin
+    steps:
+      - name: Checkout vega-drop
+        uses: actions/checkout@v4
+        with:
+          path: main-repo
+
+      - name: Sync ${{ matrix.src }} to ${{ matrix.repo }} (if SUBDOMAIN_SYNC_TOKEN is set)
+        env:
+          SUBDOMAIN_SYNC_TOKEN: ${{ secrets.SUBDOMAIN_SYNC_TOKEN }}
+        run: |
+          if [ -z "$SUBDOMAIN_SYNC_TOKEN" ]; then
+            echo "SUBDOMAIN_SYNC_TOKEN secret not set; skipping automated cross-repo sync."
+            exit 0
+          fi
+          git clone "https://x-access-token:${SUBDOMAIN_SYNC_TOKEN}@github.com/ramark393-star/${{ matrix.repo }}.git" sub-repo
+          cp "main-repo/${{ matrix.src }}" "sub-repo/index.html"
+          cd sub-repo
+          git config user.name "VegaDrop Sync Bot"
+          git config user.email "sync-bot@users.noreply.github.com"
+          git add index.html
+          git diff --staged --quiet || git commit -m "chore(sync): sync ${{ matrix.src }} from vega-drop"
+          git push
