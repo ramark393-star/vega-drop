@@ -1,200 +1,174 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="te">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VEGA-DROP | Customer Portal</title>
-  <link rel="stylesheet" href="style.css" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="theme-color" content="#a855f7">
+<title>VEGA-DROP - Customer App</title>
+<style>
+:root{--bg:#0d0717;--card:#170d29;--bd:#2e1a4d;--p:#a855f7;--pk:#ec4899;--tx:#f8fafc;--mt:#94a3b8}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
+body{background:var(--bg);color:var(--tx);padding-bottom:76px;min-height:100vh}
+.splash{position:fixed;inset:0;background:radial-gradient(circle at top,#2e1065,var(--bg));display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;transition:opacity .4s}
+.splash.hide{opacity:0;pointer-events:none}
+header{background:linear-gradient(135deg,#1e0b36,#2d104d);padding:14px 16px;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;background:linear-gradient(90deg,var(--p),var(--pk));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.wrap{max-width:640px;margin:0 auto;padding:14px}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:14px;padding-bottom:4px}
+.tab{background:var(--card);border:1px solid var(--bd);color:var(--mt);padding:8px 12px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+.tab.active{background:linear-gradient(135deg,var(--p),var(--pk));color:#fff;border-color:transparent}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
+h3{font-size:15px;margin-bottom:10px;color:#e9d5ff}
+input,select,textarea{width:100%;background:#0a0512;border:1px solid var(--bd);color:var(--tx);padding:10px 12px;border-radius:10px;margin-bottom:10px;font-size:14px}
+.btn{width:100%;background:linear-gradient(135deg,var(--p),var(--pk));color:#fff;border:none;padding:11px 14px;border-radius:10px;font-weight:700;cursor:pointer;font-size:14px}
+.btn-sm{padding:7px 10px;font-size:12px;width:auto}
+.btn-out{background:transparent;border:1px solid var(--p);color:#e9d5ff}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.muted{color:var(--mt);font-size:12px}
+.badge{background:#2e1065;color:#e9d5ff;padding:3px 8px;border-radius:99px;font-size:11px;font-weight:700}
+.bnav{position:fixed;bottom:0;left:0;right:0;background:#120822;border-top:1px solid var(--bd);display:grid;grid-template-columns:repeat(4,1fr);z-index:60}
+.bnav a{text-decoration:none;color:var(--mt);text-align:center;padding:10px 4px;font-size:11px;font-weight:600}
+.bnav a.act{color:var(--pk)}
+.receipt{background:#120824;border:1px dashed var(--p);padding:12px;border-radius:10px;margin-top:10px}
+</style>
 </head>
 <body>
-  <nav class="navbar">
-    <a class="brand" href="index.html">VEGA-DROP</a>
-    <div class="nav-links">
-      <a href="index.html">Admin</a>
-      <a href="shop.html">Shop</a>
-      <a href="rider.html">Rider</a>
-      <a href="customer.html" class="active">Customer</a>
-      <button id="logoutBtn" class="btn btn-danger btn-sm hidden" onclick="onLogout()">Logout</button>
-    </div>
-  </nav>
-
-  <main class="container">
-    <div id="authArea"></div>
-
-    <div id="appArea" class="hidden">
-      <div class="header-row">
-        <div>
-          <h1>Customer Ordering Portal</h1>
-          <p class="muted" id="custWelcome">Place an order &amp; track your delivery live</p>
-        </div>
-        <div class="flex-row">
-          <span class="status-pill" id="storeBadge">● Store Open</span>
-        </div>
-      </div>
-
-      <div class="tabs">
-        <button class="tab-btn active" onclick="switchTab('order', this)">Order &amp; Track</button>
-        <button class="tab-btn" onclick="switchTab('profile', this)">My Profile</button>
-      </div>
-
-      <section id="tab_order">
-        <div id="lastOrderBox" class="alert hidden"></div>
-
-        <div class="grid-2">
-          <div class="card">
-            <h2>Place New Order</h2>
-            <div class="form-group">
-              <label>Select Menu Item</label>
-              <select id="ordItem" onchange="updatePreview()"></select>
-            </div>
-            <div class="form-group">
-              <label>Quantity</label>
-              <input type="number" id="ordQty" value="1" min="1" onchange="updatePreview()" />
-            </div>
-            <div class="form-group">
-              <label>Payment Method (Admin Enabled)</label>
-              <select id="ordPay" onchange="updatePreview()"></select>
-            </div>
-            <p class="muted" id="payInfo" style="margin-bottom:8px;"></p>
-            <p class="muted" id="ordPreview" style="margin-bottom:12px;"></p>
-            <button class="btn btn-success" onclick="onPlaceOrder()">Place Order</button>
-          </div>
-
-          <div class="card">
-            <h2>Live Order Tracking</h2>
-            <div id="custOrders"></div>
-          </div>
-        </div>
-      </section>
-
-      <section id="tab_profile" class="hidden">
-        <div id="profileBox"></div>
-      </section>
-    </div>
-  </main>
-
-  <script src="shared.js"></script>
-  <script>
-    function switchTab(name, btn) {
-      ['order', 'profile'].forEach(t => {
-        document.getElementById('tab_' + t).classList.toggle('hidden', t !== name);
-      });
-      document.querySelectorAll('.tabs .tab-btn').forEach(b => b.classList.remove('active'));
-      if (btn) btn.classList.add('active');
-    }
-
-    function onLogout() { logoutUser('customer'); render(); }
-
-    function updatePreview() {
-      const menu = getMenu();
-      const s = getSettings();
-      const itemSel = document.getElementById('ordItem');
-      const qtyEl = document.getElementById('ordQty');
-      const payEl = document.getElementById('ordPay');
-      if (!itemSel || !qtyEl) return;
-      const item = menu.find(m => m.id === Number(itemSel.value));
-      const qty = Math.max(1, Number(qtyEl.value || 1));
-      if (item) {
-        const sub = item.price * qty;
-        const fee = Number(s.deliveryFee);
-        document.getElementById('ordPreview').textContent = `Subtotal: ₹${sub} + Delivery Fee: ₹${fee} = Total: ₹${sub + fee}`;
-      }
-      const payVal = payEl ? payEl.value : '';
-      let info = '';
-      if (payVal === 'UPI' && s.merchantUpiId) info = `Pay to Merchant UPI ID: ${s.merchantUpiId}`;
-      if (payVal === 'Online' && s.gatewayKeyId) info = `Online Gateway Enabled (Key: ${s.gatewayKeyId})`;
-      document.getElementById('payInfo').textContent = info;
-    }
-
-    function onPlaceOrder() {
-      const user = getCurrentUser('customer');
-      if (!user) return;
-      const s = getSettings();
-      if (!s.storeOpen) return alert('Store is currently closed by Admin.');
-      const itemId = document.getElementById('ordItem').value;
-      const qty = document.getElementById('ordQty').value;
-      const paymentMethod = document.getElementById('ordPay').value;
-      if (!paymentMethod) return alert('No payment method is enabled by Admin.');
-      const order = placeOrder({ customerUser: user, itemId, qty, paymentMethod });
-      if (!order) return;
-
-      const shopWaMsg = `New VegaDrop Order ${order.id}!\nItem: ${order.itemName} x ${order.qty}\nTotal: ₹${order.total} (${order.paymentMethod})\nCustomer: ${order.customer} (${order.phone})\nAddress: ${order.address}\nRider Pickup OTP: ${order.pickupOtp}`;
-      const box = document.getElementById('lastOrderBox');
-      box.classList.remove('hidden');
-      box.innerHTML = `
-        <strong>Order ${order.id} Placed!</strong> Pickup OTP: <span class="otp-box">${order.pickupOtp}</span> | Your Delivery OTP: <span class="otp-box">${order.deliveryOtp}</span>
-        <div style="margin-top:8px;">
-          <a class="btn btn-wa btn-sm" href="${waLink(order.shopWhatsapp, shopWaMsg)}" target="_blank" rel="noopener">Send Order + Pickup OTP to Shop WhatsApp</a>
-        </div>`;
-      render();
-    }
-
-    function render() {
-      const user = getCurrentUser('customer');
-      const authEl = document.getElementById('authArea');
-      const appEl = document.getElementById('appArea');
-      const logoutBtn = document.getElementById('logoutBtn');
-      if (!user) {
-        authEl.classList.remove('hidden');
-        appEl.classList.add('hidden');
-        logoutBtn.classList.add('hidden');
-        renderAuthSection('authArea', 'customer', 'cust1', render);
-        return;
-      }
-      authEl.classList.add('hidden');
-      appEl.classList.remove('hidden');
-      logoutBtn.classList.remove('hidden');
-      document.getElementById('custWelcome').textContent = `Welcome, ${user.name} (${user.whatsapp}) • ${user.address || 'No address set'}`;
-
-      const s = getSettings();
-      const badge = document.getElementById('storeBadge');
-      badge.textContent = s.storeOpen ? '● Store Open' : '● Store Closed';
-      badge.style.color = s.storeOpen ? 'var(--success)' : 'var(--danger)';
-
-      const sel = document.getElementById('ordItem');
-      const prevItem = sel.value;
-      const menu = getMenu();
-      sel.innerHTML = menu.map(m => `<option value="${m.id}">${m.name} (${m.shopName || 'Shop'}) — ₹${m.price}</option>`).join('');
-      if (prevItem && menu.some(m => String(m.id) === prevItem)) sel.value = prevItem;
-
-      const paySel = document.getElementById('ordPay');
-      const prevPay = paySel.value;
-      const payOpts = [];
-      if (s.payCOD) payOpts.push('<option value="COD">Cash on Delivery (COD)</option>');
-      if (s.payUPI) payOpts.push('<option value="UPI">UPI</option>');
-      if (s.payOnline) payOpts.push('<option value="Online">Online Gateway</option>');
-      paySel.innerHTML = payOpts.join('') || '<option value="">No Payment Options Enabled</option>';
-      if (prevPay && payOpts.some(o => o.includes(`value="${prevPay}"`))) paySel.value = prevPay;
-
-      updatePreview();
-
-      const users = getUsers();
-      const orders = getOrders().filter(o => o.customerId === user.id || o.phone === user.whatsapp);
-      document.getElementById('custOrders').innerHTML = orders.map(o => {
-        const rider = users.find(u => u.id === o.riderId) || users.find(u => u.role === 'rider' && u.approved && u.online);
-        const shopWaMsg = `Order ${o.id}: ${o.itemName} x ${o.qty} (₹${o.total}, ${o.paymentMethod}). Pickup OTP: ${o.pickupOtp}. Customer: ${o.customer}, ${o.address}`;
-        return `
-          <div class="list-item">
-            <div>
-              <strong>${o.id}</strong> — ${o.itemName} × ${o.qty} (₹${o.total} • ${o.paymentMethod || 'COD'})
-              <div class="muted">Shop: ${o.shopName || ''} • ${o.createdAt}</div>
-              <div style="margin-top:6px;">
-                <span class="muted">Your Delivery OTP:</span> <span class="otp-box">${o.deliveryOtp}</span>
-              </div>
-            </div>
-            <div class="flex-row">
-              <span class="badge badge-${o.status}">${o.status}</span>
-              <a class="btn btn-wa btn-sm" href="${waLink(o.shopWhatsapp, shopWaMsg)}" target="_blank" rel="noopener">Send Order + Pickup OTP to Shop WA</a>
-              ${rider ? `<a class="btn btn-primary btn-sm" href="${mapsLink(rider.lat + ',' + rider.lng)}" target="_blank" rel="noopener">Track Rider Live GPS</a>` : ''}
-            </div>
-          </div>`;
-      }).join('') || '<p class="muted">You have not placed any orders yet.</p>';
-
-      renderProfileSection('profileBox', 'customer', user, render);
-    }
-
-    window.addEventListener('storage', render);
-    render();
-  </script>
+<div id="splash" class="splash">
+<svg width="72" height="72" viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="18" fill="url(#cg)"/><path d="M18 24h28l-3 22H21L18 24z" stroke="#fff" stroke-width="3" fill="rgba(255,255,255,0.12)"/><path d="M25 24v-4a7 7 0 0114 0v4" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="35" r="4" fill="#fff"/><defs><linearGradient id="cg" x1="0" y1="0" x2="64" y2="64"><stop stop-color="#a855f7"/><stop offset="1" stop-color="#ec4899"/></linearGradient></defs></svg>
+<h2 style="margin-top:14px;color:#fff">VEGA-DROP</h2>
+<p class="muted" style="margin-top:4px">Customer Express Delivery</p>
+</div>
+<header>
+<div class="brand">
+<svg width="28" height="28" viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="16" fill="url(#cg2)"/><path d="M18 24h28l-3 22H21L18 24z" stroke="#fff" stroke-width="4"/><path d="M25 24v-4a7 7 0 0114 0v4" stroke="#fff" stroke-width="4"/><defs><linearGradient id="cg2" x1="0" y1="0" x2="64" y2="64"><stop stop-color="#a855f7"/><stop offset="1" stop-color="#ec4899"/></linearGradient></defs></svg>
+<span>VEGA-DROP</span>
+</div>
+<span class="badge" id="userBadge">Guest</span>
+</header>
+<div class="wrap">
+<div class="tabs">
+<button class="tab active" onclick="setTab('home')">Menu & Shops</button>
+<button class="tab" onclick="setTab('cart')">Cart (<span id="cCount">0</span>)</button>
+<button class="tab" onclick="setTab('orders')">Orders</button>
+<button class="tab" onclick="setTab('account')">Account</button>
+<button class="tab" onclick="setTab('support')">Help</button>
+<button class="tab" onclick="setTab('admin')">Admin Access</button>
+</div>
+<div id="view"></div>
+</div>
+<nav class="bnav">
+<a href="customer.html" class="act">Customer</a>
+<a href="shop.html">Shop</a>
+<a href="rider.html">Rider</a>
+<a href="admin.html">Admin</a>
+</nav>
+<script>
+const ADMIN_WA='9494612961';
+const K={SHOPS:'vd_shops',MENU:'vd_menu',ORDERS:'vd_orders',CUST:'vd_cust',CUR:'vd_cur_cust',SET:'vd_settings',OFFERS:'vd_offers'};
+const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const sv=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+let tab='home',cart=[],tip=0,distKm=2,promo='';
+setTimeout(()=>document.getElementById('splash').classList.add('hide'),1200);
+function getSet(){return ld(K.SET,{custBase:40,custKm:12,riderBase:30,riderKm:7,packing:10,upi:'9494612961@ybl'})}
+function custPrice(base){return Math.round(Number(base||0)*1.20)}
+function setTab(t){
+tab=t;
+document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.textContent.toLowerCase().includes(t==='home'?'menu':t==='support'?'help':t)));
+render();
+}
+function addCart(id){
+const m=ld(K.MENU,[]).find(x=>x.id===id);if(!m)return;
+const ex=cart.find(x=>x.id===id);
+if(ex)ex.qty++;else cart.push({id:m.id,shopId:m.shopId,name:m.name,price:custPrice(m.price),qty:1});
+document.getElementById('cCount').textContent=cart.reduce((a,b)=>a+b.qty,0);
+render();
+}
+function chQty(id,d){
+const i=cart.findIndex(x=>x.id===id);if(i<0)return;
+cart[i].qty+=d;if(cart[i].qty<=0)cart.splice(i,1);
+document.getElementById('cCount').textContent=cart.reduce((a,b)=>a+b.qty,0);
+render();
+}
+function registerCust(){
+const n=document.getElementById('rn').value.trim(),m=document.getElementById('rm').value.trim(),p=document.getElementById('rp').value.trim(),a=document.getElementById('ra').value.trim();
+if(!n||!m||!p)return alert('Please fill all required fields');
+const list=ld(K.CUST,[]);
+const u={id:'C'+Date.now().toString().slice(-4),name:n,mobile:m,pass:p,address:a};
+list.push(u);sv(K.CUST,list);sv(K.CUR,u);
+document.getElementById('regReceipt').innerHTML=`<div class="receipt"><b>Registration Receipt</b><div class="muted">ID: ${u.id}</div><div>Name: ${u.name}</div><div>Mobile: ${u.mobile}</div><div>Password: ${u.pass}</div></div>`;
+document.getElementById('userBadge').textContent=u.name;
+}
+function loginCust(){
+const m=document.getElementById('lm').value.trim(),p=document.getElementById('lp').value.trim();
+const u=ld(K.CUST,[]).find(x=>x.mobile===m&&x.pass===p);
+if(!u)return alert('Invalid credentials');
+sv(K.CUR,u);render();
+}
+function placeOrder(){
+const u=ld(K.CUR,null);if(!u)return alert('Please login/register in Account tab first');
+if(!cart.length)return alert('Cart is empty');
+const s=getSet();
+const sub=cart.reduce((a,b)=>a+b.price*b.qty,0);
+const del=s.custBase+Math.max(0,distKm-2)*s.custKm;
+const disc=promo?Math.min(50,Math.round(sub*0.1)):0;
+const total=sub+s.packing+del+tip-disc;
+const ord={id:'ORD'+Date.now().toString().slice(-5),custId:u.id,custName:u.name,custMobile:u.mobile,address:u.address||'Local',shopId:cart[0].shopId,items:cart,sub,packing:s.packing,delivery:del,tip,total,distKm,pickupOtp:String(Math.floor(1000+Math.random()*9000)),delOtp:String(Math.floor(1000+Math.random()*9000)),status:'Pending',ts:new Date().toLocaleString()};
+const ords=ld(K.ORDERS,[]);ords.unshift(ord);sv(K.ORDERS,ords);
+cart=[];document.getElementById('cCount').textContent='0';
+alert('Order placed! Delivery OTP: '+ord.delOtp);
+setTab('orders');
+}
+function render(){
+const u=ld(K.CUR,null);
+document.getElementById('userBadge').textContent=u?u.name:'Guest';
+const v=document.getElementById('view');
+if(tab==='home'){
+const shops=ld(K.SHOPS,[]).filter(s=>s.approved!==false);
+const menu=ld(K.MENU,[]);
+const offers=ld(K.OFFERS,[]);
+let h=offers.length?`<div class="card"><h3>Offers</h3>${offers.map(o=>`<div class="row"><span>${o.code} - ${o.title}</span><span class="badge">Active</span></div>`).join('')}</div>`:'';
+if(!shops.length&&!menu.length){h+=`<div class="card"><h3>No Shops Available Yet</h3><p class="muted">Zero dummy data mode. Approved shops and menu items added in Shop App will appear here.</p></div>`;}
+else{
+shops.forEach(s=>{
+const items=menu.filter(m=>m.shopId===s.id);
+h+=`<div class="card"><div class="row"><h3>${s.name}</h3><span class="badge">${s.category||'Food'}</span></div><p class="muted">${s.area||''}</p>${items.map(m=>`<div class="row" style="margin-top:8px;padding-top:8px;border-top:1px solid var(--bd)"><div><b>${m.name}</b><div class="muted">₹${custPrice(m.price)}</div></div><button class="btn btn-sm" onclick="addCart('${m.id}')">+ Add</button></div>`).join('')}</div>`;
+});
+}
+v.innerHTML=h;
+}else if(tab==='cart'){
+const s=getSet();
+const sub=cart.reduce((a,b)=>a+b.price*b.qty,0);
+const del=cart.length?(s.custBase+Math.max(0,distKm-2)*s.custKm):0;
+const pack=cart.length?s.packing:0;
+const total=sub+pack+del+tip;
+const upiUrl=`upi://pay?pa=${encodeURIComponent(s.upi)}&pn=VEGA-DROP&am=${total}&cu=INR`;
+v.innerHTML=`<div class="card"><h3>Your Cart</h3>${cart.length?cart.map(c=>`<div class="row" style="margin-bottom:8px"><span>${c.name} x${c.qty}</span><div class="row"><button class="btn btn-sm btn-out" onclick="chQty('${c.id}',-1)">-</button><span>₹${c.price*c.qty}</span><button class="btn btn-sm" onclick="chQty('${c.id}',1)">+</button></div></div>`).join(''):'<p class="muted">Cart is empty</p>'}</div>
+<div class="card"><h3>Bill & Rider Tip</h3>
+<label class="muted">Distance (km)</label><input type="number" min="1" value="${distKm}" onchange="distKm=Number(this.value)||1;render()">
+<label class="muted">Rider Tip (₹)</label><select onchange="tip=Number(this.value);render()"><option value="0" ${tip===0?'selected':''}>₹0</option><option value="10" ${tip===10?'selected':''}>₹10</option><option value="20" ${tip===20?'selected':''}>₹20</option><option value="30" ${tip===30?'selected':''}>₹30</option></select>
+<div class="row"><span>Items Subtotal</span><span>₹${sub}</span></div>
+<div class="row"><span>Packing Charge</span><span>₹${pack}</span></div>
+<div class="row"><span>Delivery (Base ₹${s.custBase} + ₹${s.custKm}/km)</span><span>₹${del}</span></div>
+<div class="row"><span>Rider Tip</span><span>₹${tip}</span></div>
+<div class="row" style="margin-top:8px;font-weight:800;font-size:16px"><span>Total</span><span>₹${total}</span></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">
+<a href="${upiUrl}" class="btn btn-out" style="text-align:center;text-decoration:none">PhonePe / GPay UPI</a>
+<button class="btn" onclick="placeOrder()">Place Order</button>
+</div></div>`;
+}else if(tab==='orders'){
+const ords=ld(K.ORDERS,[]).filter(o=>!u||o.custId===u.id);
+v.innerHTML=ords.length?ords.map(o=>`<div class="card"><div class="row"><b>${o.id}</b><span class="badge">${o.status}</span></div><div class="muted">${o.ts}</div><div style="margin-top:6px">Total: ₹${o.total} | Delivery OTP: <b>${o.delOtp}</b></div></div>`).join(''):'<div class="card"><p class="muted">No orders yet.</p></div>';
+}else if(tab==='account'){
+v.innerHTML=(u?`<div class="card"><h3>Welcome, ${u.name}</h3><p class="muted">ID: ${u.id} | Mobile: ${u.mobile}</p><button class="btn btn-out" style="margin-top:10px" onclick="localStorage.removeItem('${K.CUR}');render()">Logout</button></div>`:'')+
+`<div class="card"><h3>Customer Registration</h3><input id="rn" placeholder="Full Name"><input id="rm" placeholder="Mobile Number"><input id="rp" type="password" placeholder="Password"><input id="ra" placeholder="Delivery Address"><button class="btn" onclick="registerCust()">Register & Get Receipt</button><div id="regReceipt"></div></div>
+<div class="card"><h3>Customer Login</h3><input id="lm" placeholder="Mobile Number"><input id="lp" type="password" placeholder="Password"><button class="btn btn-out" onclick="loginCust()">Login</button></div>`;
+}else if(tab==='support'){
+v.innerHTML=`<div class="card"><h3>WhatsApp Text Only Help Support</h3><p class="muted" style="margin-bottom:10px">Support Number: ${ADMIN_WA} (Text Only)</p><a class="btn" style="display:block;text-align:center;text-decoration:none" href="https://wa.me/91${ADMIN_WA}?text=${encodeURIComponent('Hello VEGA-DROP Support, I need help with my order.')}" target="_blank">Chat on WhatsApp</a></div>`;
+}else if(tab==='admin'){
+v.innerHTML=`<div class="card"><h3>Admin Access</h3><p class="muted" style="margin-bottom:10px">Open VEGA-DROP Admin Control Panel</p><a class="btn" style="display:block;text-align:center;text-decoration:none" href="admin.html">Go to Admin App</a></div>`;
+}
+}
+render();
+</script>
 </body>
 </html>
