@@ -29,14 +29,11 @@ jobs:
           LATEST_DIR="backups/latest"
           mkdir -p "$SNAP_DIR" "$LATEST_DIR" backups/archives
 
-          # Copy all files excluding .git and backups
           rsync -a --exclude='.git' --exclude='backups' ./ "$SNAP_DIR/"
           rsync -a --delete --exclude='.git' --exclude='backups' ./ "$LATEST_DIR/"
 
-          # Create full repository archive including .git history
           tar -czf "backups/archives/vegadrop-full-$TS.tar.gz" --exclude='backups/archives' .
 
-          # Generate backup manifest
           cat <<EOF > "$SNAP_DIR/backup-manifest.json"
           {
             "timestamp": "$TS",
@@ -73,7 +70,6 @@ jobs:
 
   sync-subdomains:
     needs: auto-backup
-    if: ${{ secrets.SUBDOMAIN_SYNC_TOKEN != '' }}
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -92,15 +88,15 @@ jobs:
         with:
           path: main-repo
 
-      - name: Checkout ${{ matrix.repo }}
-        uses: actions/checkout@v4
-        with:
-          repository: ramark393-star/${{ matrix.repo }}
-          token: ${{ secrets.SUBDOMAIN_SYNC_TOKEN }}
-          path: sub-repo
-
-      - name: Sync ${{ matrix.src }} to index.html
+      - name: Sync ${{ matrix.src }} to ${{ matrix.repo }} (if SUBDOMAIN_SYNC_TOKEN is set)
+        env:
+          SUBDOMAIN_SYNC_TOKEN: ${{ secrets.SUBDOMAIN_SYNC_TOKEN }}
         run: |
+          if [ -z "$SUBDOMAIN_SYNC_TOKEN" ]; then
+            echo "SUBDOMAIN_SYNC_TOKEN secret not set; skipping automated cross-repo sync."
+            exit 0
+          fi
+          git clone "https://x-access-token:${SUBDOMAIN_SYNC_TOKEN}@github.com/ramark393-star/${{ matrix.repo }}.git" sub-repo
           cp "main-repo/${{ matrix.src }}" "sub-repo/index.html"
           cd sub-repo
           git config user.name "VegaDrop Sync Bot"
