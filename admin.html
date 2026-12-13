@@ -172,4 +172,107 @@ function render(){
 render();
 </script>
 </body>
+<script>
+(function(){
+  if(window.__vegaGuardInit)return;window.__vegaGuardInit=true;
+  function isMobInput(el){
+    if(!el||el.tagName!=='INPUT')return false;
+    var id=(el.id||'').toLowerCase(),ph=(el.placeholder||'').toLowerCase(),tp=(el.type||'').toLowerCase();
+    return tp==='tel'||id==='am'||id==='lm'||id==='rm'||id==='sm'||id==='cm'||id.indexOf('mob')>-1||id.indexOf('phone')>-1||ph.indexOf('mobile')>-1||ph.indexOf('phone')>-1||ph.indexOf('నెంబర్')>-1;
+  }
+  function isNameInput(el){
+    if(!el||el.tagName!=='INPUT')return false;
+    var id=(el.id||'').toLowerCase(),nm=(el.name||'').toLowerCase(),ph=(el.placeholder||'').toLowerCase();
+    if(id.indexOf('user')>-1||nm.indexOf('user')>-1)return false;
+    return id.indexOf('name')>-1||nm.indexOf('name')>-1||ph.indexOf('name')>-1||ph.indexOf('పేరు')>-1;
+  }
+  function validateMobile(v){
+    var s=(v||'').trim();
+    if(!s)return 'మొబైల్ నెంబర్ ఎంటర్ చేయండి.';
+    if(!/^[6-9]\d{9}$/.test(s))return 'రాంగ్ నెంబర్: 6, 7, 8, లేదా 9తో మొదలయ్యే 10 అంకెల భారతీయ మొబైల్ నెంబర్ ఎంటర్ చేయండి.';
+    return '';
+  }
+  function validateName(v){
+    var s=(v||'').trim();
+    if(!s)return 'దయచేసి పేరు ఎంటర్ చేయండి.';
+    if(/\./.test(s)||/\d/.test(s)||/[^A-Za-z\u0C00-\u0C7F\s]/.test(s)||/(.)\1{2,}/i.test(s)||/^([A-Za-z\u0C00-\u0C7F])\1+$/i.test(s.replace(/\s+/g,''))){
+      return 'పేరులో తప్పు ఉంది: చుక్కలు (.), నెంబర్లు, ప్రత్యేక అక్షరాలు లేదా ఒకే అక్షరం పదే పదే ఉండకూడదు. దయచేసి సరిదిద్దండి.';
+    }
+    if(s.replace(/\s+/g,'').length<2)return 'సరైన పేరు ఎంటర్ చేయండి.';
+    return '';
+  }
+  function showErr(el,msg){
+    var id='vg-err-'+(el.id||el.name||Math.abs((el.placeholder||'').split('').reduce(function(a,b){return((a<<5)-a)+b.charCodeAt(0);},0)));
+    var box=el.nextElementSibling&&el.nextElementSibling.classList&&el.nextElementSibling.classList.contains('vg-err')?el.nextElementSibling:document.getElementById(id);
+    if(!box){box=document.createElement('div');box.id=id;box.className='vg-err';box.style.cssText='color:#ef4444;font-size:12px;font-weight:700;margin:2px 0 8px 0;';el.insertAdjacentElement('afterend',box);}
+    box.textContent=msg;box.style.display=msg?'block':'none';
+    el.style.borderColor=msg?'#ef4444':'';
+  }
+  function checkField(el,force){
+    if(isMobInput(el)){
+      var v=(el.value||'').trim();
+      var msg=(!v&&!force)?'':validateMobile(v);
+      showErr(el,msg);return !msg;
+    }
+    if(isNameInput(el)){
+      var v2=(el.value||'').trim();
+      var msg2=(!v2&&!force)?'':validateName(v2);
+      showErr(el,msg2);return !msg2;
+    }
+    return true;
+  }
+  document.addEventListener('input',function(e){checkField(e.target,false);},true);
+  document.addEventListener('blur',function(e){if((e.target&&e.target.value||'').trim())checkField(e.target,true);},true);
+  function blockIfInvalid(e,scope){
+    if(!scope)return false;
+    var inputs=scope.querySelectorAll('input');
+    for(var i=0;i<inputs.length;i++){
+      var el=inputs[i];
+      if(el.offsetParent===null)continue;
+      if((isMobInput(el)||isNameInput(el))&&!checkField(el,true)){
+        e.preventDefault();e.stopImmediatePropagation();el.focus();return true;
+      }
+    }
+    return false;
+  }
+  document.addEventListener('submit',function(e){blockIfInvalid(e,e.target);},true);
+  document.addEventListener('click',function(e){
+    var btn=e.target&&e.target.closest?e.target.closest('button,input[type="submit"]'):null;
+    if(!btn)return;
+    var txt=(btn.textContent||btn.value||'').toLowerCase();
+    if(txt.indexOf('logout')>-1||txt.indexOf('cancel')>-1||txt.indexOf('close')>-1||txt.indexOf('back')>-1||txt.indexOf('delete')>-1)return;
+    var scope=btn.closest('form,.card,.modal,.auth-box')||btn.parentElement;
+    blockIfInvalid(e,scope);
+  },true);
+  window.vegaOtpSystem={
+    hasFirebase:function(){return typeof firebase!=='undefined'&&firebase.apps&&firebase.apps.length>0&&typeof firebase.auth==='function';},
+    sendAndVerify:function(mobile,onSuccess,onFail){
+      var err=validateMobile(mobile);
+      if(err){alert(err);if(onFail)onFail(err);return;}
+      var clean=mobile.trim();
+      if(this.hasFirebase()){
+        try{
+          if(!window.vegaRecaptcha&&document.body){var d=document.createElement('div');d.id='vg-recaptcha';d.style.display='none';document.body.appendChild(d);window.vegaRecaptcha=new firebase.auth.RecaptchaVerifier('vg-recaptcha',{size:'invisible'});}
+          firebase.auth().signInWithPhoneNumber('+91'+clean,window.vegaRecaptcha).then(function(conf){
+            var code=prompt('Firebase OTP (+91'+clean+') ఎంటర్ చేయండి:');
+            if(!code){if(onFail)onFail('OTP రద్దు చేయబడింది');return;}
+            conf.confirm(code.trim()).then(function(res){if(onSuccess)onSuccess(res);}).catch(function(e){alert('తప్పు OTP: '+e.message);if(onFail)onFail(e);});
+          }).catch(function(e){window.vegaOtpSystem.whatsappFallback(clean,onSuccess,onFail);});
+          return;
+        }catch(ex){}
+      }
+      this.whatsappFallback(clean,onSuccess,onFail);
+    },
+    whatsappFallback:function(clean,onSuccess,onFail){
+      var otp=String(Math.floor(100000+Math.random()*900000));
+      var waUrl='https://wa.me/91'+clean+'?text='+encodeURIComponent('VEGA-DROP OTP: '+otp);
+      try{window.open(waUrl,'_blank');}catch(e){}
+      alert('WhatsApp OTP: మీ '+clean+' నెంబర్ OTP: '+otp);
+      var entered=prompt('WhatsApp / స్క్రీన్ అలర్ట్ ద్వారా వచ్చిన 6 అంకెల OTP ఎంటర్ చేయండి:');
+      if(entered&&entered.trim()===otp){if(onSuccess)onSuccess(otp);}
+      else{alert('తప్పు OTP! దయచేసి మళ్లీ ప్రయత్నించండి.');if(onFail)onFail('Invalid OTP');}
+    }
+  };
+})();
+</script>
 </html>
