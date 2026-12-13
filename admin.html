@@ -4,146 +4,170 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <meta name="theme-color" content="#10b981">
-<title>VEGA-DROP - Admin Control</title>
+<title>VEGA-DROP - Admin Control v11</title>
 <style>
 :root{--bg:#060b14;--card:#0c1624;--bd:#16382b;--g:#10b981;--d:#059669;--tx:#ecfdf5;--mt:#94a3b8}
 *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
-body{background:var(--bg);color:var(--tx);padding-bottom:76px;min-height:100vh}
-.splash{position:fixed;inset:0;background:radial-gradient(circle at top,#064e3b,var(--bg));display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;transition:opacity .4s}
+body{background:var(--bg);color:var(--tx);padding-bottom:24px;min-height:100vh}
+.splash{position:fixed;inset:0;background:radial-gradient(circle at top,#064e3b,var(--bg));display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:99;transition:opacity .4s}
 .splash.hide{opacity:0;pointer-events:none}
-header{background:linear-gradient(135deg,#071a15,#0b2920);padding:14px 16px;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
-.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;background:linear-gradient(90deg,var(--g),#34d399);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+header{background:linear-gradient(135deg,#071a15,#0b2920);padding:14px 16px;border-bottom:1px solid var(--bd);display:flex;justify-content:space-between;align-items:center}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;background:linear-gradient(90deg,var(--g),#a7f3d0);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
 .wrap{max-width:640px;margin:0 auto;padding:14px}
 .tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:14px;padding-bottom:4px}
-.tab{background:var(--card);border:1px solid var(--bd);color:var(--mt);padding:8px 12px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+.tab{background:var(--card);border:1px solid var(--bd);color:var(--mt);padding:8px 12px;border-radius:10px;font-size:13px;white-space:nowrap;cursor:pointer}
 .tab.active{background:linear-gradient(135deg,var(--g),var(--d));color:#022c22;border-color:transparent;font-weight:800}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
 h3{font-size:15px;margin-bottom:10px;color:#a7f3d0}
-input{width:100%;background:#04080f;border:1px solid var(--bd);color:var(--tx);padding:10px 12px;border-radius:10px;margin-bottom:10px;font-size:14px}
+input{width:100%;background:#04080f;border:1px solid var(--bd);color:var(--tx);padding:10px 12px;border-radius:10px;margin-bottom:8px;font-size:14px}
 .btn{width:100%;background:linear-gradient(135deg,var(--g),var(--d));color:#022c22;border:none;padding:11px 14px;border-radius:10px;font-weight:800;cursor:pointer;font-size:14px}
 .btn-sm{padding:7px 10px;font-size:12px;width:auto}
 .btn-out{background:transparent;border:1px solid var(--g);color:#a7f3d0}
+.btn-on{background:#16a34a;color:#fff}
+.btn-off{background:#dc2626;color:#fff}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .muted{color:var(--mt);font-size:12px}
-.badge{background:#064e3b;color:#a7f3d0;padding:3px 8px;border-radius:99px;font-size:11px;font-weight:700}
-.bnav{position:fixed;bottom:0;left:0;right:0;background:#07121c;border-top:1px solid var(--bd);display:grid;grid-template-columns:repeat(4,1fr);z-index:60}
-.bnav a{text-decoration:none;color:var(--mt);text-align:center;padding:10px 4px;font-size:11px;font-weight:600}
-.bnav a.act{color:var(--g)}
+.badge{background:#064e3b;color:#a7f3d0;padding:4px 10px;border-radius:99px;font-size:11px;font-weight:700;border:1px solid var(--bd);cursor:pointer}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.78);display:none;align-items:center;justify-content:center;z-index:100;padding:16px}
+.modal.show{display:flex}
+.modal-box{background:var(--card);border:1px solid var(--g);border-radius:16px;padding:18px;width:100%;max-width:380px}
 </style>
 </head>
 <body>
 <div id="splash" class="splash">
-<svg width="72" height="72" viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="18" fill="url(#ag)"/><path d="M32 14l16 7v11c0 10-7 17-16 20-9-3-16-10-16-20V21l16-7z" stroke="#022c22" stroke-width="3" fill="rgba(255,255,255,0.2)"/><path d="M25 32l5 5 10-10" stroke="#022c22" stroke-width="3" stroke-linecap="round"/><defs><linearGradient id="ag" x1="0" y1="0" x2="64" y2="64"><stop stop-color="#10b981"/><stop offset="1" stop-color="#059669"/></linearGradient></defs></svg>
-<h2 style="margin-top:14px;color:#a7f3d0">VEGA-DROP</h2>
-<p class="muted" style="margin-top:4px">Admin Control Portal</p>
+  <svg width="72" height="72" viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="18" fill="url(#ag)"/><path d="M32 14l16 6v12c0 10-7 17-16 20-9-3-16-10-16-20V20l16-6z" stroke="#022c22" stroke-width="3" fill="rgba(255,255,255,0.25)"/><defs><linearGradient id="ag" x1="0" y1="0" x2="64" y2="64"><stop stop-color="#10b981"/><stop offset="1" stop-color="#059669"/></linearGradient></defs></svg>
+  <h2 style="margin-top:14px;color:#a7f3d0">VEGA-DROP</h2>
+  <p class="muted" style="margin-top:4px">Admin Control Portal v11</p>
 </div>
 <header>
-<div class="brand">
-<svg width="28" height="28" viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="16" fill="url(#ag2)"/><path d="M32 14l16 7v11c0 10-7 17-16 20-9-3-16-10-16-20V21l16-7z" stroke="#022c22" stroke-width="4"/><defs><linearGradient id="ag2" x1="0" y1="0" x2="64" y2="64"><stop stop-color="#10b981"/><stop offset="1" stop-color="#059669"/></linearGradient></defs></svg>
-<span>VEGA-DROP ADMIN</span>
-</div>
-<span class="badge" id="admBadge">Locked</span>
+  <div class="brand">
+    <svg width="28" height="28" viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="16" fill="url(#ag2)"/><path d="M32 14l16 6v12c0 10-7 17-16 20-9-3-16-10-16-20V20l16-6z" stroke="#022c22" stroke-width="4"/><defs><linearGradient id="ag2" x1="0" y1="0" x2="64" y2="64"><stop stop-color="#10b981"/><stop offset="1" stop-color="#059669"/></linearGradient></defs></svg>
+    <span>VEGA-DROP ADMIN</span>
+  </div>
+  <div class="row">
+    <button class="badge" id="dutyBtn" onclick="openDutyModal()" style="display:none">Duty OFF</button>
+    <span class="badge" id="admBadge">Locked</span>
+  </div>
 </header>
 <div class="wrap">
-<div class="tabs" id="admTabs" style="display:none">
-<button class="tab active" onclick="setTab('splits')">Splits & Rules</button>
-<button class="tab" onclick="setTab('approvals')">Partner Approvals</button>
-<button class="tab" onclick="setTab('offers')">Admin Offers</button>
-<button class="tab" onclick="setTab('alerts')">WhatsApp Alerts</button>
+  <div class="tabs" id="admTabs" style="display:none">
+    <button class="tab active" onclick="setTab('splits')">Splits & Rules</button>
+    <button class="tab" onclick="setTab('approvals')">Partner Approvals</button>
+    <button class="tab" onclick="setTab('offers')">Admin Offers</button>
+    <button class="tab" onclick="setTab('alerts')">WhatsApp Alerts</button>
+  </div>
+  <div id="view"></div>
 </div>
-<div id="view"></div>
+<div id="dutyModal" class="modal">
+  <div class="modal-box">
+    <h3>Admin Duty ON / OFF</h3>
+    <p class="muted" id="dutyMsg" style="margin-bottom:14px">Select Admin monitoring status:</p>
+    <div class="row" style="margin-bottom:10px">
+      <button class="btn btn-on" onclick="setAdminDuty(true)">Duty ON</button>
+      <button class="btn btn-off" onclick="setAdminDuty(false)">Duty OFF</button>
+    </div>
+    <button class="btn btn-out" onclick="closeDutyModal()">Close</button>
+  </div>
 </div>
-<nav class="bnav">
-<a href="customer.html">Customer</a>
-<a href="shop.html">Shop</a>
-<a href="rider.html">Rider</a>
-<a href="admin.html" class="act">Admin</a>
-</nav>
 <script>
 const ADMIN_WA='9494612961';
-const K={ADM:'vd_admin_reg',SESS:'vd_admin_sess',SET:'vd_settings',SHOPS:'vd_shops',RIDERS:'vd_riders',OFFERS:'vd_offers'};
+const K={ADM:'vd_admin_reg',SESS:'vd_admin_sess',DUTY:'vd_admin_duty',SET:'vd_settings',SHOPS:'vd_shops',RIDERS:'vd_riders',OFFERS:'vd_offers'};
 const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const sv=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
 let tab='splits',genOtpCode='';
-setTimeout(()=>document.getElementById('splash').classList.add('hide'),1200);
+setTimeout(()=>document.getElementById('splash').classList.add('hide'),1000);
 function waAlert(msg){window.open('https://wa.me/91'+ADMIN_WA+'?text='+encodeURIComponent(msg),'_blank')}
+function openDutyModal(){
+  const d=ld(K.DUTY,false);
+  document.getElementById('dutyMsg').textContent=d?'Current Status: Duty ON (Admin Active)':'Current Status: Duty OFF (Admin Standby)';
+  document.getElementById('dutyModal').classList.add('show');
+}
+function closeDutyModal(){document.getElementById('dutyModal').classList.remove('show');}
+function setAdminDuty(val){sv(K.DUTY,val);closeDutyModal();render();}
 function regAdmin(){
-const m=document.getElementById('am').value.trim(),p=document.getElementById('ap').value.trim();
-if(!m||!p)return alert('Enter mobile & password');
-sv(K.ADM,{mobile:m,pass:p});sv(K.SESS,true);
-alert('One-time Admin registration complete! Registration option removed.');
-render();
+  const m=document.getElementById('am').value.trim(),p=document.getElementById('ap').value.trim();
+  if(!m||!p)return alert('Enter admin mobile and password');
+  sv(K.ADM,{mobile:m,pass:p});sv(K.SESS,true);
+  alert('Admin One-Time Registration complete!');render();openDutyModal();
 }
 function loginAdmin(){
-const a=ld(K.ADM,null);if(!a)return alert('Register admin first');
-const m=document.getElementById('lm').value.trim(),p=document.getElementById('lp').value.trim();
-if(m===a.mobile&&p===a.pass){sv(K.SESS,true);render()}else alert('Invalid Admin credentials');
+  const m=document.getElementById('lm').value.trim(),p=document.getElementById('lp').value.trim(),a=ld(K.ADM,null);
+  if(!a||a.mobile!==m||a.pass!==p)return alert('Invalid admin credentials');
+  sv(K.SESS,true);render();openDutyModal();
 }
 function sendOtp(){
-const a=ld(K.ADM,null);if(!a)return alert('No admin registered');
-genOtpCode=String(Math.floor(1000+Math.random()*9000));
-alert('OTP generated: '+genOtpCode+' (Alerting '+ADMIN_WA+')');
-waAlert('VEGA-DROP Admin Password Reset OTP: '+genOtpCode);
+  const a=ld(K.ADM,null);if(!a)return alert('Register admin first');
+  genOtpCode=String(Math.floor(1000+Math.random()*9000));
+  waAlert('VEGA-DROP Admin Password Reset OTP: '+genOtpCode);
+  alert('OTP '+genOtpCode+' generated & sent to WhatsApp '+ADMIN_WA);
 }
 function resetPass(){
-const a=ld(K.ADM,null);
-const o=document.getElementById('fo').value.trim(),np=document.getElementById('fnp').value.trim();
-if(!genOtpCode||o!==genOtpCode)return alert('Invalid OTP');
-if(!np)return alert('Enter new password');
-a.pass=np;sv(K.ADM,a);genOtpCode='';alert('Password updated!');render();
+  const o=document.getElementById('otpIn').value.trim(),np=document.getElementById('newPass').value.trim(),a=ld(K.ADM,null);
+  if(!genOtpCode||o!==genOtpCode)return alert('Invalid OTP');
+  if(!np)return alert('Enter new password');
+  a.pass=np;sv(K.ADM,a);genOtpCode='';alert('Password updated!');render();
 }
-function saveSplits(){
-const s={custBase:Number(document.getElementById('cb').value)||40,riderBase:Number(document.getElementById('rb').value)||30,custKm:Number(document.getElementById('ck').value)||12,riderKm:Number(document.getElementById('rk').value)||7,packing:Number(document.getElementById('pk').value)||10,upi:document.getElementById('up').value.trim()||'9494612961@ybl'};
-sv(K.SET,s);alert('Pricing & KM Split settings saved!');
+function setTab(t){
+  tab=t;
+  document.querySelectorAll('.tab').forEach(b=>{
+    const txt=b.textContent.toLowerCase();
+    const act=(t==='splits'&&txt.includes('split'))||(t==='approvals'&&txt.includes('approv'))||(t==='offers'&&txt.includes('offer'))||(t==='alerts'&&txt.includes('alert'));
+    b.classList.toggle('active',act);
+  });
+  render();
+}
+function saveRules(){
+  const s={custBase:Number(document.getElementById('cb').value),custKm:Number(document.getElementById('ck').value),riderBase:Number(document.getElementById('rb').value),riderKm:Number(document.getElementById('rk').value),packing:Number(document.getElementById('pk').value),upi:document.getElementById('upi').value.trim()};
+  sv(K.SET,s);alert('Pricing Rules Saved!');render();
 }
 function toggleApp(type,id,val){
-const k=type==='shop'?K.SHOPS:K.RIDERS;
-sv(k,ld(k,[]).map(x=>x.id===id?{...x,approved:val}:x));render();
+  const k=type==='shop'?K.SHOPS:K.RIDERS;
+  sv(k,ld(k,[]).map(x=>x.id===id?{...x,approved:val}:x));render();
 }
 function addOffer(){
-const c=document.getElementById('oc').value.trim().toUpperCase(),t=document.getElementById('ot').value.trim();
-if(!c||!t)return alert('Enter code & title');
-const o=ld(K.OFFERS,[]);o.push({id:'AO'+Date.now().toString().slice(-4),code:c,title:t});sv(K.OFFERS,o);render();
+  const code=document.getElementById('oc').value.trim().toUpperCase(),title=document.getElementById('ot').value.trim();
+  if(!code||!title)return alert('Enter code and title');
+  const offers=ld(K.OFFERS,[]);offers.unshift({id:'OF'+Date.now(),code,title});sv(K.OFFERS,offers);render();
 }
-function delOffer(id){sv(K.OFFERS,ld(K.OFFERS,[]).filter(x=>x.id!==id));render()}
-function setTab(t){
-tab=t;
-document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.textContent.toLowerCase().includes(t==='splits'?'split':t==='approvals'?'partner':t)));
-render();
-}
+function delOffer(id){sv(K.OFFERS,ld(K.OFFERS,[]).filter(x=>x.id!==id));render();}
 function render(){
-const reg=ld(K.ADM,null),sess=ld(K.SESS,false);
-document.getElementById('admBadge').textContent=sess?'Active':'Locked';
-document.getElementById('admTabs').style.display=sess?'flex':'none';
-const v=document.getElementById('view');
-if(!sess){
-v.innerHTML=(!reg?`<div class="card"><h3>One-Time Admin Mobile Registration</h3><p class="muted" style="margin-bottom:8px">This option disappears permanently after first registration.</p><input id="am" placeholder="Admin Mobile" value="${ADMIN_WA}"><input id="ap" type="password" placeholder="Create Password"><button class="btn" onclick="regAdmin()">Register Admin (One-Time)</button></div>`:'')+
-`<div class="card"><h3>Admin Login</h3><input id="lm" placeholder="Mobile Number"><input id="lp" type="password" placeholder="Password"><button class="btn" onclick="loginAdmin()">Login</button></div>
-<div class="card"><h3>Forgot Password via OTP</h3><button class="btn btn-out" style="margin-bottom:10px" onclick="sendOtp()">Send OTP to ${ADMIN_WA}</button><input id="fo" placeholder="Enter 4-digit OTP"><input id="fnp" type="password" placeholder="New Password"><button class="btn" onclick="resetPass()">Reset Password</button></div>`;
-return;
-}
-if(tab==='splits'){
-const s=ld(K.SET,{custBase:40,custKm:12,riderBase:30,riderKm:7,packing:10,upi:'9494612961@ybl'});
-v.innerHTML=`<div class="card"><h3>₹40/₹30 Base & ₹12/₹7 KM Split Settings</h3>
-<label class="muted">Customer Base Charge (₹)</label><input id="cb" type="number" value="${s.custBase}">
-<label class="muted">Rider Base Payout (₹)</label><input id="rb" type="number" value="${s.riderBase}">
-<label class="muted">Customer Extra KM Charge (₹/km)</label><input id="ck" type="number" value="${s.custKm}">
-<label class="muted">Rider Extra KM Payout (₹/km)</label><input id="rk" type="number" value="${s.riderKm}">
-<label class="muted">Packing Charge (₹)</label><input id="pk" type="number" value="${s.packing}">
-<label class="muted">Admin UPI ID</label><input id="up" value="${s.upi}">
-<button class="btn" onclick="saveSplits()">Save Split Settings</button>
-<button class="btn btn-out" style="margin-top:8px" onclick="localStorage.removeItem('${K.SESS}');render()">Logout Admin</button></div>`;
-}else if(tab==='approvals'){
-const shops=ld(K.SHOPS,[]),riders=ld(K.RIDERS,[]);
-v.innerHTML=`<div class="card"><h3>Shop Approvals</h3>${shops.length?shops.map(s=>`<div class="row" style="margin-bottom:8px"><span>${s.name} (${s.mobile})</span><button class="btn btn-sm ${s.approved?'btn-out':''}" onclick="toggleApp('shop','${s.id}',${!s.approved})">${s.approved?'Approved':'Approve'}</button></div>`).join(''):'<p class="muted">No shops registered yet</p>'}</div>
-<div class="card"><h3>Rider Approvals</h3>${riders.length?riders.map(r=>`<div class="row" style="margin-bottom:8px"><span>${r.name} (${r.mobile})</span><button class="btn btn-sm ${r.approved?'btn-out':''}" onclick="toggleApp('rider','${r.id}',${!r.approved})">${r.approved?'Approved':'Approve'}</button></div>`).join(''):'<p class="muted">No riders registered yet</p>'}</div>`;
-}else if(tab==='offers'){
-const offs=ld(K.OFFERS,[]);
-v.innerHTML=`<div class="card"><h3>Create Admin Offer</h3><input id="oc" placeholder="Promo Code"><input id="ot" placeholder="Offer Description"><button class="btn" onclick="addOffer()">Publish Offer</button></div>
-<div class="card"><h3>Active Offers</h3>${offs.map(o=>`<div class="row" style="margin-bottom:8px"><span><b>${o.code}</b> - ${o.title}</span><button class="btn btn-sm btn-out" onclick="delOffer('${o.id}')">Delete</button></div>`).join('')||'<p class="muted">No active offers</p>'}</div>`;
-}else if(tab==='alerts'){
-v.innerHTML=`<div class="card"><h3>Admin WhatsApp Alerts (Only to ${ADMIN_WA})</h3><p class="muted" style="margin-bottom:10px">All system & partner alerts route strictly to ${ADMIN_WA}.</p><button class="btn" onclick="waAlert('VEGA-DROP Admin Alert: System check OK.')">Send Test Alert to ${ADMIN_WA}</button></div>`;
-}
+  const reg=ld(K.ADM,null),sess=ld(K.SESS,false),duty=ld(K.DUTY,false);
+  const db=document.getElementById('dutyBtn');
+  document.getElementById('admBadge').textContent=sess?'Admin Online':'Locked';
+  document.getElementById('admTabs').style.display=sess?'flex':'none';
+  if(sess){db.style.display='inline-block';db.textContent=duty?'Duty ON':'Duty OFF';db.style.background=duty?'#16a34a':'#7f1d1d';db.style.color='#fff';}
+  else{db.style.display='none';}
+  const v=document.getElementById('view');
+  if(!sess){
+    if(!reg){
+      v.innerHTML=`<div class="card"><h3>One-Time Admin Mobile Registration</h3><p class="muted" style="margin-bottom:8px">Register once — registration will not appear again.</p><input id="am" placeholder="Admin Mobile" value="${ADMIN_WA}"><input id="ap" type="password" placeholder="Create Password"><button class="btn" onclick="regAdmin()">Register Admin</button></div>`;
+    }else{
+      v.innerHTML=`<div class="card"><h3>Admin Login</h3><input id="lm" placeholder="Mobile Number"><input id="lp" type="password" placeholder="Password"><button class="btn" onclick="loginAdmin()">Login</button></div>`
+        +`<div class="card"><h3>Forgot Password? (WhatsApp OTP)</h3><button class="btn btn-out" style="margin-bottom:8px" onclick="sendOtp()">Send OTP to ${ADMIN_WA}</button><input id="otpIn" placeholder="Enter 4-digit OTP"><input id="newPass" type="password" placeholder="New Password"><button class="btn" onclick="resetPass()">Reset Password</button></div>`;
+    }
+    return;
+  }
+  if(tab==='splits'){
+    const s=ld(K.SET,{custBase:40,custKm:12,riderBase:30,riderKm:7,packing:10,upi:'9494612961@ybl'});
+    v.innerHTML=`<div class="card"><h3>Pricing & Split Rules</h3>
+      <label class="muted">Customer Base Delivery (₹)</label><input id="cb" type="number" value="${s.custBase}">
+      <label class="muted">Customer Per Extra KM (₹)</label><input id="ck" type="number" value="${s.custKm}">
+      <label class="muted">Rider Base Pay (₹)</label><input id="rb" type="number" value="${s.riderBase}">
+      <label class="muted">Rider Per KM (₹)</label><input id="rk" type="number" value="${s.riderKm}">
+      <label class="muted">Packing Charge (₹)</label><input id="pk" type="number" value="${s.packing}">
+      <label class="muted">Admin UPI ID</label><input id="upi" value="${s.upi}">
+      <button class="btn" onclick="saveRules()">Save Rules</button></div>`;
+  }else if(tab==='approvals'){
+    const shops=ld(K.SHOPS,[]),riders=ld(K.RIDERS,[]);
+    v.innerHTML=`<div class="card"><h3>Shop Approvals (${shops.length})</h3>${shops.length?shops.map(s=>`<div class="row" style="padding:8px 0;border-bottom:1px solid var(--bd)"><div><b>${s.name}</b><div class="muted">${s.mobile} • ${s.approved?'Approved':'Pending'}</div></div><button class="btn btn-sm ${s.approved?'btn-out':''}" onclick="toggleApp('shop','${s.id}',${!s.approved})">${s.approved?'Revoke':'Approve'}</button></div>`).join(''):'<p class="muted">No shops registered yet.</p>'}</div>`
+      +`<div class="card"><h3>Rider Approvals (${riders.length})</h3>${riders.length?riders.map(r=>`<div class="row" style="padding:8px 0;border-bottom:1px solid var(--bd)"><div><b>${r.name}</b><div class="muted">${r.mobile} • ${r.vehicle} • ${r.approved?'Approved':'Pending'}</div></div><button class="btn btn-sm ${r.approved?'btn-out':''}" onclick="toggleApp('rider','${r.id}',${!r.approved})">${r.approved?'Revoke':'Approve'}</button></div>`).join(''):'<p class="muted">No riders registered yet.</p>'}</div>`;
+  }else if(tab==='offers'){
+    const offers=ld(K.OFFERS,[]);
+    v.innerHTML=`<div class="card"><h3>Publish Admin Offer</h3><input id="oc" placeholder="Promo Code"><input id="ot" placeholder="Offer Title"><button class="btn" onclick="addOffer()">Publish</button></div>`
+      +`<div class="card"><h3>All Offers</h3>${offers.length?offers.map(o=>`<div class="row" style="padding:6px 0"><span><b>${o.code}</b> — ${o.title}</span><button class="btn btn-sm btn-out" onclick="delOffer('${o.id}')">Delete</button></div>`).join(''):'<p class="muted">No offers.</p>'}</div>`;
+  }else if(tab==='alerts'){
+    v.innerHTML=`<div class="card"><h3>Admin Controls & Alerts</h3><button class="btn" style="margin-bottom:8px" onclick="openDutyModal()">Change Duty ON / OFF</button><button class="btn btn-out" style="margin-bottom:8px" onclick="waAlert('VEGA-DROP Admin Live Status Check')">Test WhatsApp Alert (${ADMIN_WA})</button><button class="btn btn-out" onclick="localStorage.removeItem('${K.SESS}');render()">Logout Admin</button></div>`;
+  }
 }
 render();
 </script>
