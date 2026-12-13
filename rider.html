@@ -4,143 +4,168 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <meta name="theme-color" content="#38bdf8">
-<title>VEGA-DROP - Rider Fleet App</title>
+<title>VEGA-DROP - Rider Fleet App v11</title>
 <style>
 :root{--bg:#060e1a;--card:#0c192c;--bd:#1e3a5f;--b:#38bdf8;--d:#2563eb;--tx:#f0f9ff;--mt:#94a3b8}
 *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
-body{background:var(--bg);color:var(--tx);padding-bottom:76px;min-height:100vh}
-.splash{position:fixed;inset:0;background:radial-gradient(circle at top,#0c4a6e,var(--bg));display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;transition:opacity .4s}
+body{background:var(--bg);color:var(--tx);padding-bottom:24px;min-height:100vh}
+.splash{position:fixed;inset:0;background:radial-gradient(circle at top,#0c4a6e,var(--bg));display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:99;transition:opacity .4s}
 .splash.hide{opacity:0;pointer-events:none}
-header{background:linear-gradient(135deg,#09192e,#0f294a);padding:14px 16px;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
-.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;background:linear-gradient(90deg,var(--b),var(--d));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+header{background:linear-gradient(135deg,#09192e,#0f294a);padding:14px 16px;border-bottom:1px solid var(--bd);display:flex;justify-content:space-between;align-items:center}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;background:linear-gradient(90deg,var(--b),#93c5fd);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
 .wrap{max-width:640px;margin:0 auto;padding:14px}
 .tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:14px;padding-bottom:4px}
-.tab{background:var(--card);border:1px solid var(--bd);color:var(--mt);padding:8px 12px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
-.tab.active{background:linear-gradient(135deg,var(--b),var(--d));color:#fff;border-color:transparent}
+.tab{background:var(--card);border:1px solid var(--bd);color:var(--mt);padding:8px 12px;border-radius:10px;font-size:13px;white-space:nowrap;cursor:pointer}
+.tab.active{background:linear-gradient(135deg,var(--b),var(--d));color:#fff;border-color:transparent;font-weight:700}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
 h3{font-size:15px;margin-bottom:10px;color:#bae6fd}
-input{width:100%;background:#040912;border:1px solid var(--bd);color:var(--tx);padding:10px 12px;border-radius:10px;margin-bottom:10px;font-size:14px}
+input,select{width:100%;background:#040912;border:1px solid var(--bd);color:var(--tx);padding:10px 12px;border-radius:10px;margin-bottom:8px;font-size:14px}
 .btn{width:100%;background:linear-gradient(135deg,var(--b),var(--d));color:#fff;border:none;padding:11px 14px;border-radius:10px;font-weight:700;cursor:pointer;font-size:14px}
 .btn-sm{padding:7px 10px;font-size:12px;width:auto}
 .btn-out{background:transparent;border:1px solid var(--b);color:#bae6fd}
+.btn-on{background:#16a34a;color:#fff}
+.btn-off{background:#dc2626;color:#fff}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .muted{color:var(--mt);font-size:12px}
-.badge{background:#0c4a6e;color:#bae6fd;padding:3px 8px;border-radius:99px;font-size:11px;font-weight:700}
-.bnav{position:fixed;bottom:0;left:0;right:0;background:#081324;border-top:1px solid var(--bd);display:grid;grid-template-columns:repeat(4,1fr);z-index:60}
-.bnav a{text-decoration:none;color:var(--mt);text-align:center;padding:10px 4px;font-size:11px;font-weight:600}
-.bnav a.act{color:var(--b)}
+.badge{background:#0c4a6e;color:#bae6fd;padding:4px 10px;border-radius:99px;font-size:11px;font-weight:700;border:1px solid var(--bd);cursor:pointer}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.78);display:none;align-items:center;justify-content:center;z-index:100;padding:16px}
+.modal.show{display:flex}
+.modal-box{background:var(--card);border:1px solid var(--b);border-radius:16px;padding:18px;width:100%;max-width:380px}
 </style>
 </head>
 <body>
 <div id="splash" class="splash">
-<svg width="76" height="76" viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="18" fill="url(#rg)"/><circle cx="18" cy="44" r="7" stroke="#fff" stroke-width="3"/><circle cx="46" cy="44" r="7" stroke="#fff" stroke-width="3"/><path d="M18 44l10-16h12l6 16M28 28l-4-8h8" stroke="#fff" stroke-width="3" stroke-linecap="round"/><rect x="14" y="18" width="12" height="10" rx="2" fill="#fff"/><defs><linearGradient id="rg" x1="0" y1="0" x2="64" y2="64"><stop stop-color="#38bdf8"/><stop offset="1" stop-color="#2563eb"/></linearGradient></defs></svg>
-<h2 style="margin-top:14px;color:#fff">VEGA-DROP</h2>
-<p class="muted" style="margin-top:4px">Rider Fleet & GPS App</p>
+  <svg width="76" height="76" viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="18" fill="url(#rg)"/><circle cx="22" cy="42" r="7" stroke="#fff" stroke-width="3"/><circle cx="44" cy="42" r="7" stroke="#fff" stroke-width="3"/><path d="M22 42l8-16h10l4 16" stroke="#fff" stroke-width="3" stroke-linecap="round"/><defs><linearGradient id="rg" x1="0" y1="0" x2="64" y2="64"><stop stop-color="#38bdf8"/><stop offset="1" stop-color="#2563eb"/></linearGradient></defs></svg>
+  <h2 style="margin-top:14px;color:#fff">VEGA-DROP</h2>
+  <p class="muted" style="margin-top:4px">Rider Fleet & GPS App v11</p>
 </div>
 <header>
-<div class="brand">
-<svg width="28" height="28" viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="16" fill="url(#rg2)"/><circle cx="18" cy="44" r="7" stroke="#fff" stroke-width="4"/><circle cx="46" cy="44" r="7" stroke="#fff" stroke-width="4"/><path d="M18 44l10-16h12l6 16" stroke="#fff" stroke-width="4"/><defs><linearGradient id="rg2" x1="0" y1="0" x2="64" y2="64"><stop stop-color="#38bdf8"/><stop offset="1" stop-color="#2563eb"/></linearGradient></defs></svg>
-<span>VEGA-DROP RIDER</span>
-</div>
-<span class="badge" id="riderBadge">Offline</span>
+  <div class="brand">
+    <svg width="28" height="28" viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="16" fill="url(#rg2)"/><circle cx="22" cy="42" r="7" stroke="#fff" stroke-width="4"/><circle cx="44" cy="42" r="7" stroke="#fff" stroke-width="4"/><defs><linearGradient id="rg2" x1="0" y1="0" x2="64" y2="64"><stop stop-color="#38bdf8"/><stop offset="1" stop-color="#2563eb"/></linearGradient></defs></svg>
+    <span>VEGA-DROP RIDER</span>
+  </div>
+  <div class="row">
+    <button class="badge" id="dutyBtn" onclick="openDutyModal()" style="display:none">Duty OFF</button>
+    <span class="badge" id="riderBadge">Offline</span>
+  </div>
 </header>
 <div class="wrap">
-<div class="tabs">
-<button class="tab active" onclick="setTab('tasks')">Deliveries</button>
-<button class="tab" onclick="setTab('earn')">Earnings</button>
-<button class="tab" onclick="setTab('gps')">Live GPS</button>
-<button class="tab" onclick="setTab('account')">Account</button>
-<button class="tab" onclick="setTab('support')">Support</button>
-<button class="tab" onclick="setTab('admin')">Admin Access</button>
+  <div class="tabs">
+    <button class="tab active" onclick="setTab('tasks')">Deliveries</button>
+    <button class="tab" onclick="setTab('earn')">Earnings</button>
+    <button class="tab" onclick="setTab('gps')">Live GPS</button>
+    <button class="tab" onclick="setTab('account')">Account</button>
+    <button class="tab" onclick="setTab('support')">Support</button>
+  </div>
+  <div id="view"></div>
 </div>
-<div id="view"></div>
+<div id="dutyModal" class="modal">
+  <div class="modal-box">
+    <h3>Rider Duty ON / OFF</h3>
+    <p class="muted" id="dutyMsg" style="margin-bottom:14px">Select your rider duty status:</p>
+    <div class="row" style="margin-bottom:10px">
+      <button class="btn btn-on" onclick="setRiderDuty(true)">Duty ON</button>
+      <button class="btn btn-off" onclick="setRiderDuty(false)">Duty OFF</button>
+    </div>
+    <button class="btn btn-out" onclick="closeDutyModal()">Close</button>
+  </div>
 </div>
-<nav class="bnav">
-<a href="customer.html">Customer</a>
-<a href="shop.html">Shop</a>
-<a href="rider.html" class="act">Rider</a>
-<a href="admin.html">Admin</a>
-</nav>
 <script>
-const ADMIN_WA='9494612961';
-const K={RIDERS:'vd_riders',ORDERS:'vd_orders',CUR:'vd_cur_rider',SET:'vd_settings'};
+const ADM_WA='9494612961';
+const K={RIDERS:'vd_riders',ORDERS:'vd_orders',SESS:'vd_cur_rider',SET:'vd_settings'};
 const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const sv=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
-let tab='tasks',gpsText='Tap Get Live GPS to fetch coordinates';
-setTimeout(()=>document.getElementById('splash').classList.add('hide'),1200);
-function getSet(){return ld(K.SET,{custBase:40,custKm:12,riderBase:30,riderKm:7})}
-function riderPay(o){const s=getSet();return s.riderBase+Math.max(0,(o.distKm||2)-2)*s.riderKm+(o.tip||0)}
+let tab='tasks',gpsText='Tap "Share Live GPS" to capture coordinates.';
+setTimeout(()=>document.getElementById('splash').classList.add('hide'),1000);
+function waAlert(msg){window.open('https://wa.me/91'+ADM_WA+'?text='+encodeURIComponent(msg),'_blank')}
+function getSet(){return ld(K.SET,{riderBase:30,riderKm:7})}
+function getRider(){
+  const r=ld(K.SESS,null);if(!r)return null;
+  return ld(K.RIDERS,[]).find(x=>x.id===r.id)||r;
+}
+function openDutyModal(){
+  const r=getRider();if(!r)return alert('Please login first');
+  document.getElementById('dutyMsg').textContent=r.duty?'Current Status: Duty ON (Ready for Deliveries)':'Current Status: Duty OFF (Offline)';
+  document.getElementById('dutyModal').classList.add('show');
+}
+function closeDutyModal(){document.getElementById('dutyModal').classList.remove('show');}
+function setRiderDuty(val){
+  const r=getRider();if(!r)return;
+  const riders=ld(K.RIDERS,[]).map(x=>x.id===r.id?{...x,duty:val}:x);
+  sv(K.RIDERS,riders);
+  const updated=riders.find(x=>x.id===r.id)||{...r,duty:val};
+  sv(K.SESS,updated);closeDutyModal();render();
+}
 function setTab(t){
-tab=t;
-document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.textContent.toLowerCase().includes(t==='tasks'?'deliv':t)));
-render();
+  tab=t;
+  document.querySelectorAll('.tab').forEach(b=>{
+    const txt=b.textContent.toLowerCase();
+    const act=(t==='tasks'&&txt.includes('deliver'))||(t==='earn'&&txt.includes('earn'))||(t==='gps'&&txt.includes('gps'))||(t==='account'&&txt.includes('account'))||(t==='support'&&txt.includes('support'));
+    b.classList.toggle('active',act);
+  });
+  render();
 }
 function regRider(){
-const n=document.getElementById('rn').value.trim(),m=document.getElementById('rm').value.trim(),p=document.getElementById('rp').value.trim(),v=document.getElementById('rv').value.trim();
-if(!n||!m||!p)return alert('Fill all fields');
-const list=ld(K.RIDERS,[]);
-const r={id:'R'+Date.now().toString().slice(-4),name:n,mobile:m,pass:p,vehicle:v||'Bike',approved:false};
-list.push(r);sv(K.RIDERS,list);sv(K.CUR,r);
-alert('Rider registered! ID: '+r.id);render();
+  const n=document.getElementById('rn').value.trim(),m=document.getElementById('rm').value.trim(),v=document.getElementById('rv').value.trim(),p=document.getElementById('rp').value.trim();
+  if(!n||!m||!v||!p)return alert('Please fill all fields');
+  const riders=ld(K.RIDERS,[]);
+  if(riders.some(x=>x.mobile===m))return alert('Mobile already registered. Please login.');
+  const rd={id:'R'+Date.now(),name:n,mobile:m,vehicle:v,pass:p,approved:false,duty:false};
+  riders.push(rd);sv(K.RIDERS,riders);sv(K.SESS,rd);
+  alert('Rider One-Time Registration complete!');render();openDutyModal();
 }
 function loginRider(){
-const m=document.getElementById('lm').value.trim(),p=document.getElementById('lp').value.trim();
-const r=ld(K.RIDERS,[]).find(x=>x.mobile===m&&x.pass===p);
-if(!r)return alert('Invalid credentials');
-sv(K.CUR,r);render();
+  const m=document.getElementById('lm').value.trim(),p=document.getElementById('lp').value.trim();
+  const rd=ld(K.RIDERS,[]).find(x=>x.mobile===m&&x.pass===p);
+  if(!rd)return alert('Invalid mobile or password');
+  sv(K.SESS,rd);render();openDutyModal();
 }
-function verifyPickup(id){
-const otp=document.getElementById('po_'+id).value.trim();
-const ords=ld(K.ORDERS,[]);
-const o=ords.find(x=>x.id===id);
-if(!o||o.pickupOtp!==otp)return alert('Wrong Pickup OTP');
-o.status='Picked Up';o.riderId=ld(K.CUR,{}).id;
-sv(K.ORDERS,ords);render();
+function updOrder(id,st){
+  const r=getRider();if(!r)return;
+  sv(K.ORDERS,ld(K.ORDERS,[]).map(o=>o.id===id?{...o,status:st,riderId:r.id,riderName:r.name}:o));render();
 }
-function verifyDelivery(id){
-const otp=document.getElementById('do_'+id).value.trim();
-const ords=ld(K.ORDERS,[]);
-const o=ords.find(x=>x.id===id);
-if(!o||o.delOtp!==otp)return alert('Wrong Delivery OTP');
-o.status='Delivered';
-sv(K.ORDERS,ords);render();
-}
-function fetchGPS(){
-if(!navigator.geolocation)return alert('GPS not supported');
-navigator.geolocation.getCurrentPosition(pos=>{
-gpsText=`Lat: ${pos.coords.latitude.toFixed(5)}, Lng: ${pos.coords.longitude.toFixed(5)}`;
-render();
-},()=>alert('Allow location permission for Live GPS'));
+function captureGPS(){
+  if(!navigator.geolocation)return alert('Geolocation not supported');
+  navigator.geolocation.getCurrentPosition(pos=>{
+    const lat=pos.coords.latitude.toFixed(5),lon=pos.coords.longitude.toFixed(5);
+    gpsText=`Lat: ${lat}, Lon: ${lon}`;render();
+  },()=>alert('Unable to get GPS location'));
 }
 function render(){
-const r=ld(K.CUR,null),s=getSet();
-document.getElementById('riderBadge').textContent=r?r.name:'Guest';
-const v=document.getElementById('view');
-if(tab==='tasks'){
-const ords=ld(K.ORDERS,[]);
-v.innerHTML=ords.length?ords.map(o=>`<div class="card"><div class="row"><b>${o.id}</b><span class="badge">${o.status}</span></div>
-<div class="muted">Customer: ${o.custName} (${o.address}) | Dist: ${o.distKm||2} km</div>
-<div style="margin:6px 0">Pay: ₹${s.riderBase} Base + ₹${Math.max(0,(o.distKm||2)-2)*s.riderKm} KM + ₹${o.tip||0} Tip = <b>₹${riderPay(o)}</b></div>
-<a class="btn btn-sm btn-out" style="display:inline-block;text-decoration:none;margin-bottom:8px" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(o.address||'Vijayawada')}" target="_blank">Open Google Maps</a>
-${o.status!=='Picked Up'&&o.status!=='Delivered'?`<div class="row"><input id="po_${o.id}" placeholder="Pickup OTP" style="margin:0"><button class="btn btn-sm" onclick="verifyPickup('${o.id}')">Verify Pickup</button></div>`:''}
-${o.status==='Picked Up'?`<div class="row"><input id="do_${o.id}" placeholder="Delivery OTP" style="margin:0"><button class="btn btn-sm" onclick="verifyDelivery('${o.id}')">Complete Delivery</button></div>`:''}
-</div>`).join(''):'<div class="card"><p class="muted">No delivery tasks available yet.</p></div>';
-}else if(tab==='earn'){
-const done=ld(K.ORDERS,[]).filter(o=>o.status==='Delivered');
-const tips=done.reduce((a,b)=>a+(b.tip||0),0);
-const tot=done.reduce((a,b)=>a+riderPay(b),0);
-v.innerHTML=`<div class="card"><h3>Rider Earnings Summary</h3><div class="row"><span>Rate Card</span><span>Base ₹${s.riderBase} + ₹${s.riderKm}/km</span></div><div class="row"><span>Completed Trips</span><span>${done.length}</span></div><div class="row"><span>Customer Tips</span><span>₹${tips}</span></div><div class="row" style="font-weight:800;margin-top:8px"><span>Total Earned</span><span>₹${tot}</span></div></div>`;
-}else if(tab==='gps'){
-v.innerHTML=`<div class="card"><h3>Live GPS & Navigation</h3><p class="muted" style="margin-bottom:10px">${gpsText}</p><button class="btn" onclick="fetchGPS()">Get Live GPS Location</button><a class="btn btn-out" style="display:block;text-align:center;text-decoration:none;margin-top:8px" href="https://www.google.com/maps" target="_blank">Launch Google Maps</a></div>`;
-}else if(tab==='account'){
-v.innerHTML=(r?`<div class="card"><h3>${r.name}</h3><p class="muted">ID: ${r.id} | Status: ${r.approved?'Approved':'Pending Approval'}</p><button class="btn btn-out" style="margin-top:10px" onclick="localStorage.removeItem('${K.CUR}');render()">Logout</button></div>`:'')+
-`<div class="card"><h3>Rider Registration</h3><input id="rn" placeholder="Full Name"><input id="rm" placeholder="Mobile Number"><input id="rp" type="password" placeholder="Password"><input id="rv" placeholder="Vehicle Number / Type"><button class="btn" onclick="regRider()">Register Rider</button></div>
-<div class="card"><h3>Rider Login</h3><input id="lm" placeholder="Mobile"><input id="lp" type="password" placeholder="Password"><button class="btn btn-out" onclick="loginRider()">Login</button></div>`;
-}else if(tab==='support'){
-v.innerHTML=`<div class="card"><h3>Rider WhatsApp Support</h3><p class="muted" style="margin-bottom:10px">Support: ${ADMIN_WA}</p><a class="btn" style="display:block;text-align:center;text-decoration:none" href="https://wa.me/91${ADMIN_WA}?text=${encodeURIComponent('Hello VEGA-DROP Admin, Rider support needed.')}" target="_blank">Chat on WhatsApp</a></div>`;
-}else if(tab==='admin'){
-v.innerHTML=`<div class="card"><h3>Admin Access</h3><a class="btn" style="display:block;text-align:center;text-decoration:none" href="admin.html">Open Admin Control</a></div>`;
-}
+  const r=getRider();
+  const db=document.getElementById('dutyBtn');
+  document.getElementById('riderBadge').textContent=r?r.name:'Offline';
+  if(r){db.style.display='inline-block';db.textContent=r.duty?'Duty ON':'Duty OFF';db.style.background=r.duty?'#16a34a':'#7f1d1d';db.style.color='#fff';}
+  else{db.style.display='none';}
+  const v=document.getElementById('view');
+  if(!r){
+    const riders=ld(K.RIDERS,[]);
+    if(riders.length===0){
+      v.innerHTML=`<div class="card"><h3>One-Time Rider Registration</h3><p class="muted" style="margin-bottom:8px">Register once — registration will not appear again.</p><input id="rn" placeholder="Full Name"><input id="rm" placeholder="Mobile Number"><input id="rv" placeholder="Vehicle Number (e.g. AP16...)"><input id="rp" type="password" placeholder="Create Password"><button class="btn" onclick="regRider()">Register Rider</button></div>`;
+    }else{
+      v.innerHTML=`<div class="card"><h3>Rider Login</h3><input id="lm" placeholder="Mobile Number"><input id="lp" type="password" placeholder="Password"><button class="btn" onclick="loginRider()">Login</button></div>`;
+    }
+    return;
+  }
+  const s=getSet();
+  if(tab==='tasks'){
+    const orders=ld(K.ORDERS,[]).filter(o=>o.status!=='DELIVERED');
+    v.innerHTML=`<div class="card"><div class="row"><h3>${r.name} (${r.vehicle})</h3><button class="btn btn-sm" onclick="openDutyModal()">${r.duty?'Duty ON':'Duty OFF'}</button></div><p class="muted">Status: ${r.approved?'Approved by Admin':'Pending Admin Approval'}</p></div>
+      <div class="card"><h3>Active Deliveries</h3>${orders.length?orders.map(o=>{
+        const pay=Number(s.riderBase||30)+Math.round((o.distKm||2)*Number(s.riderKm||7));
+        return `<div style="padding:10px 0;border-bottom:1px solid var(--bd)"><div class="row"><b>#${o.id} • ${o.custName||'Customer'}</b><span class="badge">${o.status}</span></div><div class="muted" style="margin:4px 0">Rider Payout: ₹${pay} • Order Total: ₹${o.total}</div><div class="row"><button class="btn btn-sm" onclick="updOrder('${o.id}','PICKED')">Pick Up</button><button class="btn btn-sm btn-out" onclick="updOrder('${o.id}','DELIVERED')">Delivered</button></div></div>`;
+      }).join(''):'<p class="muted">No active deliveries right now.</p>'}</div>`;
+  }else if(tab==='earn'){
+    const done=ld(K.ORDERS,[]).filter(o=>o.status==='DELIVERED'&&(!o.riderId||o.riderId===r.id));
+    const totalEarn=done.reduce((a,o)=>a+Number(s.riderBase||30)+Math.round((o.distKm||2)*Number(s.riderKm||7))+Number(o.tip||0),0);
+    v.innerHTML=`<div class="card"><h3>Rider Earnings</h3><p style="font-size:24px;font-weight:800;color:var(--b)">₹${totalEarn}</p><p class="muted">Completed Deliveries: ${done.length}</p></div>`;
+  }else if(tab==='gps'){
+    v.innerHTML=`<div class="card"><h3>Live GPS Tracking</h3><p class="muted" style="margin-bottom:10px">${gpsText}</p><button class="btn" onclick="captureGPS()">Share Live GPS</button></div>`;
+  }else if(tab==='account'){
+    v.innerHTML=`<div class="card"><h3>Rider Profile</h3><p class="muted" style="margin-bottom:6px">Name: ${r.name}</p><p class="muted" style="margin-bottom:6px">Mobile: ${r.mobile}</p><p class="muted" style="margin-bottom:10px">Vehicle: ${r.vehicle}</p><button class="btn" style="margin-bottom:8px" onclick="openDutyModal()">Change Duty ON / OFF</button><button class="btn btn-out" onclick="localStorage.removeItem('${K.SESS}');render()">Logout</button></div>`;
+  }else if(tab==='support'){
+    v.innerHTML=`<div class="card"><h3>Rider Support</h3><button class="btn" onclick="waAlert('VEGA-DROP Rider Support: ${r.name}')">WhatsApp Admin (${ADM_WA})</button></div>`;
+  }
 }
 render();
 </script>
