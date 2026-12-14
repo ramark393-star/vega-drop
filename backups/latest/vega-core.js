@@ -56,7 +56,7 @@
         return { ok: false, error: 'దయచేసి సరైన 10 అంకెల మొబైల్ నంబర్ నమోదు చేయండి.' };
       }
       this.pendingPhone = clean.slice(-10);
-      const apiUrl = global.VEGA_OTP_API || localStorage.getItem('VEGA_OTP_API') || '';
+      const apiUrl = global.VEGA_OTP_API || localStorage.getItem('VEGA_OTP_API') || 'https://script.google.com/macros/s/AKfycbwtmkGZNLxkF-VFu-O32hcOH1yBuv0YR1wkv9BYT3I7HMopH-roKeVVi_fboSq_3NwBKw/exec';
       if (apiUrl) {
         try {
           fetch(apiUrl, {

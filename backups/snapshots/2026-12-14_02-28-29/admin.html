@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#6366f1">
+  <title>VEGA-DROP - అడ్మిన్ కంట్రోల్ సెంటర్</title>
+  <style>
+    :root{--bg:#0f172a;--card:#1e293b;--bd:#334155;--tx:#f8fafc;--mut:#94a3b8;--pri:#6366f1;--ok:#10b981;--acc:#f59e0b;--err:#ef4444}
+    *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
+    body{background:var(--bg);color:var(--tx);padding:16px;max-width:720px;margin:0 auto}
+    .splash{position:fixed;inset:0;background:radial-gradient(circle at top,#1e1b4b,#090d16);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:999;text-align:center;padding:24px}
+    .logo{width:76px;height:76px;border-radius:20px;background:linear-gradient(135deg,#6366f1,#4f46e5);display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:900;color:#fff;margin-bottom:14px}
+    .card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin-bottom:14px}
+    h2{font-size:18px;margin-bottom:10px;color:#818cf8}
+    label{display:block;font-size:13px;color:var(--mut);margin:8px 0 4px}
+    input,select{width:100%;padding:11px;border-radius:10px;border:1px solid var(--bd);background:#0f172a;color:var(--tx);font-size:14px}
+    button{width:100%;padding:12px;border:none;border-radius:10px;background:var(--pri);color:#fff;font-weight:700;font-size:14px;margin-top:10px;cursor:pointer}
+    button.ok{background:var(--ok);color:#090d16}
+    button.err{background:var(--err);color:#fff}
+    button.sec{background:#334155;color:#fff}
+    button:disabled{opacity:.5;cursor:not-allowed}
+    .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+    .item{padding:10px;border:1px solid var(--bd);border-radius:10px;margin-top:8px;background:#0f172a}
+    .msg{font-size:13px;margin-top:8px;color:var(--ok)}
+    .hide{display:none!important}
+  </style>
+</head>
+<body>
+  <div id="splash" class="splash">
+    <div class="logo">V</div>
+    <h1 style="font-size:28px;letter-spacing:2px">VEGA-DROP</h1>
+    <p style="color:#818cf8;font-weight:700;margin-top:4px">మద్దినేని టెక్నాలజీ</p>
+    <p style="color:#cbd5e1;margin-top:12px;font-size:15px">అడ్మిన్ కంట్రోల్ సెంటర్‌కు స్వాగతం!</p>
+  </div>
+
+  <header class="row" style="margin-bottom:16px">
+    <div><strong>VEGA-DROP అడ్మిన్</strong><div style="font-size:12px;color:var(--mut)">మద్దినేని టెక్నాలజీ</div></div>
+    <button id="logoutBtn" class="sec hide" style="width:auto;margin:0;padding:8px 12px" onclick="doLogout()">లాగౌట్</button>
+  </header>
+
+  <section id="authCard" class="card">
+    <h2>OTP అడ్మిన్ లాగిన్</h2>
+    <label>అడ్మిన్ మొబైల్ నంబర్ (10 అంకెలు)</label>
+    <input id="phone" type="tel" maxlength="10" placeholder="9876543210">
+    <button onclick="sendOtp()">OTP పంపండి (Send OTP)</button>
+    <div id="otpBox" class="hide">
+      <label>OTP నమోదు చేయండి</label>
+      <input id="otp" type="number" placeholder="6 అంకెల OTP">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin:8px 0 4px;font-size:12px;color:var(--mut)">
+        <span>టైమర్: <strong id="otpTimer">00:59</strong></span>
+        <button id="resendOtpBtn" type="button" class="sec" style="width:auto;padding:6px 12px;margin:0;font-size:12px" onclick="resendOtp()" disabled>OTP మళ్లీ పంపండి (Resend OTP)</button>
+      </div>
+      <button onclick="verifyOtp()">OTP ధృవీకరించండి</button>
+    </div>
+    <div id="authMsg" class="msg"></div>
+  </section>
+
+  <main id="appMain" class="hide">
+    <section class="card">
+      <h2>వాలెట్ గరిష్ట డిడక్షన్ పరిమితి నియంత్రణ (0 - 50%)</h2>
+      <p style="font-size:13px;color:var(--mut)">ప్రస్తుత Admin పరిమితి: <strong id="capNow" style="color:var(--ok)">50%</strong> (కస్టమర్ వాలెట్ డిడక్షన్ 50% మించరాదు)</p>
+      <label>కొత్త గరిష్ట పరిమితి (%)</label>
+      <input id="capInput" type="number" min="0" max="50" value="50">
+      <button onclick="saveCap()">పరిమితి సేవ్ చేయండి</button>
+      <div id="capMsg" class="msg"></div>
+    </section>
+
+    <section class="card">
+      <h2>రైడర్ & రెస్టారెంట్ KYC వెరిఫికేషన్ క్యూ</h2>
+      <div id="kycQueue"></div>
+    </section>
+
+    <section class="card">
+      <h2>డైరెక్ట్ Bank/UPI పేఅవుట్ లాగ్</h2>
+      <div id="payLog"></div>
+    </section>
+
+    <section class="card">
+      <h2>100% డేటా బ్యాకప్ & రికవరీ (Admin)</h2>
+      <button class="ok" onclick="VegaCore.backup.download()">100% బ్యాకప్ JSON డౌన్‌లోడ్</button>
+      <label style="margin-top:12px">బ్యాకప్ JSON ఫైల్ అప్‌లోడ్ చేసి రిస్టోర్ చేయండి</label>
+      <input id="restoreFile" type="file" accept=".json">
+      <button class="sec" onclick="restoreNow()">డేటా రిస్టోర్ చేయండి</button>
+      <div id="bkpMsg" class="msg"></div>
+    </section>
+  </main>
+
+  <script src="vega-core.js"></script>
+  <script>
+    setTimeout(()=>document.getElementById('splash').classList.add('hide'),1800);
+    let otpTimerInterval=null;
+    function init(){
+      const s=VegaCore.auth.getSession();
+      if(s){
+        document.getElementById('authCard').classList.add('hide');
+        document.getElementById('appMain').classList.remove('hide');
+        document.getElementById('logoutBtn').classList.remove('hide');
+        renderAdmin();
+      }
+    }
+    function startOtpTimer(seconds=60){
+      if(otpTimerInterval)clearInterval(otpTimerInterval);
+      let rem=seconds-1;
+      const t=document.getElementById('otpTimer');
+      const b=document.getElementById('resendOtpBtn');
+      if(b){b.disabled=true;b.style.opacity='0.5';b.style.cursor='not-allowed';}
+      const fmt=s=>'00:'+String(s).padStart(2,'0');
+      if(t)t.textContent=fmt(rem);
+      otpTimerInterval=setInterval(()=>{
+        rem--;
+        if(rem<=0){
+          clearInterval(otpTimerInterval);otpTimerInterval=null;
+          if(t)t.textContent='00:00';
+          if(b){b.disabled=false;b.style.opacity='1';b.style.cursor='pointer';}
+        }else{if(t)t.textContent=fmt(rem);}
+      },1000);
+    }
+    function sendOtp(){
+      const r=VegaCore.auth.requestOTP(document.getElementById('phone').value);
+      document.getElementById('authMsg').textContent=r.ok?(r.message||'OTP పంపబడింది.'):(r.error||'సరైన 10 అంకెల నంబర్ ఇవ్వండి');
+      if(r.ok){document.getElementById('otpBox').classList.remove('hide');startOtpTimer(60);}
+    }
+    function resendOtp(){
+      const b=document.getElementById('resendOtpBtn');
+      if(b&&b.disabled)return;
+      sendOtp();
+    }
+    function verifyOtp(){
+      const r=VegaCore.auth.verifyOTP(document.getElementById('otp').value);
+      if(r.ok){
+        if(otpTimerInterval){clearInterval(otpTimerInterval);otpTimerInterval=null;}
+        init();
+      } else {
+        document.getElementById('authMsg').textContent=r.error||'తప్పు OTP';
+      }
+    }
+    function doLogout(){VegaCore.auth.logout();location.reload();}
+    function saveCap(){
+      const val=VegaCore.wallet.setMaxCapPercent(document.getElementById('capInput').value);
+      document.getElementById('capMsg').textContent='గరిష్ట వాలెట్ పరిమితి '+val+'% గా అప్‌డేట్ చేయబడింది!';
+      renderAdmin();
+    }
+    function actKyc(id,status){VegaCore.kyc.review(id,status);renderAdmin();}
+    function restoreNow(){
+      const f=document.getElementById('restoreFile').files[0];
+      if(!f){document.getElementById('bkpMsg').textContent='బ్యాకప్ JSON ఫైల్ ఎంచుకోండి';return;}
+      const rd=new FileReader();
+      rd.onload=e=>{const r=VegaCore.backup.restore(e.target.result);document.getElementById('bkpMsg').textContent=r.ok?'డేటా విజయవంతంగా రిస్టోర్ చేయబడింది!':'రిస్టోర్ విఫలమైంది';renderAdmin();};
+      rd.readAsText(f);
+    }
+    function renderAdmin(){
+      const cap=VegaCore.wallet.getMaxCapPercent();
+      document.getElementById('capNow').textContent=cap+'%';
+      document.getElementById('capInput').value=cap;
+      const list=VegaCore.kyc.getAll();
+      document.getElementById('kycQueue').innerHTML=list.length?list.map(x=>`<div class="item"><div><strong>[${x.role.toUpperCase()}] ${x.name}</strong> (${x.phone})</div><div style="font-size:12px;color:var(--mut)">${x.docType}: ${x.docNumber} | ${x.filename} | Status: <strong>${x.status}</strong> ${x.generatedId?'| ID: '+x.generatedId:''}</div><div class="row" style="margin-top:8px"><button class="ok" style="margin:0" onclick="actKyc('${x.id}','APPROVED')">ఆమోదించు (Approve)</button><button class="err" style="margin:0" onclick="actKyc('${x.id}','REJECTED')">తిరస్కరించు (Reject)</button></div></div>`).join(''):'<p style="font-size:13px;color:var(--mut)">ప్రస్తుతం KYC అభ్యర్థనలు లేవు.</p>';
+      const pays=VegaCore.wallet.getSettlements();
+      document.getElementById('payLog').innerHTML=pays.length?pays.map(p=>`<div class="item">${p.id} | ${p.role.toUpperCase()} | ${p.mode}: ${p.destination} | <strong>₹${p.amount}</strong></div>`).join(''):'<p style="font-size:13px;color:var(--mut)">ఇంకా పేఅవుట్‌లు లేవు.</p>';
+    }
+    init();
+  </script>
+</body>
+</html>
