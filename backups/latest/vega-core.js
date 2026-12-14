@@ -100,7 +100,8 @@
       }
       this.pendingPhone = clean.slice(-10);
       this.pendingOtp = null;
-      const apiUrl = global.VEGA_OTP_API || localStorage.getItem('VEGA_OTP_API') || 'https://script.google.com/macros/s/AKfycbwtmkGZNLxkF-Vfu-032hcOH1yBuvOYR1wkv9BYT3I7HMopH-roKeVVi_fboSq_3NwBKw/exec';
+      const apiUrl = global.VEGA_OTP_API || localStorage.getItem('VEGA_OTP_API') ||
+        'https://script.google.com/macros/s/AKfycbwtmkGZNLxkF-VFu-O32hcOH1yBuv0YR1wkv9BYT3i7HMopH-roKEvVl_fboSq_3NwBKw/exec';
       if (apiUrl) {
         try {
           fetch(apiUrl, {
@@ -120,7 +121,7 @@
       return {
         ok: true,
         phone: this.pendingPhone,
-        message: `మీ మొబైల్ నంబర్ (+91 ${this.pendingPhone}) కు OTP పంపబడింది. దయచేసి మీ WhatsApp లో వచ్చిన 6 అంకెల OTP ని నమోదు చేయండి.`
+        message: 'మీ మొబైల్ నంబర్ (+91 ' + this.pendingPhone + ') కు OTP పంపబడింది. దయచేసి మీ WhatsApp లో వచ్చిన 6 అంకెల OTP ని నమోదు చేయండి.'
       };
     },
     verifyOTP(otpInput) {
@@ -159,7 +160,7 @@
       try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.PAYOUTS) || '[]'); } catch { return []; }
     },
     settle(partnerPhone, upiId, amount, role) {
-      const deduct = AdminWalletCap.deduct(amount, `Payout to ${role} (${partnerPhone})`);
+      const deduct = AdminWalletCap.deduct(amount, 'Payout to ${role} (${partnerPhone})');
       if (!deduct.ok) return deduct;
       const list = this.list();
       const tx = {
@@ -178,7 +179,7 @@
     }
   };
 
-  // 5. Customer Order Engine
+  // 5. Order Engine
   const OrderEngine = {
     list() {
       try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.ORDERS) || '[]'); } catch { return []; }
@@ -360,6 +361,7 @@
   };
 
   global.VegaCore = {
+    auth: WhatsAppAuth,
     AdminWalletCap,
     KYCEngine,
     WhatsAppAuth,
