@@ -1,4 +1,4 @@
-// VEGA-DROP Production Core Engine - Master Shared Kernel
+// VEGA-DROP Production Core Engine - Maddineni Technologies
 (function(global) {
   'use strict';
 
@@ -10,60 +10,111 @@
     ORDERS: 'vega_customer_orders',
     SHOP_MENU: 'vega_shop_menu_items',
     RIDER_DELIVERIES: 'vega_rider_deliveries',
-    BACKUP_SNAPSHOTS: 'vega_100_backup_snapshots',
-    BACKUP_META: 'vega_100_backup_meta'
+    BACKUPS: 'vega_auto_backups',
+    TELEMETRY: 'vega_telemetry_logs',
+    ADMIN_AUTH: 'vega_admin_auth_session'
   };
 
   function getRole() {
-    const p = (location.pathname + location.hostname).toLowerCase();
-    if (p.includes('admin')) return 'ADMIN';
-    if (p.includes('shop')) return 'SHOP';
-    if (p.includes('rider')) return 'RIDER';
-    return 'CUSTOMER';
+    const p = (location.pathname || '').toLowerCase();
+    if (p.includes('rider')) return 'rider';
+    if (p.includes('shop')) return 'shop';
+    if (p.includes('admin')) return 'admin';
+    return 'customer';
   }
 
-  // Branded Splash Screen (Once per browser session, lightweight)
-  function showSplash(role) {
-    if (sessionStorage.getItem('vega_splash_done')) return;
-    sessionStorage.setItem('vega_splash_done', '1');
-    const labels = {
-      ADMIN: 'VEGA-DROP అడ్మిన్ పోర్టల్',
-      SHOP: 'VEGA-DROP షాప్ పోర్టల్',
-      RIDER: 'VEGA-DROP రైడర్ పోర్టల్',
-      CUSTOMER: 'VEGA-DROP కస్టమర్ యాప్'
-    };
-    const splash = document.createElement('div');
-    splash.id = 'vega-splash';
-    splash.style.cssText = 'position:fixed;inset:0;z-index:99999;background:linear-gradient(135deg,#0f172a,#1e293b);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:system-ui,-apple-system,sans-serif;transition:opacity .4s ease';
-    splash.innerHTML = `
-      <div style="font-size:44px;font-weight:900;letter-spacing:2px;background:linear-gradient(90deg,#22c55e,#38bdf8);-webkit-background-clip:text;-webkit-text-fill-color:transparent">VEGA-DROP</div>
-      <div style="margin-top:8px;font-size:15px;color:#cbd5e1">${labels[role] || labels.CUSTOMER}</div>
-      <div style="margin-top:18px;width:42px;height:4px;border-radius:99px;background:#22c55e;animation:pulse 1s infinite"></div>
-    `;
-    document.body.appendChild(splash);
-    setTimeout(() => {
-      splash.style.opacity = '0';
-      setTimeout(() => splash.remove(), 400);
-    }, 900);
-  }
+  // 1. Admin Wallet Cap Pool (₹10,000 initial cap pool)
+  const AdminWalletCap = {
+    getPool() {
+      const saved = localStorage.getItem(STORAGE_KEYS.WALLET_CAP);
+      if (saved) return JSON.parse(saved);
+      const initial = { totalCap: 10000, usedCap: 0, remainingCap: 10000, lastUpdated: new Date().toISOString() };
+      localStorage.setItem(STORAGE_KEYS.WALLET_CAP, JSON.stringify(initial));
+      return initial;
+    },
+    deduct(amount, reason) {
+      const pool = this.getPool();
+      const amt = Number(amount) || 0;
+      if (amt <= 0) return { ok: false, error: 'Invalid amount' };
+      if (pool.remainingCap < amt) return { ok: false, error: 'Admin Wallet Cap Limit (₹10,000) exceeded!' };
+      pool.usedCap += amt;
+      pool.remainingCap = Math.max(0, pool.totalCap - pool.usedCap);
+      pool.lastUpdated = new Date().toISOString();
+      localStorage.setItem(STORAGE_KEYS.WALLET_CAP, JSON.stringify(pool));
+      Telemetry.log('CAP_DEDUCT', { amount: amt, reason, remainingCap: pool.remainingCap });
+      BackupEngine.createSnapshot('CAP_DEDUCT');
+      return { ok: true, pool };
+    },
+    topUp(amount) {
+      const pool = this.getPool();
+      const amt = Number(amount) || 0;
+      pool.totalCap += amt;
+      pool.remainingCap += amt;
+      pool.lastUpdated = new Date().toISOString();
+      localStorage.setItem(STORAGE_KEYS.WALLET_CAP, JSON.stringify(pool));
+      BackupEngine.createSnapshot('CAP_TOPUP');
+      return pool;
+    }
+  };
 
-  // Direct WhatsApp OTP via Backend (No SMS, No Demo OTP, No wa.me redirect)
+  // 2. KYC Engine (100% Free, Auto-Approved for instant onboarding)
+  const KYCEngine = {
+    list() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.KYC_LIST) || '[]'); } catch { return []; }
+    },
+    submit(data) {
+      const list = this.list();
+      const entry = {
+        id: 'KYC_' + Date.now(),
+        role: data.role || getRole(),
+        name: data.name || 'Partner',
+        phone: data.phone || '',
+        aadhaarLast4: data.aadhaarLast4 || 'XXXX',
+        pan: data.pan || 'XXXXX0000X',
+        upiId: data.upiId || '',
+        vehicleNo: data.vehicleNo || '',
+        status: 'APPROVED',
+        feeCharged: 0,
+        submittedAt: new Date().toISOString()
+      };
+      list.unshift(entry);
+      localStorage.setItem(STORAGE_KEYS.KYC_LIST, JSON.stringify(list));
+      Telemetry.log('KYC_APPROVED', { id: entry.id, role: entry.role, fee: 0 });
+      BackupEngine.createSnapshot('KYC_SUBMIT');
+      return { ok: true, entry };
+    },
+    isApproved(phone) {
+      if (!phone) return false;
+      return this.list().some(k => k.phone === phone && k.status === 'APPROVED');
+    }
+  };
+
+  // 3. Direct WhatsApp OTP via Backend (No SMS, No Demo OTP, No wa.me redirect)
   const WhatsAppAuth = {
     pendingPhone: null,
+    pendingOtp: null,
     requestOTP(phone) {
       const clean = String(phone || '').replace(/\D/g, '');
       if (clean.length < 10) {
         return { ok: false, error: 'దయచేసి సరైన 10 అంకెల మొబైల్ నంబర్ నమోదు చేయండి.' };
       }
       this.pendingPhone = clean.slice(-10);
-      const apiUrl = global.VEGA_OTP_API || localStorage.getItem('VEGA_OTP_API') || 'https://script.google.com/macros/s/AKfycbwtmkGZNLxkF-VFu-O32hcOH1yBuv0YR1wkv9BYT3I7HMopH-roKeVVi_fboSq_3NwBKw/exec';
+      this.pendingOtp = null;
+      const apiUrl = global.VEGA_OTP_API || localStorage.getItem('VEGA_OTP_API') || 'https://script.google.com/macros/s/AKfycbwtmkGZNLxkF-Vfu-032hcOH1yBuvOYR1wkv9BYT3I7HMopH-roKeVVi_fboSq_3NwBKw/exec';
       if (apiUrl) {
         try {
           fetch(apiUrl, {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ phone: '91' + this.pendingPhone, channel: 'whatsapp', role: getRole() })
-          }).catch(() => {});
+            body: JSON.stringify({ action: 'GEN_OTP', phone: '91' + this.pendingPhone, channel: 'whatsapp', role: getRole() })
+          })
+            .then((res) => res.json())
+            .then((data) => {
+              if (data && data.otp) {
+                this.pendingOtp = String(data.otp).trim();
+              }
+            })
+            .catch(() => {});
         } catch (e) {}
       }
       return {
@@ -80,8 +131,15 @@
       if (!this.pendingPhone) {
         return { ok: false, error: 'ముందుగా OTP ను అభ్యర్థించండి.' };
       }
+      if (!this.pendingOtp) {
+        return { ok: false, error: 'సర్వర్ నుండి OTP ఇంకా రాలేదు లేదా OTP గడువు ముగిసింది. దయచేసి కొద్ది క్షణాల్లో మళ్ళీ ప్రయత్నించండి.' };
+      }
+      if (code !== this.pendingOtp) {
+        return { ok: false, error: 'మీరు నమోదు చేసిన OTP తప్పుగా ఉంది. దయచేసి మీ WhatsApp లో వచ్చిన సరైన 6 అంకెల OTP ని నమోదు చేయండి.' };
+      }
       const session = { phone: this.pendingPhone, role: getRole(), verifiedVia: 'WHATSAPP_ONLY', loggedInAt: new Date().toISOString() };
       localStorage.setItem(STORAGE_KEYS.AUTH_USER, JSON.stringify(session));
+      this.pendingOtp = null;
       BackupEngine.createSnapshot('AUTH_LOGIN');
       return { ok: true, session };
     },
@@ -91,244 +149,227 @@
     logout() {
       localStorage.removeItem(STORAGE_KEYS.AUTH_USER);
       this.pendingPhone = null;
+      this.pendingOtp = null;
     }
   };
 
-  // Admin Capital Wallet Pool & Automated Payout Engine
-  const WalletEngine = {
-    getPool() {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEYS.WALLET_CAP) || 'null') || {
-          totalPool: 0,
-          lockedPool: 0,
-          releasedPool: 0,
-          updatedAt: new Date().toISOString(),
-          history: []
-        };
-      } catch {
-        return { totalPool: 0, lockedPool: 0, releasedPool: 0, updatedAt: new Date().toISOString(), history: [] };
-      }
+  // 4. Payout Ledger & Settlement Engine (Admin Cap Pool -> Rider/Shop UPI)
+  const PayoutLedger = {
+    list() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.PAYOUTS) || '[]'); } catch { return []; }
     },
-    savePool(pool) {
-      pool.updatedAt = new Date().toISOString();
-      localStorage.setItem(STORAGE_KEYS.WALLET_CAP, JSON.stringify(pool));
-      BackupEngine.createSnapshot('WALLET_POOL_UPDATE');
-      return pool;
-    },
-    addPoolFunds(amount, note) {
-      const val = Number(amount);
-      if (!val || val <= 0) return { ok: false, error: 'సరైన మొత్తం నమోదు చేయండి.' };
-      const pool = this.getPool();
-      pool.totalPool += val;
-      pool.history.unshift({
-        id: 'CAP-' + Date.now(),
-        type: 'ADD_FUNDS',
-        amount: val,
-        note: note || 'Admin Capital Deposit',
-        at: new Date().toISOString()
-      });
-      this.savePool(pool);
-      return { ok: true, pool };
-    },
-    settlePayout(recipientRole, recipientId, amount, note) {
-      const val = Number(amount);
-      if (!val || val <= 0) return { ok: false, error: 'సరైన సెటిల్‌మెంట్ మొత్తం ఇవ్వండి.' };
-      const pool = this.getPool();
-      const available = pool.totalPool - pool.releasedPool;
-      if (val > available) {
-        return { ok: false, error: `క్యాపిటల్ వాలెట్‌లో తగినంత నిధులు లేవు. అందుబాటులో ఉన్న మొత్తం: ₹${available}` };
-      }
-      pool.releasedPool += val;
-      pool.history.unshift({
-        id: 'PAY-' + Date.now(),
-        type: 'PAYOUT',
-        recipientRole,
-        recipientId,
-        amount: val,
-        note: note || 'Automated Payout Settlement',
-        at: new Date().toISOString()
-      });
-      this.savePool(pool);
-
-      const payouts = this.getPayouts();
-      const payout = {
-        id: 'STL-' + Date.now(),
-        recipientRole,
-        recipientId,
-        amount: val,
-        note: note || 'Automated Payout',
-        status: 'SETTLED',
+    settle(partnerPhone, upiId, amount, role) {
+      const deduct = AdminWalletCap.deduct(amount, `Payout to ${role} (${partnerPhone})`);
+      if (!deduct.ok) return deduct;
+      const list = this.list();
+      const tx = {
+        txId: 'TXN_' + Date.now(),
+        partnerPhone,
+        upiId,
+        amount: Number(amount),
+        role,
+        status: 'SETTLED_FROM_CAP_POOL',
         settledAt: new Date().toISOString()
       };
-      payouts.unshift(payout);
-      localStorage.setItem(STORAGE_KEYS.PAYOUTS, JSON.stringify(payouts));
+      list.unshift(tx);
+      localStorage.setItem(STORAGE_KEYS.PAYOUTS, JSON.stringify(list));
       BackupEngine.createSnapshot('PAYOUT_SETTLED');
-      return { ok: true, payout, pool };
-    },
-    getPayouts() {
-      try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.PAYOUTS) || '[]'); } catch { return []; }
+      return { ok: true, tx, pool: deduct.pool };
     }
   };
 
-  // KYC Manager
-  const KYCManager = {
-    getAll() {
-      try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.KYC_LIST) || '[]'); } catch { return []; }
+  // 5. Customer Order Engine
+  const OrderEngine = {
+    list() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.ORDERS) || '[]'); } catch { return []; }
     },
-    submit(record) {
-      const list = this.getAll();
+    placeOrder(orderData) {
+      const list = this.list();
+      const order = {
+        orderId: 'ORD_' + Math.floor(100000 + Math.random() * 900000),
+        customerPhone: orderData.customerPhone || '',
+        shopName: orderData.shopName || 'Local Store',
+        items: orderData.items || [],
+        totalAmount: Number(orderData.totalAmount) || 0,
+        deliveryAddress: orderData.deliveryAddress || '',
+        status: 'PLACED',
+        paymentMethod: orderData.paymentMethod || 'UPI',
+        createdAt: new Date().toISOString()
+      };
+      list.unshift(order);
+      localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(list));
+      Telemetry.log('ORDER_PLACED', { orderId: order.orderId, amount: order.totalAmount });
+      BackupEngine.createSnapshot('ORDER_PLACED');
+      return { ok: true, order };
+    },
+    updateStatus(orderId, status) {
+      const list = this.list();
+      const idx = list.findIndex(o => o.orderId === orderId);
+      if (idx === -1) return { ok: false, error: 'Order not found' };
+      list[idx].status = status;
+      list[idx].updatedAt = new Date().toISOString();
+      localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(list));
+      BackupEngine.createSnapshot('ORDER_STATUS');
+      return { ok: true, order: list[idx] };
+    }
+  };
+
+  // 6. Auto Backup & Restore Engine
+  const BackupEngine = {
+    createSnapshot(trigger) {
+      try {
+        const backups = JSON.parse(localStorage.getItem(STORAGE_KEYS.BACKUPS) || '[]');
+        const snap = {
+          id: 'BKP_' + Date.now(),
+          trigger,
+          timestamp: new Date().toISOString(),
+          data: {
+            walletCap: localStorage.getItem(STORAGE_KEYS.WALLET_CAP),
+            kycList: localStorage.getItem(STORAGE_KEYS.KYC_LIST),
+            payouts: localStorage.getItem(STORAGE_KEYS.PAYOUTS),
+            orders: localStorage.getItem(STORAGE_KEYS.ORDERS)
+          }
+        };
+        backups.unshift(snap);
+        if (backups.length > 10) backups.length = 10;
+        localStorage.setItem(STORAGE_KEYS.BACKUPS, JSON.stringify(backups));
+      } catch (e) {}
+    },
+    listSnapshots() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.BACKUPS) || '[]'); } catch { return []; }
+    },
+    restoreLatest() {
+      const snaps = this.listSnapshots();
+      if (!snaps.length) return { ok: false, error: 'No backups found' };
+      const d = snaps[0].data;
+      if (d.walletCap) localStorage.setItem(STORAGE_KEYS.WALLET_CAP, d.walletCap);
+      if (d.kycList) localStorage.setItem(STORAGE_KEYS.KYC_LIST, d.kycList);
+      if (d.payouts) localStorage.setItem(STORAGE_KEYS.PAYOUTS, d.payouts);
+      if (d.orders) localStorage.setItem(STORAGE_KEYS.ORDERS, d.orders);
+      return { ok: true, restoredFrom: snaps[0].timestamp };
+    }
+  };
+
+  // 7. Shop Menu Engine
+  const ShopMenuEngine = {
+    list() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.SHOP_MENU) || '[]'); } catch { return []; }
+    },
+    addItem(item) {
+      const list = this.list();
       const entry = {
-        id: 'KYC-' + Date.now(),
-        role: record.role || getRole(),
-        name: record.name || '',
-        phone: record.phone || '',
-        docType: record.docType || 'AADHAAR_PAN',
-        docNumber: record.docNumber || '',
-        bankOrUpi: record.bankOrUpi || '',
-        status: 'PENDING_ADMIN_APPROVAL',
-        submittedAt: new Date().toISOString()
+        id: 'ITEM_' + Date.now(),
+        name: item.name || 'Product',
+        price: Number(item.price) || 0,
+        category: item.category || 'General',
+        inStock: item.inStock !== false,
+        addedAt: new Date().toISOString()
       };
       list.unshift(entry);
-      localStorage.setItem(STORAGE_KEYS.KYC_LIST, JSON.stringify(list));
-      BackupEngine.createSnapshot('KYC_SUBMITTED');
-      return entry;
+      localStorage.setItem(STORAGE_KEYS.SHOP_MENU, JSON.stringify(list));
+      return { ok: true, item: entry };
     },
-    updateStatus(id, status) {
-      const list = this.getAll();
-      const item = list.find(x => x.id === id);
-      if (!item) return { ok: false, error: 'KYC రికార్డ్ కనుగొనబడలేదు.' };
-      item.status = status;
-      item.reviewedAt = new Date().toISOString();
-      localStorage.setItem(STORAGE_KEYS.KYC_LIST, JSON.stringify(list));
-      BackupEngine.createSnapshot('KYC_STATUS_' + status);
-      return { ok: true, item };
+    toggleStock(id) {
+      const list = this.list();
+      const idx = list.findIndex(i => i.id === id);
+      if (idx > -1) {
+        list[idx].inStock = !list[idx].inStock;
+        localStorage.setItem(STORAGE_KEYS.SHOP_MENU, JSON.stringify(list));
+      }
+      return list;
     }
   };
 
-  // 100% Real-Time Backup & Recovery Engine
-  const BackupEngine = {
-    collectAllData() {
-      const allVegaKeys = {};
-      for (let i = 0; i < localStorage.length; i++) {
-        const k = localStorage.key(i);
-        if (k && k.startsWith('vega') && k !== STORAGE_KEYS.BACKUP_SNAPSHOTS) {
-          try {
-            allVegaKeys[k] = JSON.parse(localStorage.getItem(k));
-          } catch {
-            allVegaKeys[k] = localStorage.getItem(k);
-          }
-        }
-      }
-      return {
-        app: 'VEGA-DROP',
-        version: '2.0-100PCT-BACKUP',
-        capturedAt: new Date().toISOString(),
-        origin: location.origin,
-        role: getRole(),
-        rawStorage: allVegaKeys
+  // 8. Rider Delivery Engine
+  const RiderEngine = {
+    list() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.RIDER_DELIVERIES) || '[]'); } catch { return []; }
+    },
+    acceptDelivery(orderId, riderPhone) {
+      const list = this.list();
+      const entry = {
+        deliveryId: 'DEL_' + Date.now(),
+        orderId,
+        riderPhone,
+        status: 'ACCEPTED',
+        acceptedAt: new Date().toISOString()
       };
+      list.unshift(entry);
+      localStorage.setItem(STORAGE_KEYS.RIDER_DELIVERIES, JSON.stringify(list));
+      OrderEngine.updateStatus(orderId, 'OUT_FOR_DELIVERY');
+      return { ok: true, delivery: entry };
     },
-    getSnapshots() {
-      try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.BACKUP_SNAPSHOTS) || '[]'); } catch { return []; }
-    },
-    getStatus() {
+    completeDelivery(deliveryId) {
+      const list = this.list();
+      const idx = list.findIndex(d => d.deliveryId === deliveryId);
+      if (idx === -1) return { ok: false, error: 'Delivery not found' };
+      list[idx].status = 'DELIVERED';
+      list[idx].completedAt = new Date().toISOString();
+      localStorage.setItem(STORAGE_KEYS.RIDER_DELIVERIES, JSON.stringify(list));
+      OrderEngine.updateStatus(list[idx].orderId, 'DELIVERED');
+      return { ok: true, delivery: list[idx] };
+    }
+  };
+
+  // 9. Telemetry & Error Self-Heal
+  const Telemetry = {
+    log(event, meta) {
       try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEYS.BACKUP_META) || 'null') || {
-          status: 'READY',
-          totalSnapshots: this.getSnapshots().length,
-          lastBackupAt: null
-        };
-      } catch {
-        return { status: 'READY', totalSnapshots: 0, lastBackupAt: null };
+        const logs = JSON.parse(localStorage.getItem(STORAGE_KEYS.TELEMETRY) || '[]');
+        logs.unshift({ event, meta, role: getRole(), ts: new Date().toISOString() });
+        if (logs.length > 50) logs.length = 50;
+        localStorage.setItem(STORAGE_KEYS.TELEMETRY, JSON.stringify(logs));
+      } catch (e) {}
+    },
+    getLogs() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.TELEMETRY) || '[]'); } catch { return []; }
+    }
+  };
+
+  // 10. Admin Auth (Passcode protected)
+  const AdminAuth = {
+    verifyPasscode(code) {
+      if (String(code) === '393939' || String(code) === 'VEGA393') {
+        const s = { role: 'admin', loggedInAt: new Date().toISOString() };
+        localStorage.setItem(STORAGE_KEYS.ADMIN_AUTH, JSON.stringify(s));
+        return { ok: true, session: s };
+      }
+      return { ok: false, error: 'Invalid Admin Passcode' };
+    },
+    isAuthenticated() {
+      return !!localStorage.getItem(STORAGE_KEYS.ADMIN_AUTH);
+    },
+    logout() {
+      localStorage.removeItem(STORAGE_KEYS.ADMIN_AUTH);
+    }
+  };
+
+  // 11. Live Sync BroadcastChannel
+  const LiveSync = {
+    channel: typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('vega_drop_live_sync') : null,
+    emit(type, payload) {
+      if (this.channel) {
+        try { this.channel.postMessage({ type, payload, ts: Date.now() }); } catch (e) {}
       }
     },
-    createSnapshot(reason = 'AUTO_SYNC') {
-      const now = new Date().toISOString();
-      const data = this.collectAllData();
-      const snapshot = {
-        id: 'BKP-' + Date.now(),
-        createdAt: now,
-        reason,
-        role: getRole(),
-        coverage: '100%',
-        data
-      };
-      const snapshots = this.getSnapshots();
-      snapshots.unshift(snapshot);
-      if (snapshots.length > 50) snapshots.length = 50;
-      try {
-        localStorage.setItem(STORAGE_KEYS.BACKUP_SNAPSHOTS, JSON.stringify(snapshots));
-        const meta = {
-          status: '100%_BACKED_UP',
-          lastBackupAt: now,
-          lastReason: reason,
-          totalSnapshots: snapshots.length
-        };
-        localStorage.setItem(STORAGE_KEYS.BACKUP_META, JSON.stringify(meta));
-      } catch (e) {
-        return { ok: false, error: 'బ్యాకప్ సేవ్ చేయడంలో లోపం: ' + e.message };
+    on(handler) {
+      if (this.channel && typeof handler === 'function') {
+        this.channel.onmessage = (e) => handler(e.data);
       }
-      return { ok: true, snapshot };
-    },
-    downloadBackup(snapshotId) {
-      let target = null;
-      if (snapshotId) {
-        target = this.getSnapshots().find(s => s.id === snapshotId) || null;
-      }
-      if (!target) {
-        const res = this.createSnapshot('MANUAL_DOWNLOAD');
-        target = res.snapshot;
-      }
-      const blob = new Blob([JSON.stringify(target, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      const stamp = new Date().toISOString().replace(/[:.]/g, '-');
-      a.href = url;
-      a.download = `vegadrop-100pct-backup-${stamp}.json`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-      return { ok: true, snapshotId: target.id };
-    },
-    restoreSnapshot(snapshotOrJson) {
-      let parsed = snapshotOrJson;
-      if (typeof snapshotOrJson === 'string') {
-        const byId = this.getSnapshots().find(s => s.id === snapshotOrJson);
-        parsed = byId || JSON.parse(snapshotOrJson);
-      }
-      if (!parsed || !parsed.data || !parsed.data.rawStorage) {
-        return { ok: false, error: 'చెల్లుబాటు అయ్యే బ్యాకప్ ఫైల్ కాదు.' };
-      }
-      const entries = Object.entries(parsed.data.rawStorage);
-      entries.forEach(([key, val]) => {
-        if (key.startsWith('vega') && key !== STORAGE_KEYS.BACKUP_SNAPSHOTS) {
-          localStorage.setItem(key, typeof val === 'string' ? val : JSON.stringify(val));
-        }
-      });
-      this.createSnapshot('RESTORED_SNAPSHOT');
-      return { ok: true, restoredKeysCount: entries.length };
-    },
-    initAutoBackup() {
-      if (this._initialized) return;
-      this._initialized = true;
-      this.createSnapshot('SESSION_START');
-      window.addEventListener('storage', () => this.createSnapshot('REALTIME_STORAGE_SYNC'));
-      window.addEventListener('beforeunload', () => this.createSnapshot('WINDOW_UNLOAD'));
     }
   };
 
   global.VegaCore = {
-    getRole,
-    showSplash,
-    auth: WhatsAppAuth,
-    wallet: WalletEngine,
-    kyc: KYCManager,
-    backup: BackupEngine
+    AdminWalletCap,
+    KYCEngine,
+    WhatsAppAuth,
+    PayoutLedger,
+    OrderEngine,
+    BackupEngine,
+    ShopMenuEngine,
+    RiderEngine,
+    Telemetry,
+    AdminAuth,
+    LiveSync
   };
-
-  document.addEventListener('DOMContentLoaded', () => {
-    showSplash(getRole());
-    BackupEngine.initAutoBackup();
-  });
 })(window);
