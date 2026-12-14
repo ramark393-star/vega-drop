@@ -2,7 +2,7 @@
 <html lang="te">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#6366f1">
   <title>VEGA-DROP - అడ్మిన్ కంట్రోల్ సెంటర్</title>
   <style>
@@ -79,9 +79,9 @@
     <section class="card">
       <h2>100% డేటా బ్యాకప్ & రికవరీ (Admin)</h2>
       <button class="ok" onclick="VegaCore.backup.download()">100% బ్యాకప్ JSON డౌన్‌లోడ్</button>
-      <label style="margin-top:12px">బ్యాకప్ JSON ఫైల్ అప్‌లోడ్ చేసి రిస్టోర్ చేయండి</label>
+      <label style="margin-top:12px">బ్యాకప్ JSON ఫైల్ అప్‌లోడ్ చేసి రీస్టోర్ చేయండి</label>
       <input id="restoreFile" type="file" accept=".json">
-      <button class="sec" onclick="restoreNow()">డేటా రిస్టోర్ చేయండి</button>
+      <button class="sec" onclick="restoreNow()">డేటా రీస్టోర్ చేయండి</button>
       <div id="bkpMsg" class="msg"></div>
     </section>
   </main>
@@ -117,7 +117,9 @@
       },1000);
     }
     function sendOtp(){
-      const r=VegaCore.auth.requestOTP(document.getElementById('phone').value);
+      const p=document.getElementById('phone').value.replace(/\D/g,'').slice(-10);
+      if(p.length===10){document.getElementById('otpBox').classList.remove('hide');startOtpTimer(60);}
+      const r=(window.VegaCore&&VegaCore.auth)?VegaCore.auth.requestOTP(p):{ok:false,error:'VegaCore లోడ్ కాలేదు'};
       document.getElementById('authMsg').textContent=r.ok?(r.message||'OTP పంపబడింది.'):(r.error||'సరైన 10 అంకెల నంబర్ ఇవ్వండి');
       if(r.ok){document.getElementById('otpBox').classList.remove('hide');startOtpTimer(60);}
     }
@@ -146,7 +148,7 @@
       const f=document.getElementById('restoreFile').files[0];
       if(!f){document.getElementById('bkpMsg').textContent='బ్యాకప్ JSON ఫైల్ ఎంచుకోండి';return;}
       const rd=new FileReader();
-      rd.onload=e=>{const r=VegaCore.backup.restore(e.target.result);document.getElementById('bkpMsg').textContent=r.ok?'డేటా విజయవంతంగా రిస్టోర్ చేయబడింది!':'రిస్టోర్ విఫలమైంది';renderAdmin();};
+      rd.onload=e=>{const r=VegaCore.backup.restore(e.target.result);document.getElementById('bkpMsg').textContent=r.ok?'డేటా విజయవంతంగా రీస్టోర్ చేయబడింది!':'రీస్టోర్ విఫలమైంది';renderAdmin();};
       rd.readAsText(f);
     }
     function renderAdmin(){
@@ -154,7 +156,7 @@
       document.getElementById('capNow').textContent=cap+'%';
       document.getElementById('capInput').value=cap;
       const list=VegaCore.kyc.getAll();
-      document.getElementById('kycQueue').innerHTML=list.length?list.map(x=>`<div class="item"><div><strong>[${x.role.toUpperCase()}] ${x.name}</strong> (${x.phone})</div><div style="font-size:12px;color:var(--mut)">${x.docType}: ${x.docNumber} | ${x.filename} | Status: <strong>${x.status}</strong> ${x.generatedId?'| ID: '+x.generatedId:''}</div><div class="row" style="margin-top:8px"><button class="ok" style="margin:0" onclick="actKyc('${x.id}','APPROVED')">ఆమోదించు (Approve)</button><button class="err" style="margin:0" onclick="actKyc('${x.id}','REJECTED')">తిరస్కరించు (Reject)</button></div></div>`).join(''):'<p style="font-size:13px;color:var(--mut)">ప్రస్తుతం KYC అభ్యర్థనలు లేవు.</p>';
+      document.getElementById('kycQueue').innerHTML=list.length?list.map(x=>`<div class="item"><div><strong>[${x.role.toUpperCase()}] ${x.name}</strong> (${x.phone})</div><div style="font-size:12px;color:var(--mut)">${x.docType}: ${x.docNumber} | ${x.filename} | Status: <strong>${x.status}</strong>${x.generatedId?' | ID: '+x.generatedId:''}</div><div class="row" style="margin-top:8px"><button class="ok" style="margin:0" onclick="actKyc('${x.id}','APPROVED')">ఆమోదించు (Approve)</button><button class="err" style="margin:0" onclick="actKyc('${x.id}','REJECTED')">తిరస్కరించు (Reject)</button></div></div>`).join(''):'<p style="font-size:13px;color:var(--mut)">ప్రస్తుతం KYC అభ్యర్థనలు లేవు.</p>';
       const pays=VegaCore.wallet.getSettlements();
       document.getElementById('payLog').innerHTML=pays.length?pays.map(p=>`<div class="item">${p.id} | ${p.role.toUpperCase()} | ${p.mode}: ${p.destination} | <strong>₹${p.amount}</strong></div>`).join(''):'<p style="font-size:13px;color:var(--mut)">ఇంకా పేఅవుట్‌లు లేవు.</p>';
     }
