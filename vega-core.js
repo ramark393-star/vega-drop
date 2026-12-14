@@ -61,7 +61,7 @@
         try {
           fetch(apiUrl, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify({ phone: '91' + this.pendingPhone, channel: 'whatsapp', role: getRole() })
           }).catch(() => {});
         } catch (e) {}
