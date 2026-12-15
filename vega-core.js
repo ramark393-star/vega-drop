@@ -117,7 +117,7 @@
       write(KEYS.OTP_LOG, log.slice(0, 20));
 
       const apiUrl = global.VEGA_OTP_API ||
-        'https://script.google.com/macros/s/AKfycbzpHhpYbVdDQmyQnFi_hEjweGYRjTzK4KE5PfHOAR-D5Ugw3fBXC9_a88E7v-S6L4vv6g/exec';
+        https://script.google.com/macros/s/AKfycbzpHhpYbVdDQmyQnFi_hEjweGYRjTzK4KE5PfHOAR-D5Ugw3fBXC9_a88E7v-S6L4vv6g/exec
       if (apiUrl) {
         try {
           fetch(apiUrl, {
