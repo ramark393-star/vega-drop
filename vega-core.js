@@ -1,7 +1,7 @@
 (function (global) {
   'use strict';
 
-  const VEGA_OTP_API = 'https://script.google.com/macros/s/AKfycbzpHhpYbVdDQmyQnFi_hEjweGYRjTzK4KE5PfHOAR-DSUgw3fBXC9_a88E7v-S6L4vv6g/exec';
+  const VEGA_OTP_API = 'https://script.google.com/macros/s/AKfycbwQFg0qmYjrY_fCavD5g5N_9e7gdqNJ17wlcODQqwiDFil8MdpEiDq5_iVbG4wNsYkSXQ/exec';
 
   const FIREBASE_CONFIG = {
     apiKey: "AIzaSyCEmEDS73bc13Aee96lKkGGFQNQ2UwINsc",
