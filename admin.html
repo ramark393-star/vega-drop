@@ -96,7 +96,10 @@
     </div>
   </main>
 
-  <script src="vega-core.js?v=2"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+  <script src="vega-core.js?v=3"></script>
   <script>
     setTimeout(()=>document.getElementById('splash').classList.add('hide'),1000);
 
@@ -114,16 +117,18 @@
       },1000);
     }
 
-    function sendOtp(){
+    async function sendOtp(){
       const p=document.getElementById('phone').value.replace(/\D/g,'').slice(-10);
-      if(p.length===10){document.getElementById('otpBox').classList.remove('hide');startOtpTimer(60);}
-      const r=(window.VegaCore&&VegaCore.auth)?VegaCore.auth.requestOTP(p):{ok:false,error:'VegaCore లోడ్ కాలేదు'};
-      document.getElementById('authMsg').textContent=r.ok?(r.message||'OTP పంపబడింది.'):(r.error||'సరైన 10 అంకెల నంబర్ ఇవ్వండి');
+      if(p.length!==10){document.getElementById('authMsg').textContent='సరైన 10 అంకెల నంబర్ ఇవ్వండి';return;}
+      document.getElementById('authMsg').textContent='SMS OTP పంపుతున్నాము...';
+      const r=(window.VegaCore&&VegaCore.auth)?await VegaCore.auth.requestOTP(p):{ok:false,error:'VegaCore లోడ్ కాలేదు'};
+      document.getElementById('authMsg').textContent=r.ok?(r.message||'OTP పంపబడింది.'):(r.error||'OTP పంపడం విఫలమైంది');
       if(r.ok){document.getElementById('otpBox').classList.remove('hide');startOtpTimer(60);}
     }
 
-    function verifyOtp(){
-      const r=VegaCore.auth.verifyOTP(document.getElementById('otp').value,'admin');
+    async function verifyOtp(){
+      document.getElementById('authMsg').textContent='OTP పరిశీలిస్తున్నాము...';
+      const r=await VegaCore.auth.verifyOTP(document.getElementById('otp').value,'admin');
       if(!r.ok){document.getElementById('authMsg').textContent=r.error;return;}
       render();
     }
