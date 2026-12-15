@@ -1,7 +1,7 @@
 (function (global) {
   'use strict';
 
-  const VEGA_OTP_API = 'https://script.google.com/macros/s/AKfycbwQFg0qmYjrY_fCavD5g5N_9e7gdqNJ17wlcODQqwiDFil8MdpEiDq5_iVbG4wNsYkSXQ/exec';
+  const VEGA_OTP_API = 'https://script.google.com/macros/s/AKfycbwQFg0qmYjrY_fCavD5g5N_9e7gdqNJ17wlcODQqwiDFiI8MdpEiDq5_iVbG4wNsYkSXQ/exec';
 
   const FIREBASE_CONFIG = {
     apiKey: "AIzaSyCEmEDS73bc13Aee96lKkGGFQNQ2UwINsc",
@@ -209,15 +209,8 @@
       }
 
       try {
-        const res = await fetch(VEGA_OTP_API, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: 'GEN_OTP',
-            phone: p,
-            role: getRole()
-          })
-        });
+        const url = VEGA_OTP_API + '?action=GEN_OTP&phone=' + encodeURIComponent(p) + '&role=' + encodeURIComponent(getRole());
+        const res = await fetch(url);
         const data = await res.json();
         if (!data.ok) {
           return { ok: false, error: data.error || 'WhatsApp OTP పంపడం విఫలమైంది' };
@@ -244,15 +237,8 @@
       }
 
       try {
-        const res = await fetch(VEGA_OTP_API, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: 'VERIFY_OTP',
-            phone: this.pendingPhone,
-            otp: c
-          })
-        });
+        const url = VEGA_OTP_API + '?action=VERIFY_OTP&phone=' + encodeURIComponent(this.pendingPhone) + '&otp=' + encodeURIComponent(c);
+        const res = await fetch(url);
         const data = await res.json();
         if (!data.ok) {
           return { ok: false, error: data.error || 'తప్పు OTP. మళ్ళీ ప్రయత్నించండి.' };
