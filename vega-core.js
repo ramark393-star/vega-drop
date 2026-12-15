@@ -1,6 +1,8 @@
 (function (global) {
   'use strict';
 
+  const VEGA_OTP_API = 'https://script.google.com/macros/s/AKfycbzpHhpYbVdDQmyQnFi_hEjweGYRjTzK4KE5PfHOAR-DSUgw3fBXC9_a88E7v-S6L4vv6g/exec';
+
   const FIREBASE_CONFIG = {
     apiKey: "AIzaSyCEmEDS73bc13Aee96lKkGGFQNQ2UwINsc",
     authDomain: "vegadrop-785f1.firebaseapp.com",
@@ -92,6 +94,13 @@
     return admins.includes(p);
   }
 
+  async function ensureFirebaseAuth() {
+    if (!global.firebase || !global.firebase.auth) return;
+    if (!global.firebase.auth().currentUser) {
+      await global.firebase.auth().signInAnonymously();
+    }
+  }
+
   async function syncFromCloud(phone, role) {
     if (!global.firebase || !global.firebase.database) return;
     const db = global.firebase.database();
@@ -99,6 +108,7 @@
     const isAdmin = role === 'admin' || isAdminPhone(p);
 
     try {
+      await ensureFirebaseAuth();
       const cfgSnap = await db.ref('config').once('value');
       if (cfgSnap.exists()) {
         write(KEYS.CONFIG, Object.assign({}, DEFAULT_CONFIG, cfgSnap.val()));
@@ -187,21 +197,8 @@
     return users[p];
   }
 
-  function ensureRecaptchaContainer() {
-    let el = document.getElementById('vega-recaptcha');
-    if (!el) {
-      el = document.createElement('div');
-      el.id = 'vega-recaptcha';
-      el.style.display = 'none';
-      document.body.appendChild(el);
-    }
-    return el;
-  }
-
   const auth = {
     pendingPhone: null,
-    confirmationResult: null,
-    recaptchaVerifier: null,
 
     async requestOTP(phone) {
       const p = cleanPhone(phone);
@@ -211,33 +208,30 @@
         return { ok: false, error: 'ఈ నంబర్‌కు Admin యాక్సెస్ లేదు.' };
       }
 
-      if (!global.firebase || !global.firebase.auth) {
-        return { ok: false, error: 'Firebase Auth లోడ్ కాలేదు. పేజీని రీఫ్రెష్ చేయండి.' };
-      }
-
       try {
-        ensureRecaptchaContainer();
-        if (!this.recaptchaVerifier) {
-          this.recaptchaVerifier = new global.firebase.auth.RecaptchaVerifier('vega-recaptcha', {
-            size: 'invisible'
-          });
+        const res = await fetch(VEGA_OTP_API, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'GEN_OTP',
+            phone: p,
+            role: getRole()
+          })
+        });
+        const data = await res.json();
+        if (!data.ok) {
+          return { ok: false, error: data.error || 'WhatsApp OTP పంపడం విఫలమైంది' };
         }
-        const confirmationResult = await global.firebase.auth().signInWithPhoneNumber('+91' + p, this.recaptchaVerifier);
-        this.confirmationResult = confirmationResult;
         this.pendingPhone = p;
-        return { ok: true, message: '+91 ' + p + ' కు నిజమైన SMS OTP పంపబడింది.' };
+        return { ok: true, message: '+91 ' + p + ' వాట్సాప్‌కు OTP పంపబడింది.' };
       } catch (err) {
-        if (this.recaptchaVerifier) {
-          try { this.recaptchaVerifier.clear(); } catch (e) {}
-          this.recaptchaVerifier = null;
-        }
-        return { ok: false, error: 'OTP పంపడంలో లోపం: ' + (err.message || err.code || 'మళ్ళీ ప్రయత్నించండి') };
+        return { ok: false, error: 'OTP సర్వర్ లోపం: ' + (err.message || 'మళ్ళీ ప్రయత్నించండి') };
       }
     },
 
     async verifyOTP(code, role) {
       const c = String(code || '').trim();
-      if (!this.pendingPhone || !this.confirmationResult) {
+      if (!this.pendingPhone) {
         return { ok: false, error: 'ముందు OTP రిక్వెస్ట్ చేయండి' };
       }
       if (c.length !== 6) {
@@ -250,7 +244,20 @@
       }
 
       try {
-        await this.confirmationResult.confirm(c);
+        const res = await fetch(VEGA_OTP_API, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'VERIFY_OTP',
+            phone: this.pendingPhone,
+            otp: c
+          })
+        });
+        const data = await res.json();
+        if (!data.ok) {
+          return { ok: false, error: data.error || 'తప్పు OTP. మళ్ళీ ప్రయత్నించండి.' };
+        }
+
         await syncFromCloud(this.pendingPhone, finalRole);
         const user = ensureUser(this.pendingPhone, finalRole);
         const session = {
@@ -259,10 +266,9 @@
           loggedInAt: new Date().toISOString()
         };
         write(KEYS.SESSION, session);
-        this.confirmationResult = null;
         return { ok: true, user, session };
       } catch (err) {
-        return { ok: false, error: 'తప్పు OTP లేదా సమయం ముగిసింది. మళ్ళీ ప్రయత్నించండి.' };
+        return { ok: false, error: 'వెరిఫికేషన్ లోపం. మళ్ళీ ప్రయత్నించండి.' };
       }
     },
 
