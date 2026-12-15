@@ -87,7 +87,10 @@
     </section>
   </main>
 
-  <script src="vega-core.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+  <script src="vega-core.js?v=3"></script>
   <script>
     setTimeout(()=>document.getElementById('splash').classList.add('hide'),1800);
     let otpTimerInterval=null;
@@ -117,18 +120,20 @@
         }else{if(t)t.textContent=fmt(rem);}
       },1000);
     }
-    function sendOtp(){
-      const r=VegaCore.auth.requestOTP(document.getElementById('phone').value);
+    async function sendOtp(){
+      document.getElementById('authMsg').textContent='SMS OTP పంపుతున్నాము...';
+      const r=await VegaCore.auth.requestOTP(document.getElementById('phone').value);
       document.getElementById('authMsg').textContent=r.ok?(r.message||'OTP పంపబడింది.'):(r.error||'సరైన 10 అంకెల నంబర్ ఇవ్వండి');
       if(r.ok){document.getElementById('otpBox').classList.remove('hide');startOtpTimer(60);}
     }
-    function resendOtp(){
+    async function resendOtp(){
       const b=document.getElementById('resendOtpBtn');
       if(b&&b.disabled)return;
-      sendOtp();
+      await sendOtp();
     }
-    function verifyOtp(){
-      const r=VegaCore.auth.verifyOTP(document.getElementById('otp').value);
+    async function verifyOtp(){
+      document.getElementById('authMsg').textContent='OTP పరిశీలిస్తున్నాము...';
+      const r=await VegaCore.auth.verifyOTP(document.getElementById('otp').value);
       if(r.ok){
         if(otpTimerInterval){clearInterval(otpTimerInterval);otpTimerInterval=null;}
         init();
