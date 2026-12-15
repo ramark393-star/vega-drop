@@ -40,7 +40,6 @@
     #splash h1 { font-size: 26px; letter-spacing: 1px; margin-bottom: 6px; }
     #splash p { font-size: 14px; opacity: 0.92; }
 
-    /* Top Bar with Center Duty Switch */
     .topbar {
       position: sticky; top: 0; z-index: 50;
       background: rgba(15, 23, 42, 0.95); backdrop-filter: blur(10px);
@@ -61,7 +60,6 @@
     .brand-title { font-weight: 800; font-size: 13px; white-space: nowrap; }
     .brand-sub { font-size: 10px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 95px; }
 
-    /* Compact Center Duty Toggle */
     .top-duty {
       display: flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px;
       border: 1.5px solid var(--border); background: var(--card); cursor: pointer; flex-shrink: 0;
@@ -90,6 +88,14 @@
       background: rgba(30, 41, 59, 0.88); border: 1px solid var(--border);
       border-radius: 16px; padding: 15px; margin-bottom: 14px;
     }
+    .offline-hero {
+      background: linear-gradient(135deg, rgba(20,184,166,0.22), rgba(30,58,138,0.65));
+      border: 1.5px solid rgba(94, 234, 212, 0.45);
+      border-radius: 18px; padding: 20px 16px; text-align: center; margin-bottom: 14px;
+    }
+    .offline-hero h2 { font-size: 18px; color: #5eead4; margin-bottom: 8px; line-height: 1.4; }
+    .offline-hero p { font-size: 13px; color: #e2e8f0; line-height: 1.6; }
+
     .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
     .card-title { font-size: 15px; font-weight: 700; }
     .badge {
@@ -119,7 +125,6 @@
     .btn-danger { background: rgba(239, 68, 68, 0.2); border: 1px solid var(--danger); color: #fca5a5; }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
-    /* Radar */
     .radar-wrap { display: flex; flex-direction: column; align-items: center; padding: 10px 0 4px; text-align: center; }
     .radar-circle {
       position: relative; width: 132px; height: 132px; border-radius: 50%;
@@ -219,7 +224,6 @@
     <p style="margin-top:6px;font-size:13px;">డెలివరీ రైడర్ పోర్టల్‌కు స్వాగతం!</p>
   </div>
 
-  <!-- Top Bar: VEGA-DROP | ON/OFF Duty | Help & Notifs & Wallet -->
   <header class="topbar">
     <div class="topbar-left">
       <button id="menuBtn" class="icon-btn hidden" onclick="toggleDrawer(true)">☰</button>
@@ -338,34 +342,35 @@
 
       <!-- TAB: HOME -->
       <div id="tab-home">
-        <!-- 1st: Delivery Category -->
-        <div class="card">
-          <div class="card-header" style="margin-bottom:6px;">
-            <div class="card-title">డెలివరీ కేటగిరీ</div>
-            <span id="liveOrderBadge" class="badge">Offline</span>
-          </div>
-          <select id="catSelect" onchange="updateWalletAndOrders()">
-            <option value="Food & Parcel">Food & Parcel</option>
-            <option value="Quick Grocery">Quick Grocery</option>
-            <option value="E-Commerce">E-Commerce</option>
-          </select>
-        </div>
-
-        <!-- Wallet Credit Banner (shown after delivery) -->
         <div id="deliveryRewardBanner" class="msg msg-ok hidden" style="margin-bottom:12px;"></div>
 
-        <!-- 2nd: Live Order Radar (1-3 Live Orders + Route) -->
-        <div class="card">
-          <div class="card-header">
-            <div class="card-title">📡 లైవ్ ఆర్డర్ రాడార్ (1–3 ఆర్డర్లు)</div>
-            <span id="radarStatusBadge" class="badge">Offline</span>
+        <!-- OFFLINE VIEW ONLY: Motivation + Where Orders Are Waiting -->
+        <div id="offlineOnlyView">
+          <div class="offline-hero">
+            <h2>🚀 ఎక్కువ సేపు ఆన్‌లైన్‌లో ఉండండి —<br>ఎక్కువ సంపాదించండి!</h2>
+            <p>ప్రతి ఆర్డర్‌పై తక్షణ సంపాదన, పీక్ అవర్ బోనస్ మరియు డైలీ ఇన్సెంటివ్‌లు పొందే అవకాశం మీ కోసం వేచి ఉంది. పైన <strong>ON</strong> బటన్ నొక్కి డ్యూటీ ప్రారంభించండి!</p>
+          </div>
+        </div>
+
+        <!-- ONLINE VIEW ONLY: Category + Live Order Radar -->
+        <div id="onlineOnlyView" class="hidden">
+          <div class="card">
+            <div class="card-header" style="margin-bottom:6px;">
+              <div class="card-title">డెలివరీ కేటగిరీ</div>
+              <span id="liveOrderBadge" class="badge badge-ok">Online</span>
+            </div>
+            <select id="catSelect" onchange="updateWalletAndOrders()">
+              <option value="Food & Parcel">Food & Parcel</option>
+              <option value="Quick Grocery">Quick Grocery</option>
+              <option value="E-Commerce">E-Commerce</option>
+            </select>
           </div>
 
-          <div id="radarOfflineMsg" style="font-size:13px;color:var(--muted);">
-            లైవ్ ఆర్డర్లు మరియు రూట్ చూడటానికి పైన <strong>ON/OFF</strong> బటన్ ఆన్ చేయండి.
-          </div>
-
-          <div id="radarActiveWrap" class="hidden">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">📡 లైవ్ ఆర్డర్ రాడార్ (1–3 ఆర్డర్లు)</div>
+              <span class="badge badge-ok">Live Scanning</span>
+            </div>
             <div class="radar-wrap">
               <div class="radar-circle">
                 <div class="radar-sweep"></div>
@@ -378,11 +383,11 @@
           </div>
         </div>
 
-        <!-- 3rd: High Demand Restaurants & Areas (Dynamic from Live Orders) -->
+        <!-- High Demand Restaurants & Areas (Shown in BOTH Offline & Online) -->
         <div class="card">
           <div class="card-header">
-            <div class="card-title">🔥 హై డిమాండ్ రెస్టారెంట్లు & ఏరియాలు</div>
-            <span class="badge badge-warn">Live</span>
+            <div class="card-title">🔥 ఆర్డర్లు ఉన్న ఏరియాలు & రెస్టారెంట్లు</div>
+            <span class="badge badge-warn">Live Demand</span>
           </div>
           <div id="highDemandList"></div>
         </div>
@@ -507,7 +512,6 @@
     <button class="nav-item" data-tab="history" onclick="switchTab('history')"><span class="nav-icon">📜</span><span>హిస్టరీ</span></button>
   </nav>
 
-  <!-- Side Drawer -->
   <div id="drawerOverlay" class="overlay hidden" onclick="toggleDrawer(false)"></div>
   <aside id="sideDrawer" class="drawer hidden">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
@@ -733,7 +737,7 @@
 
       if (orderPollTimer) clearInterval(orderPollTimer);
       orderPollTimer = setInterval(function() {
-        if (isOnline) updateWalletAndOrders();
+        updateWalletAndOrders();
       }, 4000);
     }
 
@@ -786,25 +790,19 @@
     function updateDutyUI() {
       var topDuty = document.getElementById('topDutyToggle');
       var topTxt = document.getElementById('topDutyText');
-      var badge = document.getElementById('liveOrderBadge');
-      var rBadge = document.getElementById('radarStatusBadge');
-      var offMsg = document.getElementById('radarOfflineMsg');
-      var activeWrap = document.getElementById('radarActiveWrap');
+      var offView = document.getElementById('offlineOnlyView');
+      var onView = document.getElementById('onlineOnlyView');
 
       if (isOnline) {
         topDuty.classList.add('online');
         topTxt.textContent = 'ON';
-        badge.textContent = 'Online'; badge.className = 'badge badge-ok';
-        rBadge.textContent = 'Live Scanning'; rBadge.className = 'badge badge-ok';
-        offMsg.classList.add('hidden');
-        activeWrap.classList.remove('hidden');
+        offView.classList.add('hidden');
+        onView.classList.remove('hidden');
       } else {
         topDuty.classList.remove('online');
         topTxt.textContent = 'OFF';
-        badge.textContent = 'Offline'; badge.className = 'badge';
-        rBadge.textContent = 'Offline'; rBadge.className = 'badge';
-        offMsg.classList.remove('hidden');
-        activeWrap.classList.add('hidden');
+        offView.classList.remove('hidden');
+        onView.classList.add('hidden');
       }
     }
 
@@ -858,21 +856,22 @@
     }
 
     function renderHighDemand(orders) {
+      var activeOrders = orders.filter(function(o) { return o.status !== 'DELIVERED'; });
       var counts = {};
-      orders.forEach(function(o) {
-        var name = o.restaurant || o.pickup || 'ఎనికేపాడు / ప్రసాదంపాడు';
+      activeOrders.forEach(function(o) {
+        var name = (o.restaurant || o.pickup || 'ఎనికేపాడు') + (o.drop ? ' (' + o.drop + ')' : '');
         counts[name] = (counts[name] || 0) + 1;
       });
-      var entries = Object.entries(counts).sort(function(a, b) { return b[1] - a[1]; }).slice(0, 3);
+      var entries = Object.entries(counts).sort(function(a, b) { return b[1] - a[1]; }).slice(0, 4);
       var el = document.getElementById('highDemandList');
       if (!entries.length) {
         el.innerHTML =
-          '<div class="area-item"><div><div style="font-weight:700;font-size:13px;">ఎనికేపాడు (Enikepadu) రెస్టారెంట్ జోన్</div><div style="font-size:11px;color:var(--muted);">లైవ్ ఆర్డర్లు రాగానే ఇక్కడ కౌంట్ చూపిస్తుంది</div></div><span class="badge badge-warn">హై డిమాండ్</span></div>' +
+          '<div class="area-item"><div><div style="font-weight:700;font-size:13px;">ఎనికేపాడు (Enikepadu) రెస్టారెంట్ జోన్</div><div style="font-size:11px;color:var(--muted);">ప్రస్తుతం 0 పెండింగ్ ఆర్డర్లు • కొత్త ఆర్డర్ల కోసం వేచి ఉంది</div></div><span class="badge badge-warn">హై డిమాండ్</span></div>' +
           '<div class="area-item"><div><div style="font-weight:700;font-size:13px;">ప్రసాదంపాడు (Prasadampadu) మెయిన్ రోడ్</div><div style="font-size:11px;color:var(--muted);">Food & Grocery హబ్</div></div><span class="badge badge-ok">యాక్టివ్</span></div>';
         return;
       }
       el.innerHTML = entries.map(function(e) {
-        return '<div class="area-item"><div><div style="font-weight:700;font-size:13px;">' + e[0] + '</div><div style="font-size:11px;color:var(--muted);">ప్రస్తుతం ' + e[1] + ' ఆర్డర్లు ఉన్నాయి</div></div><span class="badge badge-warn">హై డిమాండ్</span></div>';
+        return '<div class="area-item"><div><div style="font-weight:700;font-size:13px;">🏪 ' + e[0] + '</div><div style="font-size:11px;color:#5eead4;">' + e[1] + ' ఆర్డర్లు సిద్ధంగా ఉన్నాయి</div></div><span class="badge badge-warn">' + e[1] + ' Orders</span></div>';
       }).join('');
     }
 
@@ -910,7 +909,7 @@
       if (hasNewOrder) triggerNewOrderAlert();
 
       var liveEl = document.getElementById('liveOrdersList');
-      if (isOnline) {
+      if (isOnline && liveEl) {
         var myOrders = active.filter(function(o) { return o.riderPhone === currentPhone; });
         var radarOrders = active.filter(function(o) { return !o.riderPhone || o.riderPhone === ''; }).slice(0, 3);
         var displayList = myOrders.length ? myOrders : radarOrders;
@@ -998,7 +997,6 @@
         '</div>';
       }
 
-      // REACHED_CUSTOMER: Phone + Call + Delivery OTP + 3 Payment Options (Cash / UPI / QR)
       var upiPayUri = 'upi://pay?pa=8886081409@ybl&pn=VEGA-DROP&am=' + orderAmt + '&cu=INR';
       var qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=' + encodeURIComponent(upiPayUri);
       return '<div class="order-box">' +
@@ -1148,7 +1146,7 @@
           updateNotifBadge();
         });
         firebase.database().ref('orders').on('value', function() {
-          if (isOnline) updateWalletAndOrders();
+          updateWalletAndOrders();
         });
       } catch (e) {
         renderPromoVideos();
