@@ -37,7 +37,6 @@
     <div><strong>VEGA-DROP</strong> <span class="pill">SHOP STUDIO</span></div>
     <button id="logoutBtn" class="sec hide" style="width:auto;padding:8px 12px" onclick="logout()">లాగ్ అవుట్</button>
   </header>
-
   <main class="wrap">
     <section id="authCard" class="card">
       <h2>OTP లాగిన్</h2>
@@ -108,15 +107,32 @@
     </section>
   </main>
 
-  <script src="vega-core.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+  <script src="vega-core.js?v=4"></script>
   <script>
     const MENU_KEY='vega_shop_menu_items';
     let otpTimerInterval=null;
     window.addEventListener('DOMContentLoaded',()=>{setTimeout(()=>document.getElementById('splash').style.opacity='0',600);setTimeout(()=>document.getElementById('splash').remove(),1000);refresh();});
     function startOtpTimer(seconds=60){if(otpTimerInterval)clearInterval(otpTimerInterval);let rem=seconds-1;const t=document.getElementById('otpTimer');const b=document.getElementById('resendOtpBtn');if(b){b.disabled=true;b.style.opacity='0.5';b.style.cursor='not-allowed';}const fmt=s=>'00:'+String(s).padStart(2,'0');if(t)t.textContent=fmt(rem);otpTimerInterval=setInterval(()=>{rem--;if(rem<=0){clearInterval(otpTimerInterval);otpTimerInterval=null;if(t)t.textContent='00:00';if(b){b.disabled=false;b.style.opacity='1';b.style.cursor='pointer';}}else{if(t)t.textContent=fmt(rem);}},1000);}
-    function sendOtp(){const r=VegaCore.auth.requestOTP(document.getElementById('phone').value);document.getElementById('authMsg').textContent=r.ok?(r.message||'OTP పంపబడింది.'):(r.error||'సరైన 10 అంకెల నంబర్ ఇవ్వండి');if(r.ok){document.getElementById('otpBox').classList.remove('hide');startOtpTimer(60);}}
+    async function sendOtp(){
+      document.getElementById('authMsg').textContent='WhatsApp OTP పంపుతున్నాము...';
+      const r=await VegaCore.auth.requestOTP(document.getElementById('phone').value);
+      document.getElementById('authMsg').textContent=r.ok?(r.message||'OTP పంపబడింది.'):(r.error||'సరైన 10 అంకెల నంబర్ ఇవ్వండి');
+      if(r.ok){document.getElementById('otpBox').classList.remove('hide');startOtpTimer(60);}
+    }
     function resendOtp(){const b=document.getElementById('resendOtpBtn');if(b&&b.disabled)return;sendOtp();}
-    function verifyOtp(){const r=VegaCore.auth.verifyOTP(document.getElementById('otp').value);if(r.ok){if(otpTimerInterval){clearInterval(otpTimerInterval);otpTimerInterval=null;}refresh();}else{document.getElementById('authMsg').textContent=r.error||'తప్పు OTP';}}
+    async function verifyOtp(){
+      document.getElementById('authMsg').textContent='OTP పరిశీలిస్తున్నాము...';
+      const r=await VegaCore.auth.verifyOTP(document.getElementById('otp').value);
+      if(r.ok){
+        if(otpTimerInterval){clearInterval(otpTimerInterval);otpTimerInterval=null;}
+        refresh();
+      }else{
+        document.getElementById('authMsg').textContent=r.error||'తప్పు OTP';
+      }
+    }
     function logout(){VegaCore.auth.logout();refresh();}
     function showTab(id,el){['menuTab','ordersTab','kycTab','payoutTab','backupTab'].forEach(t=>document.getElementById(t).classList.add('hide'));document.getElementById(id).classList.remove('hide');document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));el.classList.add('active');}
     function addMenu(){const n=document.getElementById('itemName').value.trim(),p=Number(document.getElementById('itemPrice').value||0);if(!n||p<=0)return;const list=JSON.parse(localStorage.getItem(MENU_KEY)||'[]');list.unshift({id:'M'+Date.now(),name:n,price:p});localStorage.setItem(MENU_KEY,JSON.stringify(list));VegaCore.backup.createSnapshot('SHOP_MENU_ADD');document.getElementById('itemName').value='';document.getElementById('itemPrice').value='';refresh();}
