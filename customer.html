@@ -6,27 +6,59 @@
   <meta name="theme-color" content="#0f172a">
   <title>VEGA-DROP - Customer Portal</title>
   <style>
-    :root { --bg: #0f172a; --card: #1e293b; --txt: #f8fafc; --mut: #94a3b8; --acc: #22c55e; --blu: #38bdf8; --err: #ef4444; --bdr: #334155; }
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --txt: #f8fafc;
+      --mut: #94a3b8;
+      --acc: #22c55e;
+      --blu: #38bdf8;
+      --err: #ef4444;
+      --bdr: #334155;
+    }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body { background: var(--bg); color: var(--txt); min-height: 100vh; padding-bottom: 40px; }
-    header { background: var(--card); border-bottom: 1px solid var(--bdr); padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
-    .brand { font-size: 20px; font-weight: 900; letter-spacing: 1px; background: linear-gradient(90deg, var(--acc), var(--blu)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-    .badge { font-size: 11px; padding: 3px 8px; border-radius: 99px; background: rgba(34, 197, 94, .18); color: var(--acc); border: 1px solid rgba(34, 197, 94, .35); margin-left: 6px; vertical-align: middle; }
+    header {
+      background: var(--card); border-bottom: 1px solid var(--bdr); padding: 14px 18px;
+      display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100;
+    }
+    .brand {
+      font-size: 20px; font-weight: 900; letter-spacing: 1px;
+      background: linear-gradient(90deg, var(--acc), var(--blu));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .badge {
+      font-size: 11px; padding: 3px 8px; border-radius: 99px;
+      background: rgba(34, 197, 94, .18); color: var(--acc); border: 1px solid rgba(34, 197, 94, .35);
+      margin-left: 6px; vertical-align: middle;
+    }
     .wrap { max-width: 720px; margin: 18px auto; padding: 0 14px; display: grid; gap: 14px; }
     .card { background: var(--card); border: 1px solid var(--bdr); border-radius: 14px; padding: 16px; }
     h2 { font-size: 16px; margin-bottom: 10px; color: var(--blu); }
     label { display: block; font-size: 12px; color: var(--mut); margin-bottom: 6px; }
-    input { width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--bdr); background: #0f172a; color: var(--txt); font-size: 14px; margin-bottom: 10px; }
-    button { width: 100%; padding: 11px 14px; border-radius: 10px; border: 0; background: var(--acc); color: #052e16; font-weight: 700; font-size: 14px; cursor: pointer; }
+    input {
+      width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--bdr);
+      background: #0f172a; color: var(--txt); font-size: 14px; margin-bottom: 10px;
+    }
+    button {
+      width: 100%; padding: 11px 14px; border-radius: 10px; border: 0;
+      background: var(--acc); color: #052e16; font-weight: 700; font-size: 14px; cursor: pointer;
+    }
     button.sec { background: #334155; color: var(--txt); }
     button.wa { background: #25d366; color: #052e16; }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
     .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px dashed var(--bdr); font-size: 14px; }
+    .row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 0; border-bottom: 1px dashed var(--bdr); font-size: 14px;
+    }
     .row:last-child { border-bottom: 0; }
     .msg { font-size: 12px; margin-top: 8px; min-height: 16px; }
     .hide { display: none; }
-    .empty { text-align: center; padding: 20px; color: var(--mut); font-size: 13px; border: 1px dashed var(--bdr); border-radius: 10px; }
+    .empty {
+      text-align: center; padding: 20px; color: var(--mut); font-size: 13px;
+      border: 1px dashed var(--bdr); border-radius: 10px;
+    }
   </style>
 </head>
 <body>
@@ -94,7 +126,10 @@
     </div>
   </main>
 
-  <script src="vega-core.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+  <script src="vega-core.js?v=4"></script>
   <script>
     const WALLET_KEY = 'vega_customer_wallet_balance';
     const ORDERS_KEY = 'vega_customer_orders';
@@ -140,7 +175,7 @@
       }, 1000);
     }
 
-    function sendOtp() {
+    async function sendOtp() {
       const phone = document.getElementById('waPhone').value.trim();
       const msg = document.getElementById('authMsg');
       if (!window.VegaCore || !VegaCore.auth) {
@@ -148,7 +183,9 @@
         msg.textContent = 'VegaCore లోడ్ కాలేదు.';
         return;
       }
-      const res = VegaCore.auth.requestOTP(phone);
+      msg.style.color = 'var(--acc)';
+      msg.textContent = 'WhatsApp OTP పంపుతున్నాము...';
+      const res = await VegaCore.auth.requestOTP(phone);
       if (res.ok) {
         document.getElementById('phoneStep').classList.add('hide');
         document.getElementById('otpStep').classList.remove('hide');
@@ -167,10 +204,12 @@
       sendOtp();
     }
 
-    function verifyOtp() {
+    async function verifyOtp() {
       const otp = document.getElementById('waOtp').value.trim();
       const msg = document.getElementById('authMsg');
-      const res = VegaCore.auth.verifyOTP(otp);
+      msg.style.color = 'var(--acc)';
+      msg.textContent = 'OTP పరిశీలిస్తున్నాము...';
+      const res = await VegaCore.auth.verifyOTP(otp);
       if (res.ok) {
         if (otpTimerInterval) {
           clearInterval(otpTimerInterval);
@@ -204,7 +243,6 @@
       const authCard = document.getElementById('authCard');
       const portalArea = document.getElementById('portalArea');
       const logoutBtn = document.getElementById('logoutBtn');
-
       if (session) {
         authCard.classList.add('hide');
         portalArea.classList.remove('hide');
