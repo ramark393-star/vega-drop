@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>VEGA-DROP | Delivery Rider Portal</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b132b'/%3E%3Ccircle cx='35' cy='32' r='20' fill='none' stroke='%2338bdf8' stroke-width='3'/%3E%3Cpath d='M35 8v6M35 50v6M59 32h-6M8 23h13M6 32h13M10 41h11' stroke='%2338bdf8' stroke-width='3' stroke-linecap='round'/%3E%3Ctext x='22' y='39' fill='%237dd3fc' font-family='sans-serif' font-weight='900' font-size='20'%3EVD%3C/text%3E%3C/svg%3E" />
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
@@ -28,14 +29,15 @@
 
     #splash {
       position: fixed; inset: 0; z-index: 9999;
-      background: linear-gradient(180deg, #14b8a6 0%, #1e3a8a 100%);
+      background: linear-gradient(180deg, #0b132b 0%, #1e3a8a 100%);
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       text-align: center; padding: 24px; transition: opacity 0.35s ease;
     }
     .splash-logo {
-      width: 76px; height: 76px; border-radius: 20px; background: #fff; color: #0d9488;
-      display: flex; align-items: center; justify-content: center; font-size: 38px; font-weight: 800;
-      box-shadow: 0 12px 30px rgba(0,0,0,0.25); margin-bottom: 18px;
+      width: 96px; height: 96px; border-radius: 24px; background: #0b132b;
+      border: 2px solid #38bdf8;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 28px rgba(56, 189, 248, 0.45); margin-bottom: 18px;
     }
     #splash h1 { font-size: 26px; letter-spacing: 1px; margin-bottom: 6px; }
     #splash p { font-size: 14px; opacity: 0.92; }
@@ -58,7 +60,7 @@
       display: flex; align-items: center; justify-content: center; padding: 0 4px;
     }
     .brand-title { font-weight: 800; font-size: 13px; white-space: nowrap; }
-    .brand-sub { font-size: 10px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 95px; }
+    .brand-sub { font-size: 10px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 85px; }
 
     .top-duty {
       display: flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px;
@@ -218,15 +220,26 @@
 <body>
 
   <div id="splash" onclick="hideSplash()">
-    <div class="splash-logo">V</div>
+    <div class="splash-logo">
+      <svg viewBox="0 0 64 64" width="68" height="68">
+        <circle cx="35" cy="32" r="20" fill="none" stroke="#38bdf8" stroke-width="3"/>
+        <path d="M35 7v7M35 50v7M60 32h-7M7 23h14M5 32h14M9 41h12" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+        <text x="22" y="39" fill="#7dd3fc" font-family="system-ui,sans-serif" font-weight="900" font-size="20">VD</text>
+      </svg>
+    </div>
     <h1>VEGA-DROP</h1>
     <p>మద్దినేని టెక్నాలజీ</p>
-    <p style="margin-top:6px;font-size:13px;">డెలివరీ రైడర్ పోర్టల్‌కు స్వాగతం!</p>
+    <p id="splashSub" style="margin-top:6px;font-size:13px;">డెలివరీ రైడర్ పోర్టల్‌కు స్వాగతం!</p>
   </div>
 
   <header class="topbar">
     <div class="topbar-left">
       <button id="menuBtn" class="icon-btn hidden" onclick="toggleDrawer(true)">☰</button>
+      <svg viewBox="0 0 64 64" width="28" height="28" style="flex-shrink:0;">
+        <circle cx="35" cy="32" r="20" fill="none" stroke="#38bdf8" stroke-width="3.5"/>
+        <path d="M35 8v6M35 50v6M59 32h-6M7 23h14M5 32h14M9 41h12" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round"/>
+        <text x="22" y="39" fill="#7dd3fc" font-family="system-ui,sans-serif" font-weight="900" font-size="20">VD</text>
+      </svg>
       <div>
         <div class="brand-title">VEGA-DROP</div>
         <div id="riderNameTop" class="brand-sub">మద్దినేని టెక్నాలజీ</div>
@@ -248,25 +261,27 @@
   </header>
 
   <main class="container">
-    <!-- 1. Login Section -->
     <section id="loginSection" class="card">
       <div class="card-header">
-        <div class="card-title">రైడర్ లాగిన్ (Live OTP)</div>
-        <span class="badge">VEGA-DROP</span>
+        <div class="card-title" data-i18n="loginTitle">రైడర్ లాగిన్ (Live OTP)</div>
+        <select id="loginLangSelect" onchange="changeLanguage(this.value)" style="width:auto;padding:4px 8px;font-size:12px;">
+          <option value="te">🌐 తెలుగు</option>
+          <option value="en">🌐 English</option>
+          <option value="hi">🌐 हिन्दी</option>
+        </select>
       </div>
-      <label>మొబైల్ నంబర్ (10 అంకెలు)</label>
-      <input id="loginPhone" type="tel" maxlength="10" placeholder="ఉదా: 8500198088" />
-      <button id="sendOtpBtn" class="btn" onclick="handleSendOTP()">WhatsApp OTP పంపండి</button>
+      <label data-i18n="phoneLabel">మొబైల్ నంబర్ (10 అంకెలు)</label>
+      <input id="loginPhone" type="tel" maxlength="10" placeholder="8500198088" />
+      <button id="sendOtpBtn" class="btn" onclick="handleSendOTP()" data-i18n="sendOtpBtn">WhatsApp OTP పంపండి</button>
 
       <div id="otpBox" class="hidden">
-        <label>OTP నమోదు చేయండి</label>
-        <input id="loginOtp" type="number" placeholder="6 అంకెల OTP" />
-        <button id="verifyOtpBtn" class="btn" onclick="handleVerifyOTP()">లాగిన్ అవ్వండి</button>
+        <label data-i18n="otpLabel">OTP నమోదు చేయండి</label>
+        <input id="loginOtp" type="number" placeholder="6-digit OTP" />
+        <button id="verifyOtpBtn" class="btn" onclick="handleVerifyOTP()" data-i18n="loginBtn">లాగిన్ అవ్వండి</button>
       </div>
       <div id="loginMsg"></div>
     </section>
 
-    <!-- 2. KYC Upload Section -->
     <section id="kycSection" class="card hidden">
       <div class="card-header">
         <div class="card-title">రైడర్ డాక్యుమెంట్ వెరిఫికేషన్</div>
@@ -337,26 +352,21 @@
       <div id="kycMsg"></div>
     </section>
 
-    <!-- 3. Approved Dashboard -->
     <section id="appSection" class="hidden">
-
-      <!-- TAB: HOME -->
       <div id="tab-home">
         <div id="deliveryRewardBanner" class="msg msg-ok hidden" style="margin-bottom:12px;"></div>
 
-        <!-- OFFLINE VIEW ONLY: Motivation + Where Orders Are Waiting -->
         <div id="offlineOnlyView">
           <div class="offline-hero">
-            <h2>🚀 ఎక్కువ సేపు ఆన్‌లైన్‌లో ఉండండి —<br>ఎక్కువ సంపాదించండి!</h2>
-            <p>ప్రతి ఆర్డర్‌పై తక్షణ సంపాదన, పీక్ అవర్ బోనస్ మరియు డైలీ ఇన్సెంటివ్‌లు పొందే అవకాశం మీ కోసం వేచి ఉంది. పైన <strong>ON</strong> బటన్ నొక్కి డ్యూటీ ప్రారంభించండి!</p>
+            <h2 data-i18n="offlineHeroTitle">🚀 ఎక్కువ సేపు ఆన్‌లైన్‌లో ఉండండి —<br>ఎక్కువ సంపాదించండి!</h2>
+            <p data-i18n="offlineHeroBody">ప్రతి ఆర్డర్‌పై తక్షణ సంపాదన, పీక్ అవర్ బోనస్ మరియు డైలీ ఇన్సెంటివ్‌లు పొందే అవకాశం మీ కోసం వేచి ఉంది. పైన <strong>ON</strong> బటన్ నొక్కి డ్యూటీ ప్రారంభించండి!</p>
           </div>
         </div>
 
-        <!-- ONLINE VIEW ONLY: Category + Live Order Radar -->
         <div id="onlineOnlyView" class="hidden">
           <div class="card">
             <div class="card-header" style="margin-bottom:6px;">
-              <div class="card-title">డెలివరీ కేటగిరీ</div>
+              <div class="card-title" data-i18n="categoryTitle">డెలివరీ కేటగిరీ</div>
               <span id="liveOrderBadge" class="badge badge-ok">Online</span>
             </div>
             <select id="catSelect" onchange="updateWalletAndOrders()">
@@ -368,7 +378,7 @@
 
           <div class="card">
             <div class="card-header">
-              <div class="card-title">📡 లైవ్ ఆర్డర్ రాడార్ (1–3 ఆర్డర్లు)</div>
+              <div class="card-title" data-i18n="radarTitle">📡 లైవ్ ఆర్డర్ రాడార్ (1–3 ఆర్డర్లు)</div>
               <span class="badge badge-ok">Live Scanning</span>
             </div>
             <div class="radar-wrap">
@@ -377,27 +387,25 @@
                 <div class="radar-dot"></div>
                 <div class="radar-blip"></div>
               </div>
-              <div style="font-size:12px;color:#5eead4;font-weight:700;">లైవ్ ఆర్డర్ల కోసం స్కాన్ చేస్తోంది...</div>
+              <div style="font-size:12px;color:#5eead4;font-weight:700;" data-i18n="radarScanning">లైవ్ ఆర్డర్ల కోసం స్కాన్ చేస్తోంది...</div>
             </div>
             <div id="liveOrdersList" style="margin-top:8px;"></div>
           </div>
         </div>
 
-        <!-- High Demand Restaurants & Areas (Shown in BOTH Offline & Online) -->
         <div class="card">
           <div class="card-header">
-            <div class="card-title">🔥 ఆర్డర్లు ఉన్న ఏరియాలు & రెస్టారెంట్లు</div>
+            <div class="card-title" data-i18n="demandTitle">🔥 ఆర్డర్లు ఉన్న ఏరియాలు & రెస్టారెంట్లు</div>
             <span class="badge badge-warn">Live Demand</span>
           </div>
           <div id="highDemandList"></div>
         </div>
       </div>
 
-      <!-- TAB: PROMOTIONS & ADMIN VIDEOS -->
       <div id="tab-promos" class="hidden">
         <div class="card">
           <div class="card-header">
-            <div class="card-title">🎬 అడ్మిన్ ప్రమోషన్ వీడియోలు</div>
+            <div class="card-title" data-i18n="promoTitle">🎬 అడ్మిన్ ప్రమోషన్ వీడియోలు</div>
             <span class="badge badge-ok">Live</span>
           </div>
           <p style="font-size:12px;color:var(--muted);">అడ్మిన్ అప్‌లోడ్ చేసే కొత్త ట్రైనింగ్ & ప్రమోషన్ వీడియోలు ఇక్కడ కనిపిస్తాయి.</p>
@@ -427,11 +435,10 @@
         </div>
       </div>
 
-      <!-- TAB: SLOTS -->
       <div id="tab-slots" class="hidden">
         <div class="card">
           <div class="card-header">
-            <div class="card-title">డెలివరీ స్లాట్స్ బుకింగ్</div>
+            <div class="card-title" data-i18n="slotsTitle">డెలివరీ స్లాట్స్ బుకింగ్</div>
             <span class="badge badge-ok">Today</span>
           </div>
           <div class="area-item">
@@ -449,26 +456,25 @@
         </div>
       </div>
 
-      <!-- TAB: EARNINGS & WITHDRAW -->
       <div id="tab-earnings" class="hidden">
         <div class="card">
           <div class="card-header">
-            <div class="card-title">సంపాదన & విత్‌డ్రా</div>
+            <div class="card-title" data-i18n="earningsTitle">సంపాదన & విత్‌డ్రా</div>
             <span id="capBadge" class="badge">Cap: 0%</span>
           </div>
           <div style="font-size:28px;font-weight:800;color:#5eead4;margin-bottom:6px;" id="walletBig">₹0</div>
           <p id="withdrawLockMsg" style="font-size:12px;color:#fcd34d;margin-bottom:10px;"></p>
 
-          <label>పేమెంట్ విధానం ఎంచుకోండి</label>
+          <label data-i18n="payModeLabel">పేమెంట్ విధానం ఎంచుకోండి</label>
           <select id="payMode" onchange="togglePayMode()">
             <option value="UPI">UPI పేమెంట్</option>
             <option value="BANK">బ్యాంక్ అకౌంట్ ట్రాన్స్‌ఫర్</option>
           </select>
 
           <div id="upiBox">
-            <label>UPI ID లేదా UPI లింక్</label>
-            <input id="upiIdInput" type="text" placeholder="ఉదా: name@ybl" />
-            <button type="button" class="btn btn-outline" onclick="visitUpiLink()">UPI లింక్ విజిట్ చేయండి</button>
+            <label>UPI ID / UPI Link</label>
+            <input id="upiIdInput" type="text" placeholder="name@ybl" />
+            <button type="button" class="btn btn-outline" onclick="visitUpiLink()" data-i18n="visitUpiBtn">UPI లింక్ విజిట్ చేయండి</button>
           </div>
 
           <div id="bankBox" class="hidden">
@@ -484,18 +490,17 @@
             </div>
           </div>
 
-          <label>విత్‌డ్రా మొత్తం (₹)</label>
-          <input id="withdrawAmt" type="number" placeholder="ఉదా: 100" />
-          <button id="withdrawBtn" class="btn" onclick="handleWithdraw()">విత్‌డ్రా చేయండి</button>
+          <label data-i18n="withdrawAmtLabel">విత్‌డ్రా మొత్తం (₹)</label>
+          <input id="withdrawAmt" type="number" placeholder="100" />
+          <button id="withdrawBtn" class="btn" onclick="handleWithdraw()" data-i18n="withdrawBtn">విత్‌డ్రా చేయండి</button>
           <div id="withdrawMsg"></div>
         </div>
       </div>
 
-      <!-- TAB: HISTORY -->
       <div id="tab-history" class="hidden">
         <div class="card">
           <div class="card-header">
-            <div class="card-title">డెలివరీ హిస్టరీ</div>
+            <div class="card-title" data-i18n="historyTitle">డెలివరీ హిస్టరీ</div>
             <span class="badge">Completed</span>
           </div>
           <div id="historyList" style="font-size:13px;color:var(--muted);">ఇంకా పూర్తయిన ఆర్డర్లు లేవు.</div>
@@ -505,17 +510,17 @@
   </main>
 
   <nav id="bottomNav" class="bottom-nav hidden">
-    <button class="nav-item active" data-tab="home" onclick="switchTab('home')"><span class="nav-icon">🏠</span><span>హోమ్</span></button>
-    <button class="nav-item" data-tab="slots" onclick="switchTab('slots')"><span class="nav-icon">📅</span><span>స్లాట్స్</span></button>
-    <button class="nav-item" data-tab="promos" onclick="switchTab('promos')"><span class="nav-icon">🎬</span><span>ప్రమోషన్స్</span></button>
-    <button class="nav-item" data-tab="earnings" onclick="switchTab('earnings')"><span class="nav-icon">💰</span><span>సంపాదన</span></button>
-    <button class="nav-item" data-tab="history" onclick="switchTab('history')"><span class="nav-icon">📜</span><span>హిస్టరీ</span></button>
+    <button class="nav-item active" data-tab="home" onclick="switchTab('home')"><span class="nav-icon">🏠</span><span data-i18n="navHome">హోమ్</span></button>
+    <button class="nav-item" data-tab="slots" onclick="switchTab('slots')"><span class="nav-icon">📅</span><span data-i18n="navSlots">స్లాట్స్</span></button>
+    <button class="nav-item" data-tab="promos" onclick="switchTab('promos')"><span class="nav-icon">🎬</span><span data-i18n="navPromos">ప్రమోషన్స్</span></button>
+    <button class="nav-item" data-tab="earnings" onclick="switchTab('earnings')"><span class="nav-icon">💰</span><span data-i18n="navEarnings">సంపాదన</span></button>
+    <button class="nav-item" data-tab="history" onclick="switchTab('history')"><span class="nav-icon">📜</span><span data-i18n="navHistory">హిస్టరీ</span></button>
   </nav>
 
   <div id="drawerOverlay" class="overlay hidden" onclick="toggleDrawer(false)"></div>
   <aside id="sideDrawer" class="drawer hidden">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-      <strong style="font-size:17px;">VEGA-DROP మెనూ</strong>
+      <strong style="font-size:17px;">VEGA-DROP</strong>
       <button class="icon-btn" onclick="toggleDrawer(false)">✕</button>
     </div>
     <div class="card" style="padding:12px;margin-bottom:4px;text-align:center;">
@@ -523,13 +528,21 @@
       <div id="drawerName" style="font-weight:700;font-size:15px;">Rider</div>
       <div id="drawerPhone" style="font-size:12px;color:#5eead4;">--</div>
     </div>
-    <button class="btn btn-secondary" onclick="openDigitalIdModal()">🪪 డిజిటల్ ఐడి కార్డు</button>
-    <button class="btn btn-secondary" onclick="openConditionsModal()">📋 రైడర్ కండిషన్స్</button>
-    <button class="btn btn-secondary" onclick="showRateCard()">💵 Rate Card చూడండి</button>
-    <button class="btn btn-secondary" onclick="showDocsModal()">📄 నా డాక్యుమెంట్లు</button>
-    <button class="btn btn-secondary" onclick="openNotifications()">🔔 నోటిఫికేషన్లు</button>
-    <button class="btn btn-secondary" onclick="openSupport()">🎧 కస్టమర్ సపోర్ట్</button>
-    <button class="btn btn-danger" onclick="handleLogout()">🚪 లాగ్ అవుట్ (Sign Out)</button>
+
+    <label style="margin-top:2px;">🌐 భాష / Language</label>
+    <select id="drawerLangSelect" onchange="changeLanguage(this.value)">
+      <option value="te">తెలుగు (Telugu)</option>
+      <option value="en">English</option>
+      <option value="hi">हिन्दी (Hindi)</option>
+    </select>
+
+    <button class="btn btn-secondary" onclick="openDigitalIdModal()" data-i18n="menuId">🪪 డిజిటల్ ఐడి కార్డు</button>
+    <button class="btn btn-secondary" onclick="openConditionsModal()" data-i18n="menuCond">📋 రైడర్ కండిషన్స్</button>
+    <button class="btn btn-secondary" onclick="showRateCard()" data-i18n="menuRate">💵 Rate Card చూడండి</button>
+    <button class="btn btn-secondary" onclick="showDocsModal()" data-i18n="menuDocs">📄 నా డాక్యుమెంట్లు</button>
+    <button class="btn btn-secondary" onclick="openNotifications()" data-i18n="menuNotif">🔔 నోటిఫికేషన్లు</button>
+    <button class="btn btn-secondary" onclick="openSupport()" data-i18n="menuSupport">🎧 కస్టమర్ సపోర్ట్</button>
+    <button class="btn btn-danger" onclick="handleLogout()" data-i18n="menuLogout">🚪 లాగ్ అవుట్ (Sign Out)</button>
   </aside>
 
   <div id="infoModal" class="overlay hidden" onclick="if(event.target===this) closeModal()">
@@ -562,6 +575,76 @@
     var initialOrderLoadDone = false;
     var orderPollTimer = null;
     var riderCoords = null;
+    var currentLang = localStorage.getItem('VEGA_LANG') || 'te';
+
+    var I18N = {
+      te: {
+        loginTitle: 'రైడర్ లాగిన్ (Live OTP)', phoneLabel: 'మొబైల్ నంబర్ (10 అంకెలు)',
+        sendOtpBtn: 'WhatsApp OTP పంపండి', otpLabel: 'OTP నమోదు చేయండి', loginBtn: 'లాగిన్ అవ్వండి',
+        offlineHeroTitle: '🚀 ఎక్కువ సేపు ఆన్‌లైన్‌లో ఉండండి —<br>ఎక్కువ సంపాదించండి!',
+        offlineHeroBody: 'ప్రతి ఆర్డర్‌పై తక్షణ సంపాదన, పీక్ అవర్ బోనస్ మరియు డైలీ ఇన్సెంటివ్‌లు పొందే అవకాశం మీ కోసం వేచి ఉంది. పైన <strong>ON</strong> బటన్ నొక్కి డ్యూటీ ప్రారంభించండి!',
+        categoryTitle: 'డెలివరీ కేటగిరీ', radarTitle: '📡 లైవ్ ఆర్డర్ రాడార్ (1–3 ఆర్డర్లు)',
+        radarScanning: 'లైవ్ ఆర్డర్ల కోసం స్కాన్ చేస్తోంది...', demandTitle: '🔥 ఆర్డర్లు ఉన్న ఏరియాలు & రెస్టారెంట్లు',
+        promoTitle: '🎬 అడ్మిన్ ప్రమోషన్ వీడియోలు', slotsTitle: 'డెలివరీ స్లాట్స్ బుకింగ్',
+        earningsTitle: 'సంపాదన & విత్‌డ్రా', payModeLabel: 'పేమెంట్ విధానం ఎంచుకోండి',
+        visitUpiBtn: 'UPI లింక్ విజిట్ చేయండి', withdrawAmtLabel: 'విత్‌డ్రా మొత్తం (₹)',
+        withdrawBtn: 'విత్‌డ్రా చేయండి', historyTitle: 'డెలివరీ హిస్టరీ',
+        navHome: 'హోమ్', navSlots: 'స్లాట్స్', navPromos: 'ప్రమోషన్స్', navEarnings: 'సంపాదన', navHistory: 'హిస్టరీ',
+        menuId: '🪪 డిజిటల్ ఐడి కార్డు', menuCond: '📋 రైడర్ కండిషన్స్', menuRate: '💵 Rate Card చూడండి',
+        menuDocs: '📄 నా డాక్యుమెంట్లు', menuNotif: '🔔 నోటిఫికేషన్లు', menuSupport: '🎧 కస్టమర్ సపోర్ట్',
+        menuLogout: '🚪 లాగ్ అవుట్ (Sign Out)'
+      },
+      en: {
+        loginTitle: 'Rider Login (Live OTP)', phoneLabel: 'Mobile Number (10 digits)',
+        sendOtpBtn: 'Send WhatsApp OTP', otpLabel: 'Enter OTP', loginBtn: 'Login Now',
+        offlineHeroTitle: '🚀 Stay Online Longer —<br>Earn More Every Day!',
+        offlineHeroBody: 'Instant earnings per delivery, peak-hour bonuses, and daily incentives are waiting for you. Tap <strong>ON</strong> above to start your duty!',
+        categoryTitle: 'Delivery Category', radarTitle: '📡 Live Order Radar (1–3 Orders)',
+        radarScanning: 'Scanning for live nearby orders...', demandTitle: '🔥 High Demand Areas & Restaurants',
+        promoTitle: '🎬 Admin Promotion Videos', slotsTitle: 'Delivery Slots Booking',
+        earningsTitle: 'Earnings & Withdraw', payModeLabel: 'Select Payment Mode',
+        visitUpiBtn: 'Visit UPI Link', withdrawAmtLabel: 'Withdraw Amount (₹)',
+        withdrawBtn: 'Withdraw Now', historyTitle: 'Delivery History',
+        navHome: 'Home', navSlots: 'Slots', navPromos: 'Promos', navEarnings: 'Earnings', navHistory: 'History',
+        menuId: '🪪 Digital ID Card', menuCond: '📋 Rider Conditions', menuRate: '💵 View Rate Card',
+        menuDocs: '📄 My Documents', menuNotif: '🔔 Notifications', menuSupport: '🎧 Customer Support',
+        menuLogout: '🚪 Sign Out'
+      },
+      hi: {
+        loginTitle: 'राइडर लॉगिन (Live OTP)', phoneLabel: 'मोबाइल नंबर (10 अंक)',
+        sendOtpBtn: 'WhatsApp OTP भेजें', otpLabel: 'OTP दर्ज करें', loginBtn: 'लॉगिन करें',
+        offlineHeroTitle: '🚀 अधिक समय ऑनलाइन रहें —<br>अधिक कमाएँ!',
+        offlineHeroBody: 'हर ऑर्डर पर तुरंत कमाई, पीक आवर बोनस और डेली इंसेंटिव आपका इंतज़ार कर रहे हैं। ड्यूटी शुरू करने के लिए ऊपर <strong>ON</strong> दबाएँ!',
+        categoryTitle: 'डिलीवरी कैटेगरी', radarTitle: '📡 लाइव ऑर्डर रडार (1–3 ऑर्डर)',
+        radarScanning: 'लाइव ऑर्डर खोजे जा रहे हैं...', demandTitle: '🔥 हाई डिमांड एरिया और रेस्टोरेंट',
+        promoTitle: '🎬 एडमिन प्रमोशन वीडियो', slotsTitle: 'डिलीवरी स्लॉट बुकिंग',
+        earningsTitle: 'कमाई और निकासी', payModeLabel: 'पेमेंट का तरीका चुनें',
+        visitUpiBtn: 'UPI लिंक विज़िट करें', withdrawAmtLabel: 'राशि निकालें (₹)',
+        withdrawBtn: 'पैसे निकालें', historyTitle: 'डिलीवरी हिस्ट्री',
+        navHome: 'होम', navSlots: 'स्लॉट्स', navPromos: 'प्रमोशन', navEarnings: 'कमाई', navHistory: 'हिस्ट्री',
+        menuId: '🪪 डिजिटल आईडी कार्ड', menuCond: '📋 राइडर नियम', menuRate: '💵 रेट कार्ड देखें',
+        menuDocs: '📄 मेरे दस्तावेज़', menuNotif: '🔔 नोटिफिकेशन', menuSupport: '🎧 कस्टमर सपोर्ट',
+        menuLogout: '🚪 लॉग आउट (Sign Out)'
+      }
+    };
+
+    function applyLanguage(lang) {
+      currentLang = I18N[lang] ? lang : 'te';
+      localStorage.setItem('VEGA_LANG', currentLang);
+      var dict = I18N[currentLang];
+      document.querySelectorAll('[data-i18n]').forEach(function(el) {
+        var key = el.getAttribute('data-i18n');
+        if (dict[key]) el.innerHTML = dict[key];
+      });
+      var s1 = document.getElementById('loginLangSelect');
+      var s2 = document.getElementById('drawerLangSelect');
+      if (s1) s1.value = currentLang;
+      if (s2) s2.value = currentLang;
+    }
+
+    function changeLanguage(lang) {
+      applyLanguage(lang);
+    }
 
     var DEFAULT_AVATAR = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%235eead4'%3E%3Cpath d='M12 12c2.7 0 5-2.3 5-5s-2.3-5-5-5-5 2.3-5 5 2.3 5 5 5zm0 2c-3.3 0-10 1.7-10 5v3h20v-3c0-3.3-6.7-5-10-5z'/%3E%3C/svg%3E";
 
@@ -629,6 +712,7 @@
     }
 
     window.addEventListener('DOMContentLoaded', async function() {
+      applyLanguage(currentLang);
       try {
         if (typeof VegaCore === 'undefined') {
           showMsg('loginMsg', 'VegaCore లోడ్ కాలేదు. దయచేసి పేజీని రిఫ్రెష్ చేయండి.', true);
@@ -653,16 +737,16 @@
       var phone = (document.getElementById('loginPhone').value || '').trim();
       if (!/^\d{10}$/.test(phone)) return showMsg('loginMsg', 'సరైన 10 అంకెల మొబైల్ నంబర్ ఇవ్వండి.', true);
       var btn = document.getElementById('sendOtpBtn');
-      btn.disabled = true; btn.textContent = 'పంపుతోంది...';
+      btn.disabled = true; btn.textContent = 'Sending...';
       try {
         var res = await VegaCore.auth.requestOTP(phone);
-        if (res && res.ok === false) throw new Error(res.error || 'OTP విఫలమైంది');
+        if (res && res.ok === false) throw new Error(res.error || 'OTP Error');
         document.getElementById('otpBox').classList.remove('hidden');
         showMsg('loginMsg', 'మీ WhatsApp కు OTP పంపబడింది.', false);
       } catch (e) {
-        showMsg('loginMsg', 'OTP పంపడంలో సమస్య: ' + (e.message || e), true);
+        showMsg('loginMsg', 'OTP సమస్య: ' + (e.message || e), true);
       } finally {
-        btn.disabled = false; btn.textContent = 'WhatsApp OTP పంపండి';
+        btn.disabled = false; applyLanguage(currentLang);
       }
     }
 
@@ -671,10 +755,10 @@
       var otp = (document.getElementById('loginOtp').value || '').trim();
       if (!otp) return showMsg('loginMsg', 'OTP నమోదు చేయండి.', true);
       var btn = document.getElementById('verifyOtpBtn');
-      btn.disabled = true; btn.textContent = 'తనిఖీ చేస్తోంది...';
+      btn.disabled = true; btn.textContent = 'Verifying...';
       try {
         var res = await VegaCore.auth.verifyOTP(otp);
-        if (res && res.ok === false) throw new Error(res.error || 'OTP తప్పు');
+        if (res && res.ok === false) throw new Error(res.error || 'Invalid OTP');
         var sess = (VegaCore.auth && VegaCore.auth.getSession) ? VegaCore.auth.getSession() : null;
         currentPhone = (sess && sess.phone) ? sess.phone : phone;
         if (VegaCore.syncFromCloud) {
@@ -684,7 +768,7 @@
       } catch (e) {
         showMsg('loginMsg', 'OTP తప్పు లేదా గడువు ముగిసింది: ' + (e.message || e), true);
       } finally {
-        btn.disabled = false; btn.textContent = 'లాగిన్ అవ్వండి';
+        btn.disabled = false; applyLanguage(currentLang);
       }
     }
 
@@ -876,7 +960,12 @@
     }
 
     function updateWalletAndOrders() {
-      var bal = (VegaCore.wallet && VegaCore.wallet.getBalance) ? VegaCore.wallet.getBalance(currentPhone) : 0;
+      var orders = (VegaCore.orders && VegaCore.orders.listAll) ? VegaCore.orders.listAll() : [];
+      var done = orders.filter(function(o) { return o.status === 'DELIVERED' && o.riderPhone === currentPhone; });
+
+      var localEarned = Number(localStorage.getItem('VEGA_EARNED_' + currentPhone) || 0);
+      var coreBal = (VegaCore.wallet && VegaCore.wallet.getBalance) ? Number(VegaCore.wallet.getBalance(currentPhone) || 0) : 0;
+      var bal = done.length > 0 ? Math.max(coreBal, localEarned) : 0;
       var cap = (VegaCore.wallet && VegaCore.wallet.getMaxCapPercent) ? VegaCore.wallet.getMaxCapPercent() : 0;
 
       document.getElementById('walletPill').textContent = '₹' + bal;
@@ -893,7 +982,6 @@
         wMsg.textContent = 'విత్‌డ్రా పర్మిషన్ యాక్టివ్‌గా ఉంది (' + cap + '%).';
       }
 
-      var orders = (VegaCore.orders && VegaCore.orders.listAll) ? VegaCore.orders.listAll() : [];
       renderHighDemand(orders);
 
       var active = orders.filter(function(o) { return o.status !== 'DELIVERED'; });
@@ -921,7 +1009,6 @@
         }
       }
 
-      var done = orders.filter(function(o) { return o.status === 'DELIVERED' && o.riderPhone === currentPhone; });
       var c = done.length;
       document.getElementById('inc5Txt').textContent = Math.min(c, 5) + ' / 5';
       document.getElementById('inc5Bar').style.width = Math.min((c / 5) * 100, 100) + '%';
@@ -1078,7 +1165,10 @@
         if (VegaCore.orders && VegaCore.orders.updateStatus) {
           await VegaCore.orders.updateStatus(id, 'DELIVERED', currentPhone);
         }
+        var prevEarned = Number(localStorage.getItem('VEGA_EARNED_' + currentPhone) || 0);
+        localStorage.setItem('VEGA_EARNED_' + currentPhone, prevEarned + Number(fare || 40));
         localStorage.removeItem('VEGA_STEP_' + id);
+
         var banner = document.getElementById('deliveryRewardBanner');
         banner.textContent = '🎉 ఆర్డర్ #' + id + ' డెలివరీ పూర్తయింది! ₹' + fare + ' మీ వాలెట్‌లో యాడ్ అయింది!';
         banner.classList.remove('hidden');
