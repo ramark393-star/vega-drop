@@ -28,7 +28,6 @@
     body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 84px; }
     .hidden { display: none !important; }
 
-    /* Splash Screen */
     #splashScreen {
       position: fixed; inset: 0; background: #060b16; z-index: 9999;
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
@@ -40,7 +39,6 @@
     }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    /* Header */
     header {
       position: sticky; top: 0; z-index: 50; background: rgba(11,17,32,0.95);
       backdrop-filter: blur(10px); border-bottom: 1px solid var(--border);
@@ -64,7 +62,6 @@
       border-radius: 50%; background: var(--danger);
     }
 
-    /* Slider Toggle Switch for Duty ON/OFF */
     .duty-switch-wrap {
       display: flex; align-items: center; gap: 6px; background: var(--card2);
       border: 1px solid var(--border); padding: 4px 8px; border-radius: 999px;
@@ -83,10 +80,7 @@
     input:checked + .slider { background: var(--primary); }
     input:checked + .slider:before { transform: translateX(22px); }
 
-    /* Side Drawer */
-    #drawerBackdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 90;
-    }
+    #drawerBackdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 90; }
     #sideDrawer {
       position: fixed; top: 0; left: 0; bottom: 0; width: 86%; max-width: 360px;
       background: var(--card); border-right: 1px solid var(--border); z-index: 100;
@@ -115,7 +109,6 @@
       padding: 12px; margin-top: -6px; font-size: 13px;
     }
 
-    /* Digital ID Card */
     .id-card {
       background: linear-gradient(135deg, #0f172a, #1e293b);
       border: 1.5px solid var(--accent); border-radius: 14px; padding: 14px;
@@ -132,11 +125,8 @@
       display: flex; justify-content: space-between;
     }
 
-    /* Main Container & Cards */
     .container { max-width: 540px; margin: 0 auto; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
-    .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px;
-    }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
     .card-title { font-size: 15px; font-weight: 700; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; }
     .muted { color: var(--muted); font-size: 12px; }
     input, select, textarea {
@@ -259,7 +249,7 @@
       </div>
     </div>
 
-    <!-- 1. Digital ID Card (Opens inline right here when clicked) -->
+    <!-- 1. Digital ID Card -->
     <div class="menu-item" onclick="toggleMenuPanel('panelIdCard')">
       <span>🪪 డిజిటల్ ఐడి కార్డ్ (Digital ID)</span><span>▾</span>
     </div>
@@ -286,7 +276,7 @@
       </div>
     </div>
 
-    <!-- 2. Wallet & Withdraw (Inside Menu) -->
+    <!-- 2. Wallet & Withdraw -->
     <div class="menu-item" onclick="toggleMenuPanel('panelWallet')">
       <span>💰 వాలెట్ & విత్‌డ్రా (Wallet)</span><span>▾</span>
     </div>
@@ -386,7 +376,7 @@
   <!-- Main Content -->
   <main class="container">
 
-    <!-- Auth Section (Live WhatsApp OTP) -->
+    <!-- Auth Section (Dual Live OTP: WhatsApp + Free Email Fallback) -->
     <section id="authSection" class="card">
       <div class="card-title">
         <span>రైడర్ అకౌంట్ (Live OTP)</span>
@@ -394,10 +384,12 @@
       </div>
       <label>10 అంకెల మొబైల్ నెంబర్</label>
       <input type="tel" id="authPhone" maxlength="10" placeholder="ఉదా: 9876543210" />
-      <button class="btn btn-primary" id="sendOtpBtn" onclick="sendOtp()">WhatsApp OTP పంపండి</button>
+      <label>Email ID (ఉచిత Email OTP బ్యాకప్ కోసం)</label>
+      <input type="email" id="authEmail" placeholder="ఉదా: yourname@gmail.com" />
+      <button class="btn btn-primary" id="sendOtpBtn" onclick="sendOtp()">OTP పంపండి (WhatsApp / Email)</button>
 
       <div id="otpVerifyBox" class="hidden" style="margin-top:10px;">
-        <label>WhatsApp కు వచ్చిన OTP ఎంటర్ చేయండి</label>
+        <label>WhatsApp లేదా Email కు వచ్చిన OTP ఎంటర్ చేయండి</label>
         <input type="number" id="authOtpInput" placeholder="6 అంకెల OTP" />
         <button class="btn btn-accent" id="verifyOtpBtn" onclick="verifyOtp()">OTP నిర్ధారించండి (Login)</button>
       </div>
@@ -415,7 +407,6 @@
         ⏳ మీ డాక్యుమెంట్లు <strong>Verification Pending</strong> లో ఉన్నాయి. వెరిఫికేషన్ పూర్తయిన తర్వాత మీరు ఆన్‌లైన్ ఆర్డర్లు తీసుకోవచ్చు.
       </div>
 
-      <!-- Step 1: Rider Selfie / Image FIRST -->
       <label>1. ముందుగా రైడర్ సెల్ఫీ / ఫోటో అప్‌లోడ్ చేయండి *</label>
       <input type="file" accept="image/*" capture="user" onchange="handleDocUpload(this, 'selfie')" />
       <img id="prev_selfie" class="preview-thumb hidden" />
@@ -433,7 +424,6 @@
         <option value="Quick Grocery">Quick Grocery & E-Commerce</option>
       </select>
 
-      <!-- Aadhaar Front & Back + Auto Number + Edit -->
       <label>4. ఆధార్ కార్డు (Front & Back) *</label>
       <div class="row-2">
         <input type="file" accept="image/*" onchange="handleDocUpload(this, 'aadhaarFront', 'aadhaar')" />
@@ -445,7 +435,6 @@
       </div>
       <div id="ocrStatusAadhaar" class="muted"></div>
 
-      <!-- PAN Front + Auto Number + Edit -->
       <label>5. పాన్ కార్డు (PAN Front) *</label>
       <input type="file" accept="image/*" onchange="handleDocUpload(this, 'panFront', 'pan')" />
       <div class="ocr-box">
@@ -454,7 +443,6 @@
       </div>
       <div id="ocrStatusPan" class="muted"></div>
 
-      <!-- Driving License Front & Back + Auto Number + Edit -->
       <label>6. డ్రైవింగ్ లైసెన్స్ (Front & Back) *</label>
       <div class="row-2">
         <input type="file" accept="image/*" onchange="handleDocUpload(this, 'dlFront', 'dl')" />
@@ -466,7 +454,6 @@
       </div>
       <div id="ocrStatusDl" class="muted"></div>
 
-      <!-- Bank Details + IFSC Auto Lookup -->
       <label>7. బ్యాంక్ పాస్‌బుక్ లేదా చెక్‌బుక్ ఫోటో *</label>
       <input type="file" accept="image/*" onchange="handleDocUpload(this, 'bankDoc')" />
       <div class="row-2">
@@ -481,7 +468,6 @@
       </div>
       <div id="ifscResultBox" class="alert-ok hidden" style="margin-top:8px;font-size:12px;"></div>
 
-      <!-- Rider Conditions -->
       <label>8. రైడర్ నియమ నిబంధనలు (Conditions) *</label>
       <div class="cond-box">
         <strong>✅ చేయవలసినవి (Do's):</strong><br/>
@@ -504,13 +490,12 @@
       <div id="kycSubmitMsg" class="muted" style="margin-top:6px;"></div>
     </section>
 
-    <!-- Main Dashboard (After Login) -->
+    <!-- Main Dashboard -->
     <div id="dashboardSection" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
 
       <div id="adminWarningBanner" class="alert-danger hidden"></div>
       <div id="adminBlockBanner" class="alert-danger hidden"></div>
 
-      <!-- Tab: Radar / Home -->
       <div id="tabRadar">
         <div class="card">
           <div class="card-title">
@@ -547,7 +532,6 @@
         </div>
       </div>
 
-      <!-- Tab: Rate Card -->
       <div id="tabRateCard" class="card hidden">
         <div class="card-title"><span>💵 రేట్ కార్డ్ (Rate Card)</span></div>
         <div style="display:flex;flex-direction:column;gap:8px;font-size:13px;">
@@ -566,7 +550,6 @@
         </div>
       </div>
 
-      <!-- Tab: Slots -->
       <div id="tabSlots" class="card hidden">
         <div class="card-title"><span>🗓️ స్లాట్స్ (Slots)</span></div>
         <div class="alert-ok" style="font-size:13px;">
@@ -577,7 +560,6 @@
     </div>
   </main>
 
-  <!-- Bottom Navigation -->
   <nav class="bottom-nav hidden" id="bottomNav">
     <button class="nav-btn active" onclick="switchTab('tabRadar', this)"><span>📡</span><span>రాడార్</span></button>
     <button class="nav-btn" onclick="switchTab('tabRateCard', this)"><span>💵</span><span>రేట్ కార్డ్</span></button>
@@ -603,9 +585,7 @@
 
     function initAuthAndSession() {
       firebase.auth().signInAnonymously().then(() => {
-        if (currentPhone) {
-          loadRiderSession(currentPhone);
-        }
+        if (currentPhone) loadRiderSession(currentPhone);
       }).catch(e => console.error("Auth error:", e));
     }
 
@@ -626,56 +606,50 @@
 
     async function sendOtp() {
       const phone = document.getElementById("authPhone").value.trim();
+      const email = document.getElementById("authEmail").value.trim();
       const msgEl = document.getElementById("authMsg");
-      if (!/^\d{10}$/.test(phone)) {
+      if (!/^\d{10}$/.test(phone) && !email) {
         msgEl.style.color = "#ef4444";
-        msgEl.innerText = "దయచేసి సరైన 10 అంకెల నెంబర్ ఇవ్వండి.";
+        msgEl.innerText = "దయచేసి 10 అంకెల మొబైల్ నెంబర్ లేదా Email ID ఇవ్వండి.";
         return;
       }
       msgEl.style.color = "#94a3b8";
-      msgEl.innerText = "WhatsApp OTP పంపుతున్నాము...";
+      msgEl.innerText = "OTP పంపుతున్నాము...";
       try {
-        let data;
-        if (typeof window.vegaSendOtp === "function") {
-          data = await window.vegaSendOtp(phone);
-        } else {
-          data = await callOtpApi({ action: "send_otp", phone: "91" + phone });
-        }
-        if (data && (data.ok || data.sent || data.success || data.status === "sent")) {
+        const data = await callOtpApi({ action: "send_otp", phone: phone ? "91" + phone : "", email });
+        if (data && (data.ok || data.sent)) {
           document.getElementById("otpVerifyBox").classList.remove("hidden");
           msgEl.style.color = "#10b981";
-          msgEl.innerText = "✅ OTP పంపబడింది! మీ WhatsApp చెక్ చేయండి.";
+          const ch = data.channel === "whatsapp+email" ? "WhatsApp & Email" : data.channel === "email" ? "Email" : "WhatsApp";
+          msgEl.innerText = `✅ OTP పంపబడింది (${ch})! దయచేసి చెక్ చేయండి.`;
         } else {
           msgEl.style.color = "#ef4444";
-          msgEl.innerText = "❌ OTP వెళ్ళలేదు: " + (data?.error || data?.message || "Ultramsg సర్వీస్ / ట్రయల్ చెక్ చేయండి.");
+          msgEl.innerText = "❌ OTP వెళ్ళలేదు: " + (data?.error || "మళ్ళీ ప్రయత్నించండి.");
         }
       } catch (err) {
         msgEl.style.color = "#ef4444";
-        msgEl.innerText = "❌ OTP పంపడంలో లోపం: " + (err.message || "నెట్‌వర్క్ లేదా Apps Script చెక్ చేయండి.");
+        msgEl.innerText = "❌ OTP పంపడంలో లోపం: " + (err.message || "నెట్‌వర్క్ చెక్ చేయండి.");
       }
     }
 
     async function verifyOtp() {
       const phone = document.getElementById("authPhone").value.trim();
+      const email = document.getElementById("authEmail").value.trim();
       const otp = document.getElementById("authOtpInput").value.trim();
       const msgEl = document.getElementById("authMsg");
       if (!otp) return;
       msgEl.style.color = "#94a3b8";
       msgEl.innerText = "OTP నిర్ధారిస్తున్నాము...";
       try {
-        let data;
-        if (typeof window.vegaVerifyOtp === "function") {
-          data = await window.vegaVerifyOtp(phone, otp);
-        } else {
-          data = await callOtpApi({ action: "verify_otp", phone: "91" + phone, otp });
-        }
-        if (data && (data.ok || data.verified || data.success || data.status === "verified")) {
-          localStorage.setItem("VEGA_RIDER_PHONE", phone);
-          currentPhone = phone;
-          loadRiderSession(phone);
+        const data = await callOtpApi({ action: "verify_otp", phone: phone ? "91" + phone : "", email, otp });
+        if (data && (data.ok || data.verified)) {
+          const userKey = phone || email.replace(/[^a-zA-Z0-9]/g, "_");
+          localStorage.setItem("VEGA_RIDER_PHONE", userKey);
+          currentPhone = userKey;
+          loadRiderSession(userKey);
         } else {
           msgEl.style.color = "#ef4444";
-          msgEl.innerText = "❌ తప్పు OTP లేదా గడువు ముగిసింది. మళ్ళీ ప్రయత్నించండి.";
+          msgEl.innerText = "❌ " + (data?.error || "తప్పు OTP. మళ్ళీ ప్రయత్నించండి.");
         }
       } catch (err) {
         msgEl.style.color = "#ef4444";
