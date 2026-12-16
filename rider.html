@@ -163,7 +163,6 @@
     }
     .chip.active { background: var(--primary); color: #052e16; border-color: var(--primary); }
 
-    /* Alerts & Banners */
     .alert-warn {
       background: rgba(245,158,11,0.12); border: 1px solid var(--warn); color: #fde68a;
       padding: 10px 12px; border-radius: 10px; font-size: 13px;
@@ -177,7 +176,6 @@
       padding: 10px 12px; border-radius: 10px; font-size: 13px;
     }
 
-    /* Order Radar Card */
     .order-card {
       background: var(--card2); border: 1.5px solid var(--accent); border-radius: 12px;
       padding: 12px; margin-top: 8px;
@@ -188,7 +186,6 @@
     }
     .tag-tip { background: rgba(16,185,129,0.2); color: #34d399; }
 
-    /* Bottom Nav */
     .bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; background: rgba(17,24,39,0.98);
       border-top: 1px solid var(--border); display: flex; justify-content: space-around;
@@ -201,9 +198,7 @@
     .nav-btn.active { color: var(--primary); }
 
     .preview-thumb { width: 100%; max-height: 110px; object-fit: cover; border-radius: 8px; margin-top: 6px; border: 1px solid var(--border); }
-    .ocr-box {
-      display: flex; gap: 6px; align-items: center; margin-top: 6px;
-    }
+    .ocr-box { display: flex; gap: 6px; align-items: center; margin-top: 6px; }
     .ocr-box input { margin-top: 0; flex: 1; }
     .cond-box {
       max-height: 150px; overflow-y: auto; background: #0f172a; border: 1px solid var(--border);
@@ -223,24 +218,24 @@
     <div class="muted">మద్దినేని టెక్నాలజీ • Rider Portal</div>
   </div>
 
-  <!-- Header (No VEGA-DROP logo on main screen as requested) -->
+  <!-- Header (Menu, Duty Switch, Bell, Language stay HIDDEN until OTP verified) -->
   <header>
     <div class="h-left">
-      <button class="menu-btn" onclick="toggleDrawer(true)">☰</button>
+      <button id="menuBtn" class="menu-btn hidden" onclick="toggleDrawer(true)">☰</button>
       <div class="h-title" id="hdrTitle">రైడర్ పోర్టల్</div>
     </div>
     <div class="h-right">
-      <div class="duty-switch-wrap" id="dutyWrap" title="Duty ON/OFF">
+      <div class="duty-switch-wrap hidden" id="dutyWrap" title="Duty ON/OFF">
         <span class="duty-lbl" id="dutyText" style="color:#94a3b8;">OFF</span>
         <label class="switch">
           <input type="checkbox" id="dutyToggle" onchange="onDutySwitchChange()" />
           <span class="slider"></span>
         </label>
       </div>
-      <button class="icon-btn" onclick="openNotifications()" title="Notifications">
+      <button id="bellBtn" class="icon-btn hidden" onclick="openNotifications()" title="Notifications">
         🔔<span class="badge-dot hidden" id="notifDot"></span>
       </button>
-      <select id="langSelect" onchange="changeLang(this.value)" style="width:auto;margin:0;padding:6px 8px;font-size:12px;">
+      <select id="langSelect" class="hidden" onchange="changeLang(this.value)" style="width:auto;margin:0;padding:6px 8px;font-size:12px;">
         <option value="te">తెలుగు</option>
         <option value="en">English</option>
         <option value="hi">हिन्दी</option>
@@ -291,7 +286,7 @@
       </div>
     </div>
 
-    <!-- 2. Wallet & Withdraw (Moved into Menu) -->
+    <!-- 2. Wallet & Withdraw (Inside Menu) -->
     <div class="menu-item" onclick="toggleMenuPanel('panelWallet')">
       <span>💰 వాలెట్ & విత్‌డ్రా (Wallet)</span><span>▾</span>
     </div>
@@ -399,12 +394,12 @@
       </div>
       <label>10 అంకెల మొబైల్ నెంబర్</label>
       <input type="tel" id="authPhone" maxlength="10" placeholder="ఉదా: 9876543210" />
-      <button class="btn btn-primary" onclick="sendOtp()">WhatsApp OTP పంపండి</button>
+      <button class="btn btn-primary" id="sendOtpBtn" onclick="sendOtp()">WhatsApp OTP పంపండి</button>
 
       <div id="otpVerifyBox" class="hidden" style="margin-top:10px;">
         <label>WhatsApp కు వచ్చిన OTP ఎంటర్ చేయండి</label>
         <input type="number" id="authOtpInput" placeholder="6 అంకెల OTP" />
-        <button class="btn btn-accent" onclick="verifyOtp()">OTP నిర్ధారించండి (Login)</button>
+        <button class="btn btn-accent" id="verifyOtpBtn" onclick="verifyOtp()">OTP నిర్ధారించండి (Login)</button>
       </div>
       <div id="authMsg" class="muted" style="margin-top:8px;"></div>
     </section>
@@ -486,7 +481,7 @@
       </div>
       <div id="ifscResultBox" class="alert-ok hidden" style="margin-top:8px;font-size:12px;"></div>
 
-      <!-- Rider Conditions (Do's, Don'ts & Actions) -->
+      <!-- Rider Conditions -->
       <label>8. రైడర్ నియమ నిబంధనలు (Conditions) *</label>
       <div class="cond-box">
         <strong>✅ చేయవలసినవి (Do's):</strong><br/>
@@ -512,15 +507,11 @@
     <!-- Main Dashboard (After Login) -->
     <div id="dashboardSection" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
 
-      <!-- Admin Warning Alert (Shows only if warning exists) -->
       <div id="adminWarningBanner" class="alert-danger hidden"></div>
-
-      <!-- Block / Pause Banner -->
       <div id="adminBlockBanner" class="alert-danger hidden"></div>
 
       <!-- Tab: Radar / Home -->
       <div id="tabRadar">
-        <!-- Service Category Filter -->
         <div class="card">
           <div class="card-title">
             <span>సర్వీస్ కేటగిరీ (Live Radar)</span>
@@ -536,7 +527,6 @@
           </div>
         </div>
 
-        <!-- Live Orders Radar -->
         <div class="card" style="margin-top:12px;">
           <div class="card-title">
             <span>లైవ్ ఆర్డర్ రాడార్ (Live Orders)</span>
@@ -547,7 +537,6 @@
           </div>
         </div>
 
-        <!-- High Demand Area Restaurants + Rider Current Area -->
         <div class="card" style="margin-top:12px;">
           <div class="card-title"><span>🔥 High Demand Area Restaurants</span></div>
           <div class="muted">మీ సమీపంలోని బిజీ రెస్టారెంట్లు & పికప్ జోన్లు: ఎనికేపాడు, గుణదల, ఆటో నగర్, పోరంకి.</div>
@@ -558,7 +547,7 @@
         </div>
       </div>
 
-      <!-- Tab: Rate Card (No Payout %, No COD Limit number shown; min ₹200 note) -->
+      <!-- Tab: Rate Card -->
       <div id="tabRateCard" class="card hidden">
         <div class="card-title"><span>💵 రేట్ కార్డ్ (Rate Card)</span></div>
         <div style="display:flex;flex-direction:column;gap:8px;font-size:13px;">
@@ -577,7 +566,7 @@
         </div>
       </div>
 
-      <!-- Tab: Slots (Option kept for future, no booking needed now) -->
+      <!-- Tab: Slots -->
       <div id="tabSlots" class="card hidden">
         <div class="card-title"><span>🗓️ స్లాట్స్ (Slots)</span></div>
         <div class="alert-ok" style="font-size:13px;">
@@ -620,48 +609,83 @@
       }).catch(e => console.error("Auth error:", e));
     }
 
-    function sendOtp() {
-      const phone = document.getElementById("authPhone").value.trim();
-      if (!/^\d{10}$/.test(phone)) {
-        document.getElementById("authMsg").innerText = "దయచేసి సరైన 10 అంకెల నెంబర్ ఇవ్వండి.";
-        return;
-      }
-      document.getElementById("authMsg").innerText = "WhatsApp OTP పంపుతున్నాము...";
-      fetch(`${VEGA_OTP_API}?action=send&phone=91${phone}`)
-        .then(r => r.json())
-        .then(res => {
-          document.getElementById("otpVerifyBox").classList.remove("hidden");
-          document.getElementById("authMsg").innerText = "OTP పంపబడింది. మీ WhatsApp చెక్ చేయండి.";
-        })
-        .catch(() => {
-          document.getElementById("otpVerifyBox").classList.remove("hidden");
-          document.getElementById("authMsg").innerText = "OTP అభ్యర్థన పూర్తయింది.";
-        });
+    function setHeaderControlsVisible(visible) {
+      ["menuBtn", "dutyWrap", "bellBtn", "langSelect"].forEach(id => {
+        document.getElementById(id).classList.toggle("hidden", !visible);
+      });
     }
 
-    function verifyOtp() {
+    async function callOtpApi(payload) {
+      const res = await fetch(VEGA_OTP_API, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      return res.json();
+    }
+
+    async function sendOtp() {
+      const phone = document.getElementById("authPhone").value.trim();
+      const msgEl = document.getElementById("authMsg");
+      if (!/^\d{10}$/.test(phone)) {
+        msgEl.style.color = "#ef4444";
+        msgEl.innerText = "దయచేసి సరైన 10 అంకెల నెంబర్ ఇవ్వండి.";
+        return;
+      }
+      msgEl.style.color = "#94a3b8";
+      msgEl.innerText = "WhatsApp OTP పంపుతున్నాము...";
+      try {
+        let data;
+        if (typeof window.vegaSendOtp === "function") {
+          data = await window.vegaSendOtp(phone);
+        } else {
+          data = await callOtpApi({ action: "send_otp", phone: "91" + phone });
+        }
+        if (data && (data.ok || data.sent || data.success || data.status === "sent")) {
+          document.getElementById("otpVerifyBox").classList.remove("hidden");
+          msgEl.style.color = "#10b981";
+          msgEl.innerText = "✅ OTP పంపబడింది! మీ WhatsApp చెక్ చేయండి.";
+        } else {
+          msgEl.style.color = "#ef4444";
+          msgEl.innerText = "❌ OTP వెళ్ళలేదు: " + (data?.error || data?.message || "Ultramsg సర్వీస్ / ట్రయల్ చెక్ చేయండి.");
+        }
+      } catch (err) {
+        msgEl.style.color = "#ef4444";
+        msgEl.innerText = "❌ OTP పంపడంలో లోపం: " + (err.message || "నెట్‌వర్క్ లేదా Apps Script చెక్ చేయండి.");
+      }
+    }
+
+    async function verifyOtp() {
       const phone = document.getElementById("authPhone").value.trim();
       const otp = document.getElementById("authOtpInput").value.trim();
+      const msgEl = document.getElementById("authMsg");
       if (!otp) return;
-      document.getElementById("authMsg").innerText = "OTP నిర్ధారిస్తున్నాము...";
-      fetch(`${VEGA_OTP_API}?action=verify&phone=91${phone}&otp=${otp}`)
-        .then(r => r.json())
-        .then(res => {
-          if (res.verified || res.status === "verified" || res.success) {
-            localStorage.setItem("VEGA_RIDER_PHONE", phone);
-            currentPhone = phone;
-            loadRiderSession(phone);
-          } else {
-            document.getElementById("authMsg").innerText = "తప్పు OTP. మళ్ళీ ప్రయత్నించండి.";
-          }
-        })
-        .catch(() => {
-          document.getElementById("authMsg").innerText = "OTP వెరిఫికేషన్ లోపం. మళ్ళీ ప్రయత్నించండి.";
-        });
+      msgEl.style.color = "#94a3b8";
+      msgEl.innerText = "OTP నిర్ధారిస్తున్నాము...";
+      try {
+        let data;
+        if (typeof window.vegaVerifyOtp === "function") {
+          data = await window.vegaVerifyOtp(phone, otp);
+        } else {
+          data = await callOtpApi({ action: "verify_otp", phone: "91" + phone, otp });
+        }
+        if (data && (data.ok || data.verified || data.success || data.status === "verified")) {
+          localStorage.setItem("VEGA_RIDER_PHONE", phone);
+          currentPhone = phone;
+          loadRiderSession(phone);
+        } else {
+          msgEl.style.color = "#ef4444";
+          msgEl.innerText = "❌ తప్పు OTP లేదా గడువు ముగిసింది. మళ్ళీ ప్రయత్నించండి.";
+        }
+      } catch (err) {
+        msgEl.style.color = "#ef4444";
+        msgEl.innerText = "❌ OTP వెరిఫికేషన్ లోపం. మళ్ళీ ప్రయత్నించండి.";
+      }
     }
 
     function loadRiderSession(phone) {
       document.getElementById("authSection").classList.add("hidden");
+      setHeaderControlsVisible(true);
       const db = firebase.database();
 
       db.ref(`riders/${phone}`).on("value", snap => {
@@ -729,12 +753,10 @@
       document.getElementById("idCardRating").innerText = `${rating} / 5.0`;
       document.getElementById("idCardPerf").innerText = rating >= 4.5 ? "Excellent Performance" : rating >= 3.5 ? "Good Performance" : "Needs Improvement";
 
-      // Bank details for Wallet Withdraw
       document.getElementById("wdBankAcc").innerText = riderProfile.bankAccount || "--";
       document.getElementById("wdBankIfsc").innerText = riderProfile.bankIfsc || "--";
       document.getElementById("wdBankName").innerText = riderProfile.bankInfoText || "";
 
-      // Wallet Balance & 50% Limit
       const bal = Number(riderProfile.walletBalance || 0);
       const limit50 = Math.floor(bal * 0.5);
       document.getElementById("walletTotal").innerText = `₹${bal.toFixed(2)}`;
@@ -762,7 +784,6 @@
         document.getElementById("dutyToggle").disabled = false;
       }
 
-      // Minimum COD limit ₹200 auto-off check
       const codCollected = Number(riderControl.codCashCollected || 0);
       const codMinLimit = Math.max(200, Number(riderControl.codLimit || 200));
       let isOn = !!riderControl.riderDuty;
@@ -791,7 +812,6 @@
       });
     }
 
-    // OCR & File Upload
     function handleDocUpload(input, key, ocrType) {
       const file = input.files[0];
       if (!file) return;
@@ -929,7 +949,6 @@
       });
     }
 
-    // Live Orders Radar (Bike Ride + Food + Parcel + Grocery)
     function selectService(srv, el) {
       selectedService = srv;
       document.querySelectorAll("#serviceChips .chip").forEach(c => c.classList.remove("active"));
@@ -999,7 +1018,6 @@
       });
     }
 
-    // GPS & Current Area Name
     function startGpsTracking() {
       if (!navigator.geolocation) return;
       navigator.geolocation.watchPosition(pos => {
@@ -1020,7 +1038,6 @@
       }, { enableHighAccuracy: true });
     }
 
-    // Wallet & Withdraw Logic
     function toggleWithdrawMethod() {
       const m = document.getElementById("withdrawMethod").value;
       document.getElementById("wdBankBox").classList.toggle("hidden", m !== "bank");
@@ -1091,12 +1108,10 @@
       `).join("");
     }
 
-    // Order History & Earnings Analytics + Chart
     function renderHistoryAnalytics() {
       const myOrders = allOrdersCache.filter(o => o.riderPhone === currentPhone || (o.skippedBy && o.skippedBy[currentPhone]));
       const completed = myOrders.filter(o => o.status === "completed" && o.riderPhone === currentPhone);
       const totalKm = completed.reduce((s, o) => s + Number(o.distanceKm || 0), 0);
-      const totalEarn = completed.reduce((s, o) => s + Number(o.fare || o.amount || 0), 0);
 
       document.getElementById("statKmDay").innerText = `${totalKm.toFixed(1)} km`;
       document.getElementById("statOrdersDone").innerText = completed.length;
@@ -1112,7 +1127,6 @@
       document.getElementById("earnPeriodAmount").innerText = `₹${pEarn}`;
       document.getElementById("earnPeriodCount").innerText = filtered.length;
 
-      // Render Orders List (Completed / Rejected / Canceled)
       const listEl = document.getElementById("historyOrderList");
       if (!myOrders.length) {
         listEl.innerHTML = `<div class="muted">ఆర్డర్ హిస్టరీ ఇంకా లేదు.</div>`;
@@ -1131,7 +1145,6 @@
         }).join("");
       }
 
-      // Render Graph
       const ctx = document.getElementById("earningsChart");
       if (ctx && window.Chart) {
         if (earnChartInstance) earnChartInstance.destroy();
@@ -1150,7 +1163,6 @@
       }
     }
 
-    // UI Helpers
     function toggleDrawer(show) {
       document.getElementById("drawerBackdrop").classList.toggle("hidden", !show);
       document.getElementById("sideDrawer").classList.toggle("hidden", !show);
@@ -1184,6 +1196,7 @@
 
     function logoutRider() {
       localStorage.removeItem("VEGA_RIDER_PHONE");
+      setHeaderControlsVisible(false);
       location.reload();
     }
   </script>
