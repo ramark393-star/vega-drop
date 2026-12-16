@@ -3,8 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>VEGA-DROP | Delivery Rider Portal</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b132b'/%3E%3Ccircle cx='35' cy='32' r='20' fill='none' stroke='%2338bdf8' stroke-width='3'/%3E%3Cpath d='M35 8v6M35 50v6M59 32h-6M8 23h13M6 32h13M10 41h11' stroke='%2338bdf8' stroke-width='3' stroke-linecap='round'/%3E%3Ctext x='22' y='39' fill='%237dd3fc' font-family='sans-serif' font-weight='900' font-size='20'%3EVD%3C/text%3E%3C/svg%3E" />
+  <title>Rider Portal</title>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
@@ -34,13 +33,10 @@
       text-align: center; padding: 24px; transition: opacity 0.35s ease;
     }
     .splash-logo {
-      width: 96px; height: 96px; border-radius: 24px; background: #0b132b;
-      border: 2px solid #38bdf8;
-      display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 0 28px rgba(56, 189, 248, 0.45); margin-bottom: 18px;
+      width: 86px; height: 86px; border-radius: 22px; background: #0b132b;
+      border: 2px solid #38bdf8; display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.45); margin-bottom: 16px;
     }
-    #splash h1 { font-size: 26px; letter-spacing: 1px; margin-bottom: 6px; }
-    #splash p { font-size: 14px; opacity: 0.92; }
 
     .topbar {
       position: sticky; top: 0; z-index: 50;
@@ -59,8 +55,7 @@
       border-radius: 999px; background: var(--danger); color: #fff; font-size: 10px; font-weight: 700;
       display: flex; align-items: center; justify-content: center; padding: 0 4px;
     }
-    .brand-title { font-weight: 800; font-size: 13px; white-space: nowrap; }
-    .brand-sub { font-size: 10px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 85px; }
+    .brand-title { font-weight: 700; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 115px; }
 
     .top-duty {
       display: flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px;
@@ -90,6 +85,13 @@
       background: rgba(30, 41, 59, 0.88); border: 1px solid var(--border);
       border-radius: 16px; padding: 15px; margin-bottom: 14px;
     }
+    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .auth-tab {
+      padding: 9px; border-radius: 10px; border: 1px solid var(--border);
+      background: #0f172a; color: var(--muted); font-weight: 700; font-size: 13px; cursor: pointer; text-align: center;
+    }
+    .auth-tab.active { background: rgba(20,184,166,0.22); border-color: #5eead4; color: #5eead4; }
+
     .offline-hero {
       background: linear-gradient(135deg, rgba(20,184,166,0.22), rgba(30,58,138,0.65));
       border: 1.5px solid rgba(94, 234, 212, 0.45);
@@ -190,12 +192,16 @@
     }
     .drawer {
       position: fixed; top: 0; bottom: 0; left: 0; width: 280px; z-index: 90;
-      background: #0f172a; border-right: 1px solid var(--border); padding: 18px;
+      background: #0f172a; border-right: 1px solid var(--border); padding: 16px;
       display: flex; flex-direction: column; gap: 8px; overflow-y: auto;
+    }
+    .drawer-brand-holder {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-bottom: 10px; border-bottom: 1px solid var(--border); margin-bottom: 4px;
     }
     .modal-box {
       width: 100%; max-width: 420px; background: #1e293b; border: 1px solid var(--border);
-      border-radius: 18px; padding: 18px; max-height: 85vh; overflow-y: auto;
+      border-radius: 18px; padding: 16px; max-height: 85vh; overflow-y: auto;
     }
     .doc-box { border: 1px dashed var(--border); border-radius: 12px; padding: 10px; margin-top: 10px; background: rgba(15,23,42,0.4); }
     .msg { font-size: 13px; margin-top: 8px; padding: 8px 10px; border-radius: 8px; }
@@ -215,35 +221,41 @@
       border-radius: 12px; padding: 12px; margin-top: 10px;
     }
     .video-card video, .video-card iframe { width: 100%; border-radius: 10px; margin-top: 8px; max-height: 210px; }
+
+    /* In-App Support Chat */
+    .chat-box {
+      height: 240px; overflow-y: auto; background: #0f172a; border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px;
+    }
+    .chat-msg { max-width: 85%; padding: 8px 11px; border-radius: 12px; font-size: 13px; line-height: 1.45; }
+    .chat-user { align-self: flex-end; background: var(--primary-dark); color: #fff; border-bottom-right-radius: 3px; }
+    .chat-ai { align-self: flex-start; background: var(--card2); color: #e2e8f0; border-bottom-left-radius: 3px; }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .chip {
+      font-size: 11px; padding: 5px 9px; border-radius: 999px; border: 1px solid var(--accent);
+      background: rgba(56,189,248,0.12); color: #7dd3fc; cursor: pointer;
+    }
+    .chat-input-row { display: flex; gap: 6px; }
   </style>
 </head>
 <body>
 
   <div id="splash" onclick="hideSplash()">
     <div class="splash-logo">
-      <svg viewBox="0 0 64 64" width="68" height="68">
+      <svg viewBox="0 0 64 64" width="60" height="60">
         <circle cx="35" cy="32" r="20" fill="none" stroke="#38bdf8" stroke-width="3"/>
         <path d="M35 7v7M35 50v7M60 32h-7M7 23h14M5 32h14M9 41h12" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
         <text x="22" y="39" fill="#7dd3fc" font-family="system-ui,sans-serif" font-weight="900" font-size="20">VD</text>
       </svg>
     </div>
-    <h1>VEGA-DROP</h1>
-    <p>మద్దినేని టెక్నాలజీ</p>
-    <p id="splashSub" style="margin-top:6px;font-size:13px;">డెలివరీ రైడర్ పోర్టల్‌కు స్వాగతం!</p>
+    <p style="font-size:15px;opacity:0.92;">డెలివరీ రైడర్ పోర్టల్‌కు స్వాగతం!</p>
   </div>
 
+  <!-- Top Bar (No VEGA-DROP Logo/Name here after login) -->
   <header class="topbar">
     <div class="topbar-left">
       <button id="menuBtn" class="icon-btn hidden" onclick="toggleDrawer(true)">☰</button>
-      <svg viewBox="0 0 64 64" width="28" height="28" style="flex-shrink:0;">
-        <circle cx="35" cy="32" r="20" fill="none" stroke="#38bdf8" stroke-width="3.5"/>
-        <path d="M35 8v6M35 50v6M59 32h-6M7 23h14M5 32h14M9 41h12" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round"/>
-        <text x="22" y="39" fill="#7dd3fc" font-family="system-ui,sans-serif" font-weight="900" font-size="20">VD</text>
-      </svg>
-      <div>
-        <div class="brand-title">VEGA-DROP</div>
-        <div id="riderNameTop" class="brand-sub">మద్దినేని టెక్నాలజీ</div>
-      </div>
+      <div id="riderNameTop" class="brand-title">రైడర్ పోర్టల్</div>
     </div>
 
     <div id="topDutyToggle" class="top-duty hidden" onclick="toggleDuty()">
@@ -255,23 +267,33 @@
       <button class="icon-btn" title="Notifications" onclick="openNotifications()">
         🔔<span id="notifBadge" class="notif-dot hidden">0</span>
       </button>
-      <button class="icon-btn" title="Customer Support" onclick="openSupport()">🎧</button>
+      <button class="icon-btn" title="Help & Support Chat" onclick="openSupport()">🎧</button>
       <button id="walletPill" class="wallet-pill hidden" onclick="switchTab('earnings')">₹0</button>
     </div>
   </header>
 
   <main class="container">
+    <!-- 1. Login Section: Sign In & Sign Up -->
     <section id="loginSection" class="card">
       <div class="card-header">
-        <div class="card-title" data-i18n="loginTitle">రైడర్ లాగిన్ (Live OTP)</div>
+        <div class="card-title" data-i18n="loginTitle">రైడర్ అకౌంట్ (Live OTP)</div>
         <select id="loginLangSelect" onchange="changeLanguage(this.value)" style="width:auto;padding:4px 8px;font-size:12px;">
           <option value="te">🌐 తెలుగు</option>
           <option value="en">🌐 English</option>
           <option value="hi">🌐 हिन्दी</option>
         </select>
       </div>
+
+      <div class="auth-tabs">
+        <button id="tabSignInBtn" class="auth-tab active" onclick="setAuthMode('signin')" data-i18n="signInTab">సైన్ ఇన్ (Sign In)</button>
+        <button id="tabSignUpBtn" class="auth-tab" onclick="setAuthMode('signup')" data-i18n="signUpTab">సైన్ అప్ (Sign Up)</button>
+      </div>
+      <p id="authModeHint" style="font-size:12px;color:var(--muted);margin-bottom:6px;">
+        ఇప్పటికే అకౌంట్ ఉన్నవారు మీ మొబైల్ నంబర్‌తో Sign In అవ్వండి.
+      </p>
+
       <label data-i18n="phoneLabel">మొబైల్ నంబర్ (10 అంకెలు)</label>
-      <input id="loginPhone" type="tel" maxlength="10" placeholder="8500198088" />
+      <input id="loginPhone" type="tel" maxlength="10" placeholder="10 అంకెల మొబైల్ నంబర్" />
       <button id="sendOtpBtn" class="btn" onclick="handleSendOTP()" data-i18n="sendOtpBtn">WhatsApp OTP పంపండి</button>
 
       <div id="otpBox" class="hidden">
@@ -282,6 +304,7 @@
       <div id="loginMsg"></div>
     </section>
 
+    <!-- 2. KYC Upload Section -->
     <section id="kycSection" class="card hidden">
       <div class="card-header">
         <div class="card-title">రైడర్ డాక్యుమెంట్ వెరిఫికేషన్</div>
@@ -352,6 +375,7 @@
       <div id="kycMsg"></div>
     </section>
 
+    <!-- 3. Approved Dashboard -->
     <section id="appSection" class="hidden">
       <div id="tab-home">
         <div id="deliveryRewardBanner" class="msg msg-ok hidden" style="margin-bottom:12px;"></div>
@@ -517,12 +541,24 @@
     <button class="nav-item" data-tab="history" onclick="switchTab('history')"><span class="nav-icon">📜</span><span data-i18n="navHistory">హిస్టరీ</span></button>
   </nav>
 
+  <!-- Side Drawer (ONLY place showing VEGA-DROP Logo + Name inside app) -->
   <div id="drawerOverlay" class="overlay hidden" onclick="toggleDrawer(false)"></div>
   <aside id="sideDrawer" class="drawer hidden">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-      <strong style="font-size:17px;">VEGA-DROP</strong>
+    <div class="drawer-brand-holder">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <svg viewBox="0 0 64 64" width="32" height="32">
+          <circle cx="35" cy="32" r="20" fill="none" stroke="#38bdf8" stroke-width="3.5"/>
+          <path d="M35 8v6M35 50v6M59 32h-6M7 23h14M5 32h14M9 41h12" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round"/>
+          <text x="22" y="39" fill="#7dd3fc" font-family="system-ui,sans-serif" font-weight="900" font-size="20">VD</text>
+        </svg>
+        <div>
+          <strong style="font-size:15px;display:block;">VEGA-DROP</strong>
+          <span style="font-size:10px;color:var(--muted);">మద్దినేని టెక్నాలజీ</span>
+        </div>
+      </div>
       <button class="icon-btn" onclick="toggleDrawer(false)">✕</button>
     </div>
+
     <div class="card" style="padding:12px;margin-bottom:4px;text-align:center;">
       <img id="drawerAvatar" class="id-photo" style="width:64px;height:64px;margin:0 auto 8px;" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%235eead4'%3E%3Cpath d='M12 12c2.7 0 5-2.3 5-5s-2.3-5-5-5-5 2.3-5 5 2.3 5 5 5zm0 2c-3.3 0-10 1.7-10 5v3h20v-3c0-3.3-6.7-5-10-5z'/%3E%3C/svg%3E" alt="Rider" />
       <div id="drawerName" style="font-weight:700;font-size:15px;">Rider</div>
@@ -541,7 +577,7 @@
     <button class="btn btn-secondary" onclick="showRateCard()" data-i18n="menuRate">💵 Rate Card చూడండి</button>
     <button class="btn btn-secondary" onclick="showDocsModal()" data-i18n="menuDocs">📄 నా డాక్యుమెంట్లు</button>
     <button class="btn btn-secondary" onclick="openNotifications()" data-i18n="menuNotif">🔔 నోటిఫికేషన్లు</button>
-    <button class="btn btn-secondary" onclick="openSupport()" data-i18n="menuSupport">🎧 కస్టమర్ సపోర్ట్</button>
+    <button class="btn btn-secondary" onclick="openSupport()" data-i18n="menuSupport">🎧 హెల్ప్ & AI సపోర్ట్ చాట్</button>
     <button class="btn btn-danger" onclick="handleLogout()" data-i18n="menuLogout">🚪 లాగ్ అవుట్ (Sign Out)</button>
   </aside>
 
@@ -568,6 +604,7 @@
     var currentPhone = null;
     var currentKyc = null;
     var isOnline = false;
+    var authMode = 'signin';
     var kycPhotoBase64 = '';
     var adminNotifications = [];
     var adminVideos = [];
@@ -579,8 +616,8 @@
 
     var I18N = {
       te: {
-        loginTitle: 'రైడర్ లాగిన్ (Live OTP)', phoneLabel: 'మొబైల్ నంబర్ (10 అంకెలు)',
-        sendOtpBtn: 'WhatsApp OTP పంపండి', otpLabel: 'OTP నమోదు చేయండి', loginBtn: 'లాగిన్ అవ్వండి',
+        loginTitle: 'రైడర్ అకౌంట్ (Live OTP)', signInTab: 'సైన్ ఇన్ (Sign In)', signUpTab: 'సైన్ అప్ (Sign Up)',
+        phoneLabel: 'మొబైల్ నంబర్ (10 అంకెలు)', sendOtpBtn: 'WhatsApp OTP పంపండి', otpLabel: 'OTP నమోదు చేయండి', loginBtn: 'లాగిన్ అవ్వండి',
         offlineHeroTitle: '🚀 ఎక్కువ సేపు ఆన్‌లైన్‌లో ఉండండి —<br>ఎక్కువ సంపాదించండి!',
         offlineHeroBody: 'ప్రతి ఆర్డర్‌పై తక్షణ సంపాదన, పీక్ అవర్ బోనస్ మరియు డైలీ ఇన్సెంటివ్‌లు పొందే అవకాశం మీ కోసం వేచి ఉంది. పైన <strong>ON</strong> బటన్ నొక్కి డ్యూటీ ప్రారంభించండి!',
         categoryTitle: 'డెలివరీ కేటగిరీ', radarTitle: '📡 లైవ్ ఆర్డర్ రాడార్ (1–3 ఆర్డర్లు)',
@@ -591,12 +628,12 @@
         withdrawBtn: 'విత్‌డ్రా చేయండి', historyTitle: 'డెలివరీ హిస్టరీ',
         navHome: 'హోమ్', navSlots: 'స్లాట్స్', navPromos: 'ప్రమోషన్స్', navEarnings: 'సంపాదన', navHistory: 'హిస్టరీ',
         menuId: '🪪 డిజిటల్ ఐడి కార్డు', menuCond: '📋 రైడర్ కండిషన్స్', menuRate: '💵 Rate Card చూడండి',
-        menuDocs: '📄 నా డాక్యుమెంట్లు', menuNotif: '🔔 నోటిఫికేషన్లు', menuSupport: '🎧 కస్టమర్ సపోర్ట్',
+        menuDocs: '📄 నా డాక్యుమెంట్లు', menuNotif: '🔔 నోటిఫికేషన్లు', menuSupport: '🎧 హెల్ప్ & AI సపోర్ట్ చాట్',
         menuLogout: '🚪 లాగ్ అవుట్ (Sign Out)'
       },
       en: {
-        loginTitle: 'Rider Login (Live OTP)', phoneLabel: 'Mobile Number (10 digits)',
-        sendOtpBtn: 'Send WhatsApp OTP', otpLabel: 'Enter OTP', loginBtn: 'Login Now',
+        loginTitle: 'Rider Account (Live OTP)', signInTab: 'Sign In', signUpTab: 'Sign Up',
+        phoneLabel: 'Mobile Number (10 digits)', sendOtpBtn: 'Send WhatsApp OTP', otpLabel: 'Enter OTP', loginBtn: 'Login Now',
         offlineHeroTitle: '🚀 Stay Online Longer —<br>Earn More Every Day!',
         offlineHeroBody: 'Instant earnings per delivery, peak-hour bonuses, and daily incentives are waiting for you. Tap <strong>ON</strong> above to start your duty!',
         categoryTitle: 'Delivery Category', radarTitle: '📡 Live Order Radar (1–3 Orders)',
@@ -607,12 +644,12 @@
         withdrawBtn: 'Withdraw Now', historyTitle: 'Delivery History',
         navHome: 'Home', navSlots: 'Slots', navPromos: 'Promos', navEarnings: 'Earnings', navHistory: 'History',
         menuId: '🪪 Digital ID Card', menuCond: '📋 Rider Conditions', menuRate: '💵 View Rate Card',
-        menuDocs: '📄 My Documents', menuNotif: '🔔 Notifications', menuSupport: '🎧 Customer Support',
+        menuDocs: '📄 My Documents', menuNotif: '🔔 Notifications', menuSupport: '🎧 Help & AI Support Chat',
         menuLogout: '🚪 Sign Out'
       },
       hi: {
-        loginTitle: 'राइडर लॉगिन (Live OTP)', phoneLabel: 'मोबाइल नंबर (10 अंक)',
-        sendOtpBtn: 'WhatsApp OTP भेजें', otpLabel: 'OTP दर्ज करें', loginBtn: 'लॉगिन करें',
+        loginTitle: 'राइडर अकाउंट (Live OTP)', signInTab: 'साइन इन (Sign In)', signUpTab: 'साइन अप (Sign Up)',
+        phoneLabel: 'मोबाइल नंबर (10 अंक)', sendOtpBtn: 'WhatsApp OTP भेजें', otpLabel: 'OTP दर्ज करें', loginBtn: 'लॉगिन करें',
         offlineHeroTitle: '🚀 अधिक समय ऑनलाइन रहें —<br>अधिक कमाएँ!',
         offlineHeroBody: 'हर ऑर्डर पर तुरंत कमाई, पीक आवर बोनस और डेली इंसेंटिव आपका इंतज़ार कर रहे हैं। ड्यूटी शुरू करने के लिए ऊपर <strong>ON</strong> दबाएँ!',
         categoryTitle: 'डिलीवरी कैटेगरी', radarTitle: '📡 लाइव ऑर्डर रडार (1–3 ऑर्डर)',
@@ -623,7 +660,7 @@
         withdrawBtn: 'पैसे निकालें', historyTitle: 'डिलीवरी हिस्ट्री',
         navHome: 'होम', navSlots: 'स्लॉट्स', navPromos: 'प्रमोशन', navEarnings: 'कमाई', navHistory: 'हिस्ट्री',
         menuId: '🪪 डिजिटल आईडी कार्ड', menuCond: '📋 राइडर नियम', menuRate: '💵 रेट कार्ड देखें',
-        menuDocs: '📄 मेरे दस्तावेज़', menuNotif: '🔔 नोटिफिकेशन', menuSupport: '🎧 कस्टमर सपोर्ट',
+        menuDocs: '📄 मेरे दस्तावेज़', menuNotif: '🔔 नोटिफिकेशन', menuSupport: '🎧 हेल्प और AI सपोर्ट चैट',
         menuLogout: '🚪 लॉग आउट (Sign Out)'
       }
     };
@@ -642,8 +679,15 @@
       if (s2) s2.value = currentLang;
     }
 
-    function changeLanguage(lang) {
-      applyLanguage(lang);
+    function changeLanguage(lang) { applyLanguage(lang); }
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      document.getElementById('tabSignInBtn').classList.toggle('active', mode === 'signin');
+      document.getElementById('tabSignUpBtn').classList.toggle('active', mode === 'signup');
+      document.getElementById('authModeHint').textContent = mode === 'signin'
+        ? 'ఇప్పటికే అకౌంట్ ఉన్నవారు మీ మొబైల్ నంబర్‌తో Sign In అవ్వండి.'
+        : 'కొత్తగా జాయిన్ అయ్యే రైడర్లు Sign Up ద్వారా OTP వెరిఫై చేసి డాక్యుమెంట్లు అప్‌లోడ్ చేయండి.';
     }
 
     var DEFAULT_AVATAR = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%235eead4'%3E%3Cpath d='M12 12c2.7 0 5-2.3 5-5s-2.3-5-5-5-5 2.3-5 5 2.3 5 5 5zm0 2c-3.3 0-10 1.7-10 5v3h20v-3c0-3.3-6.7-5-10-5z'/%3E%3C/svg%3E";
@@ -711,6 +755,7 @@
       }
     }
 
+    // Persistent Auto-Login (Never asks Sign In repeatedly)
     window.addEventListener('DOMContentLoaded', async function() {
       applyLanguage(currentLang);
       try {
@@ -719,8 +764,10 @@
           return;
         }
         var sess = (VegaCore.auth && VegaCore.auth.getSession) ? VegaCore.auth.getSession() : null;
-        if (sess && sess.phone) {
-          currentPhone = sess.phone;
+        var savedPhone = (sess && sess.phone) ? sess.phone : localStorage.getItem('VEGA_RIDER_PERSIST_PHONE');
+        if (savedPhone) {
+          currentPhone = savedPhone;
+          localStorage.setItem('VEGA_RIDER_PERSIST_PHONE', currentPhone);
           if (VegaCore.syncFromCloud) {
             try { await VegaCore.syncFromCloud(currentPhone); } catch (e) {}
           }
@@ -761,6 +808,7 @@
         if (res && res.ok === false) throw new Error(res.error || 'Invalid OTP');
         var sess = (VegaCore.auth && VegaCore.auth.getSession) ? VegaCore.auth.getSession() : null;
         currentPhone = (sess && sess.phone) ? sess.phone : phone;
+        localStorage.setItem('VEGA_RIDER_PERSIST_PHONE', currentPhone);
         if (VegaCore.syncFromCloud) {
           try { await VegaCore.syncFromCloud(currentPhone); } catch (e) {}
         }
@@ -779,6 +827,11 @@
     function renderPortal() {
       document.getElementById('loginSection').classList.add('hidden');
       var kyc = (VegaCore.kyc && VegaCore.kyc.get) ? VegaCore.kyc.get(currentPhone) : null;
+      if (!kyc) {
+        try { kyc = JSON.parse(localStorage.getItem('VEGA_RIDER_PERSIST_KYC_' + currentPhone) || 'null'); } catch (e) {}
+      } else {
+        try { localStorage.setItem('VEGA_RIDER_PERSIST_KYC_' + currentPhone, JSON.stringify(kyc)); } catch (e) {}
+      }
       currentKyc = kyc;
 
       if (!kyc || kyc.status !== 'APPROVED') {
@@ -856,6 +909,7 @@
 
       try {
         if (VegaCore.kyc && VegaCore.kyc.submit) await VegaCore.kyc.submit(currentPhone, data);
+        localStorage.setItem('VEGA_RIDER_PERSIST_KYC_' + currentPhone, JSON.stringify(data));
         showMsg('kycMsg', 'మీ వివరాలు వెరిఫికేషన్ కోసం పంపబడ్డాయి!', false);
         renderPortal();
       } catch (e) {
@@ -1084,7 +1138,7 @@
         '</div>';
       }
 
-      var upiPayUri = 'upi://pay?pa=8886081409@ybl&pn=VEGA-DROP&am=' + orderAmt + '&cu=INR';
+      var upiPayUri = 'upi://pay?pa=vegadrop@upi&pn=VEGA-DROP&am=' + orderAmt + '&cu=INR';
       var qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=' + encodeURIComponent(upiPayUri);
       return '<div class="order-box">' +
         '<div style="display:flex;justify-content:space-between;"><strong>#' + o.id + ' • కస్టమర్ వద్దకు చేరుకున్నారు</strong><span class="badge badge-ok">Final Step</span></div>' +
@@ -1104,7 +1158,7 @@
           '<a class="btn btn-outline" href="' + upiPayUri + '">UPI యాప్ ఓపెన్ చేయండి (₹' + orderAmt + ')</a>' +
         '</div>' +
         '<div id="orderQr_' + o.id + '" class="qr-box hidden">' +
-          '<strong>VEGA-DROP UPI QR • ₹' + orderAmt + '</strong>' +
+          '<strong>UPI QR • ₹' + orderAmt + '</strong>' +
           '<img src="' + qrUrl + '" alt="UPI QR" />' +
           '<div style="font-size:11px;">కస్టమర్‌ను ఏదైనా UPI యాప్‌తో స్కాన్ చేయమనండి</div>' +
         '</div>' +
@@ -1186,7 +1240,7 @@
     function visitUpiLink() {
       var upi = document.getElementById('upiIdInput').value.trim();
       if (!upi) return showMsg('withdrawMsg', 'ముందుగా మీ UPI ID నమోదు చేయండి.', true);
-      var link = upi.startsWith('upi://') ? upi : 'upi://pay?pa=' + encodeURIComponent(upi) + '&pn=VEGA-DROP&cu=INR';
+      var link = upi.startsWith('upi://') ? upi : 'upi://pay?pa=' + encodeURIComponent(upi) + '&pn=Rider&cu=INR';
       window.open(link, '_blank');
     }
 
@@ -1253,7 +1307,7 @@
       }
       el.innerHTML = adminVideos.map(function(v) {
         var url = v.url || '';
-        var title = v.title || 'VEGA-DROP ప్రమోషన్ వీడియో';
+        var title = v.title || 'ప్రమోషన్ వీడియో';
         var player = url.includes('youtube.com') || url.includes('youtu.be')
           ? '<iframe src="' + url.replace('watch?v=', 'embed/') + '" frameborder="0" allowfullscreen></iframe>'
           : '<video controls playsinline src="' + url + '"></video>';
@@ -1263,7 +1317,7 @@
 
     function updateNotifBadge() {
       var list = adminNotifications.length ? adminNotifications : [
-        { title: 'VEGA-DROP కు స్వాగతం!', body: 'మీరు ఇప్పుడు లైవ్ ఆర్డర్ల కోసం సిద్ధంగా ఉన్నారు.', time: 'Today' }
+        { title: 'స్వాగతం!', body: 'మీరు ఇప్పుడు లైవ్ ఆర్డర్ల కోసం సిద్ధంగా ఉన్నారు.', time: 'Today' }
       ];
       var badge = document.getElementById('notifBadge');
       if (badge) {
@@ -1277,7 +1331,7 @@
       var badge = document.getElementById('notifBadge');
       if (badge) badge.classList.add('hidden');
       var list = adminNotifications.length ? adminNotifications : [
-        { title: 'VEGA-DROP కు స్వాగతం!', body: 'ఎనికేపాడు & ప్రసాదంపాడు ప్రాంతాల్లో హై డిమాండ్ ఉంది. ONLINE లో ఉండండి!', time: 'Today' }
+        { title: 'స్వాగతం!', body: 'ఎనికేపాడు & ప్రసాదంపాడు ప్రాంతాల్లో హై డిమాండ్ ఉంది. ONLINE లో ఉండండి!', time: 'Today' }
       ];
       var html = list.map(function(n) {
         return '<div class="area-item" style="flex-direction:column;align-items:flex-start;">' +
@@ -1295,7 +1349,7 @@
       var riderId = 'VD-' + String(currentPhone || '0000').slice(-4);
       var photoSrc = getRiderPhoto();
 
-      openModal('🪪 VEGA-DROP డిజిటల్ ఐడి కార్డు',
+      openModal('🪪 డిజిటల్ ఐడి కార్డు',
         '<div class="id-card">' +
           '<div style="font-size:12px;letter-spacing:1px;opacity:0.9;">VEGA-DROP • మద్దినేని టెక్నాలజీ</div>' +
           '<img id="idModalPhoto" class="id-photo" src="' + photoSrc + '" alt="Rider Photo" />' +
@@ -1322,7 +1376,7 @@
 
     function openConditionsModal() {
       toggleDrawer(false);
-      openModal('📋 VEGA-DROP రైడర్ కండిషన్స్ (నిబంధనలు)',
+      openModal('📋 రైడర్ కండిషన్స్ (నిబంధనలు)',
         '<ul style="padding-left:18px;line-height:1.8;">' +
         '<li><strong>హెల్మెట్ & భద్రత:</strong> డ్యూటీలో ఉన్నప్పుడు హెల్మెట్ మరియు ట్రాఫిక్ నిబంధనలు తప్పనిసరిగా పాటించాలి.</li>' +
         '<li><strong>సమయపాలన:</strong> ఆర్డర్ యాక్సెప్ట్ చేసిన తర్వాత సమయానికి కస్టమర్‌కు డెలివరీ చేయాలి.</li>' +
@@ -1332,6 +1386,95 @@
         '<li><strong>నిజాయితీ:</strong> నకిలీ డాక్యుమెంట్లు లేదా తప్పుడు డెలివరీ స్టేటస్ పెడితే ఐడి బ్లాక్ చేయబడుతుంది.</li>' +
         '</ul>'
       );
+    }
+
+    // In-App Help AI Auto-Chat + Admin Complaint Sync
+    function getSupportHistory() {
+      var key = 'VEGA_CHAT_' + (currentPhone || 'guest');
+      try {
+        var arr = JSON.parse(localStorage.getItem(key) || '[]');
+        if (!arr.length) {
+          arr = [{ sender: 'ai', text: 'నమస్కారం! నేను మీ AI సపోర్ట్ అసిస్టెంట్‌ని. ఆర్డర్లు, వాలెట్, విత్‌డ్రా లేదా ఏదైనా కంప్లైంట్ ఉంటే ఇక్కడే మెసేజ్ చేయండి — మీ కంప్లైంట్ అడ్మిన్‌కు కూడా వెళ్తుంది.' }];
+        }
+        return arr;
+      } catch (e) { return []; }
+    }
+
+    function saveSupportMessage(sender, text) {
+      var key = 'VEGA_CHAT_' + (currentPhone || 'guest');
+      var arr = getSupportHistory();
+      arr.push({ sender: sender, text: text, time: new Date().toLocaleTimeString() });
+      localStorage.setItem(key, JSON.stringify(arr));
+
+      if (sender === 'user') {
+        try {
+          if (typeof firebase !== 'undefined' && firebase.database) {
+            firebase.database().ref('supportTickets').push({
+              phone: currentPhone || 'guest',
+              name: (currentKyc && currentKyc.firstName) ? (currentKyc.firstName + ' ' + (currentKyc.lastName || '')) : 'Rider',
+              message: text,
+              status: 'OPEN',
+              timestamp: Date.now()
+            });
+          }
+        } catch (e) {}
+      }
+    }
+
+    function generateAiReply(text) {
+      var q = text.toLowerCase();
+      if (q.includes('withdraw') || q.includes('విత్') || q.includes('wallet') || q.includes('వాలెట్') || q.includes('payment') || q.includes('డబ్బు')) {
+        return '💰 మీ వాలెట్ నుండి విత్‌డ్రా చేయడానికి కనీసం 50% క్యాప్ ఉండాలి. UPI లేదా 2-కాలమ్ Bank A/C + IFSC ఇచ్చి విత్‌డ్రా చేయవచ్చు. మీ కంప్లైంట్ అడ్మిన్‌కు పంపబడింది.';
+      }
+      if (q.includes('order') || q.includes('ఆర్డర్') || q.includes('gps') || q.includes('otp')) {
+        return '📦 మీరు ON లో ఉన్నప్పుడు లైవ్ ఆర్డర్ రాడార్‌లో ఆర్డర్లు కనిపిస్తాయి. రెస్టారెంట్/కస్టమర్ GPS బటన్ నొక్కి రూట్ చూడవచ్చు. ఈ సమస్యను అడ్మిన్‌కు కూడా ఫార్వర్డ్ చేశాము.';
+      }
+      if (q.includes('kyc') || q.includes('doc') || q.includes('డాక్యుమెంట్') || q.includes('verify') || q.includes('వెరిఫై')) {
+        return '🪪 మీ డాక్యుమెంట్లు అప్‌లోడ్ చేసిన తర్వాత అడ్మిన్ పరిశీలించి ఆమోదిస్తారు. మీ రిక్వెస్ట్ అడ్మిన్ ప్యానెల్‌కు పంపబడింది.';
+      }
+      return '✅ మీ మెసేజ్ & కంప్లైంట్ నమోదు చేయబడింది! అడ్మిన్ విభాగంలో ఇది వెంటనే కనిపిస్తుంది మరియు త్వరలో పరిష్కరించబడుతుంది.';
+    }
+
+    function renderChatMessages() {
+      var box = document.getElementById('supportChatBox');
+      if (!box) return;
+      var arr = getSupportHistory();
+      box.innerHTML = arr.map(function(m) {
+        return '<div class="chat-msg ' + (m.sender === 'user' ? 'chat-user' : 'chat-ai') + '">' + m.text + '</div>';
+      }).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function sendSupportChat(quickText) {
+      var inp = document.getElementById('supportChatInput');
+      var txt = (quickText || (inp ? inp.value : '')).trim();
+      if (!txt) return;
+      if (inp && !quickText) inp.value = '';
+      saveSupportMessage('user', txt);
+      renderChatMessages();
+
+      setTimeout(function() {
+        var reply = generateAiReply(txt);
+        saveSupportMessage('ai', reply);
+        renderChatMessages();
+      }, 350);
+    }
+
+    function openSupport() {
+      toggleDrawer(false);
+      openModal('🎧 హెల్ప్ & AI సపోర్ట్ చాట్',
+        '<div class="chip-row">' +
+          '<button class="chip" onclick="sendSupportChat(\'ఆర్డర్ సమస్య ఉంది\')">ఆర్డర్ సమస్య</button>' +
+          '<button class="chip" onclick="sendSupportChat(\'వాలెట్ / విత్‌డ్రా కావాలి\')">వాలెట్ / విత్‌డ్రా</button>' +
+          '<button class="chip" onclick="sendSupportChat(\'KYC వెరిఫికేషన్ కాలేదు\')">KYC సమస్య</button>' +
+        '</div>' +
+        '<div id="supportChatBox" class="chat-box"></div>' +
+        '<div class="chat-input-row">' +
+          '<input id="supportChatInput" type="text" placeholder="మీ సమస్య లేదా కంప్లైంట్ టైప్ చేయండి..." onkeydown="if(event.key===\'Enter\') sendSupportChat()" />' +
+          '<button class="btn" style="width:auto;margin-top:0;padding:0 16px;" onclick="sendSupportChat()">పంపు</button>' +
+        '</div>'
+      );
+      renderChatMessages();
     }
 
     function switchTab(tab) {
@@ -1355,19 +1498,9 @@
     }
     function closeModal() { document.getElementById('infoModal').classList.add('hidden'); }
 
-    function openSupport() {
-      toggleDrawer(false);
-      openModal('🎧 VEGA-DROP కస్టమర్ సపోర్ట్',
-        '<p>మీకు ఏదైనా సహాయం కావాలంటే నేరుగా మమ్మల్ని సంప్రదించండి:</p>' +
-        '<a href="tel:8886081409" class="btn">📞 కాల్ చేయండి: 8886081409</a>' +
-        '<a href="https://wa.me/918886081409" target="_blank" class="btn btn-outline">💬 WhatsApp సపోర్ట్</a>' +
-        '<div style="margin-top:12px;color:var(--muted);"><strong>తరచుగా అడిగే ప్రశ్నలు:</strong><br>• ఆర్డర్ సమస్యలు: 24/7 లైవ్ సపోర్ట్.<br>• పేమెంట్ విత్‌డ్రా: కనీసం 50% క్యాప్ ఉంటేనే అనుమతి ఉంటుంది.</div>'
-      );
-    }
-
     function showRateCard() {
       toggleDrawer(false);
-      openModal('💵 VEGA-DROP Rate Card',
+      openModal('💵 Rate Card',
         '<p>• బేస్ ఫెయిర్: ₹25 (మొదటి 2 కి.మీ)<br>• అదనపు కి.మీ: ₹8 / కి.మీ<br>• పీక్ అవర్ బోనస్: +₹15 ప్రతి ఆర్డర్‌కు<br>• డైలీ ఇన్సెంటివ్: 5 ఆర్డర్లకు ₹30, 10 ఆర్డర్లకు ₹100</p>'
       );
     }
@@ -1391,13 +1524,14 @@
     }
 
     function shareReferral() {
-      var msg = 'VEGA-DROP డెలివరీ రైడర్‌గా జాయిన్ అవ్వండి! https://vegadrop.in/rider.html';
-      if (navigator.share) { navigator.share({ title: 'VEGA-DROP', text: msg }); }
+      var msg = 'డెలివరీ రైడర్‌గా జాయిన్ అవ్వండి! https://vegadrop.in/rider.html';
+      if (navigator.share) { navigator.share({ title: 'Rider Portal', text: msg }); }
       else { window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank'); }
     }
 
     function handleLogout() {
       toggleDrawer(false);
+      localStorage.removeItem('VEGA_RIDER_PERSIST_PHONE');
       if (VegaCore.auth && VegaCore.auth.logout) VegaCore.auth.logout();
       location.reload();
     }
