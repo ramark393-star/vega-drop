@@ -1,4 +1,4 @@
-// VEGA-DROP Centralized Auth Lock Module (Version 17 - Test SMS App + Live Switch)
+// VEGA-DROP Core & Centralized Auth Lock Module (Version 18 - Complete Fix)
 (function (window) {
   'use strict';
 
@@ -8,7 +8,29 @@
   const TEST_MODE = true;
   const ENDPOINT = "https://script.google.com/macros/s/AKfycbwwc6ThEFED-3ulXvDRLCbTNo0K14yinKLAEuuBaTncEnZvx1D-TWzC9l0qNLaVpChDXA/exec";
 
-  // టెస్ట్ మెసేజ్ యాప్ పాప్-అప్ చూపించే ఫంక్షన్
+  // 1. స్ప్లాష్ స్క్రీన్ ఆటోమేటిక్‌గా క్లోజ్ చేసే సేఫ్టీ గార్డ్ (యాప్ ఫ్రీజ్ అవ్వకుండా)
+  function hideSplashSafely() {
+    const splashSelectors = [
+      '#splash', '#splash-screen', '#splashScreen', '.splash-screen',
+      '#loader', '#app-loader', '#loading-screen', '.loading-overlay'
+    ];
+    splashSelectors.forEach(sel => {
+      document.querySelectorAll(sel).forEach(el => {
+        el.style.opacity = '0';
+        el.style.pointerEvents = 'none';
+        setTimeout(() => { el.style.display = 'none'; }, 300);
+      });
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => setTimeout(hideSplashSafely, 800));
+  } else {
+    setTimeout(hideSplashSafely, 800);
+  }
+  window.addEventListener('load', () => setTimeout(hideSplashSafely, 1200));
+
+  // 2. టెస్ట్ మెసేజ్ యాప్ పాప్-అప్ చూపించే ఫంక్షన్
   function showTestSmsPopup(phone, email, otp, role) {
     const oldPopup = document.getElementById("vega-test-sms-app");
     if (oldPopup) oldPopup.remove();
@@ -52,39 +74,65 @@
 
     document.getElementById("vega-sms-close").onclick = () => popup.remove();
     document.getElementById("vega-sms-copy").onclick = () => {
-      navigator.clipboard.writeText(otp);
+      if (navigator.clipboard) navigator.clipboard.writeText(otp).catch(() => {});
       document.getElementById("vega-sms-copy").innerText = "Copied!";
     };
     document.getElementById("vega-sms-autofill").onclick = () => {
-      const otpField = document.querySelector(
+      // సింగిల్ బాక్స్ OTP ఫీల్డ్ కోసం
+      const singleField = document.querySelector(
         'input[id*="otp" i], input[name*="otp" i], input[placeholder*="otp" i], input[maxlength="6"]'
       );
-      if (otpField) {
-        otpField.value = otp;
-        otpField.dispatchEvent(new Event("input", { bubbles: true }));
-        otpField.dispatchEvent(new Event("change", { bubbles: true }));
+      if (singleField && singleField.maxLength !== 1) {
+        singleField.value = otp;
+        singleField.dispatchEvent(new Event("input", { bubbles: true }));
+        singleField.dispatchEvent(new Event("change", { bubbles: true }));
+        return;
+      }
+      // 6 విడివిడి అంకెల బాక్సుల కోసం
+      const digitBoxes = Array.from(document.querySelectorAll('input[maxlength="1"]'));
+      if (digitBoxes.length >= 6) {
+        otp.split("").forEach((digit, idx) => {
+          if (digitBoxes[idx]) {
+            digitBoxes[idx].value = digit;
+            digitBoxes[idx].dispatchEvent(new Event("input", { bubbles: true }));
+            digitBoxes[idx].dispatchEvent(new Event("change", { bubbles: true }));
+          }
+        });
       }
     };
   }
 
+  // 3. Google Apps Script OTP API కాల్ (CORS & Redirect Fix తో)
   async function callOtpApi(params) {
-    const query = new URLSearchParams(params).toString();
-    const res = await fetch(ENDPOINT + "?" + query, {
-      method: "GET",
-      cache: "no-store"
-    });
-    const data = await res.json();
-    if (data && typeof data.ok === "undefined") {
-      data.ok = Boolean(data.success);
+    try {
+      const query = new URLSearchParams(params).toString();
+      const res = await fetch(ENDPOINT + "?" + query, {
+        method: "GET",
+        redirect: "follow",
+        cache: "no-store"
+      });
+      const text = await res.text();
+      let data;
+      try {
+        data = JSON.parse(text);
+      } catch (e) {
+        return { ok: false, success: false, error: "Invalid server response" };
+      }
+      if (data && typeof data.ok === "undefined") {
+        data.ok = Boolean(data.success);
+      }
+      if (data && data.error && typeof data.error === "object") {
+        data.error = data.error.message || JSON.stringify(data.error);
+      }
+      return data;
+    } catch (err) {
+      return { ok: false, success: false, error: err.message || "Network error" };
     }
-    if (data && data.error && typeof data.error === "object") {
-      data.error = data.error.message || JSON.stringify(data.error);
-    }
-    return data;
   }
 
-  window.VegaAuthLock = {
-    version: "17.0",
+  // 4. Centralized Auth Lock Object
+  const AuthLock = {
+    version: "18.0",
     testMode: TEST_MODE,
     endpoint: ENDPOINT,
 
@@ -96,10 +144,12 @@
       if (TEST_MODE) {
         const testOtp = Math.floor(100000 + Math.random() * 900000).toString();
         localStorage.setItem(`vega_test_otp_${userRole}`, testOtp);
+        localStorage.setItem("vega_last_test_otp", testOtp);
         showTestSmsPopup(cleanPhone, cleanEmail, testOtp, userRole);
         return {
           ok: true,
           success: true,
+          otp: testOtp,
           message: "Test OTP sent via Vega Test Messages"
         };
       }
@@ -119,9 +169,10 @@
       const userRole = role || "customer";
 
       if (TEST_MODE) {
-        const savedOtp = localStorage.getItem(`vega_test_otp_${userRole}`);
+        const savedOtp = localStorage.getItem(`vega_test_otp_${userRole}`) || localStorage.getItem("vega_last_test_otp");
         if ((savedOtp && cleanOtp === savedOtp) || cleanOtp === "123456") {
           localStorage.removeItem(`vega_test_otp_${userRole}`);
+          localStorage.removeItem("vega_last_test_otp");
           const popup = document.getElementById("vega-test-sms-app");
           if (popup) popup.remove();
           return {
@@ -147,7 +198,37 @@
     }
   };
 
+  // 5. VegaCore Fallback Bridge (ఏ HTML పేజీలోనూ "VegaCore is not defined" ఎర్రర్ రాకుండా)
+  window.VegaCore = window.VegaCore || {
+    version: "18.0",
+    endpoint: ENDPOINT,
+    hideSplash: hideSplashSafely,
+    getOrders: function () {
+      try {
+        return JSON.parse(localStorage.getItem("vega_orders") || "[]");
+      } catch (e) {
+        return [];
+      }
+    },
+    saveOrder: function (order) {
+      const orders = this.getOrders();
+      orders.unshift(order);
+      localStorage.setItem("vega_orders", JSON.stringify(orders));
+      return order;
+    },
+    updateOrder: function (id, updates) {
+      const orders = this.getOrders();
+      const idx = orders.findIndex(o => o.id === id);
+      if (idx !== -1) {
+        orders[idx] = Object.assign({}, orders[idx], updates);
+        localStorage.setItem("vega_orders", JSON.stringify(orders));
+      }
+    },
+    auth: AuthLock
+  };
+
+  window.VegaAuthLock = AuthLock;
   window.VEGA_OTP_ENDPOINT = ENDPOINT;
-  window.sendVegaOtp = window.VegaAuthLock.sendOTP;
-  window.verifyVegaOtp = window.VegaAuthLock.verifyOTP;
+  window.sendVegaOtp = AuthLock.sendOTP;
+  window.verifyVegaOtp = AuthLock.verifyOTP;
 })(window);
