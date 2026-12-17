@@ -3,1189 +3,949 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Rider Portal</title>
+  <title>VEGA-DROP Rider Partner Portal</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23070d1b'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%2338bdf8' stroke-width='2.5' stroke-dasharray='6 3'/%3E%3Cpath d='M16 24h9l6 16 7-16h8c5 0 8 3 8 8s-3 8-8 8h-7l4-7h3c2 0 3-1 3-2.5S50 28 48 28h-4l-8 17h-5l-7-21z' fill='%2310b981'/%3E%3C/svg%3E" />
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
-  <script src="vega-core.js?v=5"></script>
+  <script src="vega-core.js?v=7"></script>
   <style>
     :root {
-      --bg: #0b1120;
-      --card: #111827;
-      --card2: #1e293b;
-      --border: #334155;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --primary: #10b981;
-      --primary-dark: #059669;
-      --accent: #38bdf8;
-      --warn: #f59e0b;
-      --danger: #ef4444;
+      --bg: #070d1b; --card: #0f172a; --card2: #162038; --border: #233252;
+      --text: #f1f5f9; --muted: #94a3b8; --primary: #38bdf8; --accent: #10b981;
+      --danger: #ef4444; --warn: #f59e0b;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 84px; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Telugu", sans-serif;
+      background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 70px;
+    }
     .hidden { display: none !important; }
-
-    #splashScreen {
-      position: fixed; inset: 0; background: #060b16; z-index: 9999;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(11, 18, 36, 0.96); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border); padding: 10px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
-    .splash-ring {
-      width: 72px; height: 72px; border-radius: 50%;
-      border: 4px solid rgba(16,185,129,0.2); border-top-color: var(--primary);
-      animation: spin 1s linear infinite;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
-
-    header {
-      position: sticky; top: 0; z-index: 50; background: rgba(11,17,32,0.95);
-      backdrop-filter: blur(10px); border-bottom: 1px solid var(--border);
-      padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    }
-    .h-left { display: flex; align-items: center; gap: 10px; }
-    .menu-btn {
-      background: var(--card2); border: 1px solid var(--border); color: var(--text);
-      width: 38px; height: 38px; border-radius: 10px; font-size: 20px; cursor: pointer;
-      display: flex; align-items: center; justify-content: center;
-    }
-    .h-title { font-size: 16px; font-weight: 700; }
-    .h-right { display: flex; align-items: center; gap: 8px; }
+    .top-left { display: flex; align-items: center; gap: 10px; }
     .icon-btn {
       background: var(--card2); border: 1px solid var(--border); color: var(--text);
-      width: 36px; height: 36px; border-radius: 10px; font-size: 17px; cursor: pointer;
-      position: relative; display: flex; align-items: center; justify-content: center;
+      width: 38px; height: 38px; border-radius: 10px; font-size: 18px; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
     }
-    .badge-dot {
-      position: absolute; top: 5px; right: 5px; width: 8px; height: 8px;
-      border-radius: 50%; background: var(--danger);
+    .brand-txt { font-size: 16px; font-weight: 800; letter-spacing: 0.4px; }
+    .brand-sub { font-size: 11px; color: var(--primary); font-weight: 600; }
+    .top-right { display: flex; align-items: center; gap: 8px; }
+    select, input, textarea {
+      background: #0b1326; color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 11px 12px; font-size: 14px; width: 100%; outline: none;
     }
+    select:focus, input:focus, textarea:focus { border-color: var(--primary); }
+    .lang-sel { width: auto; padding: 7px 10px; font-size: 12px; font-weight: 700; }
+    .duty-btn {
+      border: none; border-radius: 999px; padding: 7px 13px; font-size: 12px; font-weight: 800;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .duty-on { background: #10b981; color: #032216; }
+    .duty-off { background: #334155; color: #e2e8f0; }
 
-    .duty-switch-wrap {
-      display: flex; align-items: center; gap: 6px; background: var(--card2);
-      border: 1px solid var(--border); padding: 4px 8px; border-radius: 999px;
+    .container { max-width: 540px; margin: 0 auto; padding: 14px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 16px; margin-bottom: 14px;
     }
-    .duty-lbl { font-size: 11px; font-weight: 700; }
-    .switch { position: relative; display: inline-block; width: 46px; height: 24px; }
-    .switch input { opacity: 0; width: 0; height: 0; }
-    .slider {
-      position: absolute; cursor: pointer; inset: 0; background: #475569;
-      transition: .3s; border-radius: 24px;
-    }
-    .slider:before {
-      position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px;
-      background: #fff; transition: .3s; border-radius: 50%;
-    }
-    input:checked + .slider { background: var(--primary); }
-    input:checked + .slider:before { transform: translateX(22px); }
-
-    #drawerBackdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 90; }
-    #sideDrawer {
-      position: fixed; top: 0; left: 0; bottom: 0; width: 86%; max-width: 360px;
-      background: var(--card); border-right: 1px solid var(--border); z-index: 100;
-      overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px;
-    }
-    .drawer-brand {
-      display: flex; align-items: center; justify-content: space-between;
-      padding-bottom: 10px; border-bottom: 1px solid var(--border);
-    }
-    .brand-name { font-size: 18px; font-weight: 800; color: var(--primary); letter-spacing: 0.5px; }
-    .drawer-user {
-      background: var(--card2); border: 1px solid var(--border); border-radius: 12px; padding: 12px;
-      display: flex; align-items: center; gap: 10px;
-    }
-    .drawer-avatar {
-      width: 46px; height: 46px; border-radius: 50%; object-fit: cover;
-      background: #334155; border: 2px solid var(--primary);
-    }
-    .menu-item {
-      background: var(--card2); border: 1px solid var(--border); border-radius: 12px;
-      padding: 12px; cursor: pointer; font-weight: 600; font-size: 14px;
-      display: flex; align-items: center; justify-content: space-between; color: var(--text);
-    }
-    .menu-panel {
-      background: #0f172a; border: 1px solid var(--border); border-radius: 12px;
-      padding: 12px; margin-top: -6px; font-size: 13px;
-    }
-
-    .id-card {
-      background: linear-gradient(135deg, #0f172a, #1e293b);
-      border: 1.5px solid var(--accent); border-radius: 14px; padding: 14px;
-    }
-    .id-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-    .id-badge { background: rgba(16,185,129,0.2); color: var(--primary); padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
-    .id-body { display: flex; gap: 12px; align-items: center; }
-    .id-photo { width: 64px; height: 64px; border-radius: 12px; object-fit: cover; border: 2px solid var(--accent); }
-    .id-row { font-size: 12px; color: var(--muted); margin-top: 4px; }
-    .id-row strong { color: var(--text); }
-    .rating-pill {
-      margin-top: 10px; background: rgba(245,158,11,0.15); border: 1px solid rgba(245,158,11,0.4);
-      color: #fbbf24; padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 700;
-      display: flex; justify-content: space-between;
-    }
-
-    .container { max-width: 540px; margin: 0 auto; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
-    .card-title { font-size: 15px; font-weight: 700; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; }
-    .muted { color: var(--muted); font-size: 12px; }
-    input, select, textarea {
-      width: 100%; background: #0f172a; border: 1px solid var(--border); color: var(--text);
-      padding: 10px 12px; border-radius: 10px; font-size: 14px; margin-top: 6px;
-    }
-    label { display: block; font-size: 12px; color: var(--muted); margin-top: 10px; font-weight: 600; }
+    .card-title { font-size: 15px; font-weight: 800; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+    .field { margin-bottom: 11px; }
+    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
     .btn {
-      width: 100%; padding: 11px 14px; border-radius: 10px; border: none; font-weight: 700;
-      font-size: 14px; cursor: pointer; margin-top: 10px;
+      border: none; border-radius: 11px; padding: 12px 14px; font-size: 14px; font-weight: 800;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 100%;
     }
-    .btn-primary { background: var(--primary); color: #052e16; }
-    .btn-accent { background: var(--accent); color: #082f49; }
-    .btn-warn { background: var(--warn); color: #451a03; }
-    .btn-danger { background: var(--danger); color: #fff; }
-    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
-    .btn-sm { width: auto; padding: 6px 10px; font-size: 12px; margin-top: 0; }
+    .btn-primary { background: linear-gradient(135deg, #0284c7, #38bdf8); color: #041221; }
+    .btn-accent { background: linear-gradient(135deg, #059669, #10b981); color: #022015; }
+    .btn-danger { background: #dc2626; color: #fff; }
+    .btn-ghost { background: var(--card2); color: var(--text); border: 1px solid var(--border); }
+    .btn-sm { padding: 7px 11px; font-size: 12px; width: auto; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
 
-    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .chip-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
-    .chip {
-      white-space: nowrap; padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
-      background: var(--card2); border: 1px solid var(--border); color: var(--text); cursor: pointer;
-    }
-    .chip.active { background: var(--primary); color: #052e16; border-color: var(--primary); }
+    .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    .stat-box { background: var(--card2); border: 1px solid var(--border); border-radius: 12px; padding: 10px; text-align: center; }
+    .stat-val { font-size: 17px; font-weight: 800; color: var(--primary); }
+    .stat-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
 
-    .alert-warn {
-      background: rgba(245,158,11,0.12); border: 1px solid var(--warn); color: #fde68a;
-      padding: 10px 12px; border-radius: 10px; font-size: 13px;
-    }
-    .alert-danger {
-      background: rgba(239,68,68,0.14); border: 1px solid var(--danger); color: #fecaca;
-      padding: 10px 12px; border-radius: 10px; font-size: 13px;
-    }
-    .alert-ok {
-      background: rgba(16,185,129,0.14); border: 1px solid var(--primary); color: #a7f3d0;
-      padding: 10px 12px; border-radius: 10px; font-size: 13px;
-    }
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .b-green { background: rgba(16,185,129,0.18); color: #34d399; }
+    .b-warn { background: rgba(245,158,11,0.18); color: #fbbf24; }
+    .b-red { background: rgba(239,68,68,0.18); color: #f87171; }
+    .b-blue { background: rgba(56,189,248,0.18); color: #7dd3fc; }
 
-    .order-card {
-      background: var(--card2); border: 1.5px solid var(--accent); border-radius: 12px;
-      padding: 12px; margin-top: 8px;
+    .alert-box {
+      padding: 10px 12px; border-radius: 10px; font-size: 13px; margin-bottom: 10px;
+      background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.4); color: #fca5a5;
     }
-    .tag {
-      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
-      background: rgba(56,189,248,0.15); color: var(--accent);
+    .alert-ok { background: rgba(16,185,129,0.15); border-color: rgba(16,185,129,0.4); color: #6ee7b7; }
+
+    .drawer-bg { position: fixed; inset: 0; background: rgba(2,6,23,0.75); z-index: 90; }
+    .drawer {
+      position: fixed; top: 0; left: 0; bottom: 0; width: 280px; max-width: 82vw;
+      background: var(--card); border-right: 1px solid var(--border); z-index: 95;
+      padding: 16px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto;
     }
-    .tag-tip { background: rgba(16,185,129,0.2); color: #34d399; }
+    .drawer-head { display: flex; align-items: center; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+    .drawer-item {
+      background: var(--card2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 11px 12px; font-size: 13px; font-weight: 700; cursor: pointer; text-align: left; color: var(--text);
+    }
 
     .bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0; background: rgba(17,24,39,0.98);
-      border-top: 1px solid var(--border); display: flex; justify-content: space-around;
-      padding: 8px 4px; z-index: 40;
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 45;
+      background: rgba(11, 18, 36, 0.98); border-top: 1px solid var(--border);
+      display: flex; justify-content: space-around; padding: 6px 4px;
     }
     .nav-btn {
-      background: none; border: none; color: var(--muted); font-size: 11px; font-weight: 600;
-      display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer;
+      background: none; border: none; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      font-size: 11px; font-weight: 700; cursor: pointer; padding: 4px 10px;
     }
     .nav-btn.active { color: var(--primary); }
 
-    .preview-thumb { width: 100%; max-height: 110px; object-fit: cover; border-radius: 8px; margin-top: 6px; border: 1px solid var(--border); }
-    .ocr-box { display: flex; gap: 6px; align-items: center; margin-top: 6px; }
-    .ocr-box input { margin-top: 0; flex: 1; }
-    .cond-box {
-      max-height: 150px; overflow-y: auto; background: #0f172a; border: 1px solid var(--border);
-      border-radius: 10px; padding: 10px; font-size: 12px; line-height: 1.5; color: #cbd5e1; margin-top: 8px;
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(2,6,23,0.85); z-index: 100;
+      display: flex; align-items: center; justify-content: center; padding: 14px;
     }
-    .tx-item {
-      border-bottom: 1px solid var(--border); padding: 8px 0; display: flex; justify-content: space-between; font-size: 12px;
+    .modal {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      max-width: 460px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 16px;
+    }
+    .id-card {
+      background: linear-gradient(145deg, #0b162c, #132544); border: 2px solid #38bdf8;
+      border-radius: 16px; padding: 16px; position: relative;
+    }
+    .id-photo {
+      width: 78px; height: 78px; border-radius: 12px; object-fit: cover;
+      border: 2px solid var(--accent); background: #070d1b;
+    }
+    .order-item {
+      background: var(--card2); border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px; margin-bottom: 10px;
     }
   </style>
 </head>
 <body>
 
-  <!-- Splash Screen -->
-  <div id="splashScreen">
-    <div class="splash-ring"></div>
-    <div style="font-size:20px;font-weight:800;color:#10b981;">VEGA-DROP</div>
-    <div class="muted">మద్దినేని టెక్నాలజీ • Rider Portal</div>
-  </div>
-
-  <!-- Header (Menu, Duty Switch, Bell, Language stay HIDDEN until OTP verified) -->
-  <header>
-    <div class="h-left">
-      <button id="menuBtn" class="menu-btn hidden" onclick="toggleDrawer(true)">☰</button>
-      <div class="h-title" id="hdrTitle">రైడర్ పోర్టల్</div>
-    </div>
-    <div class="h-right">
-      <div class="duty-switch-wrap hidden" id="dutyWrap" title="Duty ON/OFF">
-        <span class="duty-lbl" id="dutyText" style="color:#94a3b8;">OFF</span>
-        <label class="switch">
-          <input type="checkbox" id="dutyToggle" onchange="onDutySwitchChange()" />
-          <span class="slider"></span>
-        </label>
+  <header class="topbar">
+    <div class="top-left">
+      <button id="menuBtn" class="icon-btn hidden" onclick="toggleDrawer(true)">☰</button>
+      <div>
+        <div class="brand-txt">VEGA-DROP</div>
+        <div class="brand-sub" data-i18n="portalSub">రైడర్ పార్ట్‌నర్ పోర్టల్</div>
       </div>
-      <button id="bellBtn" class="icon-btn hidden" onclick="openNotifications()" title="Notifications">
-        🔔<span class="badge-dot hidden" id="notifDot"></span>
-      </button>
-      <select id="langSelect" class="hidden" onchange="changeLang(this.value)" style="width:auto;margin:0;padding:6px 8px;font-size:12px;">
+    </div>
+    <div class="top-right">
+      <select id="langSelect" class="lang-sel" onchange="setLang(this.value)">
         <option value="te">తెలుగు</option>
         <option value="en">English</option>
         <option value="hi">हिन्दी</option>
       </select>
+      <button id="dutyToggleBtn" class="duty-btn duty-off hidden" onclick="toggleDuty()">
+        <span id="dutyDot">●</span> <span id="dutyText">OFF DUTY</span>
+      </button>
     </div>
   </header>
 
-  <!-- Side Drawer (☰ Menu) -->
-  <div id="drawerBackdrop" class="hidden" onclick="toggleDrawer(false)"></div>
-  <aside id="sideDrawer" class="hidden">
-    <div class="drawer-brand">
-      <span class="brand-name">VEGA-DROP</span>
-      <button class="btn btn-outline btn-sm" onclick="toggleDrawer(false)">✕</button>
-    </div>
-
-    <div class="drawer-user">
-      <img id="drawerPhoto" class="drawer-avatar" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2394a3b8'%3E%3Cpath d='M12 12c2.7 0 5-2.3 5-5s-2.3-5-5-5-5 2.3-5 5 2.3 5 5 5zm0 2c-3.3 0-10 1.7-10 5v3h20v-3c0-3.3-6.7-5-10-5z'/%3E%3C/svg%3E" />
+  <div id="drawerBg" class="drawer-bg hidden" onclick="toggleDrawer(false)"></div>
+  <aside id="drawer" class="drawer hidden">
+    <div class="drawer-head">
+      <svg width="38" height="38" viewBox="0 0 64 64">
+        <rect width="64" height="64" rx="14" fill="#070d1b" stroke="#38bdf8" stroke-width="2"/>
+        <path d="M16 24h9l6 16 7-16h8c5 0 8 3 8 8s-3 8-8 8h-7l4-7h3c2 0 3-1 3-2.5S50 28 48 28h-4l-8 17h-5l-7-21z" fill="#10b981"/>
+      </svg>
       <div>
-        <div id="drawerName" style="font-weight:700;font-size:15px;">రైడర్</div>
-        <div id="drawerPhone" class="muted">--</div>
+        <div style="font-weight:800;font-size:15px;">VEGA-DROP</div>
+        <div id="drawerRiderId" style="font-size:12px;color:var(--primary);font-weight:700;">ID: ---</div>
       </div>
     </div>
-
-    <!-- 1. Digital ID Card -->
-    <div class="menu-item" onclick="toggleMenuPanel('panelIdCard')">
-      <span>🪪 డిజిటల్ ఐడి కార్డ్ (Digital ID)</span><span>▾</span>
-    </div>
-    <div id="panelIdCard" class="menu-panel hidden">
-      <div class="id-card">
-        <div class="id-header">
-          <strong style="color:var(--accent);font-size:13px;">VEGA-DROP VERIFIED RIDER</strong>
-          <span class="id-badge" id="idKycBadge">PENDING</span>
-        </div>
-        <div class="id-body">
-          <img id="idCardPhoto" class="id-photo" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2394a3b8'%3E%3Cpath d='M12 12c2.7 0 5-2.3 5-5s-2.3-5-5-5-5 2.3-5 5 2.3 5 5 5zm0 2c-3.3 0-10 1.7-10 5v3h20v-3c0-3.3-6.7-5-10-5z'/%3E%3C/svg%3E" />
-          <div>
-            <div style="font-weight:700;font-size:15px;" id="idCardName">--</div>
-            <div class="id-row">📞 <strong id="idCardPhone">--</strong></div>
-            <div class="id-row">🪪 Aadhaar (Encrypted): <strong id="idCardAadhaar">XXXX-XXXX-XXXX</strong></div>
-            <div class="id-row">🚗 DL (Encrypted): <strong id="idCardDL">XX-XXXX-XXXX</strong></div>
-            <div class="id-row">🛵 Service: <strong id="idCardService">All Services</strong></div>
-          </div>
-        </div>
-        <div class="rating-pill">
-          <span>⭐ రేటింగ్: <strong id="idCardRating">5.0 / 5.0</strong></span>
-          <span id="idCardPerf">Excellent Performance</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- 2. Wallet & Withdraw -->
-    <div class="menu-item" onclick="toggleMenuPanel('panelWallet')">
-      <span>💰 వాలెట్ & విత్‌డ్రా (Wallet)</span><span>▾</span>
-    </div>
-    <div id="panelWallet" class="menu-panel hidden">
-      <div class="row-2">
-        <div>
-          <div class="muted">మొత్తం వాలెట్ బ్యాలెన్స్</div>
-          <div style="font-size:20px;font-weight:800;color:var(--primary);" id="walletTotal">₹0.00</div>
-        </div>
-        <div>
-          <div class="muted">విత్‌డ్రా లిమిట్ (50%)</div>
-          <div style="font-size:20px;font-weight:800;color:var(--accent);" id="walletLimit50">₹0.00</div>
-        </div>
-      </div>
-      <div class="alert-warn" style="margin-top:8px;font-size:11px;">
-        ⏳ <strong>24 గంటల సెటిల్మెంట్:</strong> ప్రతి క్యాష్/ఆన్‌లైన్ పేమెంట్ 24 గంటల తర్వాత మీ అకౌంట్‌కు జనరేట్ అవుతుంది. సంపాదనను బట్టి వాలెట్ లిమిట్ పెరుగుతుంది (గరిష్టంగా 50% మాత్రమే వాడుకోవచ్చు/విత్‌డ్రా చేయవచ్చు).
-      </div>
-
-      <label>విత్‌డ్రా పద్ధతి (Withdraw Method)</label>
-      <select id="withdrawMethod" onchange="toggleWithdrawMethod()">
-        <option value="bank">బ్యాంక్ అకౌంట్ (Bank Account)</option>
-        <option value="upi">UPI ID</option>
-      </select>
-
-      <div id="wdBankBox" style="margin-top:8px;background:#1e293b;padding:8px;border-radius:8px;font-size:12px;">
-        <div>అకౌంట్ నెంబర్: <strong id="wdBankAcc">--</strong></div>
-        <div>IFSC కోడ్: <strong id="wdBankIfsc">--</strong></div>
-        <div class="muted" id="wdBankName">--</div>
-      </div>
-
-      <div id="wdUpiBox" class="hidden" style="margin-top:8px;">
-        <label>UPI ID ఎంటర్ చేయండి</label>
-        <input type="text" id="wdUpiInput" placeholder="ఉదా: name@ybl / mobile@paytm" oninput="verifyUpiDetails()" />
-        <div id="wdUpiDetails" class="muted" style="margin-top:4px;color:var(--primary);"></div>
-      </div>
-
-      <label>విత్‌డ్రా మొత్తం (₹)</label>
-      <input type="number" id="wdAmount" placeholder="లిమిట్ లోపు మొత్తం ఎంటర్ చేయండి" oninput="checkWithdrawAccess()" />
-      <div id="wdAccessMsg" class="muted" style="margin-top:4px;"></div>
-      <button id="wdSubmitBtn" class="btn btn-primary" onclick="submitWithdraw()" disabled>విత్‌డ్రా చేయండి</button>
-
-      <div style="margin-top:12px;font-weight:700;">ట్రాన్సాక్షన్స్ (Transactions)</div>
-      <div id="walletTxList" style="max-height:160px;overflow-y:auto;margin-top:4px;">
-        <div class="muted">ప్రస్తుతం ట్రాన్సాక్షన్లు లేవు.</div>
-      </div>
-    </div>
-
-    <!-- 3. Order History & Earnings Analytics -->
-    <div class="menu-item" onclick="toggleMenuPanel('panelHistory')">
-      <span>📊 ఆర్డర్ హిస్టరీ & సంపాదన (History)</span><span>▾</span>
-    </div>
-    <div id="panelHistory" class="menu-panel hidden">
-      <div class="row-2">
-        <div>
-          <div class="muted">రోజుకు తిరిగిన కి.మీ (Km/Day)</div>
-          <div style="font-size:18px;font-weight:800;color:var(--accent);" id="statKmDay">0 km</div>
-        </div>
-        <div>
-          <div class="muted">పూర్తయిన ఆర్డర్లు</div>
-          <div style="font-size:18px;font-weight:800;color:var(--primary);" id="statOrdersDone">0</div>
-        </div>
-      </div>
-
-      <label>సమయం ఎంచుకోండి (Earnings Breakdown)</label>
-      <select id="earnPeriod" onchange="renderHistoryAnalytics()">
-        <option value="hour">ప్రతి గంటకు (Per Hour)</option>
-        <option value="day" selected>ప్రతి రోజుకు (Daily)</option>
-        <option value="week">వారానికి (Weekly)</option>
-        <option value="month">నెలకు (Monthly)</option>
-        <option value="year">సంవత్సరానికి (Yearly)</option>
-      </select>
-
-      <div style="background:#1e293b;padding:10px;border-radius:10px;margin-top:8px;display:flex;justify-content:space-between;">
-        <div>
-          <div class="muted" id="earnPeriodLabel">ఈ రోజు సంపాదన</div>
-          <div style="font-size:18px;font-weight:800;color:var(--primary);" id="earnPeriodAmount">₹0</div>
-        </div>
-        <div style="text-align:right;">
-          <div class="muted">ఆర్డర్లు (Completed)</div>
-          <div style="font-size:18px;font-weight:800;" id="earnPeriodCount">0</div>
-        </div>
-      </div>
-
-      <div style="margin-top:10px;background:#1e293b;padding:8px;border-radius:10px;">
-        <canvas id="earningsChart" height="160"></canvas>
-      </div>
-
-      <div style="margin-top:10px;font-weight:700;">అన్ని ఆర్డర్లు (Completed / Rejected / Canceled)</div>
-      <div id="historyOrderList" style="max-height:200px;overflow-y:auto;margin-top:6px;">
-        <div class="muted">ఆర్డర్ హిస్టరీ ఇంకా లేదు.</div>
-      </div>
-    </div>
-
-    <button class="btn btn-danger" onclick="logoutRider()" style="margin-top:auto;">లాగ్ అవుట్ (Logout)</button>
+    <div id="drawerRiderName" style="font-size:14px;font-weight:700;padding:4px 2px;">Rider Partner</div>
+    <button class="drawer-item" onclick="toggleDrawer(false);openIdCardModal()" data-i18n="menuIdCard">🪪 నా ID కార్డు & ప్రొఫైల్</button>
+    <button class="drawer-item" onclick="toggleDrawer(false);switchTab('earnings')" data-i18n="menuEarnings">💰 నా ఆదాయం & ఇన్సెంటివ్‌లు</button>
+    <button class="drawer-item" onclick="toggleDrawer(false);openSupportModal()" data-i18n="menuSupport">🎧 AI కస్టమర్ సపోర్ట్ & హెల్ప్</button>
+    <button class="drawer-item" onclick="toggleDrawer(false);openEditProfileModal()" data-i18n="menuEditProfile">✏️ ప్రొఫైల్ & అడ్రస్ మార్చండి</button>
+    <button class="drawer-item" style="color:#f87171;" onclick="riderLogout()" data-i18n="menuLogout">🚪 లాగ్ అవుట్ (Sign Out)</button>
   </aside>
 
-  <!-- Main Content -->
-  <main class="container">
-
-    <!-- Auth Section (Dual Live OTP: WhatsApp + Free Email Fallback) -->
-    <section id="authSection" class="card">
+  <section id="authSection" class="container">
+    <div class="card" style="margin-top:20px;">
       <div class="card-title">
-        <span>రైడర్ అకౌంట్ (Live OTP)</span>
-        <span class="tag">LIVE</span>
+        <span data-i18n="loginTitle">రైడర్ లాగిన్ / రిజిస్ట్రేషన్</span>
+        <span class="badge b-blue">LIVE OTP</span>
       </div>
-      <label>10 అంకెల మొబైల్ నెంబర్</label>
-      <input type="tel" id="authPhone" maxlength="10" placeholder="ఉదా: 9876543210" />
-      <label>Email ID (ఉచిత Email OTP బ్యాకప్ కోసం)</label>
-      <input type="email" id="authEmail" placeholder="ఉదా: yourname@gmail.com" />
-      <button class="btn btn-primary" id="sendOtpBtn" onclick="sendOtp()">OTP పంపండి (WhatsApp / Email)</button>
-
-      <div id="otpVerifyBox" class="hidden" style="margin-top:10px;">
-        <label>WhatsApp లేదా Email కు వచ్చిన OTP ఎంటర్ చేయండి</label>
-        <input type="number" id="authOtpInput" placeholder="6 అంకెల OTP" />
-        <button class="btn btn-accent" id="verifyOtpBtn" onclick="verifyOtp()">OTP నిర్ధారించండి (Login)</button>
+      <div id="authMsg" class="alert-box hidden"></div>
+      <div class="field">
+        <label data-i18n="mobileLbl">మొబైల్ నంబర్ (10 అంకెలు)</label>
+        <input id="phoneInput" type="tel" maxlength="10" placeholder="10 digit mobile number" />
       </div>
-      <div id="authMsg" class="muted" style="margin-top:8px;"></div>
-    </section>
+      <div class="field">
+        <label data-i18n="emailLbl">ఈమెయిల్ ID (తప్పనిసరి - Backup OTP కోసం)</label>
+        <input id="emailInput" type="email" placeholder="example@gmail.com" />
+      </div>
+      <button id="sendOtpBtn" class="btn btn-primary" onclick="sendRiderOTP()" data-i18n="sendOtpBtn">OTP పంపండి (WhatsApp & Email)</button>
 
-    <!-- Registration & KYC Section -->
-    <section id="kycSection" class="card hidden">
+      <div id="otpBox" class="hidden" style="margin-top:14px;">
+        <div class="field">
+          <label data-i18n="enterOtpLbl">6 అంకెల OTP కోడ్ నమోదు చేయండి</label>
+          <input id="otpInput" type="tel" maxlength="6" placeholder="6-digit OTP" />
+        </div>
+        <button id="verifyOtpBtn" class="btn btn-accent" onclick="verifyRiderOTP()" data-i18n="verifyOtpBtn">OTP నిర్ధారించి లోపలికి వెళ్ళండి</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="kycSection" class="container hidden">
+    <div class="card">
       <div class="card-title">
-        <span>రైడర్ రిజిస్ట్రేషన్ & KYC వెరిఫికేషన్</span>
-        <span class="tag" id="kycStatusBadge">NEW</span>
+        <span data-i18n="kycTitle">రైడర్ KYC & వాహన వివరాలు</span>
+        <span class="badge b-warn">ONE-TIME SETUP</span>
       </div>
+      <div id="kycMsg" class="alert-box hidden"></div>
 
-      <div id="kycPendingBanner" class="alert-warn hidden">
-        ⏳ మీ డాక్యుమెంట్లు <strong>Verification Pending</strong> లో ఉన్నాయి. వెరిఫికేషన్ పూర్తయిన తర్వాత మీరు ఆన్‌లైన్ ఆర్డర్లు తీసుకోవచ్చు.
+      <div class="field">
+        <label data-i18n="fullNameLbl">పూర్తి పేరు (Full Name as per Aadhaar)</label>
+        <input id="kycName" type="text" placeholder="Enter your full name" />
       </div>
-
-      <label>1. ముందుగా రైడర్ సెల్ఫీ / ఫోటో అప్‌లోడ్ చేయండి *</label>
-      <input type="file" accept="image/*" capture="user" onchange="handleDocUpload(this, 'selfie')" />
-      <img id="prev_selfie" class="preview-thumb hidden" />
-
-      <label>2. పూర్తి పేరు (డాక్యుమెంట్‌లో ఉన్నట్లుగా) *</label>
-      <input type="text" id="regName" placeholder="మీ పూర్తి పేరు" oninput="checkNameDocMatch()" />
-      <div id="nameMatchStatus" class="muted" style="margin-top:4px;"></div>
-
-      <label>3. సర్వీస్ రకం (Service Category) *</label>
-      <select id="regService">
-        <option value="All Services">All Services (Bike Ride + Food + Parcel + Grocery)</option>
-        <option value="Bike / Auto / Cab Ride">Bike / Auto / Cab Ride (Book My Ride)</option>
-        <option value="Food Delivery">Food Delivery</option>
-        <option value="Parcel Delivery">Parcel Delivery</option>
-        <option value="Quick Grocery">Quick Grocery & E-Commerce</option>
-      </select>
-
-      <label>4. ఆధార్ కార్డు (Front & Back) *</label>
-      <div class="row-2">
-        <input type="file" accept="image/*" onchange="handleDocUpload(this, 'aadhaarFront', 'aadhaar')" />
-        <input type="file" accept="image/*" onchange="handleDocUpload(this, 'aadhaarBack')" />
-      </div>
-      <div class="ocr-box">
-        <input type="text" id="docAadhaarNum" placeholder="ఆధార్ నెంబర్ (ఆటోమేటిక్ / ఎడిట్)" readonly />
-        <button type="button" class="btn btn-outline btn-sm" onclick="enableEdit('docAadhaarNum')">✏️ Edit</button>
-      </div>
-      <div id="ocrStatusAadhaar" class="muted"></div>
-
-      <label>5. పాన్ కార్డు (PAN Front) *</label>
-      <input type="file" accept="image/*" onchange="handleDocUpload(this, 'panFront', 'pan')" />
-      <div class="ocr-box">
-        <input type="text" id="docPanNum" placeholder="పాన్ నెంబర్ (ఆటోమేటిక్ / ఎడిట్)" readonly />
-        <button type="button" class="btn btn-outline btn-sm" onclick="enableEdit('docPanNum')">✏️ Edit</button>
-      </div>
-      <div id="ocrStatusPan" class="muted"></div>
-
-      <label>6. డ్రైవింగ్ లైసెన్స్ (Front & Back) *</label>
-      <div class="row-2">
-        <input type="file" accept="image/*" onchange="handleDocUpload(this, 'dlFront', 'dl')" />
-        <input type="file" accept="image/*" onchange="handleDocUpload(this, 'dlBack')" />
-      </div>
-      <div class="ocr-box">
-        <input type="text" id="docDlNum" placeholder="DL నెంబర్ (ఆటోమేటిక్ / ఎడిట్)" readonly />
-        <button type="button" class="btn btn-outline btn-sm" onclick="enableEdit('docDlNum')">✏️ Edit</button>
-      </div>
-      <div id="ocrStatusDl" class="muted"></div>
-
-      <label>7. బ్యాంక్ పాస్‌బుక్ లేదా చెక్‌బుక్ ఫోటో *</label>
-      <input type="file" accept="image/*" onchange="handleDocUpload(this, 'bankDoc')" />
-      <div class="row-2">
-        <div>
-          <label>బ్యాంక్ అకౌంట్ నెంబర్ *</label>
-          <input type="text" id="bankAccNum" placeholder="అకౌంట్ నెంబర్" />
-        </div>
-        <div>
-          <label>IFSC కోడ్ *</label>
-          <input type="text" id="bankIfsc" maxlength="11" placeholder="ఉదా: SBIN0001234" oninput="lookupIfsc(this.value)" onclick="lookupIfsc(this.value)" style="text-transform:uppercase;" />
+      <div class="field">
+        <label data-i18n="addressLbl">ప్రస్తుత పూర్తి అడ్రస్ (Current Address)</label>
+        <div style="display:flex;gap:6px;">
+          <input id="kycAddress" type="text" placeholder="House No, Street, Area, City" />
+          <button type="button" class="btn btn-ghost btn-sm" onclick="fillGPSAddress('kycAddress')">📍 GPS</button>
         </div>
       </div>
-      <div id="ifscResultBox" class="alert-ok hidden" style="margin-top:8px;font-size:12px;"></div>
-
-      <label>8. రైడర్ నియమ నిబంధనలు (Conditions) *</label>
-      <div class="cond-box">
-        <strong>✅ చేయవలసినవి (Do's):</strong><br/>
-        • తప్పనిసరిగా హెల్మెట్ ధరించాలి మరియు ట్రాఫిక్ నియమాలు పాటించాలి.<br/>
-        • కస్టమర్లతో మర్యాదగా మాట్లాడాలి, సమయానికి ఆర్డర్ డెలివరీ చేయాలి.<br/>
-        • డిజిటల్ ఐడి కార్డ్ ఎప్పుడూ అందుబాటులో ఉంచుకోవాలి.<br/><br/>
-        <strong>❌ చేయకూడనివి (Don'ts):</strong><br/>
-        • ఫేక్ ఆర్డర్లు వేయడం, కస్టమర్ల వద్ద అదనపు డబ్బులు వసూలు చేయడం నిషిద్ధం.<br/>
-        • మద్యం సేవించి డ్యూటీ చేయడం లేదా ఇతరులకు మీ ఐడి ఇవ్వడం చేయకూడదు.<br/><br/>
-        <strong>⚠️ నిబంధనలు ఉల్లంఘిస్తే చర్యలు (Penalties):</strong><br/>
-        • మొదటిసారి హెచ్చరిక / తాత్కాలిక అకౌంట్ బ్లాక్.<br/>
-        • తీవ్రమైన ఉల్లంఘనకు వాలెట్ హోల్డ్ & శాశ్వత టెర్మినేషన్ (Permanent Block).
+      <div class="field">
+        <label data-i18n="vehTypeLbl">వాహన రకం (Vehicle Type)</label>
+        <select id="kycVehType">
+          <option value="Bike">Bike / Scooter</option>
+          <option value="Auto">Auto</option>
+          <option value="Car">Car / Cab</option>
+          <option value="Mini Truck">Mini Truck / Tata Ace</option>
+        </select>
       </div>
-      <label style="display:flex;align-items:center;gap:8px;color:var(--text);cursor:pointer;">
-        <input type="checkbox" id="acceptTerms" style="width:auto;margin:0;" />
-        నేను పై నియమ నిబంధనలను అంగీకరిస్తున్నాను.
-      </label>
-
-      <button class="btn btn-primary" onclick="submitKycVerification()">వెరిఫై & సబ్మిట్ చేయండి (Verify)</button>
-      <div id="kycSubmitMsg" class="muted" style="margin-top:6px;"></div>
-    </section>
-
-    <!-- Main Dashboard -->
-    <div id="dashboardSection" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
-
-      <div id="adminWarningBanner" class="alert-danger hidden"></div>
-      <div id="adminBlockBanner" class="alert-danger hidden"></div>
-
-      <div id="tabRadar">
-        <div class="card">
-          <div class="card-title">
-            <span>సర్వీస్ కేటగిరీ (Live Radar)</span>
-            <span class="tag" id="gpsStatusTag">GPS: --</span>
-          </div>
-          <div class="chip-row" id="serviceChips">
-            <div class="chip active" onclick="selectService('All Services', this)">All Services</div>
-            <div class="chip" onclick="selectService('Bike / Auto / Cab Ride', this)">🏍️ Bike Ride</div>
-            <div class="chip" onclick="selectService('Food', this)">🍔 Food</div>
-            <div class="chip" onclick="selectService('Parcel', this)">📦 Parcel</div>
-            <div class="chip" onclick="selectService('Quick Grocery', this)">🛒 Grocery</div>
-            <div class="chip" onclick="selectService('E-Commerce', this)">🛍️ E-Commerce</div>
-          </div>
-        </div>
-
-        <div class="card" style="margin-top:12px;">
-          <div class="card-title">
-            <span>లైవ్ ఆర్డర్ రాడార్ (Live Orders)</span>
-            <span class="muted" id="radarCount">0 Orders</span>
-          </div>
-          <div id="liveOrdersList">
-            <div class="muted">ప్రస్తుతం కొత్త ఆర్డర్లు లేవు. డ్యూటీ ON లో ఉంచండి...</div>
-          </div>
-        </div>
-
-        <div class="card" style="margin-top:12px;">
-          <div class="card-title"><span>🔥 High Demand Area Restaurants</span></div>
-          <div class="muted">మీ సమీపంలోని బిజీ రెస్టారెంట్లు & పికప్ జోన్లు: ఎనికేపాడు, గుణదల, ఆటో నగర్, పోరంకి.</div>
-          <div style="margin-top:10px;padding:10px;background:#0f172a;border:1px solid var(--border);border-radius:10px;">
-            <div class="muted">📍 మీరు ప్రస్తుతం ఉన్న ఏరియా (Your Current Location):</div>
-            <div id="riderAreaName" style="font-weight:700;color:var(--accent);margin-top:3px;">లొకేషన్ గుర్తిస్తున్నాము...</div>
-          </div>
-        </div>
+      <div class="field">
+        <label data-i18n="vehNumLbl">వాహన నంబర్ (Vehicle Number)</label>
+        <input id="kycVehNum" type="text" placeholder="e.g. AP16AB1234" />
       </div>
-
-      <div id="tabRateCard" class="card hidden">
-        <div class="card-title"><span>💵 రేట్ కార్డ్ (Rate Card)</span></div>
-        <div style="display:flex;flex-direction:column;gap:8px;font-size:13px;">
-          <div style="display:flex;justify-content:space-between;border-bottom:1px solid var(--border);padding-bottom:6px;">
-            <span class="muted">బేస్ పే (Base Pay)</span><strong id="rcBase">₹25</strong>
-          </div>
-          <div style="display:flex;justify-content:space-between;border-bottom:1px solid var(--border);padding-bottom:6px;">
-            <span class="muted">ప్రతి కి.మీ చార్జీ (Per Km)</span><strong id="rcPerKm">₹8 / km</strong>
-          </div>
-          <div style="display:flex;justify-content:space-between;border-bottom:1px solid var(--border);padding-bottom:6px;">
-            <span class="muted">పీక్ అవర్ / వర్షం బోనస్</span><strong id="rcPeak">₹15 - ₹30</strong>
-          </div>
-        </div>
-        <div class="alert-warn" style="margin-top:10px;font-size:12px;">
-          ⚠️ <strong>COD ఆర్డర్ నియమం:</strong> కనీస COD లిమిట్ <strong>₹200</strong> మాత్రమే. ఆ లిమిట్ దాటిన తర్వాత మీ డ్యూటీ ఆటోమేటిక్‌గా <strong>OFF</strong> అవుతుంది.
-        </div>
+      <div class="field">
+        <label data-i18n="dlNumLbl">డ్రైవింగ్ లైసెన్స్ నంబర్ (Driving Licence)</label>
+        <input id="kycDlNum" type="text" placeholder="e.g. AP01620200012345" />
       </div>
-
-      <div id="tabSlots" class="card hidden">
-        <div class="card-title"><span>🗓️ స్లాట్స్ (Slots)</span></div>
-        <div class="alert-ok" style="font-size:13px;">
-          ప్రస్తుతం స్లాట్ బుకింగ్ అవసరం లేదు. మీరు ఎప్పుడైనా డ్యూటీ ON చేసి ఆర్డర్లు తీసుకోవచ్చు. భవిష్యత్తులో స్లాట్ బుకింగ్ ఆప్షన్ వస్తే ఇక్కడ అందుబాటులో ఉంటుంది.
-        </div>
+      <div class="field">
+        <label data-i18n="aadhaarNumLbl">ఆధార్ నంబర్ (12 అంకెలు - Aadhaar Number)</label>
+        <input id="kycAadhaar" type="tel" maxlength="12" placeholder="12-digit Aadhaar number" />
       </div>
+      <div class="field">
+        <label data-i18n="selfieLbl">మీ లైవ్ సెల్ఫీ ఫోటో (ID Card & Profile కోసం)</label>
+        <input id="kycSelfieInput" type="file" accept="image/*" capture="user" onchange="handleSelfieUpload(event)" />
+        <img id="kycSelfiePreview" class="id-photo hidden" style="margin-top:8px;" alt="Selfie" />
+      </div>
+      <div class="field">
+        <label data-i18n="docPhotoLbl">లైసెన్స్ / RC ఫోటో అప్‌లోడ్ చేయండి</label>
+        <input id="kycDocInput" type="file" accept="image/*" onchange="handleDocUpload(event)" />
+      </div>
+      <button id="submitKycBtn" class="btn btn-accent" onclick="submitRiderKYC()" data-i18n="submitKycBtn">KYC సమర్పించి డ్యాష్‌బోర్డ్‌కు వెళ్ళండి</button>
+    </div>
+  </section>
 
+  <main id="dashboardSection" class="container hidden">
+    <div id="kycStatusBanner" class="alert-box alert-ok hidden"></div>
+
+    <div class="stat-grid">
+      <div class="stat-box">
+        <div class="stat-val" id="statTodayEarn">₹0</div>
+        <div class="stat-lbl" data-i18n="todayEarn">నేటి సంపాదన</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" id="statCompleted">0</div>
+        <div class="stat-lbl" data-i18n="completedTrips">పూర్తయిన ఆర్డర్లు</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" id="statGpsStatus">OFF</div>
+        <div class="stat-lbl" data-i18n="liveGps">లైవ్ GPS</div>
+      </div>
+    </div>
+
+    <div id="tab-orders" class="tab-pane">
+      <div class="card">
+        <div class="card-title">
+          <span data-i18n="liveOrdersTitle">లైవ్ ఆర్డర్లు & రైడ్‌లు</span>
+          <button class="btn btn-ghost btn-sm" onclick="refreshOrders()">↻ Refresh</button>
+        </div>
+        <div id="ordersList"></div>
+      </div>
+    </div>
+
+    <div id="tab-earnings" class="tab-pane hidden">
+      <div class="card">
+        <div class="card-title"><span data-i18n="earningsTitle">నా సంపాదన & బ్యాంక్ / UPI సెటిల్‌మెంట్</span></div>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:10px;" data-i18n="earningsNote">మీ పూర్తి చేసిన డెలివరీలు మరియు రైడ్‌ల వివరాలు ఇక్కడ కనిపిస్తాయి.</p>
+        <div class="field">
+          <label data-i18n="upiLbl">మీ UPI ID (చెల్లింపుల కోసం)</label>
+          <input id="riderUpiInput" type="text" placeholder="yourname@upi" />
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="saveRiderUPI()" data-i18n="saveUpiBtn">UPI సేవ్ చేయండి</button>
+        <div id="earningsHistory" style="margin-top:14px;"></div>
+      </div>
+    </div>
+
+    <div id="tab-profile" class="tab-pane hidden">
+      <div class="card">
+        <div class="card-title">
+          <span data-i18n="profileCardTitle">రైడర్ ప్రొఫైల్ & అడ్రస్</span>
+          <button class="btn btn-primary btn-sm" onclick="openIdCardModal()">🪪 ID Card</button>
+        </div>
+        <div id="profileDetailsBox" style="font-size:13px;line-height:1.7;"></div>
+        <button class="btn btn-ghost" style="margin-top:12px;" onclick="openEditProfileModal()" data-i18n="editAddrBtn">ప్రొఫైల్ / అడ్రస్ మార్చండి</button>
+      </div>
     </div>
   </main>
 
-  <nav class="bottom-nav hidden" id="bottomNav">
-    <button class="nav-btn active" onclick="switchTab('tabRadar', this)"><span>📡</span><span>రాడార్</span></button>
-    <button class="nav-btn" onclick="switchTab('tabRateCard', this)"><span>💵</span><span>రేట్ కార్డ్</span></button>
-    <button class="nav-btn" onclick="switchTab('tabSlots', this)"><span>🗓️</span><span>స్లాట్స్</span></button>
+  <nav id="bottomNav" class="bottom-nav hidden">
+    <button class="nav-btn active" onclick="switchTab('orders', this)"><span>🛵</span><span data-i18n="navOrders">ఆర్డర్లు</span></button>
+    <button class="nav-btn" onclick="switchTab('earnings', this)"><span>💰</span><span data-i18n="navEarnings">సంపాదన</span></button>
+    <button class="nav-btn" onclick="switchTab('profile', this)"><span>👤</span><span data-i18n="navProfile">ప్రొఫైల్</span></button>
   </nav>
 
-  <script>
-    // కొత్త Apps Script Web App URL (Version 13)
-    const VEGA_OTP_API = "https://script.google.com/macros/s/AKfycbxtijawc4l81Rdv5CnyOCCs4Vbv7vYkxuhtfDg9vb2LOI6bHhyI8Ljif9OO8QACTA0mjg/exec";
-    let currentPhone = localStorage.getItem("VEGA_RIDER_PHONE") || "";
-    let riderProfile = {};
-    let riderControl = { riderDuty: false, adminDutyOverride: null, serviceCategory: "All Services", codCashCollected: 0, codLimit: 200 };
-    let docFiles = {};
-    let currentLat = null, currentLng = null;
-    let selectedService = "All Services";
-    let allOrdersCache = [];
-    let earnChartInstance = null;
+  <div id="idCardModal" class="modal-bg hidden">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <strong>VEGA-DROP OFFICIAL ID CARD</strong>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('idCardModal')">✕</button>
+      </div>
+      <div class="id-card" id="printableIdCard">
+        <div style="display:flex;align-items:center;gap:10px;border-bottom:1px solid #233252;padding-bottom:10px;margin-bottom:12px;">
+          <svg width="42" height="42" viewBox="0 0 64 64">
+            <rect width="64" height="64" rx="14" fill="#070d1b" stroke="#38bdf8" stroke-width="2"/>
+            <path d="M16 24h9l6 16 7-16h8c5 0 8 3 8 8s-3 8-8 8h-7l4-7h3c2 0 3-1 3-2.5S50 28 48 28h-4l-8 17h-5l-7-21z" fill="#10b981"/>
+          </svg>
+          <div>
+            <div style="font-size:16px;font-weight:900;color:#38bdf8;">VEGA-DROP</div>
+            <div style="font-size:11px;color:#94a3b8;">VERIFIED DELIVERY & RIDE PARTNER</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:center;">
+          <img id="idCardPhoto" class="id-photo" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23162038'/%3E%3Ctext x='32' y='38' font-size='24' text-anchor='middle' fill='%2394a3b8'%3E👤%3C/text%3E%3C/svg%3E" alt="Rider" />
+          <div style="font-size:13px;line-height:1.6;">
+            <div style="font-size:16px;font-weight:800;color:#fff;" id="idCardName">-</div>
+            <div style="color:#10b981;font-weight:800;" id="idCardUniqueId">ID: -</div>
+            <div style="color:#cbd5e1;" id="idCardPhone">📞 -</div>
+            <div style="color:#cbd5e1;" id="idCardVehicle">🛵 -</div>
+          </div>
+        </div>
+        <div style="margin-top:10px;padding-top:8px;border-top:1px dashed #334155;font-size:12px;color:#94a3b8;">
+          <div><strong>Address:</strong> <span id="idCardAddress">-</span></div>
+          <div><strong>KYC Status:</strong> <span id="idCardKycStatus" class="badge b-green">VERIFIED</span></div>
+        </div>
+      </div>
+      <button class="btn btn-primary" style="margin-top:12px;" onclick="window.print()">🖨️ Print / Save ID Card</button>
+    </div>
+  </div>
 
-    window.addEventListener("load", () => {
-      setTimeout(() => document.getElementById("splashScreen").classList.add("hidden"), 900);
-      if (window.vegaInitFirebase) window.vegaInitFirebase();
-      initAuthAndSession();
+  <div id="editProfileModal" class="modal-bg hidden">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <strong data-i18n="menuEditProfile">ప్రొఫైల్ & అడ్రస్ మార్చండి</strong>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('editProfileModal')">✕</button>
+      </div>
+      <div class="field">
+        <label>పూర్తి పేరు</label>
+        <input id="editNameInput" type="text" />
+      </div>
+      <div class="field">
+        <label>ప్రస్తుత అడ్రస్</label>
+        <div style="display:flex;gap:6px;">
+          <input id="editAddrInput" type="text" />
+          <button type="button" class="btn btn-ghost btn-sm" onclick="fillGPSAddress('editAddrInput')">📍</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>వాహన నంబర్</label>
+        <input id="editVehInput" type="text" />
+      </div>
+      <div class="field">
+        <label>కొత్త ఫోటో (ఐచ్ఛికం)</label>
+        <input type="file" accept="image/*" capture="user" onchange="handleEditPhotoUpload(event)" />
+      </div>
+      <button class="btn btn-accent" onclick="saveEditedProfile()">మార్పులు సేవ్ చేయండి</button>
+    </div>
+  </div>
+
+  <div id="supportModal" class="modal-bg hidden">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <strong>🎧 AI కస్టమర్ సపోర్ట్ & హెల్ప్ డెస్క్</strong>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('supportModal')">✕</button>
+      </div>
+      <div id="supportChatBox" style="background:#0b1326;border:1px solid var(--border);border-radius:10px;padding:10px;min-height:110px;max-height:220px;overflow-y:auto;font-size:13px;margin-bottom:10px;">
+        <div style="color:var(--primary);">🤖 నమస్కారం! మీ ఆర్డర్, పేమెంట్ లేదా KYC గురించి ఏదైనా సమస్య ఉంటే ఇక్కడ అడగండి.</div>
+      </div>
+      <div class="field">
+        <textarea id="supportMsgInput" rows="2" placeholder="మీ సమస్యను ఇక్కడ రాయండి..."></textarea>
+      </div>
+      <button class="btn btn-primary" onclick="sendSupportMessage()">సపోర్ట్‌కు పంపండి</button>
+    </div>
+  </div>
+
+<script>
+(function () {
+  'use strict';
+
+  const OTP_API_URL = "https://script.google.com/macros/s/AKfycbzQHDqBwnq_o4aT1m0dUmhaSsiKFmRVujPmWm8WoORhUoOWFBLjXp7y0HlTz8y18pWp0g/exec";
+
+  const I18N = {
+    te: {
+      portalSub: "రైడర్ పార్ట్‌నర్ పోర్టల్", loginTitle: "రైడర్ లాగిన్ / రిజిస్ట్రేషన్",
+      mobileLbl: "మొబైల్ నంబర్ (10 అంకెలు)", emailLbl: "ఈమెయిల్ ID (తప్పనిసరి - Backup OTP కోసం)",
+      sendOtpBtn: "OTP పంపండి (WhatsApp & Email)", enterOtpLbl: "6 అంకెల OTP కోడ్ నమోదు చేయండి",
+      verifyOtpBtn: "OTP నిర్ధారించి లోపలికి వెళ్ళండి", kycTitle: "రైడర్ KYC & వాహన వివరాలు",
+      fullNameLbl: "పూర్తి పేరు (Full Name as per Aadhaar)", addressLbl: "ప్రస్తుత పూర్తి అడ్రస్",
+      vehTypeLbl: "వాహన రకం", vehNumLbl: "వాహన నంబర్", dlNumLbl: "డ్రైవింగ్ లైసెన్స్ నంబర్",
+      aadhaarNumLbl: "ఆధార్ నంబర్ (12 అంకెలు)", selfieLbl: "మీ లైవ్ సెల్ఫీ ఫోటో",
+      docPhotoLbl: "లైసెన్స్ / RC ఫోటో", submitKycBtn: "KYC సమర్పించి డ్యాష్‌బోర్డ్‌కు వెళ్ళండి",
+      todayEarn: "నేటి సంపాదన", completedTrips: "పూర్తయిన ఆర్డర్లు", liveGps: "లైవ్ GPS",
+      liveOrdersTitle: "లైవ్ ఆర్డర్లు & రైడ్‌లు", earningsTitle: "నా సంపాదన & సెటిల్‌మెంట్",
+      profileCardTitle: "రైడర్ ప్రొఫైల్ & అడ్రస్", navOrders: "ఆర్డర్లు",
+      navEarnings: "సంపాదన", navProfile: "ప్రొఫైల్", menuIdCard: "🪪 నా ID కార్డు & ప్రొఫైల్",
+      menuEarnings: "💰 నా ఆదాయం & ఇన్సెంటివ్‌లు", menuSupport: "🎧 AI కస్టమర్ సపోర్ట్ & హెల్ప్",
+      menuEditProfile: "✏️ ప్రొఫైల్ & అడ్రస్ మార్చండి", menuLogout: "🚪 లాగ్ అవుట్ (Sign Out)"
+    },
+    en: {
+      portalSub: "Rider Partner Portal", loginTitle: "Rider Login / Registration",
+      mobileLbl: "Mobile Number (10 digits)", emailLbl: "Email ID (Mandatory for Backup OTP)",
+      sendOtpBtn: "Send OTP (WhatsApp & Email)", enterOtpLbl: "Enter 6-digit OTP Code",
+      verifyOtpBtn: "Verify OTP & Continue", kycTitle: "Rider KYC & Vehicle Details",
+      fullNameLbl: "Full Name (as per Aadhaar)", addressLbl: "Current Full Address",
+      vehTypeLbl: "Vehicle Type", vehNumLbl: "Vehicle Number", dlNumLbl: "Driving Licence Number",
+      aadhaarNumLbl: "Aadhaar Number (12 digits)", selfieLbl: "Your Live Selfie Photo",
+      docPhotoLbl: "Licence / RC Photo", submitKycBtn: "Submit KYC & Open Dashboard",
+      todayEarn: "Today's Earnings", completedTrips: "Completed Orders", liveGps: "Live GPS",
+      liveOrdersTitle: "Live Orders & Rides", earningsTitle: "My Earnings & Settlement",
+      profileCardTitle: "Rider Profile & Address", navOrders: "Orders",
+      navEarnings: "Earnings", navProfile: "Profile", menuIdCard: "🪪 My ID Card & Profile",
+      menuEarnings: "💰 My Earnings & Incentives", menuSupport: "🎧 AI Customer Support & Help",
+      menuEditProfile: "✏️ Edit Profile & Address", menuLogout: "🚪 Sign Out"
+    },
+    hi: {
+      portalSub: "राइडर पार्टनर पोर्टल", loginTitle: "राइडर लॉगिन / रजिस्ट्रेशन",
+      mobileLbl: "मोबाइल नंबर (10 अंक)", emailLbl: "ईमेल ID (बैकअप OTP के लिए अनिवार्य)",
+      sendOtpBtn: "OTP भेजें (WhatsApp & Email)", enterOtpLbl: "6 अंकों का OTP दर्ज करें",
+      verifyOtpBtn: "OTP सत्यापित करें", kycTitle: "राइडर KYC और वाहन विवरण",
+      fullNameLbl: "पूरा नाम (आधार के अनुसार)", addressLbl: "वर्तमान पूरा पता",
+      vehTypeLbl: "वाहन का प्रकार", vehNumLbl: "वाहन नंबर", dlNumLbl: "ड्राइविंग लाइसेंस नंबर",
+      aadhaarNumLbl: "आधार नंबर (12 अंक)", selfieLbl: "आपकी लाइव सेल्फी फोटो",
+      docPhotoLbl: "लाइसेंस / RC फोटो", submitKycBtn: "KYC जमा करें और डैशबोर्ड खोलें",
+      todayEarn: "आज की कमाई", completedTrips: "पूर्ण ऑर्डर", liveGps: "लाइव GPS",
+      liveOrdersTitle: "लाइव ऑर्डर और राइड", earningsTitle: "मेरी कमाई और सेटलमेंट",
+      profileCardTitle: "राइडर प्रोफाइल और पता", navOrders: "ऑर्डर",
+      navEarnings: "कमाई", navProfile: "प्रोफाइल", menuIdCard: "🪪 मेरा ID कार्ड और प्रोफाइल",
+      menuEarnings: "💰 मेरी कमाई", menuSupport: "🎧 AI ग्राहक सहायता",
+      menuEditProfile: "✏️ प्रोफाइल और पता बदलें", menuLogout: "🚪 लॉग आउट"
+    }
+  };
+
+  let currentLang = localStorage.getItem('VEGA_RIDER_LANG') || 'te';
+  let riderPhone = localStorage.getItem('VEGA_RIDER_PHONE') || '';
+  let riderEmail = localStorage.getItem('VEGA_RIDER_EMAIL') || '';
+  let riderProfile = null;
+  let selfieBase64 = '';
+  let docBase64 = '';
+  let editPhotoBase64 = '';
+  let isOnDuty = false;
+  let gpsWatchId = null;
+  let allOrders = [];
+
+  function dbRef(path) {
+    return (window.firebase && window.firebase.database) ? window.firebase.database().ref(path) : null;
+  }
+
+  async function ensureFirebaseAuth() {
+    if (window.firebase && window.firebase.auth && !window.firebase.auth().currentUser) {
+      await window.firebase.auth().signInAnonymously().catch(() => {});
+    }
+  }
+
+  function showAlert(id, msg, isOk) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = msg;
+    el.className = 'alert-box' + (isOk ? ' alert-ok' : '');
+    el.classList.remove('hidden');
+  }
+
+  window.setLang = function (lang) {
+    currentLang = I18N[lang] ? lang : 'te';
+    localStorage.setItem('VEGA_RIDER_LANG', currentLang);
+    const sel = document.getElementById('langSelect');
+    if (sel) sel.value = currentLang;
+    const dict = I18N[currentLang];
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const k = el.getAttribute('data-i18n');
+      if (dict[k]) el.textContent = dict[k];
     });
+  };
 
-    function initAuthAndSession() {
-      firebase.auth().signInAnonymously().then(() => {
-        if (currentPhone) loadRiderSession(currentPhone);
-      }).catch(e => console.error("Auth error:", e));
-    }
-
-    function setHeaderControlsVisible(visible) {
-      ["menuBtn", "dutyWrap", "bellBtn", "langSelect"].forEach(id => {
-        document.getElementById(id).classList.toggle("hidden", !visible);
-      });
-    }
-
-    async function callOtpApi(payload) {
-      const mappedAction = payload.action === "verify_otp" ? "verify" : "send";
-      const params = new URLSearchParams({
-        action: mappedAction,
-        phone: payload.phone || "",
-        email: payload.email || "",
-        otp: payload.otp || ""
-      });
-      const res = await fetch(`${VEGA_OTP_API}?${params.toString()}`);
-      const data = await res.json();
-      const ch = (data.waSent && data.emailSent) ? "whatsapp+email" : (data.emailSent && !data.waSent) ? "email" : "whatsapp";
-      const errText = data.error ? (typeof data.error === "string" ? data.error : (data.error.message || JSON.stringify(data.error))) : (data.message || "");
-      return {
-        ok: !!data.success,
-        sent: !!data.success,
-        verified: !!data.success,
-        channel: ch,
-        error: errText
+  function compressImage(file, maxW, cb) {
+    const reader = new FileReader();
+    reader.onload = function (e) {
+      const img = new Image();
+      img.onload = function () {
+        const scale = Math.min(1, maxW / img.width);
+        const canvas = document.createElement('canvas');
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        cb(canvas.toDataURL('image/jpeg', 0.72));
       };
-    }
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
 
-    async function sendOtp() {
-      const phone = document.getElementById("authPhone").value.trim();
-      const email = document.getElementById("authEmail").value.trim();
-      const msgEl = document.getElementById("authMsg");
-      if (!/^\d{10}$/.test(phone) && !email) {
-        msgEl.style.color = "#ef4444";
-        msgEl.innerText = "దయచేసి 10 అంకెల మొబైల్ నెంబర్ లేదా Email ID ఇవ్వండి.";
-        return;
-      }
-      msgEl.style.color = "#94a3b8";
-      msgEl.innerText = "OTP పంపుతున్నాము...";
-      try {
-        const data = await callOtpApi({ action: "send_otp", phone: phone ? "91" + phone : "", email });
-        if (data && (data.ok || data.sent)) {
-          document.getElementById("otpVerifyBox").classList.remove("hidden");
-          msgEl.style.color = "#10b981";
-          const ch = data.channel === "whatsapp+email" ? "WhatsApp & Email" : data.channel === "email" ? "Email" : "WhatsApp";
-          msgEl.innerText = `✅ OTP పంపబడింది (${ch})! దయచేసి చెక్ చేయండి.`;
-        } else {
-          msgEl.style.color = "#ef4444";
-          msgEl.innerText = "❌ OTP వెళ్ళలేదు: " + (data?.error || "మళ్ళీ ప్రయత్నించండి.");
-        }
-      } catch (err) {
-        msgEl.style.color = "#ef4444";
-        msgEl.innerText = "❌ OTP పంపడంలో లోపం: " + (err.message || "నెట్‌వర్క్ చెక్ చేయండి.");
-      }
-    }
-
-    async function verifyOtp() {
-      const phone = document.getElementById("authPhone").value.trim();
-      const email = document.getElementById("authEmail").value.trim();
-      const otp = document.getElementById("authOtpInput").value.trim();
-      const msgEl = document.getElementById("authMsg");
-      if (!otp) return;
-      msgEl.style.color = "#94a3b8";
-      msgEl.innerText = "OTP నిర్ధారిస్తున్నాము...";
-      try {
-        const data = await callOtpApi({ action: "verify_otp", phone: phone ? "91" + phone : "", email, otp });
-        if (data && (data.ok || data.verified)) {
-          const userKey = phone || email.replace(/[^a-zA-Z0-9]/g, "_");
-          localStorage.setItem("VEGA_RIDER_PHONE", userKey);
-          currentPhone = userKey;
-          loadRiderSession(userKey);
-        } else {
-          msgEl.style.color = "#ef4444";
-          msgEl.innerText = "❌ " + (data?.error || "తప్పు OTP. మళ్ళీ ప్రయత్నించండి.");
-        }
-      } catch (err) {
-        msgEl.style.color = "#ef4444";
-        msgEl.innerText = "❌ OTP వెరిఫికేషన్ లోపం. మళ్ళీ ప్రయత్నించండి.";
-      }
-    }
-
-    function loadRiderSession(phone) {
-      document.getElementById("authSection").classList.add("hidden");
-      setHeaderControlsVisible(true);
-      const db = firebase.database();
-
-      db.ref(`riders/${phone}`).on("value", snap => {
-        riderProfile = snap.val() || {};
-        if (!riderProfile.name || !riderProfile.kycSubmitted) {
-          document.getElementById("kycSection").classList.remove("hidden");
-          document.getElementById("dashboardSection").classList.add("hidden");
-          document.getElementById("bottomNav").classList.add("hidden");
-          if (riderProfile.kycStatus === "pending") {
-            document.getElementById("kycPendingBanner").classList.remove("hidden");
-            document.getElementById("kycStatusBadge").innerText = "PENDING";
-          }
-        } else {
-          document.getElementById("kycSection").classList.add("hidden");
-          document.getElementById("dashboardSection").classList.remove("hidden");
-          document.getElementById("bottomNav").classList.remove("hidden");
-          populateRiderUI();
-        }
+  window.handleSelfieUpload = function (e) {
+    if (e.target.files && e.target.files[0]) {
+      compressImage(e.target.files[0], 320, dataUrl => {
+        selfieBase64 = dataUrl;
+        const prev = document.getElementById('kycSelfiePreview');
+        prev.src = dataUrl;
+        prev.classList.remove('hidden');
       });
-
-      db.ref(`riderControls/${phone}`).on("value", snap => {
-        if (snap.exists()) riderControl = Object.assign(riderControl, snap.val());
-        syncDutyAndBlockUI();
-      });
-
-      db.ref("config/riderPricing").on("value", snap => {
-        const p = snap.val();
-        if (p) {
-          if (p.basePay) document.getElementById("rcBase").innerText = `₹${p.basePay}`;
-          if (p.perKm) document.getElementById("rcPerKm").innerText = `₹${p.perKm} / km`;
-        }
-      });
-
-      db.ref("orders").on("value", snap => {
-        const data = snap.val() || {};
-        allOrdersCache = Object.keys(data).map(k => ({ id: k, ...data[k] }));
-        renderLiveOrders();
-        renderHistoryAnalytics();
-      });
-
-      startGpsTracking();
     }
+  };
 
-    function maskId(val) {
-      if (!val || val.length < 4) return "XXXX-XXXX";
-      return "XXXX-XXXX-" + val.slice(-4);
+  window.handleDocUpload = function (e) {
+    if (e.target.files && e.target.files[0]) {
+      compressImage(e.target.files[0], 480, dataUrl => { docBase64 = dataUrl; });
     }
+  };
 
-    function populateRiderUI() {
-      const name = riderProfile.name || "రైడర్";
-      document.getElementById("drawerName").innerText = name;
-      document.getElementById("drawerPhone").innerText = currentPhone;
-      if (riderProfile.selfie) {
-        document.getElementById("drawerPhoto").src = riderProfile.selfie;
-        document.getElementById("idCardPhoto").src = riderProfile.selfie;
-      }
-      document.getElementById("idCardName").innerText = name;
-      document.getElementById("idCardPhone").innerText = currentPhone;
-      document.getElementById("idCardAadhaar").innerText = maskId(riderProfile.aadhaarNumber);
-      document.getElementById("idCardDL").innerText = maskId(riderProfile.dlNumber);
-      document.getElementById("idCardService").innerText = riderProfile.serviceCategory || "All Services";
-      document.getElementById("idKycBadge").innerText = (riderProfile.kycStatus || "pending").toUpperCase();
-
-      const rating = Number(riderProfile.rating || 5.0).toFixed(1);
-      document.getElementById("idCardRating").innerText = `${rating} / 5.0`;
-      document.getElementById("idCardPerf").innerText = rating >= 4.5 ? "Excellent Performance" : rating >= 3.5 ? "Good Performance" : "Needs Improvement";
-
-      document.getElementById("wdBankAcc").innerText = riderProfile.bankAccount || "--";
-      document.getElementById("wdBankIfsc").innerText = riderProfile.bankIfsc || "--";
-      document.getElementById("wdBankName").innerText = riderProfile.bankInfoText || "";
-
-      const bal = Number(riderProfile.walletBalance || 0);
-      const limit50 = Math.floor(bal * 0.5);
-      document.getElementById("walletTotal").innerText = `₹${bal.toFixed(2)}`;
-      document.getElementById("walletLimit50").innerText = `₹${limit50.toFixed(2)}`;
-      renderWalletTransactions(riderProfile.walletTransactions || {});
+  window.handleEditPhotoUpload = function (e) {
+    if (e.target.files && e.target.files[0]) {
+      compressImage(e.target.files[0], 320, dataUrl => { editPhotoBase64 = dataUrl; });
     }
+  };
 
-    function syncDutyAndBlockUI() {
-      const warnEl = document.getElementById("adminWarningBanner");
-      if (riderControl.warningMessage) {
-        warnEl.innerText = `⚠️ Admin హెచ్చరిక: ${riderControl.warningMessage}`;
-        warnEl.classList.remove("hidden");
-        document.getElementById("notifDot").classList.remove("hidden");
+  window.fillGPSAddress = function (inputId) {
+    if (!navigator.geolocation) return alert('మీ బ్రౌజర్‌లో GPS అందుబాటులో లేదు.');
+    navigator.geolocation.getCurrentPosition(
+      pos => {
+        const lat = pos.coords.latitude.toFixed(5);
+        const lng = pos.coords.longitude.toFixed(5);
+        document.getElementById(inputId).value = `GPS Location (${lat}, ${lng})`;
+      },
+      () => alert('దయచేసి మొబైల్ Location Permission ON చేయండి.')
+    );
+  };
+
+  window.sendRiderOTP = async function () {
+    const p = document.getElementById('phoneInput').value.replace(/\D/g, '').slice(-10);
+    const em = document.getElementById('emailInput').value.trim();
+    if (p.length !== 10) return showAlert('authMsg', 'దయచేసి 10 అంకెల మొబైల్ నంబర్ నమోదు చేయండి.');
+    if (!em || !em.includes('@')) return showAlert('authMsg', 'దయచేసి సరైన ఈమెయిల్ ID నమోదు చేయండి.');
+
+    const btn = document.getElementById('sendOtpBtn');
+    btn.disabled = true;
+    showAlert('authMsg', 'WhatsApp & Email కు OTP పంపుతున్నాము...', true);
+
+    try {
+      const url = `${OTP_API_URL}?action=send&phone=${encodeURIComponent(p)}&email=${encodeURIComponent(em)}`;
+      const res = await fetch(url, { method: 'GET', redirect: 'follow' });
+      const data = await res.json();
+      if (data && (data.success || data.ok)) {
+        document.getElementById('otpBox').classList.remove('hidden');
+        showAlert('authMsg', 'OTP పంపబడింది! మీ WhatsApp లేదా Email చెక్ చేయండి.', true);
       } else {
-        warnEl.classList.add("hidden");
+        const errDetail = data && data.error ? (data.error.message || JSON.stringify(data.error)) : (data && data.message || 'Unknown error');
+        showAlert('authMsg', 'OTP పంపడం విఫలమైంది: ' + errDetail);
       }
+    } catch (err) {
+      showAlert('authMsg', 'నెట్‌వర్క్ సమస్య: ' + (err.message || err));
+    } finally {
+      btn.disabled = false;
+    }
+  };
 
-      const blockEl = document.getElementById("adminBlockBanner");
-      if (riderControl.blocked) {
-        blockEl.innerText = "🚫 మీ అకౌంట్ తాత్కాలికంగా/శాశ్వతంగా బ్లాక్ చేయబడింది. సహాయం కోసం Admin ను సంప్రదించండి.";
-        blockEl.classList.remove("hidden");
-        document.getElementById("dutyToggle").disabled = true;
+  window.verifyRiderOTP = async function () {
+    const p = document.getElementById('phoneInput').value.replace(/\D/g, '').slice(-10);
+    const em = document.getElementById('emailInput').value.trim();
+    const otp = document.getElementById('otpInput').value.trim();
+    if (!otp) return showAlert('authMsg', 'దయచేసి OTP నమోదు చేయండి.');
+
+    const btn = document.getElementById('verifyOtpBtn');
+    btn.disabled = true;
+    try {
+      const url = `${OTP_API_URL}?action=verify&phone=${encodeURIComponent(p)}&email=${encodeURIComponent(em)}&otp=${encodeURIComponent(otp)}`;
+      const res = await fetch(url, { method: 'GET', redirect: 'follow' });
+      const data = await res.json();
+      if (data && (data.success || data.ok)) {
+        riderPhone = p;
+        riderEmail = em;
+        localStorage.setItem('VEGA_RIDER_PHONE', riderPhone);
+        localStorage.setItem('VEGA_RIDER_EMAIL', riderEmail);
+        await loadRiderSession();
       } else {
-        blockEl.classList.add("hidden");
-        document.getElementById("dutyToggle").disabled = false;
+        showAlert('authMsg', (data && data.message) || 'OTP తప్పు లేదా గడువు ముగిసింది.');
       }
+    } catch (err) {
+      showAlert('authMsg', 'OTP వెరిఫికేషన్ లోపం: ' + (err.message || err));
+    } finally {
+      btn.disabled = false;
+    }
+  };
 
-      const codCollected = Number(riderControl.codCashCollected || 0);
-      const codMinLimit = Math.max(200, Number(riderControl.codLimit || 200));
-      let isOn = !!riderControl.riderDuty;
-      if (codCollected >= codMinLimit && isOn) {
-        isOn = false;
-        firebase.database().ref(`riderControls/${currentPhone}/riderDuty`).set(false);
-        alert(`మీ COD లిమిట్ (₹${codMinLimit}) దాటింది! డ్యూటీ ఆటోమేటిక్‌గా OFF చేయబడింది.`);
+  async function loadRiderSession() {
+    await ensureFirebaseAuth();
+    const localSaved = localStorage.getItem('VEGA_RIDER_PROFILE_' + riderPhone);
+    if (localSaved) {
+      riderProfile = JSON.parse(localSaved);
+    }
+    try {
+      const ref = dbRef('riders/' + riderPhone);
+      if (ref) {
+        const snap = await ref.once('value');
+        if (snap.exists()) {
+          riderProfile = snap.val();
+          localStorage.setItem('VEGA_RIDER_PROFILE_' + riderPhone, JSON.stringify(riderProfile));
+        }
       }
+    } catch (e) {}
 
-      document.getElementById("dutyToggle").checked = isOn;
-      const dt = document.getElementById("dutyText");
-      dt.innerText = isOn ? "ON" : "OFF";
-      dt.style.color = isOn ? "#10b981" : "#94a3b8";
+    document.getElementById('authSection').classList.add('hidden');
+    if (!riderProfile || !riderProfile.kycSubmitted) {
+      document.getElementById('kycSection').classList.remove('hidden');
+    } else {
+      enterDashboard();
+    }
+  }
+
+  window.submitRiderKYC = async function () {
+    const name = document.getElementById('kycName').value.trim();
+    const address = document.getElementById('kycAddress').value.trim();
+    const vehType = document.getElementById('kycVehType').value;
+    const vehNum = document.getElementById('kycVehNum').value.trim().toUpperCase();
+    const dlNum = document.getElementById('kycDlNum').value.trim().toUpperCase();
+    const aadhaar = document.getElementById('kycAadhaar').value.replace(/\D/g, '');
+
+    if (!name || !address || !vehNum || !dlNum || aadhaar.length !== 12) {
+      return showAlert('kycMsg', 'దయచేసి పేరు, అడ్రస్, వాహన నంబర్, లైసెన్స్ మరియు 12 అంకెల ఆధార్ తప్పనిసరిగా నమోదు చేయండి.');
     }
 
-    function onDutySwitchChange() {
-      if (!currentPhone) return;
-      const isOn = document.getElementById("dutyToggle").checked;
-      firebase.database().ref(`riderControls/${currentPhone}`).update({
-        riderDuty: isOn,
-        serviceCategory: selectedService,
-        name: riderProfile.name || "Rider",
-        lat: currentLat,
-        lng: currentLng,
+    const btn = document.getElementById('submitKycBtn');
+    btn.disabled = true;
+
+    const uniqueId = 'VGR-' + riderPhone.slice(-4) + '-' + Math.floor(100 + Math.random() * 900);
+    riderProfile = {
+      riderId: uniqueId,
+      name,
+      phone: riderPhone,
+      email: riderEmail,
+      address,
+      vehType,
+      vehNum,
+      dlNum,
+      aadhaar,
+      photo: selfieBase64 || '',
+      docPhoto: docBase64 || '',
+      kycSubmitted: true,
+      kycStatus: 'PENDING_ADMIN',
+      online: false,
+      createdAt: Date.now()
+    };
+
+    localStorage.setItem('VEGA_RIDER_PROFILE_' + riderPhone, JSON.stringify(riderProfile));
+    await ensureFirebaseAuth();
+    const ref = dbRef('riders/' + riderPhone);
+    if (ref) await ref.set(riderProfile).catch(() => {});
+
+    btn.disabled = false;
+    document.getElementById('kycSection').classList.add('hidden');
+    enterDashboard();
+  };
+
+  async function enterDashboard() {
+    document.getElementById('menuBtn').classList.remove('hidden');
+    document.getElementById('dutyToggleBtn').classList.remove('hidden');
+    document.getElementById('dashboardSection').classList.remove('hidden');
+    document.getElementById('bottomNav').classList.remove('hidden');
+
+    renderProfileAndIdCard();
+
+    const banner = document.getElementById('kycStatusBanner');
+    if (riderProfile.kycStatus === 'APPROVED') {
+      banner.className = 'alert-box alert-ok';
+      banner.textContent = `✅ KYC Approved! మీ ID: ${riderProfile.riderId} • ఇప్పుడు మీరు ON DUTY చేసి ఆర్డర్లు తీసుకోవచ్చు.`;
+    } else {
+      banner.className = 'alert-box';
+      banner.textContent = `⏳ మీ KYC వివరాలు Admin పరిశీలనలో ఉన్నాయి (ID: ${riderProfile.riderId}). వెంటనే ఆమోదం కోసం Admin కు తెలియజేయబడింది.`;
+    }
+    banner.classList.remove('hidden');
+
+    await ensureFirebaseAuth();
+    const riderRef = dbRef('riders/' + riderPhone);
+    if (riderRef) {
+      riderRef.on('value', snap => {
+        if (snap.exists()) {
+          riderProfile = snap.val();
+          localStorage.setItem('VEGA_RIDER_PROFILE_' + riderPhone, JSON.stringify(riderProfile));
+          renderProfileAndIdCard();
+        }
+      });
+    }
+
+    const ordersRef = dbRef('orders');
+    if (ordersRef) {
+      ordersRef.on('value', snap => {
+        const val = snap.val() || {};
+        allOrders = Object.keys(val).map(k => Object.assign({ id: k }, val[k]));
+        renderOrders();
+      });
+    }
+  }
+
+  function renderProfileAndIdCard() {
+    if (!riderProfile) return;
+    document.getElementById('drawerRiderId').textContent = 'ID: ' + riderProfile.riderId;
+    document.getElementById('drawerRiderName').textContent = riderProfile.name;
+    document.getElementById('idCardName').textContent = riderProfile.name;
+    document.getElementById('idCardUniqueId').textContent = 'ID: ' + riderProfile.riderId;
+    document.getElementById('idCardPhone').textContent = '📞 +91 ' + riderProfile.phone;
+    document.getElementById('idCardVehicle').textContent = `🛵 ${riderProfile.vehType} (${riderProfile.vehNum})`;
+    document.getElementById('idCardAddress').textContent = riderProfile.address;
+    document.getElementById('idCardKycStatus').textContent = riderProfile.kycStatus || 'PENDING';
+    if (riderProfile.photo) {
+      document.getElementById('idCardPhoto').src = riderProfile.photo;
+    }
+
+    document.getElementById('profileDetailsBox').innerHTML = `
+      <div><strong>Unique Rider ID:</strong> <span style="color:#38bdf8">${riderProfile.riderId}</span></div>
+      <div><strong>పేరు:</strong> ${riderProfile.name}</div>
+      <div><strong>మొబైల్:</strong> ${riderProfile.phone}</div>
+      <div><strong>ఈమెయిల్:</strong> ${riderProfile.email || '-'}</div>
+      <div><strong>అడ్రస్:</strong> ${riderProfile.address}</div>
+      <div><strong>వాహనం:</strong> ${riderProfile.vehType} - ${riderProfile.vehNum}</div>
+      <div><strong>లైసెన్స్:</strong> ${riderProfile.dlNum}</div>
+      <div><strong>KYC స్థితి:</strong> ${riderProfile.kycStatus}</div>
+    `;
+  }
+
+  window.toggleDuty = async function () {
+    isOnDuty = !isOnDuty;
+    const btn = document.getElementById('dutyToggleBtn');
+    const txt = document.getElementById('dutyText');
+    if (isOnDuty) {
+      btn.className = 'duty-btn duty-on';
+      txt.textContent = 'ON DUTY';
+      startLiveGPS();
+    } else {
+      btn.className = 'duty-btn duty-off';
+      txt.textContent = 'OFF DUTY';
+      stopLiveGPS();
+    }
+    await ensureFirebaseAuth();
+    const ref = dbRef('riders/' + riderPhone);
+    if (ref) await ref.update({ online: isOnDuty, updatedAt: Date.now() }).catch(() => {});
+  };
+
+  function startLiveGPS() {
+    if (!navigator.geolocation) return;
+    document.getElementById('statGpsStatus').textContent = 'ON';
+    gpsWatchId = navigator.geolocation.watchPosition(
+      async pos => {
+        await ensureFirebaseAuth();
+        const ref = dbRef('riders/' + riderPhone + '/location');
+        if (ref) {
+          ref.set({
+            lat: pos.coords.latitude,
+            lng: pos.coords.longitude,
+            updatedAt: Date.now()
+          }).catch(() => {});
+        }
+      },
+      () => {},
+      { enableHighAccuracy: true, maximumAge: 10000 }
+    );
+  }
+
+  function stopLiveGPS() {
+    document.getElementById('statGpsStatus').textContent = 'OFF';
+    if (gpsWatchId !== null) {
+      navigator.geolocation.clearWatch(gpsWatchId);
+      gpsWatchId = null;
+    }
+  }
+
+  function renderOrders() {
+    const list = document.getElementById('ordersList');
+    const myActive = allOrders.filter(o =>
+      (o.status === 'ready' || o.status === 'placed' || o.status === 'accepted' || o.status === 'picked_up') &&
+      (!o.riderPhone || o.riderPhone === riderPhone)
+    );
+    const completed = allOrders.filter(o => o.riderPhone === riderPhone && o.status === 'delivered');
+
+    document.getElementById('statCompleted').textContent = completed.length;
+    const earn = completed.reduce((s, o) => s + Number(o.deliveryFee || 40), 0);
+    document.getElementById('statTodayEarn').textContent = '₹' + earn;
+
+    document.getElementById('earningsHistory').innerHTML = completed.length
+      ? completed.map(o => `<div class="order-item"><strong>Order #${o.id}</strong> • ₹${o.deliveryFee || 40} <span class="badge b-green">PAID</span></div>`).join('')
+      : '<p style="color:var(--muted);font-size:13px;">ఇంకా పూర్తయిన డెలివరీలు లేవు.</p>';
+
+    if (!myActive.length) {
+      list.innerHTML = '<p style="color:var(--muted);font-size:13px;">ప్రస్తుతం కొత్త ఆర్డర్లు లేవు. ON DUTY లో ఉండండి.</p>';
+      return;
+    }
+
+    list.innerHTML = myActive.map(o => {
+      let actionBtn = '';
+      if (!o.riderPhone) {
+        actionBtn = `<button class="btn btn-accent btn-sm" onclick="updateOrderStatus('${o.id}','accepted')">ఆర్డర్ తీసుకోండి (Accept)</button>`;
+      } else if (o.status === 'accepted' || o.status === 'ready') {
+        actionBtn = `<button class="btn btn-primary btn-sm" onclick="updateOrderStatus('${o.id}','picked_up')">పికప్ పూర్తయింది (Picked Up)</button>`;
+      } else if (o.status === 'picked_up') {
+        actionBtn = `<button class="btn btn-accent btn-sm" onclick="updateOrderStatus('${o.id}','delivered')">డెలివరీ పూర్తయింది (Delivered)</button>`;
+      }
+      return `
+        <div class="order-item">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <strong>${o.restaurantName || 'VEGA-DROP Order'}</strong>
+            <span class="badge b-blue">${o.status}</span>
+          </div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">
+            Drop: ${o.dropAddress || 'Customer Address'} • Amount: ₹${o.total || 0}
+          </div>
+          ${actionBtn}
+        </div>
+      `;
+    }).join('');
+  }
+
+  window.updateOrderStatus = async function (orderId, newStatus) {
+    if (!isOnDuty && newStatus === 'accepted') {
+      return alert('ముందు పైన ON DUTY బటన్ ఆన్ చేయండి!');
+    }
+    await ensureFirebaseAuth();
+    const ref = dbRef('orders/' + orderId);
+    if (ref) {
+      await ref.update({
+        status: newStatus,
+        riderPhone: riderPhone,
+        riderName: riderProfile.name,
+        riderId: riderProfile.riderId,
         updatedAt: Date.now()
       });
     }
+  };
 
-    function handleDocUpload(input, key, ocrType) {
-      const file = input.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = async (e) => {
-        const dataUrl = e.target.result;
-        docFiles[key] = dataUrl;
-        if (key === "selfie") {
-          const img = document.getElementById("prev_selfie");
-          img.src = dataUrl;
-          img.classList.remove("hidden");
-        }
-        if (ocrType && window.Tesseract) {
-          const statusEl = document.getElementById(ocrType === "aadhaar" ? "ocrStatusAadhaar" : ocrType === "pan" ? "ocrStatusPan" : "ocrStatusDl");
-          statusEl.innerText = "డాక్యుమెంట్ నెంబర్ స్కాన్ చేస్తున్నాము...";
-          try {
-            const { data: { text } } = await Tesseract.recognize(dataUrl, "eng");
-            const clean = text.toUpperCase();
-            if (ocrType === "aadhaar") {
-              const m = clean.match(/\b\d{4}\s?\d{4}\s?\d{4}\b/);
-              if (m) {
-                document.getElementById("docAadhaarNum").value = m[0];
-                statusEl.innerText = "✅ ఆధార్ నెంబర్ ఆటోమేటిక్‌గా గుర్తించబడింది (అవసరమైతే Edit చేయండి).";
-              } else {
-                enableEdit("docAadhaarNum");
-                statusEl.innerText = "నెంబర్ స్పష్టంగా లేదు, దయచేసి ఎడిట్ చేసి ఎంటర్ చేయండి.";
-              }
-            } else if (ocrType === "pan") {
-              const m = clean.match(/\b[A-Z]{5}\d{4}[A-Z]\b/);
-              if (m) {
-                document.getElementById("docPanNum").value = m[0];
-                statusEl.innerText = "✅ పాన్ నెంబర్ గుర్తించబడింది.";
-              } else {
-                enableEdit("docPanNum");
-                statusEl.innerText = "పాన్ నెంబర్ ఎడిట్ చేసి ఎంటర్ చేయండి.";
-              }
-            } else if (ocrType === "dl") {
-              const m = clean.match(/\b[A-Z]{2}\d{2}[\s-]?\d{4,11}\b/);
-              if (m) {
-                document.getElementById("docDlNum").value = m[0];
-                statusEl.innerText = "✅ DL నెంబర్ గుర్తించబడింది.";
-              } else {
-                enableEdit("docDlNum");
-                statusEl.innerText = "DL నెంబర్ ఎడిట్ చేసి ఎంటర్ చేయండి.";
-              }
-            }
-            docFiles._lastOcrText = (docFiles._lastOcrText || "") + " " + clean;
-            checkNameDocMatch();
-          } catch {
-            statusEl.innerText = "మాన్యువల్‌గా నెంబర్ ఎంటర్ చేయండి.";
-          }
-        }
-      };
-      reader.readAsDataURL(file);
+  window.refreshOrders = function () { renderOrders(); };
+
+  window.saveRiderUPI = async function () {
+    const upi = document.getElementById('riderUpiInput').value.trim();
+    if (!upi) return alert('UPI ID నమోదు చేయండి.');
+    riderProfile.upiId = upi;
+    localStorage.setItem('VEGA_RIDER_PROFILE_' + riderPhone, JSON.stringify(riderProfile));
+    await ensureFirebaseAuth();
+    const ref = dbRef('riders/' + riderPhone);
+    if (ref) await ref.update({ upiId: upi });
+    alert('UPI ID సేవ్ చేయబడింది!');
+  };
+
+  window.toggleDrawer = function (open) {
+    document.getElementById('drawerBg').classList.toggle('hidden', !open);
+    document.getElementById('drawer').classList.toggle('hidden', !open);
+  };
+
+  window.switchTab = function (tab, btn) {
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.add('hidden'));
+    document.getElementById('tab-' + tab).classList.remove('hidden');
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+  };
+
+  window.openIdCardModal = function () {
+    renderProfileAndIdCard();
+    document.getElementById('idCardModal').classList.remove('hidden');
+  };
+
+  window.openEditProfileModal = function () {
+    document.getElementById('editNameInput').value = riderProfile.name || '';
+    document.getElementById('editAddrInput').value = riderProfile.address || '';
+    document.getElementById('editVehInput').value = riderProfile.vehNum || '';
+    document.getElementById('editProfileModal').classList.remove('hidden');
+  };
+
+  window.saveEditedProfile = async function () {
+    riderProfile.name = document.getElementById('editNameInput').value.trim() || riderProfile.name;
+    riderProfile.address = document.getElementById('editAddrInput').value.trim() || riderProfile.address;
+    riderProfile.vehNum = document.getElementById('editVehInput').value.trim().toUpperCase() || riderProfile.vehNum;
+    if (editPhotoBase64) riderProfile.photo = editPhotoBase64;
+    localStorage.setItem('VEGA_RIDER_PROFILE_' + riderPhone, JSON.stringify(riderProfile));
+    await ensureFirebaseAuth();
+    const ref = dbRef('riders/' + riderPhone);
+    if (ref) await ref.update(riderProfile);
+    closeModal('editProfileModal');
+    renderProfileAndIdCard();
+    alert('ప్రొఫైల్ అప్‌డేట్ అయింది!');
+  };
+
+  window.openSupportModal = function () {
+    document.getElementById('supportModal').classList.remove('hidden');
+  };
+
+  window.sendSupportMessage = async function () {
+    const inp = document.getElementById('supportMsgInput');
+    const txt = inp.value.trim();
+    if (!txt) return;
+    const box = document.getElementById('supportChatBox');
+    box.innerHTML += `<div style="margin-top:8px;color:#fff;"><strong>మీరు:</strong> ${txt}</div>`;
+    inp.value = '';
+
+    let aiReply = 'మీ సమస్య నమోదు చేయబడింది. మా Admin & Support టీమ్ వెంటనే స్పందిస్తుంది.';
+    if (txt.toLowerCase().includes('kyc')) {
+      aiReply = 'మీ KYC డాక్యుమెంట్లు Admin డ్యాష్‌బోర్డ్‌కు పంపబడ్డాయి. సాధారణంగా 15-30 నిమిషాల్లో ఆమోదించబడుతుంది.';
+    } else if (txt.toLowerCase().includes('pay') || txt.toLowerCase().includes('money') || txt.toLowerCase().includes('డబ్బు')) {
+      aiReply = 'మీ డెలివరీ సంపాదన ప్రతీ రోజు సాయంత్రం మీ సేవ్ చేసిన UPI ID కి నేరుగా జమ అవుతుంది.';
     }
+    box.innerHTML += `<div style="margin-top:6px;color:#34d399;"><strong>🤖 AI Support:</strong> ${aiReply}</div>`;
+    box.scrollTop = box.scrollHeight;
 
-    function enableEdit(id) {
-      const el = document.getElementById(id);
-      el.readOnly = false;
-      el.focus();
-    }
-
-    function checkNameDocMatch() {
-      const name = document.getElementById("regName").value.trim().toUpperCase();
-      const el = document.getElementById("nameMatchStatus");
-      if (!name) { el.innerText = ""; return; }
-      if (docFiles._lastOcrText) {
-        const firstWord = name.split(" ")[0];
-        if (firstWord.length >= 3 && docFiles._lastOcrText.includes(firstWord)) {
-          el.innerHTML = `<span style="color:#10b981;">✅ పేరు డాక్యుమెంట్‌తో మ్యాచ్ అవుతోంది</span>`;
-        } else {
-          el.innerHTML = `<span style="color:#f59e0b;">⚠️ డాక్యుమెంట్‌లోని పేరుతో సరిచూసుకోండి</span>`;
-        }
-      }
-    }
-
-    function lookupIfsc(code) {
-      const clean = code.trim().toUpperCase();
-      const box = document.getElementById("ifscResultBox");
-      if (clean.length === 11) {
-        box.classList.remove("hidden");
-        box.innerText = "బ్యాంక్ వివరాలు వెతుకుతున్నాము...";
-        fetch(`https://ifsc.razorpay.com/${clean}`)
-          .then(r => { if (!r.ok) throw new Error(); return r.json(); })
-          .then(d => {
-            const info = `${d.BANK} • ${d.BRANCH} (${d.ADDRESS}, ${d.CITY}, ${d.STATE})`;
-            box.innerHTML = `🏦 <strong>${d.BANK}</strong><br/>📍 ${d.BRANCH} — ${d.ADDRESS}`;
-            docFiles._bankInfoText = info;
-          })
-          .catch(() => {
-            box.innerText = "IFSC కోడ్ తప్పుగా ఉంది లేదా వివరాలు దొరకలేదు.";
-          });
-      }
-    }
-
-    function submitKycVerification() {
-      const name = document.getElementById("regName").value.trim();
-      const aadhaar = document.getElementById("docAadhaarNum").value.trim();
-      const pan = document.getElementById("docPanNum").value.trim();
-      const dl = document.getElementById("docDlNum").value.trim();
-      const acc = document.getElementById("bankAccNum").value.trim();
-      const ifsc = document.getElementById("bankIfsc").value.trim().toUpperCase();
-      const terms = document.getElementById("acceptTerms").checked;
-
-      if (!docFiles.selfie || !name || !aadhaar || !pan || !dl || !acc || !ifsc || !terms) {
-        document.getElementById("kycSubmitMsg").innerText = "దయచేసి ఫోటో, అన్ని డాక్యుమెంట్లు, బ్యాంక్ వివరాలు పూర్తి చేసి నిబంధనలకు టిక్ పెట్టండి.";
-        return;
-      }
-
-      const payload = {
-        name,
-        phone: currentPhone,
-        serviceCategory: document.getElementById("regService").value,
-        selfie: docFiles.selfie,
-        aadhaarNumber: aadhaar,
-        panNumber: pan,
-        dlNumber: dl,
-        bankAccount: acc,
-        bankIfsc: ifsc,
-        bankInfoText: docFiles._bankInfoText || "",
-        kycSubmitted: true,
-        kycStatus: "pending",
-        rating: 5.0,
-        walletBalance: 0,
+    await ensureFirebaseAuth();
+    const supRef = dbRef('supportTickets');
+    if (supRef) {
+      await supRef.push({
+        riderPhone,
+        riderName: riderProfile.name,
+        riderId: riderProfile.riderId,
+        message: txt,
+        aiReply,
+        status: 'open',
         createdAt: Date.now()
-      };
-
-      firebase.database().ref(`riders/${currentPhone}`).update(payload).then(() => {
-        firebase.database().ref(`riderControls/${currentPhone}`).update({
-          name, riderDuty: false, serviceCategory: payload.serviceCategory, codLimit: 200, codCashCollected: 0
-        });
-        document.getElementById("kycPendingBanner").classList.remove("hidden");
-        document.getElementById("kycStatusBadge").innerText = "PENDING";
-        document.getElementById("kycSubmitMsg").innerText = "✅ వెరిఫికేషన్ కోసం పంపబడింది!";
-      });
+      }).catch(() => {});
     }
+  };
 
-    function selectService(srv, el) {
-      selectedService = srv;
-      document.querySelectorAll("#serviceChips .chip").forEach(c => c.classList.remove("active"));
-      el.classList.add("active");
-      if (currentPhone) firebase.database().ref(`riderControls/${currentPhone}/serviceCategory`).set(srv);
-      renderLiveOrders();
+  window.closeModal = function (id) {
+    document.getElementById(id).classList.add('hidden');
+  };
+
+  window.riderLogout = function () {
+    stopLiveGPS();
+    localStorage.removeItem('VEGA_RIDER_PHONE');
+    if (window.VegaCore && window.VegaCore.auth) window.VegaCore.auth.logout();
+    location.reload();
+  };
+
+  document.addEventListener('DOMContentLoaded', () => {
+    setLang(currentLang);
+    if (riderPhone) {
+      loadRiderSession();
     }
-
-    function renderLiveOrders() {
-      const box = document.getElementById("liveOrdersList");
-      const openOrders = allOrdersCache.filter(o => {
-        if (o.status !== "searching" && o.status !== "pending") return false;
-        if (o.skippedBy && o.skippedBy[currentPhone]) return false;
-        if (selectedService === "All Services") return true;
-        const t = (o.serviceType || o.category || "").toLowerCase();
-        if (selectedService.includes("Bike")) return t.includes("ride") || t.includes("bike") || t.includes("auto") || t.includes("cab");
-        return t.includes(selectedService.toLowerCase());
-      });
-
-      document.getElementById("radarCount").innerText = `${openOrders.length} Orders`;
-      if (!openOrders.length) {
-        box.innerHTML = `<div class="muted">ప్రస్తుతం కొత్త ఆర్డర్లు లేవు. డ్యూటీ ON లో ఉంచండి...</div>`;
-        return;
-      }
-
-      box.innerHTML = openOrders.map(o => `
-        <div class="order-card">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <span class="tag">${o.serviceType || "Order"}</span>
-            ${o.tip ? `<span class="tag tag-tip">+₹${o.tip} Tip</span>` : ""}
-          </div>
-          <div style="margin-top:8px;font-size:13px;">
-            <div>📍 <strong>పికప్:</strong> ${o.pickup || "--"}</div>
-            <div>🏁 <strong>డ్రాప్:</strong> ${o.drop || "--"}</div>
-            <div>💰 <strong>మొత్తం:</strong> ₹${o.fare || o.amount || 0} • 📏 ${o.distanceKm || 2} km</div>
-          </div>
-          <div class="row-2" style="margin-top:10px;">
-            <button class="btn btn-primary btn-sm" onclick="acceptOrder('${o.id}')">✅ Accept</button>
-            <button class="btn btn-outline btn-sm" onclick="skipOrder('${o.id}')">⏭️ Skip</button>
-          </div>
-        </div>
-      `).join("");
-    }
-
-    function acceptOrder(orderId) {
-      if (!riderControl.riderDuty) {
-        alert("ఆర్డర్ తీసుకోవడానికి ముందుగా డ్యూటీ ON చేయండి.");
-        return;
-      }
-      firebase.database().ref(`orders/${orderId}`).update({
-        status: "accepted",
-        riderPhone: currentPhone,
-        riderName: riderProfile.name || "Rider",
-        acceptedAt: Date.now()
-      });
-    }
-
-    function skipOrder(orderId) {
-      const ref = firebase.database().ref(`orders/${orderId}`);
-      ref.once("value", snap => {
-        const o = snap.val() || {};
-        const count = Number(o.skipCount || 0) + 1;
-        ref.update({
-          [`skippedBy/${currentPhone}`]: true,
-          skipCount: count
-        });
-      });
-    }
-
-    function startGpsTracking() {
-      if (!navigator.geolocation) return;
-      navigator.geolocation.watchPosition(pos => {
-        currentLat = pos.coords.latitude;
-        currentLng = pos.coords.longitude;
-        document.getElementById("gpsStatusTag").innerText = "GPS: LIVE";
-        if (currentPhone && riderControl.riderDuty) {
-          firebase.database().ref(`riderControls/${currentPhone}`).update({ lat: currentLat, lng: currentLng });
-        }
-        fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${currentLat}&lon=${currentLng}`)
-          .then(r => r.json())
-          .then(d => {
-            const area = d.address?.suburb || d.address?.neighbourhood || d.address?.city_district || d.address?.town || d.address?.city || "మీ ప్రస్తుత లొకేషన్";
-            document.getElementById("riderAreaName").innerText = area;
-          }).catch(() => {});
-      }, () => {
-        document.getElementById("gpsStatusTag").innerText = "GPS: OFF";
-      }, { enableHighAccuracy: true });
-    }
-
-    function toggleWithdrawMethod() {
-      const m = document.getElementById("withdrawMethod").value;
-      document.getElementById("wdBankBox").classList.toggle("hidden", m !== "bank");
-      document.getElementById("wdUpiBox").classList.toggle("hidden", m !== "upi");
-      checkWithdrawAccess();
-    }
-
-    function verifyUpiDetails() {
-      const upi = document.getElementById("wdUpiInput").value.trim();
-      const el = document.getElementById("wdUpiDetails");
-      if (/^[\w.\-]{2,}@[a-zA-Z]{2,}$/.test(upi)) {
-        const handle = upi.split("@")[1].toUpperCase();
-        el.innerText = `✅ వెరిఫైడ్ UPI: ${upi} (${handle} Bank Handle)`;
-      } else {
-        el.innerText = upi ? "సరైన UPI ID (ఉదా: name@ybl) ఇవ్వండి" : "";
-      }
-      checkWithdrawAccess();
-    }
-
-    function checkWithdrawAccess() {
-      const bal = Number(riderProfile.walletBalance || 0);
-      const limit50 = Math.floor(bal * 0.5);
-      const amt = Number(document.getElementById("wdAmount").value || 0);
-      const msg = document.getElementById("wdAccessMsg");
-      const btn = document.getElementById("wdSubmitBtn");
-
-      if (amt <= 0) {
-        msg.innerText = ""; btn.disabled = true; return;
-      }
-      if (amt > limit50) {
-        msg.innerHTML = `<span style="color:#ef4444;">❌ మీరు గరిష్టంగా ₹${limit50} (50% లిమిట్) మాత్రమే విత్‌డ్రా చేయగలరు. అంతకు మించి యాక్సెస్ లేదు.</span>`;
-        btn.disabled = true;
-      } else {
-        msg.innerHTML = `<span style="color:#10b981;">✅ విత్‌డ్రాకు అనుమతి ఉంది (₹${amt}).</span>`;
-        btn.disabled = false;
-      }
-    }
-
-    function submitWithdraw() {
-      const amt = Number(document.getElementById("wdAmount").value || 0);
-      const method = document.getElementById("withdrawMethod").value;
-      const target = method === "upi" ? document.getElementById("wdUpiInput").value.trim() : `${riderProfile.bankAccount} (${riderProfile.bankIfsc})`;
-      if (!target) { alert("UPI లేదా బ్యాంక్ వివరాలు సరిచూసుకోండి."); return; }
-
-      const newBal = Math.max(0, Number(riderProfile.walletBalance || 0) - amt);
-      const txId = "WD" + Date.now();
-      firebase.database().ref(`riders/${currentPhone}`).update({
-        walletBalance: newBal,
-        [`walletTransactions/${txId}`]: { type: "Withdraw", amount: amt, method, target, status: "Processing (24h)", time: Date.now() }
-      }).then(() => {
-        alert(`✅ ₹${amt} విత్‌డ్రా అభ్యర్థన నమోదైంది!`);
-        document.getElementById("wdAmount").value = "";
-        checkWithdrawAccess();
-      });
-    }
-
-    function renderWalletTransactions(txObj) {
-      const list = Object.values(txObj).sort((a, b) => (b.time || 0) - (a.time || 0));
-      const el = document.getElementById("walletTxList");
-      if (!list.length) { el.innerHTML = `<div class="muted">ప్రస్తుతం ట్రాన్సాక్షన్లు లేవు.</div>`; return; }
-      el.innerHTML = list.map(t => `
-        <div class="tx-item">
-          <div><strong>${t.type}</strong> <span class="muted">(${t.status || "Done"})</span></div>
-          <div style="color:${t.type === "Withdraw" ? "#ef4444" : "#10b981"};font-weight:700;">
-            ${t.type === "Withdraw" ? "-" : "+"}₹${t.amount}
-          </div>
-        </div>
-      `).join("");
-    }
-
-    function renderHistoryAnalytics() {
-      const myOrders = allOrdersCache.filter(o => o.riderPhone === currentPhone || (o.skippedBy && o.skippedBy[currentPhone]));
-      const completed = myOrders.filter(o => o.status === "completed" && o.riderPhone === currentPhone);
-      const totalKm = completed.reduce((s, o) => s + Number(o.distanceKm || 0), 0);
-
-      document.getElementById("statKmDay").innerText = `${totalKm.toFixed(1)} km`;
-      document.getElementById("statOrdersDone").innerText = completed.length;
-
-      const period = document.getElementById("earnPeriod").value;
-      const now = Date.now();
-      const msMap = { hour: 3600000, day: 86400000, week: 604800000, month: 2592000000, year: 31536000000 };
-      const labelMap = { hour: "గంటకు సంపాదన", day: "ఈ రోజు సంపాదన", week: "ఈ వారం సంపాదన", month: "ఈ నెల సంపాదన", year: "ఈ ఏడాది సంపాదన" };
-      const filtered = completed.filter(o => (now - (o.completedAt || o.acceptedAt || now)) <= msMap[period]);
-      const pEarn = filtered.reduce((s, o) => s + Number(o.fare || o.amount || 0), 0);
-
-      document.getElementById("earnPeriodLabel").innerText = labelMap[period];
-      document.getElementById("earnPeriodAmount").innerText = `₹${pEarn}`;
-      document.getElementById("earnPeriodCount").innerText = filtered.length;
-
-      const listEl = document.getElementById("historyOrderList");
-      if (!myOrders.length) {
-        listEl.innerHTML = `<div class="muted">ఆర్డర్ హిస్టరీ ఇంకా లేదు.</div>`;
-      } else {
-        listEl.innerHTML = myOrders.map(o => {
-          const st = (o.skippedBy && o.skippedBy[currentPhone]) ? "Rejected/Skipped" : (o.status || "pending");
-          return `
-            <div class="tx-item">
-              <div>
-                <strong>${o.serviceType || "Order"}</strong> • ₹${o.fare || o.amount || 0}<br/>
-                <span class="muted">${o.pickup || ""} → ${o.drop || ""}</span>
-              </div>
-              <span class="tag">${st}</span>
-            </div>
-          `;
-        }).join("");
-      }
-
-      const ctx = document.getElementById("earningsChart");
-      if (ctx && window.Chart) {
-        if (earnChartInstance) earnChartInstance.destroy();
-        earnChartInstance = new Chart(ctx, {
-          type: "bar",
-          data: {
-            labels: ["Completed", "Earnings (₹)"],
-            datasets: [{
-              label: labelMap[period],
-              data: [filtered.length, pEarn],
-              backgroundColor: ["#38bdf8", "#10b981"]
-            }]
-          },
-          options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
-        });
-      }
-    }
-
-    function toggleDrawer(show) {
-      document.getElementById("drawerBackdrop").classList.toggle("hidden", !show);
-      document.getElementById("sideDrawer").classList.toggle("hidden", !show);
-    }
-
-    function toggleMenuPanel(id) {
-      document.getElementById(id).classList.toggle("hidden");
-      if (id === "panelHistory") renderHistoryAnalytics();
-    }
-
-    function switchTab(tabId, btn) {
-      ["tabRadar", "tabRateCard", "tabSlots"].forEach(id => document.getElementById(id).classList.add("hidden"));
-      document.getElementById(tabId).classList.remove("hidden");
-      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-    }
-
-    function openNotifications() {
-      if (riderControl.warningMessage) {
-        alert(`Admin అలర్ట్: ${riderControl.warningMessage}`);
-        document.getElementById("notifDot").classList.add("hidden");
-      } else {
-        alert("ప్రస్తుతం కొత్త నోటిఫికేషన్లు లేవు.");
-      }
-    }
-
-    function changeLang(lang) {
-      const titles = { te: "రైడర్ పోర్టల్", en: "Rider Portal", hi: "राइडर पोर्टल" };
-      document.getElementById("hdrTitle").innerText = titles[lang] || "రైడర్ పోర్టల్";
-    }
-
-    function logoutRider() {
-      localStorage.removeItem("VEGA_RIDER_PHONE");
-      setHeaderControlsVisible(false);
-      location.reload();
-    }
-  </script>
+  });
+})();
+</script>
 </body>
 </html>
