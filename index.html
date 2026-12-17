@@ -5,6 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#0f172a">
   <title>VEGA-DROP Logistics Network | ONDC-Ready B2B Hyperlocal LSP — Maddineni Technologies</title>
+
+  <!-- Firebase SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+  <!-- VEGA Core Modules (OTP Test SMS + GPS Location + Centralized Payments) -->
+  <script src="vega-core.js?v=17"></script>
+  <script src="vega-auth-lock.js?v=18"></script>
+  <script src="vega-location.js?v=2"></script>
+  <script src="vega-payments.js?v=2"></script>
+
   <style>
     :root {
       --bg: #0b1120;
@@ -94,8 +105,8 @@
     .sec-head h2 { font-size: 26px; margin-bottom: 8px; }
     .sec-head p { color: var(--muted); font-size: 15px; }
 
+    .grid-portals { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; }
     .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
     .card {
       background: var(--card); border: 1px solid var(--border);
       border-radius: 14px; padding: 22px; transition: 0.2s ease;
@@ -160,6 +171,7 @@
         <a href="#ondc">ONDC LSP</a>
         <a href="#capabilities">Capabilities</a>
         <a href="#portals">Portals</a>
+        <a href="./support.html">Support</a>
         <a href="#partner">B2B Onboarding</a>
         <a href="./admin.html" class="btn btn-outline">Operations Console</a>
       </nav>
@@ -235,7 +247,7 @@
           <div class="card">
             <div class="card-tag">Security</div>
             <h3>Verified OTP Handshake</h3>
-            <p>Server-validated WhatsApp OTP authentication and delivery handover verification.</p>
+            <p>Test SMS &amp; WhatsApp OTP authentication and delivery handover verification across all portals.</p>
           </div>
           <div class="card">
             <div class="card-tag">Visibility</div>
@@ -255,9 +267,14 @@
       <div class="container">
         <div class="sec-head">
           <h2>Network Operations Portals</h2>
-          <p>Dedicated interfaces for B2B merchants, delivery fleet partners, and network administrators.</p>
+          <p>Dedicated interfaces for B2B merchants, delivery fleet partners, buyers, support desk, and administrators.</p>
         </div>
-        <div class="grid-4">
+        <div class="grid-portals">
+          <a href="./customer.html" class="card">
+            <div class="card-tag">Buyer / Recipient</div>
+            <h3>Customer Super-App</h3>
+            <p>Place local delivery, ride &amp; store orders and track live GPS status end-to-end.</p>
+          </a>
           <a href="./shop.html" class="card">
             <div class="card-tag">Seller / Merchant</div>
             <h3>Merchant Dispatch Portal</h3>
@@ -268,15 +285,15 @@
             <h3>Rider Fulfillment App</h3>
             <p>Accept nearby B2B/hyperlocal tasks, stream GPS status, and complete verified drops.</p>
           </a>
-          <a href="./customer.html" class="card">
-            <div class="card-tag">Buyer / Recipient</div>
-            <h3>Order &amp; Tracking Portal</h3>
-            <p>Place local delivery orders and track live fulfillment status end-to-end.</p>
-          </a>
           <a href="./admin.html" class="card">
             <div class="card-tag">Control Tower</div>
             <h3>Admin &amp; Settlement Desk</h3>
             <p>Oversee live fleet telemetry, KYC onboarding, wallet cap pools, and UPI payouts.</p>
+          </a>
+          <a href="./support.html" class="card">
+            <div class="card-tag">Help &amp; Resolution</div>
+            <h3>24/7 Support Desk</h3>
+            <p>Resolve customer, rider &amp; merchant tickets, track order disputes, and manage escalations.</p>
           </a>
         </div>
       </div>
@@ -328,9 +345,29 @@
   </footer>
 
   <script>
+    const firebaseConfig = { databaseURL: "https://vega-drop-default-rtdb.firebaseio.com" };
+    if (window.firebase && !firebase.apps.length) {
+      firebase.initializeApp(firebaseConfig);
+    }
+
     document.getElementById('lspInquiryForm').addEventListener('submit', function(e) {
       e.preventDefault();
       var org = document.getElementById('orgName').value.trim();
+      var phone = document.getElementById('contactPhone').value.trim();
+      var model = document.getElementById('integrationType').value;
+      var volume = document.getElementById('dailyVolume').value.trim();
+
+      if (window.firebase && firebase.apps.length) {
+        firebase.database().ref('b2b_inquiries').push({
+          orgName: org,
+          contactPhone: phone,
+          integrationType: model,
+          dailyVolume: volume,
+          status: 'NEW',
+          submittedAt: new Date().toLocaleString()
+        }).catch(() => {});
+      }
+
       var el = document.getElementById('inquiryStatus');
       el.textContent = 'Thank you, ' + org + '. Your VEGA-DROP LSP onboarding request has been logged for Maddineni Technologies B2B review.';
       el.style.display = 'block';
