@@ -8,7 +8,8 @@
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-  <script src="vega-core.js?v=7"></script>
+  <script src="vega-auth-lock.js?v=1"></script>
+  <script src="vega-core.js?v=9"></script>
   <style>
     :root {
       --bg: #070d1b; --card: #0f172a; --card2: #162038; --border: #233252;
@@ -396,8 +397,6 @@
 (function () {
   'use strict';
 
-  const OTP_API_URL = "https://script.google.com/macros/s/AKfycbzQHDqBwnq_o4aT1m0dUmhaSsiKFmRVujPmWm8WoORhUoOWFBLjXp7y0HlTz8y18pWp0g/exec";
-
   const I18N = {
     te: {
       portalSub: "రైడర్ పార్ట్‌నర్ పోర్టల్", loginTitle: "రైడర్ లాగిన్ / రిజిస్ట్రేషన్",
@@ -547,21 +546,19 @@
     const em = document.getElementById('emailInput').value.trim();
     if (p.length !== 10) return showAlert('authMsg', 'దయచేసి 10 అంకెల మొబైల్ నంబర్ నమోదు చేయండి.');
     if (!em || !em.includes('@')) return showAlert('authMsg', 'దయచేసి సరైన ఈమెయిల్ ID నమోదు చేయండి.');
+    if (!window.VegaAuthLock) return showAlert('authMsg', 'Auth module loading... దయచేసి రిఫ్రెష్ చేయండి.');
 
     const btn = document.getElementById('sendOtpBtn');
     btn.disabled = true;
     showAlert('authMsg', 'WhatsApp & Email కు OTP పంపుతున్నాము...', true);
 
     try {
-      const url = `${OTP_API_URL}?action=send&phone=${encodeURIComponent(p)}&email=${encodeURIComponent(em)}`;
-      const res = await fetch(url, { method: 'GET', redirect: 'follow' });
-      const data = await res.json();
-      if (data && (data.success || data.ok)) {
+      const res = await window.VegaAuthLock.sendOTP(p, em, 'partner');
+      if (res.ok) {
         document.getElementById('otpBox').classList.remove('hidden');
         showAlert('authMsg', 'OTP పంపబడింది! మీ WhatsApp లేదా Email చెక్ చేయండి.', true);
       } else {
-        const errDetail = data && data.error ? (data.error.message || JSON.stringify(data.error)) : (data && data.message || 'Unknown error');
-        showAlert('authMsg', 'OTP పంపడం విఫలమైంది: ' + errDetail);
+        showAlert('authMsg', 'OTP పంపడం విఫలమైంది: ' + (res.error || 'Unknown error'));
       }
     } catch (err) {
       showAlert('authMsg', 'నెట్‌వర్క్ సమస్య: ' + (err.message || err));
@@ -575,21 +572,20 @@
     const em = document.getElementById('emailInput').value.trim();
     const otp = document.getElementById('otpInput').value.trim();
     if (!otp) return showAlert('authMsg', 'దయచేసి OTP నమోదు చేయండి.');
+    if (!window.VegaAuthLock) return showAlert('authMsg', 'Auth module loading...');
 
     const btn = document.getElementById('verifyOtpBtn');
     btn.disabled = true;
     try {
-      const url = `${OTP_API_URL}?action=verify&phone=${encodeURIComponent(p)}&email=${encodeURIComponent(em)}&otp=${encodeURIComponent(otp)}`;
-      const res = await fetch(url, { method: 'GET', redirect: 'follow' });
-      const data = await res.json();
-      if (data && (data.success || data.ok)) {
+      const res = await window.VegaAuthLock.verifyOTP(otp, p, em, 'partner');
+      if (res.ok) {
         riderPhone = p;
         riderEmail = em;
         localStorage.setItem('VEGA_RIDER_PHONE', riderPhone);
         localStorage.setItem('VEGA_RIDER_EMAIL', riderEmail);
         await loadRiderSession();
       } else {
-        showAlert('authMsg', (data && data.message) || 'OTP తప్పు లేదా గడువు ముగిసింది.');
+        showAlert('authMsg', res.error || 'OTP తప్పు లేదా గడువు ముగిసింది.');
       }
     } catch (err) {
       showAlert('authMsg', 'OTP వెరిఫికేషన్ లోపం: ' + (err.message || err));
