@@ -8,7 +8,7 @@
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-  <script src="vega-core.js?v=5"></script>
+  <script src="vega-core.js?v=6"></script>
   <style>
     :root {
       --bg: #070d1b; --card: #0f172a; --card2: #162038; --border: #233252;
@@ -87,7 +87,6 @@
     }
     .alert-ok { background: rgba(16,185,129,0.15); border-color: rgba(16,185,129,0.4); color: #6ee7b7; }
 
-    /* Side Drawer */
     .drawer-bg { position: fixed; inset: 0; background: rgba(2,6,23,0.75); z-index: 90; }
     .drawer {
       position: fixed; top: 0; left: 0; bottom: 0; width: 280px; max-width: 82vw;
@@ -117,7 +116,6 @@
 </head>
 <body>
 
-  <!-- TOP BAR -->
   <header class="topbar">
     <div class="top-left">
       <button id="menuBtn" class="icon-btn hidden" onclick="toggleDrawer(true)">☰</button>
@@ -136,7 +134,6 @@
     </div>
   </header>
 
-  <!-- SIDE DRAWER MENU -->
   <div id="drawerBg" class="drawer-bg hidden" onclick="toggleDrawer(false)"></div>
   <aside id="drawer" class="drawer hidden">
     <div style="display:flex;align-items:center;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--border);">
@@ -162,7 +159,6 @@
     <button class="drawer-item" style="color:#f87171;" onclick="customerLogout()" data-i18n="logout">🚪 లాగ్ అవుట్</button>
   </aside>
 
-  <!-- 1. AUTH SCREEN (Live WhatsApp OTP) -->
   <section id="authSection" class="container">
     <div class="card" style="margin-top:24px;">
       <div class="card-title"><span data-i18n="loginTitle">కస్టమర్ లాగిన్ (Live OTP)</span><span class="badge b-green">LIVE</span></div>
@@ -182,7 +178,6 @@
     </div>
   </section>
 
-  <!-- 2. QUICK PROFILE (ONLY Name + Current Address after OTP) -->
   <section id="profileSetupSection" class="container hidden">
     <div class="card" style="margin-top:20px;">
       <div class="card-title"><span data-i18n="quickSetup">మీ వివరాలు (ఒక్కసారి మాత్రమే)</span></div>
@@ -201,10 +196,8 @@
     </div>
   </section>
 
-  <!-- 3. MAIN CUSTOMER APP -->
   <main id="appSection" class="container hidden">
 
-    <!-- TAB: BOOK RIDE / PARCEL / FOOD -->
     <div id="tab-book" class="tab-pane">
       <div class="svc-tabs">
         <div class="svc-tab active" onclick="setService('ride', this)"><span class="svc-ico">🛵</span><span data-i18n="svcRide">రైడ్ (Ride)</span></div>
@@ -212,7 +205,6 @@
         <div class="svc-tab" onclick="setService('food', this)"><span class="svc-ico">🍔</span><span data-i18n="svcFood">ఫుడ్ / షాప్స్</span></div>
       </div>
 
-      <!-- RIDE / PARCEL BOOKING -->
       <div id="rideParcelBox" class="card">
         <div class="card-title"><span id="bookTitle">రైడ్ బుక్ చేయండి (Rapido / Ola స్టైల్)</span><span class="badge b-blue">LIVE</span></div>
         <div class="field">
@@ -254,7 +246,6 @@
         <button class="btn btn-accent" onclick="placeRideOrParcel()" data-i18n="confirmBookBtn">ఇప్పుడే బుక్ చేయండి</button>
       </div>
 
-      <!-- FOOD & SHOPS ORDER -->
       <div id="foodBox" class="card hidden">
         <div class="card-title"><span>ఫుడ్ & లోకల్ షాప్స్ ఆర్డర్</span><span class="badge b-green">LOW COMMISSION</span></div>
         <div class="field">
@@ -280,7 +271,6 @@
       </div>
     </div>
 
-    <!-- TAB: WALLET (UNLIMITED ADD MONEY) -->
     <div id="tab-wallet" class="tab-pane hidden">
       <div class="card">
         <div class="card-title"><span data-i18n="myWallet">నా వాలెట్ (Unlimited)</span><span class="badge b-green">NO LIMIT</span></div>
@@ -299,7 +289,6 @@
       </div>
     </div>
 
-    <!-- TAB: MY ORDERS & LIVE TRACKING -->
     <div id="tab-orders" class="tab-pane hidden">
       <div class="card">
         <div class="card-title"><span data-i18n="myOrders">నా ఆర్డర్లు & లైవ్ స్టేటస్</span></div>
@@ -309,14 +298,12 @@
 
   </main>
 
-  <!-- BOTTOM NAV -->
   <nav id="bottomNav" class="bottom-nav hidden">
     <button class="nav-btn active" onclick="switchTab('book', this)"><span>🛵</span><span data-i18n="navBook">బుకింగ్</span></button>
     <button class="nav-btn" onclick="switchTab('orders', this)"><span>📦</span><span data-i18n="navOrders">నా ఆర్డర్లు</span></button>
     <button class="nav-btn" onclick="switchTab('wallet', this)"><span>💰</span><span data-i18n="navWallet">వాలెట్</span></button>
   </nav>
 
-  <!-- PROFILE EDIT MODAL -->
   <div id="profileModal" class="modal-bg hidden">
     <div class="modal">
       <div class="card-title"><span>కస్టమర్ వివరాలు మార్చండి</span><button class="btn btn-ghost btn-sm" onclick="closeModal('profileModal')">✕</button></div>
@@ -326,7 +313,6 @@
     </div>
   </div>
 
-  <!-- HELP MODAL -->
   <div id="helpModal" class="modal-bg hidden">
     <div class="modal">
       <div class="card-title"><span>🎧 హెల్ప్ & AI సపోర్ట్</span><button class="btn btn-ghost btn-sm" onclick="closeModal('helpModal')">✕</button></div>
@@ -340,8 +326,7 @@
 (function () {
   'use strict';
 
-  // కొత్త Apps Script Web App URL (Version 13)
-  const OTP_API_URL = "https://script.google.com/macros/s/AKfycbxtijawc4l81Rdv5CnyOCCs4Vbv7vYkxuhtfDg9vb2LOI6bHhyI8Ljif9OO8QACTA0mjg/exec";
+  const OTP_API_URL = "https://script.google.com/macros/s/AKfycbxtijawc4I81Rdv5CnyOCcs4Vbv7vYkxuhtfDg9vb2LOI6bHhyI8Ljif9OO8QACTA0mjg/exec";
 
   const I18N = {
     te: { subtitle:'రైడ్స్ • పార్సెల్ • ఫుడ్', loginTitle:'కస్టమర్ లాగిన్ (Live OTP)', mobileLbl:'మొబైల్ నంబర్ (10 అంకెలు)', sendOtp:'WhatsApp OTP పంపండి', otpLbl:'OTP కోడ్ నమోదు చేయండి', verifyOtp:'OTP నిర్ధారించండి', quickSetup:'మీ వివరాలు (ఒక్కసారి మాత్రమే)', nameLbl:'మీ పేరు (Full Name)', addrLbl:'మీ ప్రస్తుత అడ్రస్', startOrdering:'ఆర్డర్ / రైడ్ పేజీకి వెళ్ళండి →', svcRide:'రైడ్ (Ride)', svcParcel:'పార్సెల్ (Parcel)', svcFood:'ఫుడ్ / షాప్స్', pickupLbl:'పికప్ అడ్రస్', dropLbl:'డ్రాప్ అడ్రస్', payMode:'చెల్లింపు విధానం', confirmBookBtn:'ఇప్పుడే బుక్ చేయండి', myWallet:'నా వాలెట్ (Unlimited)', myOrders:'నా ఆర్డర్లు & ట్రాకింగ్', navBook:'బుకింగ్', navOrders:'నా ఆర్డర్లు', navWallet:'వాలెట్', bookNow:'🏠 రైడ్ / ఆర్డర్ బుక్ చేయండి', helpChat:'🎧 హెల్ప్ & AI సపోర్ట్', editProfile:'👤 పేరు & అడ్రస్ మార్చండి', logout:'🚪 లాగ్ అవుట్' },
