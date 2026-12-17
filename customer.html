@@ -197,7 +197,6 @@
   </section>
 
   <main id="appSection" class="container hidden">
-
     <div id="tab-book" class="tab-pane">
       <div class="svc-tabs">
         <div class="svc-tab active" onclick="setService('ride', this)"><span class="svc-ico">🛵</span><span data-i18n="svcRide">రైడ్ (Ride)</span></div>
@@ -295,7 +294,6 @@
         <div id="custOrdersList"></div>
       </div>
     </div>
-
   </main>
 
   <nav id="bottomNav" class="bottom-nav hidden">
@@ -326,6 +324,7 @@
 (function () {
   'use strict';
 
+  // అసలు Apps Script Web App URL (Version 13 - Verified)
   const OTP_API_URL = "https://script.google.com/macros/s/AKfycbxtijawc4I81Rdv5CnyOCcs4Vbv7vYkxuhtfDg9vb2LOI6bHhyI8Ljif9OO8QACTA0mjg/exec";
 
   const I18N = {
@@ -367,7 +366,7 @@
     showAuthAlert('WhatsApp OTP పంపుతున్నాము, దయచేసి వేచి ఉండండి...', true);
     try {
       const url = `${OTP_API_URL}?action=send&phone=${encodeURIComponent(p)}`;
-      const res = await fetch(url);
+      const res = await fetch(url, { method: 'GET', redirect: 'follow' });
       const data = await res.json();
       if (data && data.success) {
         document.getElementById('otpVerifyBox').classList.remove('hidden');
@@ -391,7 +390,7 @@
     btn.disabled = true;
     try {
       const url = `${OTP_API_URL}?action=verify&phone=${encodeURIComponent(p)}&otp=${encodeURIComponent(code)}`;
-      const res = await fetch(url);
+      const res = await fetch(url, { method: 'GET', redirect: 'follow' });
       const data = await res.json();
       if (data && data.success) {
         custPhone = p;
