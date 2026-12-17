@@ -1,4 +1,4 @@
-// VEGA-DROP Core & Centralized Auth Lock Module (Version 18 - Complete Fix)
+// VEGA-DROP Core & Centralized Auth Lock Module (Version 19 - Complete Fix)
 (function (window) {
   'use strict';
 
@@ -8,27 +8,52 @@
   const TEST_MODE = true;
   const ENDPOINT = "https://script.google.com/macros/s/AKfycbwwc6ThEFED-3ulXvDRLCbTNo0K14yinKLAEuuBaTncEnZvx1D-TWzC9l0qNLaVpChDXA/exec";
 
-  // 1. స్ప్లాష్ స్క్రీన్ ఆటోమేటిక్‌గా క్లోజ్ చేసే సేఫ్టీ గార్డ్ (యాప్ ఫ్రీజ్ అవ్వకుండా)
+  // 1. ఏ పేరుతో ఉన్న స్ప్లాష్ స్క్రీన్ అయినా ఆటోమేటిక్‌గా క్లోజ్ చేసే సేఫ్టీ గార్డ్
   function hideSplashSafely() {
     const splashSelectors = [
-      '#splash', '#splash-screen', '#splashScreen', '.splash-screen',
-      '#loader', '#app-loader', '#loading-screen', '.loading-overlay'
+      '#splash', '#splash-screen', '#splashScreen', '.splash-screen', '.splash',
+      '#loader', '#app-loader', '#loading-screen', '.loading-overlay', '.loader',
+      '[id*="splash" i]', '[class*="splash" i]', '[id*="loader" i]', '[class*="loader" i]'
     ];
+
     splashSelectors.forEach(sel => {
-      document.querySelectorAll(sel).forEach(el => {
+      try {
+        document.querySelectorAll(sel).forEach(el => {
+          // టెస్ట్ SMS పాప్-అప్‌ను పొరపాటున హైడ్ చేయకుండా జాగ్రత్త
+          if (el.id === 'vega-test-sms-app') return;
+          el.style.opacity = '0';
+          el.style.pointerEvents = 'none';
+          el.style.visibility = 'hidden';
+          setTimeout(() => { el.style.display = 'none'; }, 250);
+        });
+      } catch (e) {}
+    });
+
+    // ఒకవేళ స్ప్లాష్ స్క్రీన్‌కు ID/Class లేకుండా full-screen fixed overlay గా ఉంటే దాన్ని కూడా క్లోజ్ చేస్తుంది
+    document.querySelectorAll('div, section').forEach(el => {
+      if (el.id === 'vega-test-sms-app') return;
+      const style = window.getComputedStyle(el);
+      if (
+        style.position === 'fixed' &&
+        parseInt(style.zIndex || '0', 10) >= 999 &&
+        el.innerText &&
+        el.innerText.trim().replace(/\s+/g, '') === 'VEGADROP'
+      ) {
         el.style.opacity = '0';
         el.style.pointerEvents = 'none';
-        setTimeout(() => { el.style.display = 'none'; }, 300);
-      });
+        setTimeout(() => { el.style.display = 'none'; }, 250);
+      }
     });
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => setTimeout(hideSplashSafely, 800));
+    document.addEventListener('DOMContentLoaded', () => setTimeout(hideSplashSafely, 700));
   } else {
-    setTimeout(hideSplashSafely, 800);
+    setTimeout(hideSplashSafely, 700);
   }
-  window.addEventListener('load', () => setTimeout(hideSplashSafely, 1200));
+  window.addEventListener('load', () => setTimeout(hideSplashSafely, 1000));
+  // ఎక్స్‌ట్రా సేఫ్టీ: 2.5 సెకన్ల తర్వాత కచ్చితంగా స్ప్లాష్ క్లోజ్ అవుతుంది
+  setTimeout(hideSplashSafely, 2500);
 
   // 2. టెస్ట్ మెసేజ్ యాప్ పాప్-అప్ చూపించే ఫంక్షన్
   function showTestSmsPopup(phone, email, otp, role) {
@@ -78,7 +103,6 @@
       document.getElementById("vega-sms-copy").innerText = "Copied!";
     };
     document.getElementById("vega-sms-autofill").onclick = () => {
-      // సింగిల్ బాక్స్ OTP ఫీల్డ్ కోసం
       const singleField = document.querySelector(
         'input[id*="otp" i], input[name*="otp" i], input[placeholder*="otp" i], input[maxlength="6"]'
       );
@@ -88,7 +112,6 @@
         singleField.dispatchEvent(new Event("change", { bubbles: true }));
         return;
       }
-      // 6 విడివిడి అంకెల బాక్సుల కోసం
       const digitBoxes = Array.from(document.querySelectorAll('input[maxlength="1"]'));
       if (digitBoxes.length >= 6) {
         otp.split("").forEach((digit, idx) => {
@@ -102,7 +125,7 @@
     };
   }
 
-  // 3. Google Apps Script OTP API కాల్ (CORS & Redirect Fix తో)
+  // 3. Google Apps Script OTP API కాల్
   async function callOtpApi(params) {
     try {
       const query = new URLSearchParams(params).toString();
@@ -132,7 +155,7 @@
 
   // 4. Centralized Auth Lock Object
   const AuthLock = {
-    version: "18.0",
+    version: "19.0",
     testMode: TEST_MODE,
     endpoint: ENDPOINT,
 
@@ -198,9 +221,9 @@
     }
   };
 
-  // 5. VegaCore Fallback Bridge (ఏ HTML పేజీలోనూ "VegaCore is not defined" ఎర్రర్ రాకుండా)
-  window.VegaCore = window.VegaCore || {
-    version: "18.0",
+  // 5. VegaCore Fallback Bridge + Proxy Guard (ఏ HTML పేజీలోనూ TypeError రాకుండా)
+  const baseCore = Object.assign({
+    version: "19.0",
     endpoint: ENDPOINT,
     hideSplash: hideSplashSafely,
     getOrders: function () {
@@ -225,7 +248,17 @@
       }
     },
     auth: AuthLock
-  };
+  }, window.VegaCore || {});
+
+  window.VegaCore = new Proxy(baseCore, {
+    get(target, prop) {
+      if (prop in target) return target[prop];
+      return function () {
+        console.warn("VegaCore fallback called for:", String(prop));
+        return Promise.resolve([]);
+      };
+    }
+  });
 
   window.VegaAuthLock = AuthLock;
   window.VEGA_OTP_ENDPOINT = ENDPOINT;
