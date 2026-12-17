@@ -59,8 +59,8 @@
       <div class="tabs">
         <button class="tab active" onclick="showTab('menuTab',this)">మెనూ</button>
         <button class="tab" onclick="showTab('ordersTab',this)">లైవ్ ఆర్డర్లు</button>
-        <button class="tab" onclick="showTab('kycTab',this)">KYC వెరిఫికేషన్</button>
-        <button class="tab" onclick="showTab('payoutTab',this)">పేఅవుట్‌లు</button>
+        <button class="tab" onclick="showTab('kycTab',this)">KYC & GPS</button>
+        <button class="tab" onclick="showTab('payoutTab',this)">పేఅవుట్‌లు & వాలెట్</button>
         <button class="tab" onclick="showTab('backupTab',this)">100% బ్యాకప్</button>
       </div>
 
@@ -75,21 +75,32 @@
       </div>
 
       <div id="ordersTab" class="hide">
-        <h2>స్టోర్ లైవ్ ఆర్డర్లు (Customer Portal Linked)</h2>
+        <h2>స్టోర్ లైవ్ ఆర్డర్లు (Customer & Rider Linked)</h2>
         <div id="shopOrders"></div>
       </div>
 
       <div id="kycTab" class="hide">
-        <h2>రెస్టారెంట్ / షాప్ KYC & బ్యాంక్</h2>
+        <h2>రెస్టారెంట్ / షాప్ KYC, GPS & బ్యాంక్</h2>
         <input id="kycName" placeholder="రెస్టారెంట్ / షాప్ / యజమాని పేరు">
         <input id="kycDoc" placeholder="FSSAI / GST / పాన్ నంబర్">
         <input id="kycUpi" placeholder="సెటిల్‌మెంట్ UPI ID / బ్యాంక్">
-        <button onclick="submitKyc()">KYC సమర్పించండి</button>
+        <input id="shopGpsAddr" placeholder="షాప్ GPS అడ్రస్ & Radar Code (కింది బటన్ నొక్కండి)" readonly>
+        <div class="grid2">
+          <button type="button" class="sec" onclick="captureShopGps()">📍 షాప్ GPS సెట్ చేయండి</button>
+          <button type="button" onclick="submitKyc()">KYC & GPS సమర్పించండి</button>
+        </div>
         <div id="kycStatus" class="msg"></div>
       </div>
 
       <div id="payoutTab" class="hide">
-        <h2>రెస్టారెంట్ / షాప్ పేఅవుట్ చరిత్ర</h2>
+        <h2>షాప్ వాలెట్ & పేఅవుట్ చరిత్ర (VegaPayments Linked)</h2>
+        <div style="background:#0f172a;padding:12px;border-radius:10px;border:1px solid var(--bdr);margin-bottom:12px;">
+          <div class="msg" style="margin-top:0;">షాప్ వాలెట్ బ్యాలెన్స్: <strong id="shopWalletBal" style="color:var(--ok);font-size:18px;">₹0.00</strong></div>
+          <div class="grid2" style="margin-top:8px;">
+            <input id="shopWdAmt" type="number" placeholder="విత్‌డ్రా మొత్తం (₹)" style="margin-bottom:0;">
+            <button class="ok" onclick="withdrawShopWallet()">Withdraw to UPI</button>
+          </div>
+        </div>
         <div id="payoutList"></div>
       </div>
 
@@ -111,6 +122,8 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
   <script src="vega-core.js?v=17"></script>
   <script src="vega-auth-lock.js?v=18"></script>
+  <script src="vega-location.js?v=2"></script>
+  <script src="vega-payments.js?v=2"></script>
   <script>
     const firebaseConfig = { databaseURL: "https://vega-drop-default-rtdb.firebaseio.com" };
     if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
@@ -121,6 +134,7 @@
     const SNAP_KEY = 'vega_shop_snapshots';
     let otpTimerInterval = null;
     let liveOrdersList = [];
+    let shopCoords = null;
 
     window.addEventListener('DOMContentLoaded', () => {
       setTimeout(() => document.getElementById('splash').style.opacity = '0', 500);
@@ -233,119 +247,4 @@
       list.unshift({ id: 'M' + Date.now(), name: n, price: p });
       localStorage.setItem(MENU_KEY, JSON.stringify(list));
       const s = getShopSession();
-      if (s) db.ref('shop_menus/' + s.phone).set(list).catch(() => {});
-      createSnap('SHOP_MENU_ADD');
-      document.getElementById('itemName').value = '';
-      document.getElementById('itemPrice').value = '';
-      refresh();
-    }
-
-    function listenLiveFirebaseOrders() {
-      db.ref('orders').on('value', snap => {
-        const data = snap.val() || {};
-        liveOrdersList = Object.keys(data).reverse().map(k => ({ ...data[k], orderId: data[k].orderId || k }));
-        refresh();
-      });
-    }
-
-    function updateShopOrderStatus(orderId, newStatus) {
-      db.ref('orders/' + orderId + '/status').set(newStatus).then(() => {
-        alert('✅ ఆర్డర్ స్టేటస్ "' + newStatus + '" గా మార్చబడింది!');
-      });
-    }
-
-    function submitKyc() {
-      const s = getShopSession();
-      const payload = {
-        role: 'SHOP',
-        name: document.getElementById('kycName').value.trim(),
-        phone: s ? s.phone : '',
-        docNumber: document.getElementById('kycDoc').value.trim(),
-        bankOrUpi: document.getElementById('kycUpi').value.trim(),
-        status: 'PENDING',
-        submittedAt: new Date().toLocaleString()
-      };
-      if (!payload.name || !payload.docNumber) return alert('దయచేసి షాప్ పేరు మరియు డాక్యుమెంట్ నంబర్ ఇవ్వండి');
-      db.ref('kyc_requests/SHOP_' + payload.phone).set(payload);
-      document.getElementById('kycStatus').textContent = '✅ KYC సమర్పించబడింది (Admin ఆమోదం కోసం వేచి ఉంది).';
-    }
-
-    function createSnap(reason = 'SHOP_MANUAL') {
-      const snaps = JSON.parse(localStorage.getItem(SNAP_KEY) || '[]');
-      const snapObj = {
-        id: 'SNP-' + Date.now(),
-        reason,
-        createdAt: new Date().toLocaleString(),
-        data: {
-          menu: JSON.parse(localStorage.getItem(MENU_KEY) || '[]'),
-          session: getShopSession()
-        }
-      };
-      snaps.unshift(snapObj);
-      localStorage.setItem(SNAP_KEY, JSON.stringify(snaps.slice(0, 20)));
-      document.getElementById('backupMsg').textContent = '✅ 100% బ్యాకప్ సృష్టించబడింది: ' + snapObj.id;
-      refresh();
-    }
-
-    function downloadBackupJson() {
-      const blob = new Blob([localStorage.getItem(SNAP_KEY) || '[]'], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'vegadrop-shop-backup-' + Date.now() + '.json';
-      a.click();
-    }
-
-    function restoreSnap() {
-      try {
-        const parsed = JSON.parse(document.getElementById('restoreJson').value);
-        const latest = Array.isArray(parsed) ? parsed[0]?.data : parsed.data;
-        if (latest && latest.menu) {
-          localStorage.setItem(MENU_KEY, JSON.stringify(latest.menu));
-          document.getElementById('backupMsg').textContent = '✅ రిస్టోర్ పూర్తయింది!';
-          refresh();
-        } else {
-          document.getElementById('backupMsg').textContent = '❌ చెల్లుబాటు అయ్యే JSON ఇవ్వండి';
-        }
-      } catch (e) {
-        document.getElementById('backupMsg').textContent = '❌ చెల్లుబాటు అయ్యే JSON ఇవ్వండి';
-      }
-    }
-
-    function refresh() {
-      const s = getShopSession();
-      document.getElementById('authCard').classList.toggle('hide', !!s);
-      document.getElementById('dashCard').classList.toggle('hide', !s);
-      document.getElementById('logoutBtn').classList.toggle('hide', !s);
-
-      const menu = JSON.parse(localStorage.getItem(MENU_KEY) || '[]');
-      document.getElementById('menuList').innerHTML = menu.length
-        ? menu.map(m => `<div class="item"><span>${m.name}</span><strong>₹${m.price}</strong></div>`).join('')
-        : '<div class="msg">మెనూ ఖాళీగా ఉంది.</div>';
-
-      document.getElementById('shopOrders').innerHTML = liveOrdersList.length
-        ? liveOrdersList.map(o => `
-          <div class="item" style="flex-direction:column; align-items:flex-start;">
-            <div style="display:flex; justify-content:space-between; width:100%;">
-              <strong>#${String(o.orderId).slice(-6)} • ${o.partnerName || 'Order'}</strong>
-              <span class="pill">${o.status || 'NEW'}</span>
-            </div>
-            <div class="msg">${o.itemDesc || ''} | కస్టమర్: ${o.customerName || ''} (${o.customerPhone || ''}) | ₹${o.totalAmount || 0}</div>
-            <div style="display:flex; gap:8px; margin-top:8px; width:100%;">
-              ${o.status === 'NEW' ? `<button class="ok" style="padding:7px;" onclick="updateShopOrderStatus('${o.orderId}', 'ACCEPTED')">Accept Order</button>` : ''}
-              ${o.status === 'ACCEPTED' ? `<button style="padding:7px;" onclick="updateShopOrderStatus('${o.orderId}', 'READY_FOR_PICKUP')">Ready for Rider</button>` : ''}
-            </div>
-          </div>
-        `).join('')
-        : '<div class="msg">ఇంకా ఆర్డర్లు లేవు.</div>';
-
-      const completedOrders = liveOrdersList.filter(o => o.status === 'COMPLETED');
-      document.getElementById('payoutList').innerHTML = completedOrders.length
-        ? completedOrders.map(p => `<div class="item"><span>#${String(p.orderId).slice(-6)} • ${p.itemDesc}</span><strong style="color:var(--ok)">₹${p.partnerPayout || p.totalAmount}</strong></div>`).join('')
-        : '<div class="msg">ఇంకా పూర్తయిన పేఅవుట్‌లు లేవు.</div>';
-
-      const snaps = JSON.parse(localStorage.getItem(SNAP_KEY) || '[]');
-      document.getElementById('backupInfo').textContent = `స్థితి: ACTIVE | స్నాప్‌షాట్లు: ${snaps.length} | చివరిది: ${snaps[0]?.createdAt || '—'}`;
-    }
-  </script>
-</body>
-</html>
+      if (s) db.ref('shop_menus/' + s.phone
