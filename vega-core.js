@@ -1,8 +1,8 @@
 (function (global) {
   'use strict';
 
-  // కొత్త Apps Script Web App URL (Version 13)
-  const VEGA_OTP_API = 'https://script.google.com/macros/s/AKfycbxtijawc4l81Rdv5CnyOCCs4Vbv7vYkxuhtfDg9vb2LOI6bHhyI8Ljif9OO8QACTA0mjg/exec';
+  // అసలు Apps Script Web App URL (Version 13 - Verified)
+  const VEGA_OTP_API = 'https://script.google.com/macros/s/AKfycbxtijawc4I81Rdv5CnyOCcs4Vbv7vYkxuhtfDg9vb2LOI6bHhyI8Ljif9OO8QACTA0mjg/exec';
 
   const FIREBASE_CONFIG = {
     apiKey: "AIzaSyCEmEDS73bc13Aee961KkGGFQNQ2UwINsc",
