@@ -1,8 +1,6 @@
 (function (global) {
   'use strict';
 
-  const VEGA_OTP_API = 'https://script.google.com/macros/s/AKfycbzQHDqBwnq_o4aT1m0dUmhaSsiKFmRVujPmWm8WoORhUoOWFBLjXp7y0HlTz8y18pWp0g/exec';
-
   const FIREBASE_CONFIG = {
     apiKey: "AIzaSyCEmEDS73bc13Aee961KkGGFQNQ2UwINsc",
     authDomain: "vegadrop-785f1.firebaseapp.com",
@@ -202,84 +200,48 @@
     pendingPhone: null,
 
     async requestOTP(phone, email) {
-      const p = cleanPhone(phone);
-      const em = String(email || '').trim();
-      if (p.length !== 10 && !em) return { ok: false, error: 'సరైన 10 అంకెల నంబర్ లేదా Email ఇవ్వండి' };
-
-      if (getRole() === 'admin' && p.length === 10 && !isAdminPhone(p)) {
-        return { ok: false, error: 'ఈ నంబర్‌కు Admin యాక్సెస్ లేదు.' };
+      if (!global.VegaAuthLock) {
+        return { ok: false, error: 'Auth Lock module not loaded. Refresh page.' };
       }
-
-      try {
-        const params = new URLSearchParams({
-          action: 'send',
-          phone: p,
-          email: em,
-          role: getRole()
-        });
-        const res = await fetch(`${VEGA_OTP_API}?${params.toString()}`, { method: 'GET', redirect: 'follow' });
-        const data = await res.json();
-        const isOk = !!(data && (data.success || data.ok));
-        if (!isOk) {
-          const errMsg = data && data.error
-            ? (typeof data.error === 'string' ? data.error : (data.error.message || JSON.stringify(data.error)))
-            : (data && data.message || 'WhatsApp OTP పంపడం విఫలమైంది');
-          return { ok: false, error: errMsg };
-        }
-        this.pendingPhone = p || em;
-        return { ok: true, message: 'OTP విజయవంతంగా పంపబడింది!', waSent: !!data.waSent, emailSent: !!data.emailSent };
-      } catch (err) {
-        return { ok: false, error: 'OTP సర్వర్ లోపం: ' + (err.message || 'మళ్ళీ ప్రయత్నించండి') };
+      const res = await global.VegaAuthLock.sendOTP(phone, email, getRole());
+      if (res.ok) {
+        this.pendingPhone = cleanPhone(phone) || String(email || '').trim();
       }
+      return res;
     },
 
     async verifyOTP(code, role, explicitPhoneOrEmail) {
-      const c = String(code || '').trim();
-      const target = explicitPhoneOrEmail ? (cleanPhone(explicitPhoneOrEmail) || String(explicitPhoneOrEmail).trim()) : this.pendingPhone;
-      if (!target) {
-        return { ok: false, error: 'ముందు OTP రిక్వెస్ట్ చేయండి' };
+      if (!global.VegaAuthLock) {
+        return { ok: false, error: 'Auth Lock module not loaded. Refresh page.' };
       }
-      if (c.length !== 6) {
-        return { ok: false, error: '6 అంకెల OTP ఎంటర్ చేయండి' };
-      }
-
+      const target = explicitPhoneOrEmail ? String(explicitPhoneOrEmail).trim() : this.pendingPhone;
+      const isEmail = target && target.includes('@');
       const finalRole = role || getRole();
-      if (finalRole === 'admin' && target.length === 10 && !isAdminPhone(target)) {
-        return { ok: false, error: 'Admin యాక్సెస్ అనుమతి లేదు.' };
-      }
 
-      try {
-        const params = new URLSearchParams({
-          action: 'verify',
-          phone: target.includes('@') ? '' : target,
-          email: target.includes('@') ? target : '',
-          otp: c
-        });
-        const res = await fetch(`${VEGA_OTP_API}?${params.toString()}`, { method: 'GET', redirect: 'follow' });
-        const data = await res.json();
-        const isOk = !!(data && (data.success || data.ok));
-        if (!isOk) {
-          return { ok: false, error: (data && (data.message || data.error)) || 'తప్పు OTP. మళ్ళీ ప్రయత్నించండి.' };
-        }
+      const res = await global.VegaAuthLock.verifyOTP(
+        code,
+        isEmail ? '' : target,
+        isEmail ? target : '',
+        finalRole
+      );
 
-        if (!target.includes('@')) {
-          await syncFromCloud(target, finalRole);
-          const user = ensureUser(target, finalRole);
-          const session = {
-            phone: user.phone,
-            role: finalRole,
-            loggedInAt: new Date().toISOString()
-          };
-          write(KEYS.SESSION, session);
-          return { ok: true, user, session };
-        } else {
-          const cleanId = target.replace(/[^a-zA-Z0-9]/g, '_');
-          const session = { phone: cleanId, email: target, role: finalRole, loggedInAt: new Date().toISOString() };
-          write(KEYS.SESSION, session);
-          return { ok: true, user: session, session };
-        }
-      } catch (err) {
-        return { ok: false, error: 'వెరిఫికేషన్ లోపం. మళ్ళీ ప్రయత్నించండి.' };
+      if (!res.ok) return res;
+
+      if (res.phone) {
+        await syncFromCloud(res.phone, finalRole);
+        const user = ensureUser(res.phone, finalRole);
+        const session = {
+          phone: user.phone,
+          role: finalRole,
+          loggedInAt: new Date().toISOString()
+        };
+        write(KEYS.SESSION, session);
+        return { ok: true, user, session };
+      } else {
+        const cleanId = res.email.replace(/[^a-zA-Z0-9]/g, '_');
+        const session = { phone: cleanId, email: res.email, role: finalRole, loggedInAt: new Date().toISOString() };
+        write(KEYS.SESSION, session);
+        return { ok: true, user: session, session };
       }
     },
 
