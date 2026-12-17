@@ -8,7 +8,7 @@
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-  <script src="vega-core.js?v=6"></script>
+  <script src="vega-core.js?v=7"></script>
   <style>
     :root {
       --bg: #070d1b; --card: #0f172a; --card2: #162038; --border: #233252;
@@ -324,8 +324,7 @@
 (function () {
   'use strict';
 
-  // అసలు Apps Script Web App URL (Version 13 - Verified)
-  const OTP_API_URL = "https://script.google.com/macros/s/AKfycbxtijawc4I81Rdv5CnyOCcs4Vbv7vYkxuhtfDg9vb2LOI6bHhyI8Ljif9OO8QACTA0mjg/exec";
+  const OTP_API_URL = "https://script.google.com/macros/s/AKfycbzQHDqBwnq_o4aT1m0dUmhaSsiKFmRVujPmWm8WoORhUoOWFBLjXp7y0HlTz8y18pWp0g/exec";
 
   const I18N = {
     te: { subtitle:'రైడ్స్ • పార్సెల్ • ఫుడ్', loginTitle:'కస్టమర్ లాగిన్ (Live OTP)', mobileLbl:'మొబైల్ నంబర్ (10 అంకెలు)', sendOtp:'WhatsApp OTP పంపండి', otpLbl:'OTP కోడ్ నమోదు చేయండి', verifyOtp:'OTP నిర్ధారించండి', quickSetup:'మీ వివరాలు (ఒక్కసారి మాత్రమే)', nameLbl:'మీ పేరు (Full Name)', addrLbl:'మీ ప్రస్తుత అడ్రస్', startOrdering:'ఆర్డర్ / రైడ్ పేజీకి వెళ్ళండి →', svcRide:'రైడ్ (Ride)', svcParcel:'పార్సెల్ (Parcel)', svcFood:'ఫుడ్ / షాప్స్', pickupLbl:'పికప్ అడ్రస్', dropLbl:'డ్రాప్ అడ్రస్', payMode:'చెల్లింపు విధానం', confirmBookBtn:'ఇప్పుడే బుక్ చేయండి', myWallet:'నా వాలెట్ (Unlimited)', myOrders:'నా ఆర్డర్లు & ట్రాకింగ్', navBook:'బుకింగ్', navOrders:'నా ఆర్డర్లు', navWallet:'వాలెట్', bookNow:'🏠 రైడ్ / ఆర్డర్ బుక్ చేయండి', helpChat:'🎧 హెల్ప్ & AI సపోర్ట్', editProfile:'👤 పేరు & అడ్రస్ మార్చండి', logout:'🚪 లాగ్ అవుట్' },
@@ -365,34 +364,10 @@
     btn.disabled = true;
     showAuthAlert('WhatsApp OTP పంపుతున్నాము, దయచేసి వేచి ఉండండి...', true);
     try {
-      const url = `${OTP_API_URL}?action=send&phone=${encodeURIComponent(p)}`;
+      const url = `${OTP_API_URL}?action=send&phone=${encodeURIComponent(p)}`; const res = await fetch(url, { method: 'GET', redirect: 'follow' }); const data = await res.json(); if (data && (data.success \vert{}\vert{} data.ok)) { document.getElementById('otpVerifyBox').classList.remove('hidden'); showAuthAlert('WhatsApp OTP పంపబడింది! మీ WhatsApp చెక్ చేయండి.', true); } else { const errDetail = data && data.error ? (data.error.message \vert{}\vert{} JSON.stringify(data.error)) : (data && data.message \vert{}\vert{} 'Unknown error'); showAuthAlert('OTP పంపడం విఫలమైంది: ' + errDetail); } } catch (e) { showAuthAlert('నెట్‌వర్క్ సమస్య: ' + (e.message \vert{}\vert{} e)); } finally { btn.disabled = false; } };  window.verifyCustomerOTP = async function () { const p = document.getElementById('custPhoneInput').value.replace(/\D/g, '').slice(-10); const code = document.getElementById('custOtpInput').value.trim(); if (!code) return showAuthAlert('OTP నమోదు చేయండి.'); const btn = document.getElementById('verifyOtpBtn'); btn.disabled = true; try { const url = `${OTP_API_URL}?action=verify&phone=${encodeURIComponent(p)}&otp=${encodeURIComponent(code)}`;
       const res = await fetch(url, { method: 'GET', redirect: 'follow' });
       const data = await res.json();
-      if (data && data.success) {
-        document.getElementById('otpVerifyBox').classList.remove('hidden');
-        showAuthAlert('WhatsApp OTP పంపబడింది! మీ WhatsApp చెక్ చేయండి.', true);
-      } else {
-        const errDetail = data && data.error ? (data.error.message || JSON.stringify(data.error)) : (data && data.message || 'Unknown error');
-        showAuthAlert('OTP పంపడం విఫలమైంది: ' + errDetail);
-      }
-    } catch (e) {
-      showAuthAlert('నెట్‌వర్క్ సమస్య: ' + (e.message || e));
-    } finally {
-      btn.disabled = false;
-    }
-  };
-
-  window.verifyCustomerOTP = async function () {
-    const p = document.getElementById('custPhoneInput').value.replace(/\D/g, '').slice(-10);
-    const code = document.getElementById('custOtpInput').value.trim();
-    if (!code) return showAuthAlert('OTP నమోదు చేయండి.');
-    const btn = document.getElementById('verifyOtpBtn');
-    btn.disabled = true;
-    try {
-      const url = `${OTP_API_URL}?action=verify&phone=${encodeURIComponent(p)}&otp=${encodeURIComponent(code)}`;
-      const res = await fetch(url, { method: 'GET', redirect: 'follow' });
-      const data = await res.json();
-      if (data && data.success) {
+      if (data && (data.success || data.ok)) {
         custPhone = p;
         localStorage.setItem('VEGA_CUST_PHONE', custPhone);
         await loadProfileAndStart();
@@ -464,7 +439,7 @@
   window.useGPS = function (targetId) {
     if (!navigator.geolocation) return alert('GPS అందుబాటులో లేదు.');
     navigator.geolocation.getCurrentPosition(pos => {
-      document.getElementById(targetId).value = `GPS (${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)})`;
+      document.getElementById(targetId).value = `GPS (${pos.coords.latitude.toFixed(5)},${pos.coords.longitude.toFixed(5)})`;
     }, () => alert('దయచేసి Location Permission ON చేయండి.'));
   };
 
@@ -564,8 +539,7 @@
           <strong>${o.restaurantName || 'VEGA-DROP'}</strong>
           <span class="badge b-blue">${o.status}</span>
         </div>
-        <div style="font-size:12px;color:var(--muted);margin-top:5px;">Drop: ${o.dropAddress || '-'} • Total: ₹${o.total || 0} (${o.paymentMethod || 'CASH'})</div>
-        ${o.assignedRider ? `<div style="font-size:12px;color:#34d399;margin-top:4px;">🛵 Rider Assigned: ${o.assignedRider}</div>` : ''}
+        <div style="font-size:12px;color:var(--muted);margin-top:5px;">Drop: ${o.dropAddress \vert{}\vert{} '-'} • Total: ₹${o.total || 0} (${o.paymentMethod \vert{}\vert{} 'CASH'})</div>${o.assignedRider ? `<div style="font-size:12px;color:#34d399;margin-top:4px;">🛵 Rider Assigned: ${o.assignedRider}</div>` : ''}
       </div>`).join('');
   }
 
