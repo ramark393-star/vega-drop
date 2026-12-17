@@ -8,7 +8,8 @@
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-  <script src="vega-core.js?v=7"></script>
+  <script src="vega-auth-lock.js?v=1"></script>
+  <script src="vega-core.js?v=9"></script>
   <style>
     :root {
       --bg: #070d1b; --card: #0f172a; --card2: #162038; --border: #233252;
@@ -165,10 +166,6 @@
 (function () {
   'use strict';
 
-  const OTP_API_URL = "https://script.google.com/macros/s/AKfycbzQHDqBwnq_o4aT1m0dUmhaSsiKFmRVujPmWm8WoORhUoOWFBLjXp7y0HlTz8y18pWp0g/exec";
-  const ALLOWED_ADMIN_PHONE = "8886081409";
-  const ALLOWED_ADMIN_EMAIL = "rama.rk393@gmail.com";
-
   let ridersData = {};
   let ordersData = {};
   let shopsData = {};
@@ -195,7 +192,8 @@
     const p = document.getElementById('adminPhone').value.replace(/\D/g, '').slice(-10);
     const em = document.getElementById('adminEmail').value.trim().toLowerCase();
 
-    if (p !== ALLOWED_ADMIN_PHONE || em !== ALLOWED_ADMIN_EMAIL) {
+    if (!window.VegaAuthLock) return showAdminAlert('Auth module loading... దయచేసి రిఫ్రెష్ చేయండి.');
+    if (!window.VegaAuthLock.isAuthorizedAdmin(p, em)) {
       return showAdminAlert('క్షమించండి! కేవలం అధికారిక అడ్మిన్ నంబర్ మరియు ఈమెయిల్‌కు మాత్రమే అనుమతి ఉంది.');
     }
 
@@ -204,15 +202,12 @@
     showAdminAlert('Admin OTP పంపుతున్నాము...', true);
 
     try {
-      const url = `${OTP_API_URL}?action=send&phone=${encodeURIComponent(p)}&email=${encodeURIComponent(em)}`;
-      const res = await fetch(url, { method: 'GET', redirect: 'follow' });
-      const data = await res.json();
-      if (data && (data.success || data.ok)) {
+      const res = await window.VegaAuthLock.sendOTP(p, em, 'admin');
+      if (res.ok) {
         document.getElementById('adminOtpBox').classList.remove('hidden');
         showAdminAlert('Admin OTP పంపబడింది! WhatsApp లేదా Gmail చెక్ చేయండి.', true);
       } else {
-        const errDetail = data && data.error ? (data.error.message || JSON.stringify(data.error)) : (data && data.message || 'Unknown error');
-        showAdminAlert('OTP పంపడం విఫలమైంది: ' + errDetail);
+        showAdminAlert('OTP పంపడం విఫలమైంది: ' + (res.error || 'Unknown error'));
       }
     } catch (e) {
       showAdminAlert('నెట్‌వర్క్ సమస్య: ' + (e.message || e));
@@ -226,7 +221,8 @@
     const em = document.getElementById('adminEmail').value.trim().toLowerCase();
     const otp = document.getElementById('adminOtpInput').value.trim();
 
-    if (p !== ALLOWED_ADMIN_PHONE || em !== ALLOWED_ADMIN_EMAIL) {
+    if (!window.VegaAuthLock) return showAdminAlert('Auth module loading...');
+    if (!window.VegaAuthLock.isAuthorizedAdmin(p, em)) {
       return showAdminAlert('Unauthorized Admin Credentials.');
     }
     if (!otp) return showAdminAlert('OTP నమోదు చేయండి.');
@@ -234,14 +230,12 @@
     const btn = document.getElementById('adminVerifyOtpBtn');
     btn.disabled = true;
     try {
-      const url = `${OTP_API_URL}?action=verify&phone=${encodeURIComponent(p)}&email=${encodeURIComponent(em)}&otp=${encodeURIComponent(otp)}`;
-      const res = await fetch(url, { method: 'GET', redirect: 'follow' });
-      const data = await res.json();
-      if (data && (data.success || data.ok)) {
+      const res = await window.VegaAuthLock.verifyOTP(otp, p, em, 'admin');
+      if (res.ok) {
         sessionStorage.setItem('VEGA_ADMIN_LOGGED_IN', '1');
         openAdminPanel();
       } else {
-        showAdminAlert((data && data.message) || 'OTP తప్పు లేదా సమయం ముగిసింది.');
+        showAdminAlert(res.error || 'OTP తప్పు లేదా సమయం ముగిసింది.');
       }
     } catch (e) {
       showAdminAlert('వెరిఫికేషన్ లోపం: ' + (e.message || e));
