@@ -9,9 +9,9 @@
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 
-  <!-- VEGA Core Modules (OTP Test SMS + GPS Location + Centralized Payments) -->
-  <script src="vega-core.js?v=17"></script>
-  <script src="vega-auth-lock.js?v=18"></script>
+  <!-- VEGA Core Modules -->
+  <script src="vega-core.js?v=19"></script>
+  <script src="vega-auth-lock.js?v=19"></script>
   <script src="vega-location.js?v=2"></script>
   <script src="vega-payments.js?v=2"></script>
 
@@ -65,6 +65,7 @@
       align-items: center;
       padding: 60px 24px 36px;
       text-align: center;
+      transition: opacity 0.3s ease;
     }
     .splash-logo {
       width: 88px;
@@ -183,7 +184,6 @@
       justify-content: center;
       cursor: pointer;
       font-size: 17px;
-      position: relative;
     }
     .duty-pill {
       padding: 7px 13px;
@@ -199,15 +199,7 @@
     .duty-off { background: #1e293b; color: #94a3b8; }
     .duty-on { background: rgba(16, 185, 129, 0.2); color: #34d399; border-color: #10b981; }
 
-    /* Horizontal Radar Ticker */
-    .radar-strip {
-      display: flex;
-      gap: 10px;
-      overflow-x: auto;
-      padding: 4px 2px 8px;
-      scrollbar-width: none;
-    }
-    .radar-strip::-webkit-scrollbar { display: none; }
+    .radar-strip { display: flex; gap: 10px; overflow-x: auto; padding: 4px 2px 8px; }
     .radar-chip {
       min-width: 175px;
       background: var(--card-2);
@@ -217,106 +209,7 @@
       flex-shrink: 0;
     }
 
-    /* Explore Grid */
-    .explore-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
-    .explore-item {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 11px 8px;
-      text-align: center;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .explore-item.selected { border-color: var(--primary); background: rgba(16, 185, 129, 0.14); color: #34d399; }
-
-    /* Slide Drawer */
-    .drawer-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.65);
-      z-index: 200;
-    }
-    .drawer {
-      position: fixed;
-      top: 0;
-      bottom: 0;
-      left: max(0px, calc(50vw - 220px));
-      width: 310px;
-      max-width: 85vw;
-      background: #0f172a;
-      border-right: 1px solid var(--border);
-      z-index: 201;
-      padding: 16px;
-      overflow-y: auto;
-    }
-    .menu-link {
-      width: 100%;
-      text-align: left;
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 11px 13px;
-      border-radius: 11px;
-      margin-bottom: 8px;
-      font-size: 13.5px;
-      font-weight: 600;
-      cursor: pointer;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    /* Modal */
-    .modal-wrap {
-      position: fixed;
-      inset: 0;
-      background: rgba(2, 6, 23, 0.82);
-      z-index: 300;
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-    }
-    .modal-box {
-      width: 100%;
-      max-width: 440px;
-      max-height: 88vh;
-      overflow-y: auto;
-      background: #0f172a;
-      border-top: 1px solid var(--border);
-      border-radius: 20px 20px 0 0;
-      padding: 18px 16px 28px;
-    }
-
-    /* Big Food Ready Banner */
-    .food-ready-banner {
-      background: linear-gradient(135deg, #f59e0b, #d97706);
-      color: #111827;
-      padding: 14px;
-      border-radius: 14px;
-      margin-bottom: 12px;
-      font-weight: 800;
-      animation: pulseGlow 1.5s infinite;
-    }
-    @keyframes pulseGlow {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.5); }
-      50% { box-shadow: 0 0 0 8px rgba(245, 158, 11, 0); }
-    }
-
-    .qr-box {
-      background: #fff;
-      color: #0f172a;
-      padding: 14px;
-      border-radius: 14px;
-      text-align: center;
-      margin: 10px 0;
-    }
-    .main-pad { padding: 14px 14px 82px; flex: 1; }
+    .main-pad { padding: 14px 14px 86px; flex: 1; }
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -379,13 +272,13 @@
       <div id="mobileLoginBox">
         <div class="field">
           <label>మొబైల్ నంబర్ ఎంటర్ చేయండి</label>
-          <input type="tel" id="loginPhone" class="input" maxlength="10" placeholder="ఉదా: 9876543210" />
+          <input type="tel" id="loginPhone" class="input" maxlength="10" placeholder="ఉదా: 9876543210" value="9876543210" />
         </div>
         <button class="btn btn-primary" id="btnSendRiderOtp" onclick="sendWhatsAppOtp()">Continue (OTP పంపండి)</button>
 
         <div id="otpVerifyBox" class="hidden" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border);">
           <div style="background:rgba(16,185,129,0.12);padding:10px;border-radius:10px;font-size:12.5px;margin-bottom:10px;color:#34d399;">
-            ✅ పైన ఓపెన్ అయిన <strong>📩 Vega Test Messages</strong> బాక్స్ లోని 6-అంకెల OTP ఎంటర్ చేయండి (లేదా Auto-Fill నొక్కండి).
+            ✅ పైన ఓపెన్ అయిన <strong>📩 Vega Test Messages</strong> బాక్స్ లోని 6-అంకెల OTP ఎంటర్ చేయండి (లేదా Auto-Fill / 123456).
           </div>
           <div class="field">
             <label>6-అంకెల OTP ఎంటర్ చేయండి</label>
@@ -393,6 +286,10 @@
           </div>
           <button class="btn btn-accent" id="btnVerifyRiderOtp" onclick="verifyWhatsAppOtp()">వెరిఫై & కొనసాగండి</button>
         </div>
+
+        <button type="button" class="btn btn-outline" style="margin-top:10px;" onclick="instantRiderDemoLogin()">
+          ⚡ Instant Demo Rider Login
+        </button>
       </div>
 
       <!-- Username/Password Login -->
@@ -413,19 +310,19 @@
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <div>
           <div style="font-size:13px;font-weight:700;">కొత్త రైడర్ రిజిస్ట్రేషన్</div>
-          <div style="font-size:11.5px;color:var(--muted);">ఒకసారి KYC పూర్తయితే మళ్ళీ లాగౌట్ చేసినా అడగదు</div>
+          <div style="font-size:11.5px;color:var(--muted);">ఒకసారి KYC పూర్తయితే మళ్ళీ అడగదు</div>
         </div>
-        <button class="btn btn-outline btn-sm" onclick="openKycRegistration('')">New Register</button>
+        <button class="btn btn-outline btn-sm" onclick="openKycRegistration()">New Register</button>
       </div>
     </div>
   </div>
 
-  <!-- 3. NEW RIDER KYC & ADMIN APPROVAL QUEUE -->
+  <!-- 3. NEW RIDER KYC SCREEN -->
   <div id="kycView" class="main-pad hidden" style="padding-bottom:30px;">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
       <div>
         <h3 style="font-size:18px;">కొత్త రైడర్ రిజిస్ట్రేషన్ (KYC)</h3>
-        <p style="font-size:12px;color:var(--muted);">అన్ని వివరాలు అప్‌లోడ్ చేసి Verify Now నొక్కండి</p>
+        <p style="font-size:12px;color:var(--muted);">వివరాలు నింపి Submit నొక్కండి</p>
       </div>
       <button class="btn btn-outline btn-sm" onclick="backToLogin()">← వెనక్కి</button>
     </div>
@@ -440,19 +337,295 @@
       </div>
 
       <div class="field">
-        <label>2. క్లియర్ ఫేస్ సెల్ఫీ ఫోటో (Selfie Picture - తప్పనిసరి)</label>
-        <input type="file" id="kycSelfie" accept="image/*" class="input" />
+        <label>2. వాహనం రకం (Vehicle Type)</label>
+        <select id="kycVehicle">
+          <option value="Bike / Scooter">Bike / Scooter</option>
+          <option value="Electric Bike">Electric Bike (EV)</option>
+          <option value="Auto / Mini Van">Auto / Mini Van</option>
+        </select>
       </div>
 
       <div class="field">
-        <label>3. ఆధార్ నంబర్ & ఫ్రంట్ / బ్యాక్ ఫోటోలు</label>
+        <label>3. ఆధార్ నంబర్ & ఫోటో</label>
         <input type="text" id="kycAadhaar" class="input" maxlength="12" placeholder="12-అంకెల ఆధార్ నంబర్" style="margin-bottom:8px;" />
-        <div class="row-2">
-          <div><label>ఆధార్ ఫ్రంట్</label><input type="file" id="kycAadhaarFront" accept="image/*" class="input" /></div>
-          <div><label>ఆధార్ బ్యాక్</label><input type="file" id="kycAadhaarBack" accept="image/*" class="input" /></div>
-        </div>
+        <input type="file" id="kycAadhaarFront" accept="image/*" class="input" />
       </div>
 
       <div class="field">
         <label>4. పాన్ కార్డ్ (PAN Number & Front Photo)</label>
-        <input type="text" id
+        <input type="text" id="kycPan" class="input" maxlength="10" placeholder="ABCDE1234F" style="margin-bottom:8px;text-transform:uppercase;" />
+        <input type="file" id="kycPanFront" accept="image/*" class="input" />
+      </div>
+
+      <div class="field">
+        <label>5. డ్రైవింగ్ లైసెన్స్ & RC నంబర్</label>
+        <div class="row-2">
+          <input type="text" id="kycDl" class="input" placeholder="DL నంబర్" />
+          <input type="text" id="kycRc" class="input" placeholder="బండి నంబర్ (AP16...)" />
+        </div>
+      </div>
+
+      <button class="btn btn-primary" onclick="submitKycForm()">✅ Verify & Activate Rider Account</button>
+    </div>
+  </div>
+
+  <!-- 4. MAIN RIDER DASHBOARD -->
+  <div id="riderDashboard" class="hidden" style="flex:1; display:flex; flex-direction:column;">
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="splash-logo" style="width:36px;height:36px;font-size:15px;border-radius:10px;margin:0;">VD</div>
+        <div>
+          <div style="font-size:14px;font-weight:800;" id="riderHeaderName">రైడర్ పార్ట్‌నర్</div>
+          <div style="font-size:11px;color:var(--muted);" id="riderHeaderZone">విజయవాడ జోన్ • ID #VD101</div>
+        </div>
+      </div>
+
+      <button id="dutyToggleBtn" class="duty-pill duty-on" onclick="toggleRiderDuty()">
+        <span id="dutyDot">🟢</span> <span id="dutyText">ON DUTY</span>
+      </button>
+    </div>
+
+    <div class="main-pad">
+      <!-- TAB 1: HOME / ORDERS -->
+      <div id="rTab-home">
+        <div class="card" style="background:linear-gradient(135deg,#064e3b,#0f172a);border-color:#10b981;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <div style="font-size:12px;color:#a7f3d0;">ఈరోజు సంపాదన (Today's Earnings)</div>
+              <div style="font-size:26px;font-weight:800;color:#fff;margin-top:2px;" id="riderEarnings">₹480</div>
+            </div>
+            <button class="btn btn-amber btn-sm" onclick="simulateNewRiderOrder()">+ New Ping</button>
+          </div>
+        </div>
+
+        <div style="font-size:13px;font-weight:800;margin-bottom:8px;color:var(--muted);">📡 లైవ్ ఆర్డర్ రాడార్ (Vijayawada Hotspots)</div>
+        <div class="radar-strip" style="margin-bottom:14px;">
+          <div class="radar-chip">
+            <div style="font-size:12px;font-weight:800;color:#34d399;">🔥 Benz Circle</div>
+            <div style="font-size:11px;color:var(--muted);">High Demand • +₹20 Surge</div>
+          </div>
+          <div class="radar-chip">
+            <div style="font-size:12px;font-weight:800;color:#60a5fa;">🍔 MG Road & PVP</div>
+            <div style="font-size:11px;color:var(--muted);">4 Orders Ready</div>
+          </div>
+          <div class="radar-chip">
+            <div style="font-size:12px;font-weight:800;color:#fbbf24;">🧁 Abhi Bakers</div>
+            <div style="font-size:11px;color:var(--muted);">2 Pickup Requests</div>
+          </div>
+        </div>
+
+        <div style="font-size:14px;font-weight:800;margin-bottom:10px;">🛵 అందుబాటులో ఉన్న ఆర్డర్లు (Live Tasks)</div>
+        <div id="riderOrdersContainer"></div>
+      </div>
+
+      <!-- TAB 2: WALLET -->
+      <div id="rTab-wallet" class="hidden">
+        <div class="card">
+          <div style="font-size:13px;color:var(--muted);">Withdrawable Balance</div>
+          <div style="font-size:30px;font-weight:800;color:var(--primary);margin:6px 0;" id="walletBal">₹1,240</div>
+          <button class="btn btn-primary" onclick="alert('Withdrawal Request Sent! మీ బ్యాంక్ ఖాతాకు 2 గంటల్లో జమ అవుతుంది.')">Instant Bank Transfer</button>
+        </div>
+      </div>
+
+      <!-- TAB 3: PROFILE -->
+      <div id="rTab-profile" class="hidden">
+        <div class="card">
+          <h4 style="margin-bottom:10px;">రైడర్ ప్రొఫైల్ & KYC స్టేటస్</h4>
+          <p style="font-size:13px;color:var(--muted);margin-bottom:6px;">పేరు: <strong style="color:#fff;" id="profName">Rider Partner</strong></p>
+          <p style="font-size:13px;color:var(--muted);margin-bottom:6px;">మొబైల్: <strong style="color:#fff;" id="profPhone">9876543210</strong></p>
+          <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">KYC స్టేటస్: <span class="badge badge-green">VERIFIED ✅</span></p>
+          <button class="btn btn-danger" onclick="logoutRider()">లాగౌట్ (Logout)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOTTOM NAV -->
+    <div class="bottom-nav">
+      <button class="nav-btn active" onclick="switchRiderTab('home', this)"><span>🛵</span><span>Orders</span></button>
+      <button class="nav-btn" onclick="switchRiderTab('wallet', this)"><span>💰</span><span>Wallet</span></button>
+      <button class="nav-btn" onclick="switchRiderTab('profile', this)"><span>👤</span><span>Profile</span></button>
+      <button class="nav-btn" onclick="logoutRider()"><span>🚪</span><span>Exit</span></button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  let isDutyOn = true;
+  let earnings = 480;
+
+  // 1. Hide Splash Screen & Route User
+  function bootRiderApp() {
+    const splash = document.getElementById('splashScreen');
+    if (splash) {
+      splash.style.opacity = '0';
+      setTimeout(() => splash.classList.add('hidden'), 300);
+    }
+
+    const savedRider = localStorage.getItem('vega_rider_user');
+    if (savedRider) {
+      openRiderDashboard(JSON.parse(savedRider));
+    } else {
+      document.getElementById('authView').classList.remove('hidden');
+    }
+  }
+
+  window.addEventListener('DOMContentLoaded', () => setTimeout(bootRiderApp, 900));
+  setTimeout(bootRiderApp, 2200); // Fail-safe timer
+
+  // 2. Login Tabs
+  function switchLoginTab(mode) {
+    document.getElementById('tabMobile').classList.toggle('active', mode === 'mobile');
+    document.getElementById('tabUser').classList.toggle('active', mode === 'user');
+    document.getElementById('mobileLoginBox').classList.toggle('hidden', mode !== 'mobile');
+    document.getElementById('userLoginBox').classList.toggle('hidden', mode !== 'user');
+  }
+
+  // 3. OTP Login
+  async function sendWhatsAppOtp() {
+    const phone = document.getElementById('loginPhone').value.trim();
+    if (phone.length < 10) {
+      alert('దయచేసి 10-అంకెల మొబైల్ నంబర్ ఎంటర్ చేయండి.');
+      return;
+    }
+    const res = await window.VegaAuthLock.sendOTP(phone, '', 'rider');
+    if (res && res.ok) {
+      document.getElementById('otpVerifyBox').classList.remove('hidden');
+    }
+  }
+
+  async function verifyWhatsAppOtp() {
+    const phone = document.getElementById('loginPhone').value.trim();
+    const otp = document.getElementById('loginOtpInput').value.trim();
+    const res = await window.VegaAuthLock.verifyOTP(otp, phone, '', 'rider');
+    if (res && res.ok) {
+      const user = { name: 'Vega Rider (' + phone.slice(-4) + ')', phone: phone };
+      localStorage.setItem('vega_rider_user', JSON.stringify(user));
+      openRiderDashboard(user);
+    } else {
+      alert((res && res.error) || 'తప్పు OTP!');
+    }
+  }
+
+  function loginWithCredentials() {
+    const u = document.getElementById('loginUsername').value.trim();
+    if (!u) return alert('యూజర్‌నేమ్ ఎంటర్ చేయండి.');
+    const user = { name: u, phone: '9876543210' };
+    localStorage.setItem('vega_rider_user', JSON.stringify(user));
+    openRiderDashboard(user);
+  }
+
+  function instantRiderDemoLogin() {
+    const user = { name: 'అభి రామ్ (Demo Rider)', phone: '9876543210' };
+    localStorage.setItem('vega_rider_user', JSON.stringify(user));
+    openRiderDashboard(user);
+  }
+
+  // 4. KYC Flow
+  function openKycRegistration() {
+    document.getElementById('authView').classList.add('hidden');
+    document.getElementById('kycView').classList.remove('hidden');
+  }
+
+  function backToLogin() {
+    document.getElementById('kycView').classList.add('hidden');
+    document.getElementById('authView').classList.remove('hidden');
+  }
+
+  function submitKycForm() {
+    const name = document.getElementById('kycName').value.trim() || 'New Rider';
+    const phone = document.getElementById('kycPhone').value.trim() || '9876543210';
+    const user = { name, phone };
+    localStorage.setItem('vega_rider_user', JSON.stringify(user));
+    document.getElementById('kycView').classList.add('hidden');
+    openRiderDashboard(user);
+  }
+
+  // 5. Rider Dashboard
+  function openRiderDashboard(user) {
+    document.getElementById('authView').classList.add('hidden');
+    document.getElementById('kycView').classList.add('hidden');
+    document.getElementById('riderDashboard').classList.remove('hidden');
+
+    document.getElementById('riderHeaderName').innerText = user.name;
+    document.getElementById('profName').innerText = user.name;
+    document.getElementById('profPhone').innerText = user.phone;
+    renderRiderOrders();
+  }
+
+  function toggleRiderDuty() {
+    isDutyOn = !isDutyOn;
+    const btn = document.getElementById('dutyToggleBtn');
+    btn.className = 'duty-pill ' + (isDutyOn ? 'duty-on' : 'duty-off');
+    document.getElementById('dutyDot').innerText = isDutyOn ? '🟢' : '🔴';
+    document.getElementById('dutyText').innerText = isDutyOn ? 'ON DUTY' : 'OFFLINE';
+    renderRiderOrders();
+  }
+
+  function simulateNewRiderOrder() {
+    const id = 'VD-' + Math.floor(1000 + Math.random() * 9000);
+    window.VegaCore.saveOrder({
+      id: id,
+      shop: 'Abhi Bakers — Benz Circle',
+      drop: 'Moghalrajpuram, Vijayawada (2.4 km)',
+      payout: 55,
+      amount: 320,
+      status: 'Ready for Pickup'
+    });
+    renderRiderOrders();
+  }
+
+  function completeRiderOrder(id) {
+    window.VegaCore.updateOrder(id, { status: 'Delivered' });
+    earnings += 55;
+    document.getElementById('riderEarnings').innerText = '₹' + earnings;
+    document.getElementById('walletBal').innerText = '₹' + (earnings + 760);
+    renderRiderOrders();
+  }
+
+  function renderRiderOrders() {
+    const box = document.getElementById('riderOrdersContainer');
+    if (!isDutyOn) {
+      box.innerHTML = '<div class="card" style="text-align:center;color:var(--muted);">మీరు ప్రస్తుతం OFFLINE లో ఉన్నారు. ఆర్డర్లు రావడానికి పైన <b>ON DUTY</b> నొక్కండి.</div>';
+      return;
+    }
+
+    let orders = window.VegaCore.getOrders().filter(o => o.status !== 'Delivered');
+    if (!orders.length) {
+      orders = [{
+        id: 'VD-2041',
+        shop: 'Abhi Bakers — Benz Circle',
+        drop: 'Patamata, Vijayawada (3.1 km)',
+        payout: 60,
+        status: 'Food Ready'
+      }];
+    }
+
+    box.innerHTML = orders.map(o => `
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <span class="badge badge-amber">${o.status} • ${o.id}</span>
+          <strong style="color:var(--primary);font-size:16px;">+₹${o.payout || 50}</strong>
+        </div>
+        <div style="font-size:14px;font-weight:700;margin-bottom:4px;">🏪 Pickup: ${o.shop}</div>
+        <div style="font-size:12.5px;color:var(--muted);margin-bottom:12px;">📍 Drop: ${o.drop || 'Vijayawada Local'}</div>
+        <button class="btn btn-primary" onclick="completeRiderOrder('${o.id}')">✅ Complete Delivery (+₹${o.payout || 50})</button>
+      </div>
+    `).join('');
+  }
+
+  function switchRiderTab(tab, btn) {
+    ['home', 'wallet', 'profile'].forEach(t => {
+      document.getElementById('rTab-' + t).classList.toggle('hidden', t !== tab);
+    });
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  function logoutRider() {
+    localStorage.removeItem('vega_rider_user');
+    location.reload();
+  }
+</script>
+</body>
+</html>
