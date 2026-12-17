@@ -110,107 +110,60 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
-  <script src="vega-core.js?v=5"></script>
+  <script src="vega-core.js?v=7"></script>
   <script>
-    // కొత్త Apps Script Web App URL (Version 13)
-    const OTP_API_URL = 'https://script.google.com/macros/s/AKfycbxtijawc4l81Rdv5CnyOCCs4Vbv7vYkxuhtfDg9vb2LOI6bHhyI8Ljif9OO8QACTA0mjg/exec';
     const MENU_KEY='vega_shop_menu_items';
-    const SHOP_SESS_KEY='VEGA_SHOP_SESSION';
     let otpTimerInterval=null;
 
     window.addEventListener('DOMContentLoaded',()=>{setTimeout(()=>document.getElementById('splash').style.opacity='0',600);setTimeout(()=>document.getElementById('splash').remove(),1000);refresh();});
 
-    function getShopSession(){
-      if(window.VegaCore && VegaCore.auth && VegaCore.auth.getSession()){
-        return VegaCore.auth.getSession();
-      }
-      try{
-        const raw=localStorage.getItem(SHOP_SESS_KEY);
-        return raw?JSON.parse(raw):null;
-      }catch(e){return null;}
-    }
-
     function startOtpTimer(seconds=60){if(otpTimerInterval)clearInterval(otpTimerInterval);let rem=seconds-1;const t=document.getElementById('otpTimer');const b=document.getElementById('resendOtpBtn');if(b){b.disabled=true;b.style.opacity='0.5';b.style.cursor='not-allowed';}const fmt=s=>'00:'+String(s).padStart(2,'0');if(t)t.textContent=fmt(rem);otpTimerInterval=setInterval(()=>{rem--;if(rem<=0){clearInterval(otpTimerInterval);otpTimerInterval=null;if(t)t.textContent='00:00';if(b){b.disabled=false;b.style.opacity='1';b.style.cursor='pointer';}}else{if(t)t.textContent=fmt(rem);}},1000);}
 
     async function sendOtp(){
-      const p=document.getElementById('phone').value.replace(/\D/g,'').slice(-10);
       const msg=document.getElementById('authMsg');
-      if(p.length!==10){
-        msg.style.color='#ef4444';
-        msg.textContent='సరైన 10 అంకెల నంబర్ ఇవ్వండి';
-        return;
-      }
       const btn=document.getElementById('sendOtpBtn');
       btn.disabled=true;
       msg.style.color='#94a3b8';
       msg.textContent='WhatsApp OTP పంపుతున్నాము...';
-      try{
-        const res=await fetch(`${OTP_API_URL}?action=send&phone=${encodeURIComponent(p)}`);
-        const data=await res.json();
-        if(data && data.success){
-          msg.style.color='#22c55e';
-          msg.textContent='✅ WhatsApp OTP పంపబడింది! మీ WhatsApp చెక్ చేయండి.';
-          document.getElementById('otpBox').classList.remove('hide');
-          startOtpTimer(60);
-        }else{
-          const errText=data&&data.error?(data.error.message||JSON.stringify(data.error)):(data&&data.message||'OTP పంపడం విఫలమైంది');
-          msg.style.color='#ef4444';
-          msg.textContent='❌ '+errText;
-        }
-      }catch(e){
+      const r=await VegaCore.auth.requestOTP(document.getElementById('phone').value);
+      btn.disabled=false;
+      if(r.ok){
+        msg.style.color='#22c55e';
+        msg.textContent='✅ '+(r.message||'OTP పంపబడింది.');
+        document.getElementById('otpBox').classList.remove('hide');
+        startOtpTimer(60);
+      }else{
         msg.style.color='#ef4444';
-        msg.textContent='❌ నెట్‌వర్క్ సమస్య: '+(e.message||e);
-      }finally{
-        btn.disabled=false;
+        msg.textContent='❌ '+(r.error||'సరైన 10 అంకెల నంబర్ ఇవ్వండి');
       }
     }
 
     function resendOtp(){const b=document.getElementById('resendOtpBtn');if(b&&b.disabled)return;sendOtp();}
 
     async function verifyOtp(){
-      const p=document.getElementById('phone').value.replace(/\D/g,'').slice(-10);
-      const code=document.getElementById('otp').value.trim();
       const msg=document.getElementById('authMsg');
-      if(!code){
-        msg.style.color='#ef4444';
-        msg.textContent='OTP నమోదు చేయండి';
-        return;
-      }
       const btn=document.getElementById('verifyOtpBtn');
       btn.disabled=true;
       msg.style.color='#94a3b8';
       msg.textContent='OTP పరిశీలిస్తున్నాము...';
-      try{
-        const res=await fetch(`${OTP_API_URL}?action=verify&phone=${encodeURIComponent(p)}&otp=${encodeURIComponent(code)}`);
-        const data=await res.json();
-        if(data && data.success){
-          if(otpTimerInterval){clearInterval(otpTimerInterval);otpTimerInterval=null;}
-          localStorage.setItem(SHOP_SESS_KEY,JSON.stringify({phone:p,role:'SHOP',loggedInAt:Date.now()}));
-          refresh();
-        }else{
-          msg.style.color='#ef4444';
-          msg.textContent='❌ '+((data&&data.message)||'తప్పు OTP లేదా గడువు ముగిసింది');
-        }
-      }catch(e){
+      const r=await VegaCore.auth.verifyOTP(document.getElementById('otp').value,'vendor');
+      btn.disabled=false;
+      if(r.ok){
+        if(otpTimerInterval){clearInterval(otpTimerInterval);otpTimerInterval=null;}
+        refresh();
+      }else{
         msg.style.color='#ef4444';
-        msg.textContent='❌ OTP వెరిఫై సమస్య: '+(e.message||e);
-      }finally{
-        btn.disabled=false;
+        msg.textContent='❌ '+(r.error||'తప్పు OTP');
       }
     }
 
-    function logout(){
-      localStorage.removeItem(SHOP_SESS_KEY);
-      if(window.VegaCore && VegaCore.auth) VegaCore.auth.logout();
-      refresh();
-    }
-
+    function logout(){VegaCore.auth.logout();refresh();}
     function showTab(id,el){['menuTab','ordersTab','kycTab','payoutTab','backupTab'].forEach(t=>document.getElementById(t).classList.add('hide'));document.getElementById(id).classList.remove('hide');document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));el.classList.add('active');}
-    function addMenu(){const n=document.getElementById('itemName').value.trim(),p=Number(document.getElementById('itemPrice').value||0);if(!n||p<=0)return;const list=JSON.parse(localStorage.getItem(MENU_KEY)||'[]');list.unshift({id:'M'+Date.now(),name:n,price:p});localStorage.setItem(MENU_KEY,JSON.stringify(list));if(window.VegaCore&&VegaCore.backup)VegaCore.backup.createSnapshot('SHOP_MENU_ADD');document.getElementById('itemName').value='';document.getElementById('itemPrice').value='';refresh();}
-    function submitKyc(){const s=getShopSession();if(window.VegaCore&&VegaCore.kyc)VegaCore.kyc.submit({role:'SHOP',name:document.getElementById('kycName').value,phone:s?s.phone:'',docNumber:document.getElementById('kycDoc').value,bankOrUpi:document.getElementById('kycUpi').value});document.getElementById('kycStatus').textContent='KYC సమర్పించబడింది (Admin ఆమోదం కోసం వేచి ఉంది).';refresh();}
+    function addMenu(){const n=document.getElementById('itemName').value.trim(),p=Number(document.getElementById('itemPrice').value||0);if(!n||p<=0)return;const list=JSON.parse(localStorage.getItem(MENU_KEY)||'[]');list.unshift({id:'M'+Date.now(),name:n,price:p});localStorage.setItem(MENU_KEY,JSON.stringify(list));VegaCore.backup.createSnapshot('SHOP_MENU_ADD');document.getElementById('itemName').value='';document.getElementById('itemPrice').value='';refresh();}
+    function submitKyc(){const s=VegaCore.auth.getSession();VegaCore.kyc.submit({role:'SHOP',name:document.getElementById('kycName').value,phone:s?s.phone:'',docNumber:document.getElementById('kycDoc').value,bankOrUpi:document.getElementById('kycUpi').value});document.getElementById('kycStatus').textContent='KYC సమర్పించబడింది (Admin ఆమోదం కోసం వేచి ఉంది).';refresh();}
     function createSnap(){const r=VegaCore.backup.createSnapshot('SHOP_MANUAL');document.getElementById('backupMsg').textContent=r.ok?'100% బ్యాకప్ సృష్టించబడింది: '+r.snapshot.id:r.error;refresh();}
     function restoreSnap(){try{const r=VegaCore.backup.restoreSnapshot(document.getElementById('restoreJson').value);document.getElementById('backupMsg').textContent=r.ok?'రిస్టోర్ పూర్తయింది ('+r.restoredKeysCount+' keys)':r.error;refresh();}catch(e){document.getElementById('backupMsg').textContent='చెల్లుబాటు అయ్యే JSON ఇవ్వండి';}}
-    function refresh(){const s=getShopSession();document.getElementById('authCard').classList.toggle('hide',!!s);document.getElementById('dashCard').classList.toggle('hide',!s);document.getElementById('logoutBtn').classList.toggle('hide',!s);const menu=JSON.parse(localStorage.getItem(MENU_KEY)||'[]');document.getElementById('menuList').innerHTML=menu.length?menu.map(m=>`<div class="item"><span>${m.name}</span><strong>₹${m.price}</strong></div>`).join(''):'<div class="msg">మెనూ ఖాళీగా ఉంది.</div>';const orders=JSON.parse(localStorage.getItem('vega_customer_orders')||'[]');document.getElementById('shopOrders').innerHTML=orders.length?orders.map(o=>`<div class="item"><span>${o.id} • ${o.item}</span><strong>₹${o.total}</strong></div>`).join(''):'<div class="msg">ఆర్డర్లు లేవు.</div>';const pays=(window.VegaCore&&VegaCore.wallet)?VegaCore.wallet.getPayouts().filter(p=>p.recipientRole==='SHOP'):[];document.getElementById('payoutList').innerHTML=pays.length?pays.map(p=>`<div class="item"><span>${p.id} • ${p.note}</span><strong>₹${p.amount}</strong></div>`).join(''):'<div class="msg">పేఅవుట్‌లు లేవు.</div>';const st=(window.VegaCore&&VegaCore.backup)?VegaCore.backup.getStatus():{status:'ACTIVE',totalSnapshots:0,lastBackupAt:'—'};document.getElementById('backupInfo').textContent=`స్థితి: ${st.status} | స్నాప్‌షాట్లు: ${st.totalSnapshots} | చివరిది: ${st.lastBackupAt||'—'}`;}
+    function refresh(){const s=VegaCore.auth.getSession();document.getElementById('authCard').classList.toggle('hide',!!s);document.getElementById('dashCard').classList.toggle('hide',!s);document.getElementById('logoutBtn').classList.toggle('hide',!s);const menu=JSON.parse(localStorage.getItem(MENU_KEY)||'[]');document.getElementById('menuList').innerHTML=menu.length?menu.map(m=>`<div class="item"><span>${m.name}</span><strong>₹${m.price}</strong></div>`).join(''):'<div class="msg">మెనూ ఖాళీగా ఉంది.</div>';const orders=JSON.parse(localStorage.getItem('vega_customer_orders')||'[]');document.getElementById('shopOrders').innerHTML=orders.length?orders.map(o=>`<div class="item"><span>${o.id} • ${o.item}</span><strong>₹${o.total}</strong></div>`).join(''):'<div class="msg">ఆర్డర్లు లేవు.</div>';const pays=VegaCore.wallet.getPayouts().filter(p=>p.recipientRole==='SHOP');document.getElementById('payoutList').innerHTML=pays.length?pays.map(p=>`<div class="item"><span>${p.id} • ${p.note}</span><strong>₹${p.amount}</strong></div>`).join(''):'<div class="msg">పేఅవుట్‌లు లేవు.</div>';const st=VegaCore.backup.getStatus();document.getElementById('backupInfo').textContent=`స్థితి: ${st.status} | స్నాప్‌షాట్లు: ${st.totalSnapshots} | చివరిది: ${st.lastBackupAt||'—'}`;}
   </script>
 </body>
 </html>
