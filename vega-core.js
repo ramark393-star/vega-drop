@@ -1,7 +1,8 @@
 (function (global) {
   'use strict';
 
-  const VEGA_OTP_API = 'https://script.google.com/macros/s/AKfycbwQFg0qmYjrY_fCavD5g5N_9e7gdqNJ17wlcODQqwiDFiI8MdpEiDq5_iVbG4wNsYkSXQ/exec';
+  // కొత్త Apps Script Web App URL (Version 13)
+  const VEGA_OTP_API = 'https://script.google.com/macros/s/AKfycbxtijawc4l81Rdv5CnyOCCs4Vbv7vYkxuhtfDg9vb2LOI6bHhyI8Ljif9OO8QACTA0mjg/exec';
 
   const FIREBASE_CONFIG = {
     apiKey: "AIzaSyCEmEDS73bc13Aee961KkGGFQNQ2UwINsc",
@@ -26,7 +27,8 @@
     CONFIG: 'VEGA_CONFIG_V1',
     SESSION: 'VEGA_SESSION_V1',
     OTP_LOG: 'VEGA_OTP_LOG_V1',
-    SETTLEMENTS: 'VEGA_SETTLEMENTS_V1'
+    SETTLEMENTS: 'VEGA_SETTLEMENTS_V1',
+    SNAPSHOTS: 'VEGA_SNAPSHOTS_V1'
   };
 
   const DEFAULT_CONFIG = {
@@ -209,11 +211,15 @@
       }
 
       try {
-        const url = VEGA_OTP_API + '?action=GEN_OTP&phone=' + encodeURIComponent(p) + '&role=' + encodeURIComponent(getRole());
+        const url = VEGA_OTP_API + '?action=send&phone=' + encodeURIComponent(p) + '&role=' + encodeURIComponent(getRole());
         const res = await fetch(url);
         const data = await res.json();
-        if (!data.ok) {
-          return { ok: false, error: data.error || 'WhatsApp OTP పంపడం విఫలమైంది' };
+        const isOk = !!(data && (data.success || data.ok));
+        if (!isOk) {
+          const errMsg = data && data.error
+            ? (typeof data.error === 'string' ? data.error : (data.error.message || JSON.stringify(data.error)))
+            : (data && data.message || 'WhatsApp OTP పంపడం విఫలమైంది');
+          return { ok: false, error: errMsg };
         }
         this.pendingPhone = p;
         return { ok: true, message: '+91 ' + p + ' వాట్సాప్‌కు OTP పంపబడింది.' };
@@ -237,11 +243,12 @@
       }
 
       try {
-        const url = VEGA_OTP_API + '?action=VERIFY_OTP&phone=' + encodeURIComponent(this.pendingPhone) + '&otp=' + encodeURIComponent(c);
+        const url = VEGA_OTP_API + '?action=verify&phone=' + encodeURIComponent(this.pendingPhone) + '&otp=' + encodeURIComponent(c);
         const res = await fetch(url);
         const data = await res.json();
-        if (!data.ok) {
-          return { ok: false, error: data.error || 'తప్పు OTP. మళ్ళీ ప్రయత్నించండి.' };
+        const isOk = !!(data && (data.success || data.ok));
+        if (!isOk) {
+          return { ok: false, error: (data && (data.message || data.error)) || 'తప్పు OTP. మళ్ళీ ప్రయత్నించండి.' };
         }
 
         await syncFromCloud(this.pendingPhone, finalRole);
@@ -341,6 +348,9 @@
       const p = cleanPhone(phone);
       const list = read(KEYS.SETTLEMENTS, []);
       return p ? list.filter(s => s.phone === p) : list;
+    },
+    getPayouts() {
+      return read(KEYS.SETTLEMENTS, []);
     }
   };
 
@@ -367,13 +377,21 @@
   };
 
   const kyc = {
-    submit(phone, data) {
-      const p = cleanPhone(phone);
+    submit(phoneOrObj, data) {
+      let p = '';
+      let payload = {};
+      if (typeof phoneOrObj === 'object' && phoneOrObj !== null) {
+        p = cleanPhone(phoneOrObj.phone);
+        payload = phoneOrObj;
+      } else {
+        p = cleanPhone(phoneOrObj);
+        payload = data || {};
+      }
       if (p.length !== 10) return { ok: false, error: 'Invalid phone' };
       const list = read(KEYS.KYC, {});
       list[p] = Object.assign(
         { phone: p, status: 'PENDING', submittedAt: new Date().toISOString() },
-        data
+        payload
       );
       write(KEYS.KYC, list);
       const r = dbRef('kyc/' + p);
@@ -445,9 +463,41 @@
     exportAll() {
       const dump = {};
       Object.values(KEYS).forEach(k => {
-        dump[k] = read(k, null);
+        if (k !== KEYS.SNAPSHOTS) dump[k] = read(k, null);
       });
       return dump;
+    },
+    createSnapshot(tag) {
+      const snaps = read(KEYS.SNAPSHOTS, []);
+      const snap = {
+        id: uid('SNAP'),
+        tag: tag || 'AUTO',
+        at: new Date().toISOString(),
+        data: this.exportAll()
+      };
+      snaps.unshift(snap);
+      write(KEYS.SNAPSHOTS, snaps.slice(0, 20));
+      return { ok: true, snapshot: snap };
+    },
+    restoreSnapshot(jsonStr) {
+      const parsed = typeof jsonStr === 'string' ? JSON.parse(jsonStr) : jsonStr;
+      const dataObj = parsed && parsed.data ? parsed.data : parsed;
+      let count = 0;
+      Object.keys(dataObj || {}).forEach(k => {
+        if (dataObj[k] !== null) {
+          write(k, dataObj[k]);
+          count++;
+        }
+      });
+      return { ok: true, restoredKeysCount: count };
+    },
+    getStatus() {
+      const snaps = read(KEYS.SNAPSHOTS, []);
+      return {
+        status: 'ACTIVE',
+        totalSnapshots: snaps.length,
+        lastBackupAt: snaps.length ? snaps[0].at : null
+      };
     },
     download() {
       const blob = new Blob([JSON.stringify(this.exportAll(), null, 2)], {
@@ -457,6 +507,9 @@
       a.href = URL.createObjectURL(blob);
       a.download = 'vegadrop-backup-' + new Date().toISOString().slice(0, 10) + '.json';
       a.click();
+    },
+    downloadBackup() {
+      this.download();
     }
   };
 
