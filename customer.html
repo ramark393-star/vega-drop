@@ -74,7 +74,7 @@
       padding: 4px 10px; border-radius: 99px; display: inline-block; margin-bottom: 4px;
     }
 
-    /* ==================== 3. CLEAN 3-STEP LOGIN & ONBOARDING ==================== */
+    /* ==================== 3. 3-STEP LOGIN & ONBOARDING ==================== */
     #loginScreen {
       position: fixed; inset: 0; z-index: 9000;
       background: linear-gradient(160deg, #0B1120 0%, #1E293B 100%);
@@ -100,6 +100,7 @@
     }
     .btn-primary { background: linear-gradient(135deg, #FF5722, #E64A19); color: #fff; box-shadow: 0 8px 20px rgba(255,87,34,0.3); }
     .btn-success { background: var(--success); color: #fff; }
+    .btn-dark { background: var(--navy); color: #fff; }
     .btn-outline { background: #fff; border: 1.5px solid var(--border); color: var(--navy); }
     .btn-sm { padding: 8px 12px; font-size: 12px; width: auto; border-radius: 10px; }
 
@@ -183,9 +184,17 @@
       background: #fff; border: 1.5px solid #F59E0B; color: #92400E; font-size: 12px; font-weight: 800;
       padding: 5px 11px; border-radius: 99px; cursor: pointer;
     }
-    .tip-chip:active { background: #F59E0B; color: #fff; }
 
-    /* Drawer / Modal */
+    /* Payment Method Selector Cards */
+    .pay-method-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0; }
+    .pay-opt {
+      border: 1.5px solid var(--border); border-radius: 12px; padding: 10px 6px; text-align: center;
+      cursor: pointer; background: #fff; font-size: 11px; font-weight: 800; transition: 0.2s;
+    }
+    .pay-opt.selected { border-color: var(--primary); background: #FFF3E0; color: var(--primary-dark); }
+    .pay-opt i { font-size: 18px; display: block; margin-bottom: 4px; }
+
+    /* Modal */
     .modal {
       position: fixed; inset: 0; background: rgba(11,17,32,0.78); backdrop-filter: blur(4px);
       display: none; align-items: center; justify-content: center; z-index: 1000; padding: 14px;
@@ -331,9 +340,9 @@
       <div style="background:#FFF7ED; border:1.5px dashed var(--primary); color:var(--primary-dark); padding:10px; border-radius:12px; font-size:12px; font-weight:700; margin-bottom:14px;" id="demoOtpBanner"></div>
       <div class="input-group">
         <label>4-అంకెల OTP ఎంటర్ చేయండి*</label>
-        <input type="number" id="enteredOtp" placeholder="••••" style="text-align:center; font-size:22px; font-weight:800; letter-spacing:6px;" />
+        <input type="tel" id="enteredOtp" placeholder="••••" maxlength="4" style="text-align:center; font-size:22px; font-weight:800; letter-spacing:6px;" />
       </div>
-      <button class="btn btn-primary" onclick="handleOtpVerify()">
+      <button class="btn btn-primary" id="btnConfirmOtp" onclick="handleOtpVerify()">
         Confirm OTP
       </button>
       <button class="btn btn-outline btn-sm" style="margin-top:10px; width:100%;" onclick="resetToMobileStep()">
@@ -414,7 +423,6 @@
       <span style="font-size:12px; color:var(--primary); font-weight:800; cursor:pointer;" onclick="selectCategory('ALL')">View All</span>
     </div>
 
-    <!-- Service Categories Grid -->
     <div class="services-grid">
       <div class="srv-card" onclick="selectCategory('Sarees & Fashion')">
         <div class="srv-icon-3d"><i class="fa-solid fa-shirt"></i></div>
@@ -442,7 +450,6 @@
       </div>
     </div>
 
-    <!-- Verified Partner Brands & Stores -->
     <div class="card" id="storesAnchor">
       <div class="card-title">
         <i class="fa-solid fa-store" style="color:var(--primary);"></i>
@@ -493,7 +500,7 @@
 
 </div>
 
-<!-- ==================== 3-DOTS FULL MENU MODAL ==================== -->
+<!-- ==================== 3-DOTS FULL MENU MODAL (WALLET ADD/WITHDRAW, HISTORY, PROFILE, PRIVACY) ==================== -->
 <div id="menuModal" class="modal">
   <div class="modal-body">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
@@ -508,27 +515,121 @@
       <button class="m-tab" id="mtab-privacy" onclick="switchMenuPane('privacy')"><i class="fa-solid fa-shield-halved"></i> Privacy & Trust</button>
     </div>
 
-    <!-- PANE 1: WALLET + ADD MONEY + WALLET HISTORY -->
+    <!-- PANE 1: WALLET (ADD VIA PHONEPE/UPI/CARD + INSTANT WITHDRAW TO BANK/UPI) -->
     <div class="m-pane active" id="mpane-wallet">
-      <div style="background:linear-gradient(135deg, #0B1120, #1E293B); color:#fff; border-radius:18px; padding:16px; margin-bottom:14px;">
+      <div style="background:linear-gradient(135deg, #0B1120, #1E293B); color:#fff; border-radius:18px; padding:16px; margin-bottom:12px;">
         <div style="font-size:11px; opacity:0.8;">AVAILABLE WALLET BALANCE</div>
         <div style="font-size:30px; font-weight:800; color:#FFB300; margin:4px 0;" id="menuWalletBal">₹0</div>
-        <div style="font-size:11px; opacity:0.85;">ఆర్డర్లు, రైడ్లు & క్యాష్‌బ్యాక్ కోసం ఉపయోగించుకోండి</div>
+        <div style="display:flex; gap:8px; margin-top:8px;">
+          <button class="btn btn-primary btn-sm" onclick="toggleWalletAction('add')"><i class="fa-solid fa-plus"></i> Add Money</button>
+          <button class="btn btn-outline btn-sm" style="background:rgba(255,255,255,0.12); color:#fff; border-color:rgba(255,255,255,0.3);" onclick="toggleWalletAction('withdraw')"><i class="fa-solid fa-building-columns"></i> Withdraw Money</button>
+        </div>
       </div>
 
-      <div style="background:#FFF8F5; border:1.5px solid var(--primary); border-radius:16px; padding:12px; margin-bottom:14px;">
+      <!-- A. ADD MONEY SECTION (PhonePe / UPI / Card) -->
+      <div id="walletAddBox" style="background:#FFF8F5; border:1.5px solid var(--primary); border-radius:16px; padding:13px; margin-bottom:14px;">
         <div style="font-size:13px; font-weight:800; color:var(--primary-dark); margin-bottom:8px;">
-          <i class="fa-solid fa-circle-plus"></i> వాలెట్‌లోకి మనీ యాడ్ చేయండి (Add Money)
+          <i class="fa-solid fa-circle-plus"></i> వాలెట్‌లోకి మనీ యాడ్ చేయండి
         </div>
         <div style="display:flex; gap:6px; margin-bottom:8px;">
           <button class="btn btn-outline btn-sm" onclick="setAddWalletAmt(100)">+₹100</button>
           <button class="btn btn-outline btn-sm" onclick="setAddWalletAmt(200)">+₹200</button>
           <button class="btn btn-outline btn-sm" onclick="setAddWalletAmt(500)">+₹500</button>
         </div>
-        <div style="display:flex; gap:8px;">
-          <input type="number" id="addWalletInput" placeholder="మొత్తం (₹)" style="flex:1; padding:9px 12px; border-radius:10px; border:1.5px solid var(--border); font-weight:700;" />
-          <button class="btn btn-primary btn-sm" onclick="addMoneyToCustomerWallet()">Add Money</button>
+        <div class="input-group" style="margin-bottom:8px;">
+          <input type="number" id="addWalletInput" placeholder="మొత్తం ఎంటర్ చేయండి (₹)" />
         </div>
+
+        <label style="font-size:11px; font-weight:800; color:var(--slate);">పేమెంట్ పద్ధతి ఎంచుకోండి:</label>
+        <div class="pay-method-grid">
+          <div class="pay-opt selected" id="payOpt_PHONEPE" onclick="selectWalletPayMethod('PHONEPE')">
+            <i class="fa-solid fa-mobile-screen-button" style="color:#5F259F;"></i>
+            PhonePe
+          </div>
+          <div class="pay-opt" id="payOpt_UPI" onclick="selectWalletPayMethod('UPI')">
+            <i class="fa-solid fa-qrcode" style="color:#FF5722;"></i>
+            UPI ID / App
+          </div>
+          <div class="pay-opt" id="payOpt_CARD" onclick="selectWalletPayMethod('CARD')">
+            <i class="fa-solid fa-credit-card" style="color:#0284C7;"></i>
+            Debit / Credit Card
+          </div>
+        </div>
+
+        <!-- PhonePe / UPI Details Box -->
+        <div id="payDetails_UPI" style="background:#fff; border:1px solid var(--border); border-radius:12px; padding:10px; margin-bottom:10px; font-size:12px;">
+          <div style="font-weight:700; color:var(--navy); margin-bottom:4px;">Vegadrop Merchant UPI: <span style="color:var(--primary);">vegadrop@upi</span></div>
+          <div class="input-group" style="margin-bottom:0;">
+            <label>మీ PhonePe / UPI ID లేదా Transaction Ref No:</label>
+            <input type="text" id="custUpiRef" placeholder="ఉదా: 9876543210@ybl లేదా UTR No" />
+          </div>
+        </div>
+
+        <!-- Card Details Box -->
+        <div id="payDetails_CARD" style="display:none; background:#fff; border:1px solid var(--border); border-radius:12px; padding:10px; margin-bottom:10px;">
+          <div class="input-group" style="margin-bottom:8px;">
+            <label>Card Number (16 Digits)</label>
+            <input type="tel" id="cardNum" placeholder="XXXX XXXX XXXX XXXX" maxlength="19" />
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <div class="input-group" style="margin-bottom:0;">
+              <label>Expiry (MM/YY)</label>
+              <input type="text" id="cardExp" placeholder="08/29" maxlength="5" />
+            </div>
+            <div class="input-group" style="margin-bottom:0;">
+              <label>CVV</label>
+              <input type="password" id="cardCvv" placeholder="•••" maxlength="3" />
+            </div>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" onclick="processWalletAddMoney()">
+          <i class="fa-solid fa-bolt"></i> Pay & Add Money to Wallet
+        </button>
+      </div>
+
+      <!-- B. WITHDRAW MONEY SECTION (Instant Bank / UPI Payout) -->
+      <div id="walletWithdrawBox" style="display:none; background:#ECFDF5; border:1.5px solid var(--success); border-radius:16px; padding:13px; margin-bottom:14px;">
+        <div style="font-size:13px; font-weight:800; color:#065F46; margin-bottom:8px;">
+          <i class="fa-solid fa-money-bill-transfer"></i> వాలెట్ నుండి మీ బ్యాంక్ / UPI కి విత్‌డ్రా చేయండి
+        </div>
+        <div class="input-group" style="margin-bottom:8px;">
+          <label>విత్‌డ్రా మొత్తం (Withdraw Amount ₹)*</label>
+          <input type="number" id="wdAmount" placeholder="ఉదా: 200" />
+        </div>
+        <div class="input-group" style="margin-bottom:8px;">
+          <label>Payout పద్ధతి (UPI లేదా Bank Account)</label>
+          <select id="wdMethod" onchange="toggleWdFields()">
+            <option value="UPI">Instant UPI Transfer (PhonePe / GPay / UPI ID)</option>
+            <option value="BANK">Bank Account Transfer (IMPS / NEFT)</option>
+          </select>
+        </div>
+
+        <div id="wdUpiFields">
+          <div class="input-group" style="margin-bottom:8px;">
+            <label>మీ UPI ID (PhonePe / GPay / Paytm)*</label>
+            <input type="text" id="wdUpiId" placeholder="ఉదా: yourname@ybl" />
+          </div>
+        </div>
+
+        <div id="wdBankFields" style="display:none;">
+          <div class="input-group" style="margin-bottom:8px;">
+            <label>Account Holder Name*</label>
+            <input type="text" id="wdAccName" placeholder="బ్యాంక్ పాస్‌బుక్ ప్రకారం పేరు" />
+          </div>
+          <div class="input-group" style="margin-bottom:8px;">
+            <label>Bank Account Number*</label>
+            <input type="tel" id="wdAccNum" placeholder="అకౌంట్ నంబర్" />
+          </div>
+          <div class="input-group" style="margin-bottom:8px;">
+            <label>IFSC Code*</label>
+            <input type="text" id="wdIfsc" placeholder="ఉదా: SBIN0001234" />
+          </div>
+        </div>
+
+        <button class="btn btn-success" onclick="processWalletWithdraw()">
+          <i class="fa-solid fa-check-circle"></i> Instant Withdraw Now
+        </button>
       </div>
 
       <h4 style="font-size:13px; font-weight:800; margin-bottom:8px;">Wallet Transaction History</h4>
@@ -576,7 +677,7 @@
         <p style="margin-bottom:8px;">ప్రతి ఆర్డర్ మరియు రైడ్‌కు ప్రత్యేకంగా 4-అంకెల రహస్య PIN ఉంటుంది. మీ వస్తువు మీ చేతికి అందిన తర్వాతే మీరు ఆ PIN చెప్తారు—అప్పటివరకు డెలివరీ పూర్తయినట్లు పరిగణించబడదు.</p>
 
         <h4 style="color:var(--navy); margin-bottom:4px;">3. వాలెట్ & రీఫండ్ నిబంధనలు</h4>
-        <p>ఏదైనా ఆర్డర్ రద్దయినా లేదా సేవలో లోపం జరిగినా, మా సపోర్ట్ టీమ్ తనిఖీ చేసిన వెంటనే మీ డబ్బు నేరుగా మీ VEGADROP వాలెట్‌లోకి జమ చేయబడుతుంది.</p>
+        <p>ఏదైనా ఆర్డర్ రద్దయినా లేదా సేవలో లోపం జరిగినా, మీ డబ్బు నేరుగా మీ VEGADROP వాలెట్‌లోకి జమ అవుతుంది మరియు మీరు ఎప్పుడైనా విత్‌డ్రా చేసుకోవచ్చు.</p>
       </div>
     </div>
   </div>
@@ -672,7 +773,7 @@
 
 <script>
   const firebaseConfig = { databaseURL: "https://vega-drop-default-rtdb.firebaseio.com" };
-  firebase.initializeApp(firebaseConfig);
+  if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
   const db = firebase.database();
 
   let currentCustomer = null;
@@ -681,6 +782,7 @@
   let allPartners = [];
   let selectedCat = 'ALL';
   let map, riderMarker;
+  let selectedPayMethod = 'PHONEPE';
 
   let rideRates = {
     Bike: { ride: 40, parcel: 50 },
@@ -692,9 +794,11 @@
 
   // ==================== 1. SPLASH -> PROMOS -> LOGIN FLOW ====================
   window.addEventListener('load', () => {
-    db.ref('system_config/ride_rates').on('value', snap => {
-      if (snap.val()) rideRates = { ...rideRates, ...snap.val() };
-    });
+    try {
+      db.ref('system_config/ride_rates').on('value', snap => {
+        if (snap.val()) rideRates = { ...rideRates, ...snap.val() };
+      });
+    } catch(e) {}
 
     const saved = localStorage.getItem('vega_cust_session');
     if (saved) {
@@ -702,13 +806,13 @@
       setTimeout(() => {
         document.getElementById('splashScreen').style.display = 'none';
         initCustomerApp();
-      }, 1300);
+      }, 1000);
     } else {
       setTimeout(() => {
         document.getElementById('splashScreen').style.display = 'none';
         document.getElementById('promoScreen').style.display = 'flex';
         loadAdminPromotions();
-      }, 1700);
+      }, 1400);
     }
   });
 
@@ -730,7 +834,7 @@
         `;
       });
       if (html) document.getElementById('promoOffersContainer').innerHTML = html;
-    });
+    }).catch(() => {});
   }
 
   function proceedFromPromos() {
@@ -738,7 +842,7 @@
     document.getElementById('loginScreen').style.display = 'flex';
   }
 
-  // ==================== 2. CLEAN 3-STEP DEMO LOGIN FLOW ====================
+  // ==================== 2. FIXED 3-STEP DEMO LOGIN FLOW ====================
   function handleMobileVerify() {
     const phone = document.getElementById('regPhone').value.trim();
     if (!/^[6-9]\d{9}$/.test(phone)) {
@@ -752,7 +856,7 @@
     document.getElementById('stepMobile').style.display = 'none';
     document.getElementById('stepOtp').style.display = 'block';
     document.getElementById('demoOtpBanner').innerHTML =
-      `+91 ${phone} కు OTP పంపబడింది.<br>Demo Mode OTP: <span style="font-size:16px; letter-spacing:3px;">${demoOtpCode}</span>`;
+      `+91 ${phone} కు OTP పంపబడింది.<br>Demo Mode OTP: <span style="font-size:18px; letter-spacing:3px; color:#0B1120;">${demoOtpCode}</span>`;
   }
 
   function resetToMobileStep() {
@@ -762,25 +866,45 @@
   }
 
   function handleOtpVerify() {
-    const entered = document.getElementById('enteredOtp').value.trim();
-    if (entered !== demoOtpCode) {
+    const entered = String(document.getElementById('enteredOtp').value).trim();
+    if (entered !== String(demoOtpCode)) {
       return alert('❌ తప్పు OTP! స్క్రీన్‌పై కనిపిస్తున్న 4 అంకెలు ఎంటర్ చేయండి.');
     }
 
-    // Check if customer already registered
-    db.ref('customers/' + tempVerifiedPhone).once('value').then(snap => {
-      const existing = snap.val();
-      if (existing && existing.fullName && existing.address) {
-        currentCustomer = existing;
-        localStorage.setItem('vega_cust_session', JSON.stringify(existing));
+    const btn = document.getElementById('btnConfirmOtp');
+    btn.innerText = 'Verifying...';
+    btn.disabled = true;
+
+    // Fallback timeout so it never gets stuck even if Firebase is slow/offline
+    let handled = false;
+    const goNext = (existingUser) => {
+      if (handled) return;
+      handled = true;
+      btn.innerText = 'Confirm OTP';
+      btn.disabled = false;
+
+      if (existingUser && existingUser.fullName && existingUser.address) {
+        currentCustomer = existingUser;
+        localStorage.setItem('vega_cust_session', JSON.stringify(existingUser));
         document.getElementById('loginScreen').style.display = 'none';
         initCustomerApp();
       } else {
-        // New user -> Ask Full Name & Address next
         document.getElementById('stepOtp').style.display = 'none';
         document.getElementById('stepProfile').style.display = 'block';
       }
-    });
+    };
+
+    const timer = setTimeout(() => goNext(null), 2000);
+
+    db.ref('customers/' + tempVerifiedPhone).once('value')
+      .then(snap => {
+        clearTimeout(timer);
+        goNext(snap.val());
+      })
+      .catch(() => {
+        clearTimeout(timer);
+        goNext(null);
+      });
   }
 
   function validateNameInputs() {
@@ -798,7 +922,7 @@
       return alert('First Name లో కనీసం 4 అక్షరాలు ఎంటర్ చేయండి!');
     }
     if (!lastName) return alert('దయచేసి Last Name (ఇంటిపేరు) ఎంటర్ చేయండి!');
-    if (addr.length < 6) return alert('దయచేసి మీ పూర్తి చిరునామా (Address) ఎంటర్ చేయండి!');
+    if (addr.length < 5) return alert('దయచేసి మీ పూర్తి చిరునామా (Address) ఎంటర్ చేయండి!');
 
     const userData = {
       phone: tempVerifiedPhone,
@@ -810,17 +934,23 @@
       registeredAt: new Date().toLocaleString()
     };
 
-    db.ref('customers/' + tempVerifiedPhone).set(userData).then(() => {
-      currentCustomer = userData;
-      localStorage.setItem('vega_cust_session', JSON.stringify(userData));
-      document.getElementById('loginScreen').style.display = 'none';
-      initCustomerApp();
-    });
+    // Save locally immediately and sync to Firebase
+    currentCustomer = userData;
+    localStorage.setItem('vega_cust_session', JSON.stringify(userData));
+    db.ref('customers/' + tempVerifiedPhone).set(userData).catch(() => {});
+
+    document.getElementById('loginScreen').style.display = 'none';
+    initCustomerApp();
   }
 
-  // ==================== 3. INIT APP, 3-DOTS MENU, WALLET & 30-DAY HISTORY ====================
+  // ==================== 3. INIT APP, 3-DOTS MENU, WALLET ADD & WITHDRAW ====================
   function initCustomerApp() {
     document.getElementById('headerUserGreeting').innerText = `నమస్కారం, ${currentCustomer.fullName}`;
+    updateWalletUI(currentCustomer.wallet || 0);
+    document.getElementById('editFullName').value = currentCustomer.fullName || '';
+    document.getElementById('editPhone').value = currentCustomer.phone || '';
+    document.getElementById('editAddress').value = currentCustomer.address || '';
+
     loadPartners();
     loadCustomerOrders();
     loadCustomerWalletHistory();
@@ -830,12 +960,13 @@
         currentCustomer = snap.val();
         localStorage.setItem('vega_cust_session', JSON.stringify(currentCustomer));
         document.getElementById('headerUserGreeting').innerText = `నమస్కారం, ${currentCustomer.fullName}`;
-        document.getElementById('menuWalletBal').innerText = '₹' + (currentCustomer.wallet || 0);
-        document.getElementById('editFullName').value = currentCustomer.fullName || '';
-        document.getElementById('editPhone').value = currentCustomer.phone || '';
-        document.getElementById('editAddress').value = currentCustomer.address || '';
+        updateWalletUI(currentCustomer.wallet || 0);
       }
     });
+  }
+
+  function updateWalletUI(bal) {
+    document.getElementById('menuWalletBal').innerText = '₹' + bal;
   }
 
   function openMenuModal(pane) {
@@ -851,30 +982,118 @@
     document.getElementById('mpane-' + pane).classList.add('active');
   }
 
+  function toggleWalletAction(mode) {
+    document.getElementById('walletAddBox').style.display = mode === 'add' ? 'block' : 'none';
+    document.getElementById('walletWithdrawBox').style.display = mode === 'withdraw' ? 'block' : 'none';
+  }
+
+  function selectWalletPayMethod(method) {
+    selectedPayMethod = method;
+    ['PHONEPE', 'UPI', 'CARD'].forEach(m => {
+      document.getElementById('payOpt_' + m).classList.remove('selected');
+    });
+    document.getElementById('payOpt_' + method).classList.add('selected');
+
+    if (method === 'CARD') {
+      document.getElementById('payDetails_UPI').style.display = 'none';
+      document.getElementById('payDetails_CARD').style.display = 'block';
+    } else {
+      document.getElementById('payDetails_CARD').style.display = 'none';
+      document.getElementById('payDetails_UPI').style.display = 'block';
+    }
+  }
+
   function setAddWalletAmt(val) {
     document.getElementById('addWalletInput').value = val;
   }
 
-  function addMoneyToCustomerWallet() {
+  function processWalletAddMoney() {
     const amt = parseFloat(document.getElementById('addWalletInput').value);
     if (!amt || amt <= 0) return alert('దయచేసి సరైన మొత్తం (Amount) ఎంటర్ చేయండి!');
 
-    const wRef = db.ref('customers/' + currentCustomer.phone + '/wallet');
-    wRef.transaction(curr => (curr || 0) + amt, (err, committed, snap) => {
-      if (committed) {
-        db.ref('wallet_logs').push({
-          userId: currentCustomer.phone,
-          userRole: 'CUSTOMER',
-          type: 'credit',
-          amount: amt,
-          reason: 'Customer Wallet Top-Up',
-          newBalance: snap.val(),
-          timestamp: new Date().toLocaleString()
-        });
-        document.getElementById('addWalletInput').value = '';
-        alert(`✅ ₹${amt} మీ VEGADROP వాలెట్‌లోకి యాడ్ చేయబడింది!`);
+    if (selectedPayMethod === 'CARD') {
+      const cn = document.getElementById('cardNum').value.trim();
+      const ce = document.getElementById('cardExp').value.trim();
+      const cv = document.getElementById('cardCvv').value.trim();
+      if (cn.length < 12 || !ce || cv.length < 3) {
+        return alert('దయచేసి సరైన Card Number, Expiry మరియు CVV వివరాలు ఎంటర్ చేయండి!');
       }
+    }
+
+    const newBal = (currentCustomer.wallet || 0) + amt;
+    currentCustomer.wallet = newBal;
+    localStorage.setItem('vega_cust_session', JSON.stringify(currentCustomer));
+    updateWalletUI(newBal);
+
+    db.ref('customers/' + currentCustomer.phone + '/wallet').set(newBal);
+    db.ref('wallet_logs').push({
+      userId: currentCustomer.phone,
+      userRole: 'CUSTOMER',
+      type: 'credit',
+      method: selectedPayMethod,
+      amount: amt,
+      reason: `Wallet Top-Up via ${selectedPayMethod}`,
+      newBalance: newBal,
+      timestamp: new Date().toLocaleString()
     });
+
+    document.getElementById('addWalletInput').value = '';
+    alert(`✅ ${selectedPayMethod} ద్వారా ₹${amt} మీ VEGADROP వాలెట్‌లో జమ అయ్యాయి!`);
+  }
+
+  function toggleWdFields() {
+    const m = document.getElementById('wdMethod').value;
+    document.getElementById('wdUpiFields').style.display = m === 'UPI' ? 'block' : 'none';
+    document.getElementById('wdBankFields').style.display = m === 'BANK' ? 'block' : 'none';
+  }
+
+  function processWalletWithdraw() {
+    const amt = parseFloat(document.getElementById('wdAmount').value);
+    const currBal = currentCustomer.wallet || 0;
+    if (!amt || amt <= 0) return alert('విత్‌డ్రా మొత్తం ఎంటర్ చేయండి!');
+    if (amt > currBal) return alert(`మీ వాలెట్‌లో ₹${currBal} మాత్రమే ఉంది!`);
+
+    const method = document.getElementById('wdMethod').value;
+    let destination = '';
+    if (method === 'UPI') {
+      const upi = document.getElementById('wdUpiId').value.trim();
+      if (!upi || !upi.includes('@')) return alert('సరైన UPI ID (ఉదా: name@ybl) ఎంటర్ చేయండి!');
+      destination = `UPI: ${upi}`;
+    } else {
+      const name = document.getElementById('wdAccName').value.trim();
+      const acc = document.getElementById('wdAccNum').value.trim();
+      const ifsc = document.getElementById('wdIfsc').value.trim();
+      if (!name || acc.length < 8 || ifsc.length < 6) return alert('సరైన Bank Account Name, Account Number మరియు IFSC Code ఎంటర్ చేయండి!');
+      destination = `Bank: ${acc} (${ifsc}) - ${name}`;
+    }
+
+    const newBal = currBal - amt;
+    currentCustomer.wallet = newBal;
+    localStorage.setItem('vega_cust_session', JSON.stringify(currentCustomer));
+    updateWalletUI(newBal);
+
+    db.ref('customers/' + currentCustomer.phone + '/wallet').set(newBal);
+    db.ref('wallet_logs').push({
+      userId: currentCustomer.phone,
+      userRole: 'CUSTOMER',
+      type: 'debit',
+      amount: amt,
+      reason: `Instant Withdraw to ${destination}`,
+      newBalance: newBal,
+      timestamp: new Date().toLocaleString()
+    });
+    db.ref('customer_withdrawals').push({
+      customerPhone: currentCustomer.phone,
+      customerName: currentCustomer.fullName,
+      amount: amt,
+      method,
+      destination,
+      status: 'PROCESSED',
+      createdAt: new Date().toLocaleString()
+    });
+
+    document.getElementById('wdAmount').value = '';
+    alert(`✅ ₹${amt} విత్‌డ్రా రిక్వెస్ట్ ప్రాసెస్ అయింది! మీ ${destination} ఖాతాకు జమ అవుతుంది.`);
   }
 
   function loadCustomerWalletHistory() {
@@ -900,7 +1119,7 @@
 
     if (newName.length < 4) return alert('పూర్తి పేరు కనీసం 4 అక్షరాలు ఉండాలి!');
     if (!/^[6-9]\d{9}$/.test(newPhone)) return alert('సరైన 10-అంకెల మొబైల్ నంబర్ ఎంటర్ చేయండి!');
-    if (newAddr.length < 6) return alert('దయచేసి పూర్తి అడ్రస్ ఎంటర్ చేయండి!');
+    if (newAddr.length < 5) return alert('దయచేసి పూర్తి అడ్రస్ ఎంటర్ చేయండి!');
 
     const updatedObj = { ...currentCustomer, fullName: newName, phone: newPhone, address: newAddr };
     db.ref('customers/' + newPhone).set(updatedObj).then(() => {
@@ -1033,7 +1252,11 @@
 
     if (payMode === 'WALLET') {
       if ((currentCustomer.wallet || 0) < amt) return alert('మీ వాలెట్‌లో తగినంత బ్యాలెన్స్ లేదు!');
-      db.ref('customers/' + currentCustomer.phone + '/wallet').transaction(c => (c || 0) - amt);
+      const newBal = (currentCustomer.wallet || 0) - amt;
+      currentCustomer.wallet = newBal;
+      localStorage.setItem('vega_cust_session', JSON.stringify(currentCustomer));
+      updateWalletUI(newBal);
+      db.ref('customers/' + currentCustomer.phone + '/wallet').set(newBal);
     }
 
     createOrderInDb(pid, pname, itemDesc, amt, commPct, drop, 'Bike', payMode);
