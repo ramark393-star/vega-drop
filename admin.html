@@ -206,10 +206,10 @@
       <div id="otpBox" class="hidden">
         <p style="font-size:12px;color:var(--muted);margin-bottom:10px;" data-i18n="otpOnceHint">మొదటిసారి మాత్రమే WhatsApp OTP ద్వారా అడ్మిన్ ధృవీకరణ అవసరం. ఆ తర్వాత యూజర్ నేమ్ & పాస్‌వర్డ్ సెట్ చేసుకోవచ్చు.</p>
         <div class="field"><label data-i18n="adminMobile">అడ్మిన్ మొబైల్ నంబర్ (10 అంకెలు)</label><input id="otpPhone" type="tel" maxlength="10" placeholder="10 digit mobile number" /></div>
-        <button class="btn btn-primary" style="width:100%;margin-bottom:10px;" onclick="sendAdminOTP()" data-i18n="sendOtp">WhatsApp OTP పంపండి</button>
+        <button id="sendAdminOtpBtn" class="btn btn-primary" style="width:100%;margin-bottom:10px;" onclick="sendAdminOTP()" data-i18n="sendOtp">WhatsApp OTP పంపండి</button>
         <div id="otpVerifyArea" class="hidden">
           <div class="field"><label data-i18n="enterOtp">OTP కోడ్ నమోదు చేయండి</label><input id="otpCode" type="tel" maxlength="6" placeholder="6-digit OTP" /></div>
-          <button class="btn btn-success" style="width:100%" onclick="verifyAdminOTP()" data-i18n="verifyOtp">OTP నిర్ధారించండి</button>
+          <button id="verifyAdminOtpBtn" class="btn btn-success" style="width:100%" onclick="verifyAdminOTP()" data-i18n="verifyOtp">OTP నిర్ధారించండి</button>
         </div>
         <div id="backToPwdWrap" class="hidden" style="text-align:center;margin-top:10px;">
           <button class="btn btn-ghost btn-sm" onclick="renderAuthUI()" data-i18n="backToLogin">యూజర్ నేమ్ లాగిన్‌కు వెళ్ళండి</button>
@@ -446,6 +446,9 @@
 (function () {
   'use strict';
 
+  // కొత్త Apps Script Web App URL (Version 13)
+  const OTP_API_URL = "https://script.google.com/macros/s/AKfycbxtijawc4l81Rdv5CnyOCCs4Vbv7vYkxuhtfDg9vb2LOI6bHhyI8Ljif9OO8QACTA0mjg/exec";
+
   const I18N = {
     te: {
       company: 'మద్దినేని టెక్నాలజీ', logout: 'లాగ్ అవుట్', adminLogin: 'అడ్మిన్ లాగిన్',
@@ -578,9 +581,25 @@
     clearAuthAlert();
     const phone = document.getElementById('otpPhone').value.replace(/\D/g, '').slice(-10);
     if (phone.length !== 10) return showAuthAlert('10 అంకెల మొబైల్ నంబర్ ఇవ్వండి.');
-    if (!window.VegaCore) return showAuthAlert('VegaCore లోడ్ కాలేదు. పేజీని రిఫ్రెష్ చేయండి.');
-    try { await window.VegaCore.auth.requestOTP(phone); document.getElementById('otpVerifyArea').classList.remove('hidden'); showAuthAlert('WhatsApp OTP పంపబడింది!', true); }
-    catch (e) { showAuthAlert('OTP పంపడంలో సమస్య: ' + (e.message || e)); }
+    const btn = document.getElementById('sendAdminOtpBtn');
+    btn.disabled = true;
+    showAuthAlert('WhatsApp OTP పంపుతున్నాము...', true);
+    try {
+      const url = `${OTP_API_URL}?action=send&phone=${encodeURIComponent(phone)}`;
+      const res = await fetch(url);
+      const data = await res.json();
+      if (data && data.success) {
+        document.getElementById('otpVerifyArea').classList.remove('hidden');
+        showAuthAlert('WhatsApp OTP పంపబడింది! మీ WhatsApp చెక్ చేయండి.', true);
+      } else {
+        const errDetail = data && data.error ? (data.error.message || JSON.stringify(data.error)) : (data && data.message || 'Unknown error');
+        showAuthAlert('OTP పంపడంలో సమస్య: ' + errDetail);
+      }
+    } catch (e) {
+      showAuthAlert('నెట్‌వర్క్ సమస్య: ' + (e.message || e));
+    } finally {
+      btn.disabled = false;
+    }
   };
 
   window.verifyAdminOTP = async function () {
@@ -588,14 +607,25 @@
     const phone = document.getElementById('otpPhone').value.replace(/\D/g, '').slice(-10);
     const code = document.getElementById('otpCode').value.trim();
     if (!code) return showAuthAlert('OTP కోడ్ నమోదు చేయండి.');
+    const btn = document.getElementById('verifyAdminOtpBtn');
+    btn.disabled = true;
     try {
-      const res = await window.VegaCore.auth.verifyOTP(code, 'admin');
-      if (res && res.error) return showAuthAlert(res.error);
-      verifiedOtpPhone = phone;
-      document.getElementById('otpBox').classList.add('hidden');
-      document.getElementById('setupCredsBox').classList.remove('hidden');
-      showAuthAlert('OTP నిర్ధారించబడింది! కొత్త యూజర్ నేమ్ & పాస్‌వర్డ్ సెట్ చేయండి.', true);
-    } catch (e) { showAuthAlert('OTP తప్పు లేదా గడువు ముగిసింది: ' + (e.message || e)); }
+      const url = `${OTP_API_URL}?action=verify&phone=${encodeURIComponent(phone)}&otp=${encodeURIComponent(code)}`;
+      const res = await fetch(url);
+      const data = await res.json();
+      if (data && data.success) {
+        verifiedOtpPhone = phone;
+        document.getElementById('otpBox').classList.add('hidden');
+        document.getElementById('setupCredsBox').classList.remove('hidden');
+        showAuthAlert('OTP నిర్ధారించబడింది! కొత్త యూజర్ నేమ్ & పాస్‌వర్డ్ సెట్ చేయండి.', true);
+      } else {
+        showAuthAlert((data && data.message) || 'OTP తప్పు లేదా గడువు ముగిసింది.');
+      }
+    } catch (e) {
+      showAuthAlert('OTP వెరిఫై సమస్య: ' + (e.message || e));
+    } finally {
+      btn.disabled = false;
+    }
   };
 
   window.saveAdminCredentials = async function () {
