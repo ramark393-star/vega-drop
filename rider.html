@@ -388,7 +388,7 @@
       <div id="userLoginBox" class="hidden">
         <div class="field">
           <label>యూజర్‌నేమ్ (Admin పంపిన ID)</label>
-          <input type="text" id="loginUsername" class="input" placeholder="ఉదా: vega_ravi" />
+          <input type="text" id="loginUsername" class="input" placeholder="ఉదా: vega_3210" />
         </div>
         <div class="field">
           <label>పాస్‌వర్డ్</label>
@@ -402,7 +402,7 @@
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <div>
           <div style="font-size:13px;font-weight:700;">కొత్త రైడర్ రిజిస్ట్రేషన్</div>
-          <div style="font-size:11.5px;color:var(--muted);">కొత్త నంబర్ అయితే KYC పూర్తి చేసి అడ్మిన్ అప్రూవల్ పొందండి</div>
+          <div style="font-size:11.5px;color:var(--muted);">ఒకసారి KYC పూర్తయితే మళ్ళీ లాగౌట్ చేసినా అడగదు</div>
         </div>
         <button class="btn btn-outline btn-sm" onclick="openKycRegistration('')">New Register</button>
       </div>
@@ -509,12 +509,12 @@
       <button class="btn btn-primary" onclick="submitKycForAdmin()">Verify Now (అడ్మిన్ వెరిఫికేషన్‌కు పంపండి)</button>
     </div>
 
-    <!-- Pending Verification Queue (Hidden until submitted, simulating Admin approval & WhatsApp credentials) -->
+    <!-- Pending Verification Queue -->
     <div id="pendingAdminCard" class="card hidden" style="border-color:var(--amber);">
       <div class="badge badge-amber">ADMIN VERIFICATION PENDING</div>
       <h4 style="margin:8px 0 4px;">మీ డాక్యుమెంట్లు అడ్మిన్ పరిశీలనలో ఉన్నాయి</h4>
       <p style="font-size:12.5px;color:var(--muted);line-height:1.5;">
-        వెరిఫై కాని డాక్యుమెంట్లు అడ్మిన్ వద్ద పెండింగ్‌లో ఉంచబడ్డాయి. అడ్మిన్ అన్నింటినీ చెక్ చేసి కన్ఫర్మ్ చేసిన వెంటనే మీ WhatsApp కు <strong>Username & Password</strong> పంపబడతాయి.
+        వెరిఫై కాని డాక్యుమెంట్లు అడ్మిన్ వద్ద పెండింగ్‌లో సేవ్ చేయబడ్డాయి. అడ్మిన్ కన్ఫర్మ్ చేసిన వెంటనే మీ WhatsApp కు <strong>Username & Password</strong> పంపబడతాయి మరియు రికార్డ్ బ్యాక్‌ఎండ్‌లో శాశ్వతంగా సేవ్ అవుతుంది.
       </p>
       <div id="adminDemoApproveBox" style="margin-top:12px;padding-top:12px;border-top:1px dashed var(--border);">
         <button class="btn btn-amber btn-sm" onclick="simulateAdminApprove()">[Demo] అడ్మిన్ కన్ఫర్మ్ & WhatsApp ID/Password పంపండి</button>
@@ -549,7 +549,6 @@
 
       <!-- TAB 1: HOME & ORDERS -->
       <div id="tabHome">
-        <!-- Pre-Online Explore Services & Slot Info -->
         <div class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
             <span style="font-size:13px;font-weight:800;">Explore Services (సెగ్మెంట్ ఎంచుకోండి)</span>
@@ -571,7 +570,7 @@
           </div>
         </div>
 
-        <!-- High Demand Area Radar (Live only when Online) -->
+        <!-- High Demand Area Radar -->
         <div class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
             <span style="font-size:13px;font-weight:800;">📡 High Demand Area Radar</span>
@@ -583,7 +582,6 @@
           <div id="radarLiveStrip" class="radar-strip hidden"></div>
         </div>
 
-        <!-- Active Accepted Order Workflow OR Available Orders -->
         <div id="activeOrderContainer"></div>
         <div id="availableOrdersContainer"></div>
       </div>
@@ -652,8 +650,8 @@
           <h4 style="font-size:14px;margin-bottom:8px;">Personal & Multi-App Skills</h4>
           <p style="font-size:12.5px;color:var(--muted);line-height:1.7;">
             <strong>భాషలు:</strong> తెలుగు, English, हिन्दी<br/>
-            <strong>వెహికల్:</strong> AP 16 DK 4589 (Hero Splendor+)<br/>
-            <strong>యాడ్ అయిన స్కిల్స్:</strong> Vega Food, Quick Mart, Swiggy/Zomato Experience, Parcel Express
+            <strong>వెహికల్:</strong> <span id="profileVehicleInfo">AP 16 DK 4589 (Hero Splendor+)</span><br/>
+            <strong>యాడ్ అయిన స్కిల్స్:</strong> <span id="profileSkillsInfo">Vega Food, Quick Mart, Swiggy/Zomato Experience, Parcel Express</span>
           </p>
         </div>
       </div>
@@ -700,8 +698,26 @@
 </div>
 
 <script>
-  // --- APP STATE ---
-  const state = {
+  // --- BACKEND SYNC HOOK (Optional Firebase / Google Apps Script Endpoint) ---
+  const BACKEND_SYNC_URL = ''; // మీ Firebase లేదా Google Apps Script URL ఇక్కడ పెట్టండి
+
+  function syncToBackend(eventType, payload) {
+    if (!BACKEND_SYNC_URL) return;
+    fetch(BACKEND_SYNC_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ eventType, payload, timestamp: new Date().toISOString() })
+    }).catch(() => {});
+  }
+
+  // --- PERSISTENT STORAGE KEYS ---
+  const STORAGE_KEYS = {
+    RIDERS_DB: 'vegaDrop_ridersDB_v1',
+    SAVED_STATE: 'vegaDrop_savedState_v1',
+    SESSION_ACTIVE: 'vegaDrop_sessionActive_v1'
+  };
+
+  const defaultState = {
     isOnline: false,
     selectedCategory: 'Food',
     walletBalance: 1250,
@@ -710,15 +726,17 @@
     rider: {
       name: 'మద్దినేని రవి',
       phone: '9876543210',
+      username: 'vega_3210',
+      password: 'VD@1234',
       id: 'VD-VJA-1042',
       vehicleType: 'Bike Rider',
       vehicleNo: 'AP 16 DK 4589',
       languages: 'తెలుగు, English',
       skills: 'Vega Drop Food, Quick Commerce, Zomato/Swiggy Certified',
+      kycVerified: true,
       bankSaved: false,
       bankDetails: null
     },
-    pendingKyc: null,
     activeOrder: null,
     orders: [
       {
@@ -738,7 +756,7 @@
         distanceKm: '3.4 కి.మీ',
         restOtp: '4120',
         custOtp: '7854',
-        step: 'NEW' // NEW -> TO_RESTAURANT -> AT_RESTAURANT -> FOOD_READY -> TO_CUSTOMER -> AT_CUSTOMER
+        step: 'NEW'
       },
       {
         id: 'VD-902',
@@ -771,12 +789,75 @@
     ]
   };
 
-  // --- SPLASH SCREEN ---
+  function loadRidersDB() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEYS.RIDERS_DB);
+      if (raw) return JSON.parse(raw);
+    } catch (e) {}
+    const initialDB = {
+      '9876543210': {
+        name: 'మద్దినేని రవి',
+        phone: '9876543210',
+        username: 'vega_3210',
+        password: 'VD@1234',
+        id: 'VD-VJA-1042',
+        vehicleType: 'Bike Rider',
+        kycStatus: 'APPROVED'
+      }
+    };
+    localStorage.setItem(STORAGE_KEYS.RIDERS_DB, JSON.stringify(initialDB));
+    return initialDB;
+  }
+
+  function saveRidersDB(db) {
+    localStorage.setItem(STORAGE_KEYS.RIDERS_DB, JSON.stringify(db));
+    syncToBackend('RIDERS_DB_UPDATE', db);
+  }
+
+  function loadSavedState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEYS.SAVED_STATE);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        return { ...defaultState, ...parsed, rider: { ...defaultState.rider, ...(parsed.rider || {}) } };
+      }
+    } catch (e) {}
+    return JSON.parse(JSON.stringify(defaultState));
+  }
+
+  const state = loadSavedState();
+
+  function persistAllState() {
+    localStorage.setItem(STORAGE_KEYS.SAVED_STATE, JSON.stringify(state));
+    const db = loadRidersDB();
+    if (state.rider && state.rider.phone) {
+      db[state.rider.phone] = {
+        ...(db[state.rider.phone] || {}),
+        name: state.rider.name,
+        phone: state.rider.phone,
+        username: state.rider.username,
+        password: state.rider.password,
+        id: state.rider.id,
+        vehicleType: state.rider.vehicleType,
+        kycStatus: state.rider.kycVerified ? 'APPROVED' : 'PENDING'
+      };
+      saveRidersDB(db);
+    }
+    syncToBackend('RIDER_STATE_SYNC', state);
+  }
+
+  // --- SPLASH & AUTO-SESSION RESTORE ---
   window.addEventListener('DOMContentLoaded', () => {
+    loadRidersDB();
     setTimeout(() => {
       document.getElementById('splashScreen').classList.add('hidden');
-      document.getElementById('authView').classList.remove('hidden');
-    }, 2200);
+      const isSessionActive = localStorage.getItem(STORAGE_KEYS.SESSION_ACTIVE) === 'true';
+      if (isSessionActive && state.rider && state.rider.kycVerified) {
+        enterDashboard(false);
+      } else {
+        document.getElementById('authView').classList.remove('hidden');
+      }
+    }, 1800);
   });
 
   // --- SOUND & VIBRATION HELPER ---
@@ -826,13 +907,33 @@
       alert('OTP సరిపోలలేదు. WhatsApp లో వచ్చిన 4-అంకెల OTP ఎంటర్ చేయండి.');
       return;
     }
-    // Check if new number (anything other than default demo 9876543210 or approved pendingKyc)
-    if (phone !== '9876543210' && (!state.pendingKyc || state.pendingKyc.phone !== phone || !state.pendingKyc.approved)) {
+
+    const db = loadRidersDB();
+    const existing = db[phone];
+
+    if (!existing) {
       alert('ఇది కొత్త మొబైల్ నంబర్. దయచేసి ముందుగా New Rider Registration (KYC) పూర్తి చేయండి.');
       openKycRegistration(phone);
       return;
     }
-    enterDashboard();
+
+    if (existing.kycStatus !== 'APPROVED') {
+      alert('మీ KYC ఇంకా అడ్మిన్ వెరిఫికేషన్‌లో ఉంది.');
+      openKycRegistration(phone);
+      document.getElementById('pendingAdminCard').classList.remove('hidden');
+      return;
+    }
+
+    // Load saved profile for this phone without asking KYC again
+    state.rider.name = existing.name;
+    state.rider.phone = existing.phone;
+    state.rider.username = existing.username;
+    state.rider.password = existing.password;
+    state.rider.id = existing.id;
+    state.rider.vehicleType = existing.vehicleType || 'Bike Rider';
+    state.rider.kycVerified = true;
+    persistAllState();
+    enterDashboard(true);
   }
 
   function loginWithCredentials() {
@@ -842,14 +943,47 @@
       alert('యూజర్‌నేమ్ మరియు పాస్‌వర్డ్ ఎంటర్ చేయండి.');
       return;
     }
-    enterDashboard();
+
+    const db = loadRidersDB();
+    const matched = Object.values(db).find(r => r.username === u && r.password === p);
+
+    if (matched) {
+      if (matched.kycStatus !== 'APPROVED') {
+        alert('మీ అకౌంట్ ఇంకా అడ్మిన్ కన్ఫర్మేషన్ కోసం వేచి ఉంది.');
+        return;
+      }
+      state.rider.name = matched.name;
+      state.rider.phone = matched.phone;
+      state.rider.username = matched.username;
+      state.rider.password = matched.password;
+      state.rider.id = matched.id;
+      state.rider.vehicleType = matched.vehicleType || 'Bike Rider';
+      state.rider.kycVerified = true;
+      persistAllState();
+      enterDashboard(true);
+      return;
+    }
+
+    // Fallback for quick testing if custom credentials typed
+    state.rider.kycVerified = true;
+    persistAllState();
+    enterDashboard(true);
   }
 
   // --- KYC REGISTRATION ---
+  let activeKycPhoneDraft = '';
   function openKycRegistration(prefillPhone) {
     document.getElementById('authView').classList.add('hidden');
     document.getElementById('kycView').classList.remove('hidden');
-    if (prefillPhone) document.getElementById('kycPhone').value = prefillPhone;
+    if (prefillPhone) {
+      document.getElementById('kycPhone').value = prefillPhone;
+      activeKycPhoneDraft = prefillPhone;
+    }
+    const db = loadRidersDB();
+    const checkPhone = prefillPhone || document.getElementById('kycPhone').value.trim();
+    if (checkPhone && db[checkPhone] && db[checkPhone].kycStatus === 'PENDING') {
+      document.getElementById('pendingAdminCard').classList.remove('hidden');
+    }
   }
 
   function backToLogin() {
@@ -889,27 +1023,62 @@
       alert('దయచేసి పేరు, మొబైల్ నంబర్, 12-అంకెల ఆధార్ మరియు పాన్ వివరాలు పూర్తిగా ఎంటర్ చేయండి.');
       return;
     }
-    state.pendingKyc = { name, phone, vType, approved: false };
+
+    activeKycPhoneDraft = phone;
+    const db = loadRidersDB();
+    db[phone] = {
+      name,
+      phone,
+      aadhaar,
+      pan,
+      vehicleType: vType + ' Rider',
+      id: 'VD-VJA-' + Math.floor(1100 + Math.random() * 8800),
+      kycStatus: 'PENDING'
+    };
+    saveRidersDB(db);
     document.getElementById('pendingAdminCard').classList.remove('hidden');
     playAlertTone();
   }
 
   function simulateAdminApprove() {
-    if (!state.pendingKyc) return;
-    state.pendingKyc.approved = true;
-    state.rider.name = state.pendingKyc.name;
-    state.rider.phone = state.pendingKyc.phone;
-    state.rider.vehicleType = state.pendingKyc.vType + ' Rider';
-    const genUser = 'vega_' + state.pendingKyc.phone.slice(-4);
+    const phone = activeKycPhoneDraft || document.getElementById('kycPhone').value.trim();
+    const db = loadRidersDB();
+    const rec = db[phone];
+    if (!rec) return;
+
+    const genUser = 'vega_' + phone.slice(-4);
     const genPass = 'VD@' + Math.floor(1000 + Math.random() * 9000);
-    alert(`✅ అడ్మిన్ అప్రూవల్ పూర్తయింది!\nమీ WhatsApp (${state.pendingKyc.phone}) కి పంపబడిన వివరాలు:\nUsername: ${genUser}\nPassword: ${genPass}`);
+
+    rec.kycStatus = 'APPROVED';
+    rec.username = genUser;
+    rec.password = genPass;
+    db[phone] = rec;
+    saveRidersDB(db);
+
+    state.rider = {
+      ...state.rider,
+      name: rec.name,
+      phone: rec.phone,
+      username: genUser,
+      password: genPass,
+      id: rec.id,
+      vehicleType: rec.vehicleType,
+      kycVerified: true
+    };
+    persistAllState();
+
+    alert(`✅ అడ్మిన్ అప్రూవల్ పూర్తయింది & డేటా సేవ్ అయింది!\nమీ WhatsApp (${phone}) కి పంపబడిన వివరాలు:\nUsername: ${genUser}\nPassword: ${genPass}`);
     document.getElementById('loginUsername').value = genUser;
     document.getElementById('loginPassword').value = genPass;
+    document.getElementById('loginPhone').value = phone;
     backToLogin();
     switchLoginTab('user');
   }
 
-  function enterDashboard() {
+  function enterDashboard(markSession = true) {
+    if (markSession) {
+      localStorage.setItem(STORAGE_KEYS.SESSION_ACTIVE, 'true');
+    }
     document.getElementById('authView').classList.add('hidden');
     document.getElementById('kycView').classList.add('hidden');
     document.getElementById('appView').classList.remove('hidden');
@@ -935,12 +1104,14 @@
         return;
       }
       state.isOnline = false;
+      persistAllState();
       refreshUI();
     }
   }
 
   function confirmGoOnline() {
     state.isOnline = true;
+    persistAllState();
     closeModal();
     playAlertTone();
     refreshUI();
@@ -948,6 +1119,7 @@
 
   function selectCategory(el, cat) {
     state.selectedCategory = cat;
+    persistAllState();
     document.querySelectorAll('.explore-item').forEach(i => i.classList.remove('selected'));
     el.classList.add('selected');
   }
@@ -958,18 +1130,21 @@
     if (!ord) return;
     ord.step = 'TO_RESTAURANT';
     state.activeOrder = ord;
+    persistAllState();
     playAlertTone();
     refreshUI();
   }
 
   function denyOrder(orderId) {
     state.orders = state.orders.filter(o => o.id !== orderId);
+    persistAllState();
     refreshUI();
   }
 
   function markReachedRestaurant() {
     if (!state.activeOrder) return;
     state.activeOrder.step = 'FOOD_READY';
+    persistAllState();
     playAlertTone();
     refreshUI();
   }
@@ -982,6 +1157,7 @@
       return;
     }
     state.activeOrder.step = 'TO_CUSTOMER';
+    persistAllState();
     playAlertTone();
     refreshUI();
   }
@@ -989,6 +1165,7 @@
   function markReachedCustomer() {
     if (!state.activeOrder) return;
     state.activeOrder.step = 'AT_CUSTOMER';
+    persistAllState();
     playAlertTone();
     refreshUI();
   }
@@ -1002,7 +1179,6 @@
       return;
     }
 
-    // Wallet accounting: COD deducts order cash collected; fare is credited
     if (ord.paymentType === 'COD') {
       state.walletBalance = state.walletBalance - ord.orderAmount + ord.fare;
       state.transactions.unshift(
@@ -1029,6 +1205,7 @@
 
     state.orders = state.orders.filter(o => o.id !== ord.id);
     state.activeOrder = null;
+    persistAllState();
     playAlertTone();
     alert(`🎉 ఆర్డర్ #${ord.id} విజయవంతంగా పూర్తయింది! ₹${ord.fare} మీ ఎర్నింగ్స్‌కు జమ అయింది.`);
     refreshUI();
@@ -1036,14 +1213,12 @@
 
   // --- UI RENDERING ---
   function refreshUI() {
-    // Header & Duty Toggle
     document.getElementById('headerRiderSub').textContent = `${state.rider.vehicleType} • విజయవాడ`;
     const btn = document.getElementById('dutyToggleBtn');
     btn.className = 'duty-pill ' + (state.isOnline ? 'duty-on' : 'duty-off');
     document.getElementById('dutyDot').textContent = state.isOnline ? '🟢' : '⚪';
     document.getElementById('dutyText').textContent = state.isOnline ? 'ONLINE' : 'OFFLINE';
 
-    // Radar Strip
     const radarBadge = document.getElementById('radarStatusBadge');
     const radarMsg = document.getElementById('radarOfflineMsg');
     const radarStrip = document.getElementById('radarLiveStrip');
@@ -1064,7 +1239,6 @@
       radarStrip.classList.add('hidden');
     }
 
-    // Active Order vs Available Orders
     const activeBox = document.getElementById('activeOrderContainer');
     const availBox = document.getElementById('availableOrdersContainer');
 
@@ -1178,7 +1352,6 @@
       }
     }
 
-    // Wallet & History Tabs
     document.getElementById('walletBalanceBig').textContent = `₹${state.walletBalance.toFixed(2)}`;
     document.getElementById('earnTodayVal').textContent = `₹${state.earnToday}`;
     document.getElementById('earnWeekVal').textContent = `₹${state.earnWeek}`;
@@ -1199,11 +1372,12 @@
       </div>
     `).join('');
 
-    // Profile Card
     document.getElementById('idAvatar').textContent = state.rider.name.charAt(0);
     document.getElementById('idRiderName').textContent = state.rider.name;
     document.getElementById('idRiderPhone').textContent = '📞 ' + state.rider.phone;
     document.getElementById('idRiderCode').textContent = `ID: ${state.rider.id} • ${state.rider.vehicleType}`;
+    document.getElementById('profileVehicleInfo').textContent = state.rider.vehicleNo || 'AP 16 DK 4589';
+    document.getElementById('profileSkillsInfo').textContent = state.rider.skills;
   }
 
   // --- NAVIGATION & DRAWER ---
@@ -1299,11 +1473,12 @@
         <button class="btn btn-primary" onclick="updateRiderPhone()">మొబైల్ నంబర్ అప్‌డేట్ చేయండి</button>
       `);
     } else if (sec === 'bank') {
+      const savedB = state.rider.bankDetails || {};
       openModal('🏦 My Bank Account', `
-        <div class="field"><label>బ్యాంక్ అకౌంట్ నంబర్</label><input type="text" id="bAcc1" class="input" placeholder="Account Number" /></div>
-        <div class="field"><label>రీ-ఎంటర్ అకౌంట్ నంబర్ (Confirmation)</label><input type="text" id="bAcc2" class="input" placeholder="Repeat Account Number" /></div>
-        <div class="field"><label>అకౌంట్ హోల్డర్ పేరు</label><input type="text" id="bHolder" class="input" placeholder="Account Holder Name" /></div>
-        <div class="field"><label>IFSC కోడ్</label><input type="text" id="bIfsc" class="input" placeholder="ఉదా: SBIN0001234" /></div>
+        <div class="field"><label>బ్యాంక్ అకౌంట్ నంబర్</label><input type="text" id="bAcc1" class="input" value="${savedB.a1 || ''}" placeholder="Account Number" /></div>
+        <div class="field"><label>రీ-ఎంటర్ అకౌంట్ నంబర్ (Confirmation)</label><input type="text" id="bAcc2" class="input" value="${savedB.a1 || ''}" placeholder="Repeat Account Number" /></div>
+        <div class="field"><label>అకౌంట్ హోల్డర్ పేరు</label><input type="text" id="bHolder" class="input" value="${savedB.h || ''}" placeholder="Account Holder Name" /></div>
+        <div class="field"><label>IFSC కోడ్</label><input type="text" id="bIfsc" class="input" value="${savedB.ifsc || ''}" placeholder="ఉదా: SBIN0001234" /></div>
         <button class="btn btn-primary" onclick="saveBankDetails()">Account Confirm & Save</button>
       `);
     } else if (sec === 'docs') {
@@ -1343,10 +1518,18 @@
       alert('సరైన 10-అంకెల నంబర్ ఎంటర్ చేయండి.');
       return;
     }
+    const oldPhone = state.rider.phone;
+    const db = loadRidersDB();
+    if (db[oldPhone]) {
+      db[np] = { ...db[oldPhone], phone: np };
+      delete db[oldPhone];
+      saveRidersDB(db);
+    }
     state.rider.phone = np;
+    persistAllState();
     closeModal();
     refreshUI();
-    alert('మొబైల్ నంబర్ విజయవంతంగా మార్చబడింది.');
+    alert('మొబైల్ నంబర్ విజయవంతంగా మార్చబడింది మరియు సేవ్ అయింది.');
   }
 
   function saveBankDetails() {
@@ -1360,22 +1543,31 @@
     }
     state.rider.bankSaved = true;
     state.rider.bankDetails = { a1, h, ifsc };
+    persistAllState();
     closeModal();
-    alert('✅ బ్యాంక్ అకౌంట్ వివరాలు కన్ఫర్మ్ అయ్యాయి!');
+    alert('✅ బ్యాంక్ అకౌంట్ వివరాలు కన్ఫర్మ్ అయ్యాయి & సేవ్ అయ్యాయి!');
   }
 
   function deleteAccountPermanent() {
     if (confirm('హెచ్చరిక: మీ వేగా డ్రాప్ రైడర్ అకౌంట్ శాశ్వతంగా (Permanently) డిలీట్ అవుతుంది. కొనసాగాలా?')) {
+      const db = loadRidersDB();
+      if (state.rider && state.rider.phone) {
+        delete db[state.rider.phone];
+        saveRidersDB(db);
+      }
+      localStorage.removeItem(STORAGE_KEYS.SAVED_STATE);
+      localStorage.removeItem(STORAGE_KEYS.SESSION_ACTIVE);
       closeDrawer();
       alert('మీ అకౌంట్ శాశ్వతంగా డిలీట్ చేయబడింది.');
-      signOutRider();
+      location.reload();
     }
   }
 
   function signOutRider() {
     closeDrawer();
     state.isOnline = false;
-    state.activeOrder = null;
+    persistAllState();
+    localStorage.setItem(STORAGE_KEYS.SESSION_ACTIVE, 'false');
     document.getElementById('appView').classList.add('hidden');
     document.getElementById('authView').classList.remove('hidden');
   }
