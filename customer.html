@@ -171,13 +171,13 @@
         <label data-i18n="mobileLbl">మొబైల్ నంబర్ (10 అంకెలు)</label>
         <input id="custPhoneInput" type="tel" maxlength="10" placeholder="10 digit mobile number" />
       </div>
-      <button class="btn btn-accent" onclick="sendCustomerOTP()" data-i18n="sendOtp">WhatsApp OTP పంపండి</button>
+      <button id="sendOtpBtn" class="btn btn-accent" onclick="sendCustomerOTP()" data-i18n="sendOtp">WhatsApp OTP పంపండి</button>
       <div id="otpVerifyBox" class="hidden" style="margin-top:12px;">
         <div class="field">
           <label data-i18n="otpLbl">OTP కోడ్ నమోదు చేయండి</label>
           <input id="custOtpInput" type="tel" maxlength="6" placeholder="6-digit OTP" />
         </div>
-        <button class="btn btn-primary" onclick="verifyCustomerOTP()" data-i18n="verifyOtp">OTP నిర్ధారించండి</button>
+        <button id="verifyOtpBtn" class="btn btn-primary" onclick="verifyCustomerOTP()" data-i18n="verifyOtp">OTP నిర్ధారించండి</button>
       </div>
     </div>
   </section>
@@ -340,6 +340,9 @@
 (function () {
   'use strict';
 
+  // కొత్త Apps Script Web App URL (Version 13)
+  const OTP_API_URL = "https://script.google.com/macros/s/AKfycbxtijawc4l81Rdv5CnyOCCs4Vbv7vYkxuhtfDg9vb2LOI6bHhyI8Ljif9OO8QACTA0mjg/exec";
+
   const I18N = {
     te: { subtitle:'రైడ్స్ • పార్సెల్ • ఫుడ్', loginTitle:'కస్టమర్ లాగిన్ (Live OTP)', mobileLbl:'మొబైల్ నంబర్ (10 అంకెలు)', sendOtp:'WhatsApp OTP పంపండి', otpLbl:'OTP కోడ్ నమోదు చేయండి', verifyOtp:'OTP నిర్ధారించండి', quickSetup:'మీ వివరాలు (ఒక్కసారి మాత్రమే)', nameLbl:'మీ పేరు (Full Name)', addrLbl:'మీ ప్రస్తుత అడ్రస్', startOrdering:'ఆర్డర్ / రైడ్ పేజీకి వెళ్ళండి →', svcRide:'రైడ్ (Ride)', svcParcel:'పార్సెల్ (Parcel)', svcFood:'ఫుడ్ / షాప్స్', pickupLbl:'పికప్ అడ్రస్', dropLbl:'డ్రాప్ అడ్రస్', payMode:'చెల్లింపు విధానం', confirmBookBtn:'ఇప్పుడే బుక్ చేయండి', myWallet:'నా వాలెట్ (Unlimited)', myOrders:'నా ఆర్డర్లు & ట్రాకింగ్', navBook:'బుకింగ్', navOrders:'నా ఆర్డర్లు', navWallet:'వాలెట్', bookNow:'🏠 రైడ్ / ఆర్డర్ బుక్ చేయండి', helpChat:'🎧 హెల్ప్ & AI సపోర్ట్', editProfile:'👤 పేరు & అడ్రస్ మార్చండి', logout:'🚪 లాగ్ అవుట్' },
     en: { subtitle:'Rides • Parcel • Food', loginTitle:'Customer Login (Live OTP)', mobileLbl:'Mobile Number (10 digits)', sendOtp:'Send WhatsApp OTP', otpLbl:'Enter OTP Code', verifyOtp:'Verify OTP', quickSetup:'Your Details (One-Time)', nameLbl:'Your Name', addrLbl:'Current Address', startOrdering:'Start Booking →', svcRide:'Ride', svcParcel:'Parcel', svcFood:'Food / Shops', pickupLbl:'Pickup Location', dropLbl:'Drop Location', payMode:'Payment Mode', confirmBookBtn:'Book Now', myWallet:'My Wallet (Unlimited)', myOrders:'My Orders & Tracking', navBook:'Book', navOrders:'Orders', navWallet:'Wallet', bookNow:'🏠 Book Ride / Order', helpChat:'🎧 Help & AI Support', editProfile:'👤 Edit Name & Address', logout:'🚪 Sign Out' },
@@ -374,22 +377,49 @@
   window.sendCustomerOTP = async function () {
     const p = document.getElementById('custPhoneInput').value.replace(/\D/g, '').slice(-10);
     if (p.length !== 10) return showAuthAlert('10 అంకెల మొబైల్ నంబర్ ఇవ్వండి.');
-    if (!window.VegaCore) return showAuthAlert('VegaCore లోడ్ కాలేదు. పేజీని రిఫ్రెష్ చేయండి.');
-    try { await window.VegaCore.auth.requestOTP(p); document.getElementById('otpVerifyBox').classList.remove('hidden'); showAuthAlert('WhatsApp OTP పంపబడింది!', true); }
-    catch (e) { showAuthAlert('OTP సమస్య: ' + (e.message || e)); }
+    const btn = document.getElementById('sendOtpBtn');
+    btn.disabled = true;
+    showAuthAlert('WhatsApp OTP పంపుతున్నాము, దయచేసి వేచి ఉండండి...', true);
+    try {
+      const url = `${OTP_API_URL}?action=send&phone=${encodeURIComponent(p)}`;
+      const res = await fetch(url);
+      const data = await res.json();
+      if (data && data.success) {
+        document.getElementById('otpVerifyBox').classList.remove('hidden');
+        showAuthAlert('WhatsApp OTP పంపబడింది! మీ WhatsApp చెక్ చేయండి.', true);
+      } else {
+        const errDetail = data && data.error ? (data.error.message || JSON.stringify(data.error)) : (data && data.message || 'Unknown error');
+        showAuthAlert('OTP పంపడం విఫలమైంది: ' + errDetail);
+      }
+    } catch (e) {
+      showAuthAlert('నెట్‌వర్క్ సమస్య: ' + (e.message || e));
+    } finally {
+      btn.disabled = false;
+    }
   };
 
   window.verifyCustomerOTP = async function () {
     const p = document.getElementById('custPhoneInput').value.replace(/\D/g, '').slice(-10);
     const code = document.getElementById('custOtpInput').value.trim();
     if (!code) return showAuthAlert('OTP నమోదు చేయండి.');
+    const btn = document.getElementById('verifyOtpBtn');
+    btn.disabled = true;
     try {
-      const res = await window.VegaCore.auth.verifyOTP(code, 'customer');
-      if (res && res.error) return showAuthAlert(res.error);
-      custPhone = p;
-      localStorage.setItem('VEGA_CUST_PHONE', custPhone);
-      await loadProfileAndStart();
-    } catch (e) { showAuthAlert('OTP తప్పు లేదా గడువు ముగిసింది.'); }
+      const url = `${OTP_API_URL}?action=verify&phone=${encodeURIComponent(p)}&otp=${encodeURIComponent(code)}`;
+      const res = await fetch(url);
+      const data = await res.json();
+      if (data && data.success) {
+        custPhone = p;
+        localStorage.setItem('VEGA_CUST_PHONE', custPhone);
+        await loadProfileAndStart();
+      } else {
+        showAuthAlert((data && data.message) || 'OTP తప్పు లేదా గడువు ముగిసింది.');
+      }
+    } catch (e) {
+      showAuthAlert('OTP వెరిఫై సమస్య: ' + (e.message || e));
+    } finally {
+      btn.disabled = false;
+    }
   };
 
   async function loadProfileAndStart() {
