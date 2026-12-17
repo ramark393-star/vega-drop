@@ -28,9 +28,22 @@
     /* Login Overlay */
     #loginScreen {
       position: fixed; inset: 0; background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
-      display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 20px;
+      display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 20px; overflow-y: auto;
     }
-    .login-card { background: #fff; width: 100%; max-width: 390px; border-radius: 24px; padding: 30px 24px; text-align: center; box-shadow: 0 25px 50px rgba(0,0,0,0.45); }
+    .login-card { background: #fff; width: 100%; max-width: 400px; border-radius: 24px; padding: 28px 22px; text-align: center; box-shadow: 0 25px 50px rgba(0,0,0,0.45); }
+
+    .mode-switch {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      background: #F1F5F9; padding: 5px; border-radius: 14px; margin-bottom: 18px;
+    }
+    .mode-btn {
+      padding: 9px 8px; border-radius: 10px; border: none; background: transparent;
+      font-size: 12px; font-weight: 800; color: var(--slate); cursor: pointer; transition: 0.2s;
+    }
+    .mode-btn.active {
+      background: #fff; color: var(--primary-dark); box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+    }
+
     .input-group { text-align: left; margin-bottom: 14px; }
     .input-group label { display: block; font-size: 12px; font-weight: 700; color: var(--slate); margin-bottom: 5px; }
     .input-group input, .input-group select {
@@ -43,6 +56,7 @@
       padding: 12px 16px; border-radius: 12px; font-weight: 700; font-size: 14px; border: none; cursor: pointer; width: 100%; transition: 0.2s;
     }
     .btn-primary { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: #fff; }
+    .btn-whatsapp { background: linear-gradient(135deg, #25D366, #128C7E); color: #fff; }
     .btn-success { background: var(--success); color: #fff; }
     .btn-outline { background: #fff; border: 1.5px solid var(--border); color: var(--navy); }
     .btn-sm { padding: 8px 12px; font-size: 12px; width: auto; border-radius: 9px; }
@@ -122,10 +136,10 @@
 </head>
 <body>
 
-<!-- ==================== RIDER LOGIN (ID + PASSWORD) ==================== -->
+<!-- ==================== RIDER LOGIN (MOBILE + DEMO WHATSAPP OTP / ID + PASSWORD) ==================== -->
 <div id="loginScreen">
   <div class="login-card">
-    <div style="display:inline-flex; align-items:center; gap:10px; margin-bottom:16px;">
+    <div style="display:inline-flex; align-items:center; gap:10px; margin-bottom:10px;">
       <svg width="44" height="44" viewBox="0 0 64 64" fill="none">
         <rect width="64" height="64" rx="16" fill="#FF5722"/>
         <path d="M16 20L32 48L48 20H39L32 33L25 20H16Z" fill="#FFFFFF"/>
@@ -133,19 +147,70 @@
       </svg>
       <div style="text-align:left;">
         <div style="font-size:20px; font-weight:800;">VEGA<span style="color:#FF5722;">DROP</span></div>
-        <div style="font-size:10px; font-weight:700; color:#475569; letter-spacing:1px;">RIDER PARTNER APP</div>
+        <div style="font-size:10px; font-weight:800; color:#475569; letter-spacing:0.8px;">RIDER PARTNER APP</div>
+        <div style="font-size:11px; font-weight:800; color:#FF5722; margin-top:1px;">మద్దినేని టెక్నాలజీస్</div>
       </div>
     </div>
-    <p style="font-size:12px; color:var(--slate); margin-bottom:18px;">అడ్మిన్ ఇచ్చిన Rider ID & Password తో లాగిన్ అవ్వండి</p>
-    <div class="input-group">
-      <label>Rider User ID / Phone</label>
-      <input type="text" id="rUserId" placeholder="ఉదా: RIDER01" />
+
+    <!-- Switch Between Mobile + WhatsApp OTP and Username + Password -->
+    <div class="mode-switch">
+      <button type="button" class="mode-btn active" id="modeBtnMobile" onclick="switchLoginMode('mobile')">
+        <i class="fa-brands fa-whatsapp"></i> Mobile + OTP
+      </button>
+      <button type="button" class="mode-btn" id="modeBtnCreds" onclick="switchLoginMode('creds')">
+        <i class="fa-solid fa-key"></i> ID + Password
+      </button>
     </div>
-    <div class="input-group">
-      <label>Password</label>
-      <input type="password" id="rPass" placeholder="••••••••" />
+
+    <!-- OPTION 1: MOBILE NUMBER + DEMO WHATSAPP OTP -->
+    <div id="mobileLoginPanel">
+      <div id="riderOtpStep1">
+        <p style="font-size:12px; color:var(--slate); margin-bottom:12px;">
+          మొబైల్ నంబర్ ఎంటర్ చేసి Demo WhatsApp OTP పొందండి.
+        </p>
+        <div class="input-group">
+          <label>Rider పేరు (Optional / First Time)</label>
+          <input type="text" id="rMobName" placeholder="ఉదా: రవి కుమార్" />
+        </div>
+        <div class="input-group">
+          <label>మొబైల్ నంబర్ (10 Digits)*</label>
+          <input type="tel" id="rMobNumber" placeholder="10-అంకెల నంబర్ ఎంటర్ చేయండి" maxlength="10" />
+        </div>
+        <button class="btn btn-whatsapp" onclick="generateRiderDemoOtp()">
+          <i class="fa-brands fa-whatsapp"></i> Generate WhatsApp OTP (Demo)
+        </button>
+      </div>
+
+      <div id="riderOtpStep2" style="display:none;">
+        <div id="riderDemoOtpBox" style="background:#FFF7ED; border:1.5px dashed var(--primary); color:var(--primary-dark); padding:10px; border-radius:12px; font-size:12px; font-weight:700; margin-bottom:12px;"></div>
+        <div class="input-group">
+          <label>4-అంకెల OTP ఎంటర్ చేయండి*</label>
+          <input type="tel" id="rEnteredOtp" placeholder="••••" maxlength="4" style="text-align:center; font-size:20px; font-weight:800; letter-spacing:6px;" />
+        </div>
+        <button class="btn btn-primary" onclick="verifyRiderDemoOtpAndEnter()">
+          <i class="fa-solid fa-circle-check"></i> Verify OTP & Enter App
+        </button>
+        <button class="btn btn-outline btn-sm" style="margin-top:8px; width:100%;" onclick="resetRiderOtpStep()">
+          నంబర్ మార్చడానికి వెనక్కి వెళ్ళండి
+        </button>
+      </div>
     </div>
-    <button class="btn btn-primary" onclick="loginRider()"><i class="fa-solid fa-motorcycle"></i> Start Duty Login</button>
+
+    <!-- OPTION 2: USERNAME / USER ID + PASSWORD -->
+    <div id="credsLoginPanel" style="display:none;">
+      <p style="font-size:12px; color:var(--slate); margin-bottom:12px;">
+        పాత రైడర్లు / స్టాఫ్ మీ Username / ID & Password తో నేరుగా లాగిన్ అవ్వండి.
+      </p>
+      <div class="input-group">
+        <label>Rider Username / User ID</label>
+        <input type="text" id="rUserId" placeholder="ఉదా: RIDER01" />
+      </div>
+      <div class="input-group">
+        <label>Password</label>
+        <input type="password" id="rPass" placeholder="••••••••" />
+      </div>
+      <button class="btn btn-primary" onclick="loginRider()"><i class="fa-solid fa-motorcycle"></i> Start Duty Login</button>
+    </div>
   </div>
 </div>
 
@@ -158,7 +223,7 @@
     </svg>
     <div>
       <div style="font-size:15px; font-weight:800;" id="riderHeaderName">VEGADROP Rider</div>
-      <div style="font-size:10px; color:var(--slate); font-weight:700;" id="gpsCoordText">GPS: Connecting...</div>
+      <div style="font-size:10px; color:var(--slate); font-weight:700;" id="gpsCoordText">మద్దినేని టెక్నాలజీస్ • GPS: Connecting...</div>
     </div>
   </div>
   <div style="display:flex; gap:8px; align-items:center;">
@@ -253,7 +318,7 @@
 
 <script>
   const firebaseConfig = { databaseURL: "https://vega-drop-default-rtdb.firebaseio.com" };
-  firebase.initializeApp(firebaseConfig);
+  if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
   const db = firebase.database();
 
   let currentRider = null;
@@ -262,8 +327,82 @@
   let map, riderMarker;
   let currentCoords = { lat: 16.5062, lng: 80.6480 };
   let activeOrderIdForTicket = 'NONE';
+  let riderDemoOtp = '';
+  let pendingRiderPhone = '';
 
-  // ==================== LOGIN ====================
+  // ==================== LOGIN MODE SWITCHER ====================
+  function switchLoginMode(mode) {
+    const isMob = mode === 'mobile';
+    document.getElementById('modeBtnMobile').classList.toggle('active', isMob);
+    document.getElementById('modeBtnCreds').classList.toggle('active', !isMob);
+    document.getElementById('mobileLoginPanel').style.display = isMob ? 'block' : 'none';
+    document.getElementById('credsLoginPanel').style.display = isMob ? 'none' : 'block';
+  }
+
+  // ==================== MOBILE + DEMO WHATSAPP OTP FLOW ====================
+  function generateRiderDemoOtp() {
+    const phone = document.getElementById('rMobNumber').value.trim();
+    const enteredName = document.getElementById('rMobName').value.trim();
+    if (!/^[6-9]\d{9}$/.test(phone)) {
+      return alert('సరైన 10-అంకెల మొబైల్ నంబర్ ఎంటర్ చేయండి!');
+    }
+    pendingRiderPhone = phone;
+    riderDemoOtp = String(Math.floor(1000 + Math.random() * 9000));
+
+    document.getElementById('riderOtpStep1').style.display = 'none';
+    document.getElementById('riderOtpStep2').style.display = 'block';
+    document.getElementById('riderDemoOtpBox').innerHTML =
+      `+91 ${phone} కు Demo WhatsApp OTP జనరేట్ అయింది.<br>Demo OTP: <span style="font-size:18px; letter-spacing:4px; color:#0F172A;">${riderDemoOtp}</span>` +
+      (enteredName ? `<br><small style="color:#475569;">Rider: ${enteredName}</small>` : '');
+  }
+
+  function resetRiderOtpStep() {
+    document.getElementById('riderOtpStep2').style.display = 'none';
+    document.getElementById('riderOtpStep1').style.display = 'block';
+  }
+
+  function verifyRiderDemoOtpAndEnter() {
+    const enteredOtp = document.getElementById('rEnteredOtp').value.trim();
+    if (enteredOtp !== riderDemoOtp) {
+      return alert('❌ తప్పు OTP! స్క్రీన్‌పై ఉన్న 4 అంకెలు ఎంటర్ చేయండి.');
+    }
+
+    const customName = document.getElementById('rMobName').value.trim();
+    db.ref('portal_users/' + pendingRiderPhone).once('value').then(snap => {
+      let riderObj = snap.val();
+      if (!riderObj) {
+        riderObj = {
+          userId: pendingRiderPhone,
+          phone: pendingRiderPhone,
+          name: customName || `Rider ${pendingRiderPhone.slice(-4)}`,
+          role: 'rider',
+          wallet: 0,
+          online: false,
+          loginMethod: 'MOBILE_OTP_DEMO',
+          createdAt: new Date().toISOString()
+        };
+        db.ref('portal_users/' + pendingRiderPhone).set(riderObj);
+      } else if (customName) {
+        riderObj.name = customName;
+        db.ref('portal_users/' + pendingRiderPhone).update({ name: customName });
+      }
+
+      currentRider = riderObj;
+      localStorage.setItem('vega_rider_id', riderObj.userId);
+      initRiderApp();
+    }).catch(() => {
+      currentRider = {
+        userId: pendingRiderPhone,
+        name: customName || `Rider ${pendingRiderPhone.slice(-4)}`,
+        role: 'rider',
+        wallet: 0
+      };
+      localStorage.setItem('vega_rider_id', currentRider.userId);
+      initRiderApp();
+    });
+  }
+
+  // ==================== USERNAME / ID + PASSWORD LOGIN ====================
   function loginRider() {
     const uid = document.getElementById('rUserId').value.trim();
     const pass = document.getElementById('rPass').value.trim();
@@ -334,7 +473,6 @@
       if (riderMarker) riderMarker.setLatLng([currentCoords.lat, currentCoords.lng]);
       if (map) map.panTo([currentCoords.lat, currentCoords.lng]);
 
-      // Sync Live Location to Firebase for Admin, Customer & Shop
       if (currentRider) {
         db.ref('portal_users/' + currentRider.userId).update({
           lat: currentCoords.lat,
@@ -369,7 +507,6 @@
       Object.keys(data).reverse().forEach(id => {
         const o = data[id];
         if (o.status === 'COMPLETED') return;
-        // Show unassigned orders or orders assigned to this rider
         if (!o.riderId || o.riderId === currentRider.userId) {
           activeOrderIdForTicket = id;
           const isAssignedToMe = o.riderId === currentRider.userId;
@@ -388,7 +525,6 @@
               ${!isAssignedToMe ? `
                 <button class="btn btn-primary btn-sm" onclick="acceptOrder('${id}')"><i class="fa-solid fa-check"></i> Accept Order</button>
               ` : `
-                <!-- Step 1: Restaurant/Shop 4-Digit Pickup PIN -->
                 ${o.status !== 'PICKED_UP' ? `
                   <div class="pin-box">
                     <div style="font-size:12px; font-weight:800; color:var(--primary-dark);">
@@ -400,7 +536,6 @@
                     </div>
                   </div>
                 ` : `
-                  <!-- Step 2: Customer 4-Digit Delivery PIN -->
                   <div class="pin-box" style="background:#ECFDF5; border-color:var(--success);">
                     <div style="font-size:12px; font-weight:800; color:#065F46;">
                       2. కస్టమర్ యాప్‌లో ఉన్న 4-అంకెల Delivery PIN ఎంటర్ చేసి రైడ్ పూర్తి చేయండి:
@@ -500,14 +635,12 @@
       <div style="font-size:11px; color:#86EFAC; margin-top:6px;">✓ ఈ కంప్లైంట్ బ్యాక్-ఎండ్ Support & Admin ప్యానెల్‌లో నమోదైంది.</div>
     `;
 
-    // Speak out AI solution in Telugu if supported
     if ('speechSynthesis' in window) {
       const utter = new SpeechSynthesisUtterance(aiSolution);
       utter.lang = 'te-IN';
       window.speechSynthesis.speak(utter);
     }
 
-    // Automatically log ticket to Backend Support & Admin
     db.ref('support_tickets').push({
       senderRole: 'RIDER',
       senderId: currentRider ? currentRider.userId : 'RIDER',
