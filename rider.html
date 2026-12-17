@@ -567,7 +567,8 @@
   </nav>
 
   <script>
-    const VEGA_OTP_API = "https://script.google.com/macros/s/AKfycbwQFg0qmYjrY_fCavD5g5N_9e7gdqNJ17wlcODQqwiDFiI8MdpEiDq5_iVbG4wNsYkSXQ/exec";
+    // కొత్త Apps Script Web App URL (Version 13)
+    const VEGA_OTP_API = "https://script.google.com/macros/s/AKfycbxtijawc4l81Rdv5CnyOCCs4Vbv7vYkxuhtfDg9vb2LOI6bHhyI8Ljif9OO8QACTA0mjg/exec";
     let currentPhone = localStorage.getItem("VEGA_RIDER_PHONE") || "";
     let riderProfile = {};
     let riderControl = { riderDuty: false, adminDutyOverride: null, serviceCategory: "All Services", codCashCollected: 0, codLimit: 200 };
@@ -596,12 +597,24 @@
     }
 
     async function callOtpApi(payload) {
-      const res = await fetch(VEGA_OTP_API, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(payload)
+      const mappedAction = payload.action === "verify_otp" ? "verify" : "send";
+      const params = new URLSearchParams({
+        action: mappedAction,
+        phone: payload.phone || "",
+        email: payload.email || "",
+        otp: payload.otp || ""
       });
-      return res.json();
+      const res = await fetch(`${VEGA_OTP_API}?${params.toString()}`);
+      const data = await res.json();
+      const ch = (data.waSent && data.emailSent) ? "whatsapp+email" : (data.emailSent && !data.waSent) ? "email" : "whatsapp";
+      const errText = data.error ? (typeof data.error === "string" ? data.error : (data.error.message || JSON.stringify(data.error))) : (data.message || "");
+      return {
+        ok: !!data.success,
+        sent: !!data.success,
+        verified: !!data.success,
+        channel: ch,
+        error: errText
+      };
     }
 
     async function sendOtp() {
