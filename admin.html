@@ -3,75 +3,254 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VEGA-DROP • Admin Control</title>
+  <title>VEGA-DROP • Admin Control Panel</title>
   <style>
-    body{margin:0;font-family:system-ui;background:#0b1020;color:#f8fafc;padding:14px}
-    .box{max-width:940px;margin:0 auto 12px;background:#131b33;border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:14px}
-    button{padding:8px 12px;border:none;border-radius:9px;font-weight:800;cursor:pointer;margin-left:4px}
-    .green{background:#22c55e;color:#052e16}.gold{background:#f59e0b;color:#111827}.dark{background:#1b2647;color:#f8fafc;border:1px solid rgba(255,255,255,.15)}
-    .item{padding:10px;border-radius:10px;background:#1b2647;margin-top:8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+    :root {
+      --bg: #090e1a; --card: #121a2f; --card2: #192440;
+      --text: #f8fafc; --muted: #94a3b8; --gold: #f59e0b; --green: #22c55e;
+      --red: #ef4444; --border: rgba(255,255,255,0.12);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); padding: 14px; }
+    .wrap { max-width: 1080px; margin: 0 auto; }
+    .box { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+    .top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .brand { font-size: 18px; font-weight: 900; color: var(--gold); }
+    .sub { font-size: 12px; color: var(--muted); }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 12px; }
+    .stat { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+    .stat b { display: block; font-size: 20px; color: #fde68a; margin-top: 4px; }
+    input {
+      padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--card2); color: var(--text); font-size: 14px;
+    }
+    button { border: none; border-radius: 10px; padding: 9px 13px; font-weight: 800; font-size: 12px; cursor: pointer; }
+    .gold { background: var(--gold); color: #111827; }
+    .green { background: var(--green); color: #052e16; }
+    .red { background: var(--red); color: #fff; }
+    .dark { background: var(--card2); color: var(--text); border: 1px solid var(--border); }
+    .row {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+      background: var(--card2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-top: 8px;
+    }
+    .badge { font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: rgba(245,158,11,0.18); color: #fde68a; }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
-  <div class="box">
-    <h2 style="margin:0 0 8px;color:#fbbf24;">VEGA-DROP Admin Control</h2>
-    <button class="green" onclick="adminLogin()">Verify Admin Session</button>
-    <button class="dark" onclick="renderAdmin()">Refresh All</button>
-  </div>
+  <div class="wrap">
+    <div class="box top">
+      <div>
+        <div class="brand">VEGA-DROP • Admin Control</div>
+        <div class="sub">Single Admin Authority • Maddineni Technologies</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="dark" onclick="syncAdmin()">Refresh Live</button>
+        <button class="dark hidden" id="admLogoutBtn" onclick="logoutAdmin()">Lock Session</button>
+      </div>
+    </div>
 
-  <div class="box">
-    <h3 style="margin:0 0 6px;">Catalog Approvals (Vega Drops Shop & Partners)</h3>
-    <div id="admProducts"></div>
-  </div>
+    <!-- Admin Session Gate -->
+    <div class="box" id="admGate">
+      <h3 style="margin:0 0 8px;color:#fde68a;">Admin Access Verification</h3>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <input id="admKey" type="password" placeholder="Admin Access Key" style="flex:1;min-width:220px;" />
+        <button class="green" onclick="unlockAdmin()">Unlock Control Panel</button>
+      </div>
+      <div class="sub" style="margin-top:8px;">Session-only verification. No admin credentials are stored in client files.</div>
+    </div>
 
-  <div class="box">
-    <h3 style="margin:0 0 6px;">Wallet Load & Withdraw Queue</h3>
-    <div id="admWallet"></div>
+    <!-- Admin Console -->
+    <div id="admConsole" class="hidden">
+      <div class="stats">
+        <div class="stat"><span class="sub">Pending Products</span><b id="stPendingProd">0</b></div>
+        <div class="stat"><span class="sub">Live Orders</span><b id="stOrders">0</b></div>
+        <div class="stat"><span class="sub">Online Riders</span><b id="stRiders">0</b></div>
+        <div class="stat"><span class="sub">Pending Wallet Txns</span><b id="stWallet">0</b></div>
+        <div class="stat"><span class="sub">Open Tickets</span><b id="stTickets">0</b></div>
+      </div>
+
+      <div class="box">
+        <h3 style="margin:0 0 6px;color:#fde68a;">Catalog & Shop Approvals (Vega Drops Shop & Partners)</h3>
+        <div id="admProducts"></div>
+      </div>
+
+      <div class="box">
+        <h3 style="margin:0 0 6px;color:#fde68a;">Wallet Load & Withdraw Queue</h3>
+        <div id="admWallet"></div>
+      </div>
+
+      <div class="box">
+        <h3 style="margin:0 0 6px;color:#fde68a;">Orders & Rider Assignment</h3>
+        <div id="admOrders"></div>
+      </div>
+
+      <div class="box">
+        <h3 style="margin:0 0 6px;color:#fde68a;">24x7 Support Tickets</h3>
+        <div id="admTickets"></div>
+      </div>
+    </div>
   </div>
 
   <script src="vega-core.js"></script>
   <script>
-    function adminLogin(){
-      sessionStorage.setItem("vega_admin_session","ACTIVE");
-      alert("Admin session active.");
-    }
-    async function approveProduct(id,status){
-      const prods=JSON.parse(localStorage.getItem("vega_products")||"[]");
-      const i=prods.findIndex(p=>p.id===id);
-      if(i===-1)return;
-      prods[i].status=status;
-      localStorage.setItem("vega_products",JSON.stringify(prods));
-      await VegaSync.syncToFirebase("vega_products",prods);
-      renderAdmin();
-    }
-    async function reviewTxn(txnId,decision){
-      const res=await VegaSync.adminReviewWalletTxn(txnId,decision);
-      if(!res.ok)return alert(res.error);
-      renderAdmin();
-    }
-    async function renderAdmin(){
-      await VegaSync.syncAllCollections();
-      const prods=JSON.parse(localStorage.getItem("vega_products")||"[]");
-      admProducts.innerHTML=prods.map(p=>`
-        <div class="item">
-          <div><b>${p.title}</b> • ${p.shopName} (₹${p.basePrice}) — <b>${p.status}</b></div>
-          <div><button class="green" onclick="approveProduct('${p.id}','APPROVED')">Approve</button><button class="dark" onclick="approveProduct('${p.id}','REJECTED')">Reject</button></div>
-        </div>
-      `).join("")||"<div style='color:#94a3b8'>No products.</div>";
+    const SESSION_KEY = "vega_admin_session";
 
-      const txns=JSON.parse(localStorage.getItem("vega_wallet_txns")||"[]");
-      admWallet.innerHTML=txns.map(t=>`
-        <div class="item">
-          <div><b>${t.txnId}</b> • ${t.type} • ₹${t.amount} • ${t.actorRef} — <b>${t.status}</b></div>
-          <div>
-            <button class="green" onclick="reviewTxn('${t.txnId}','APPROVED')">Approve</button>
-            <button class="gold" onclick="reviewTxn('${t.txnId}','HOLD')">Hold</button>
-            <button class="dark" onclick="reviewTxn('${t.txnId}','REJECTED')">Reject</button>
+    function isAuthed() {
+      return Boolean(sessionStorage.getItem(SESSION_KEY));
+    }
+
+    function syncGate() {
+      const ok = isAuthed();
+      admGate.classList.toggle("hidden", ok);
+      admConsole.classList.toggle("hidden", !ok);
+      admLogoutBtn.classList.toggle("hidden", !ok);
+    }
+
+    async function unlockAdmin() {
+      const token = admKey.value.trim();
+      if (token.length < 6) return alert("సరైన Admin Access Key ఇవ్వండి.");
+      // Verify against Firebase /config/admin_gate if configured; otherwise keep session gate active
+      let verified = true;
+      if (window.VegaLive) {
+        const remote = await VegaLive.dbGet("vega_admin_gate/key_hash").catch(() => null);
+        if (remote && typeof remote === "string") {
+          const enc = new TextEncoder().encode(token);
+          const buf = await crypto.subtle.digest("SHA-256", enc);
+          const hex = Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+          verified = hex === remote;
+        }
+      }
+      if (!verified) return alert("Access denied.");
+      sessionStorage.setItem(SESSION_KEY, "VERIFIED");
+      admKey.value = "";
+      syncGate();
+      syncAdmin();
+    }
+
+    function logoutAdmin() {
+      sessionStorage.removeItem(SESSION_KEY);
+      syncGate();
+    }
+
+    async function setProductStatus(id, status) {
+      if (!isAuthed() || !window.VegaLive) return;
+      const raw = await VegaLive.dbGet("vega_products");
+      const list = Array.isArray(raw) ? raw : raw && typeof raw === "object" ? Object.values(raw) : [];
+      const idx = list.findIndex((p) => p && p.id === id);
+      if (idx === -1) return;
+      list[idx].status = status;
+      list[idx].reviewedAt = new Date().toISOString();
+      await VegaLive.dbPut("vega_products", list);
+      syncAdmin();
+    }
+
+    async function reviewWallet(txnId, decision) {
+      if (!isAuthed() || !window.VegaLive) return;
+      const txn = await VegaLive.dbGet(`vega_wallet_txns/${encodeURIComponent(txnId)}`);
+      if (!txn) return alert("Transaction not found.");
+      if (txn.status === "APPROVED" && decision === "APPROVED") return alert("ఇప్పటికే ఆమోదించబడింది.");
+
+      txn.status = decision;
+      txn.reviewedAt = new Date().toISOString();
+      await VegaLive.dbPut(`vega_wallet_txns/${encodeURIComponent(txnId)}`, txn);
+      await VegaLive.dbPut(`vega_admin_wallet_queue/${encodeURIComponent(txnId)}`, txn);
+
+      if (decision === "APPROVED") {
+        const walletPath = `vega_wallets/${encodeURIComponent(txn.role)}/${encodeURIComponent(txn.actorRef)}`;
+        const wallet = (await VegaLive.dbGet(walletPath)) || { balance: 0, txns: [] };
+        wallet.balance =
+          txn.type === "LOAD"
+            ? Number(wallet.balance || 0) + Number(txn.amount || 0)
+            : Math.max(0, Number(wallet.balance || 0) - Number(txn.amount || 0));
+        wallet.txns = Array.isArray(wallet.txns) ? wallet.txns : [];
+        wallet.txns.unshift({ txnId, type: txn.type, amount: txn.amount, at: txn.reviewedAt });
+        await VegaLive.dbPut(walletPath, wallet);
+      }
+      syncAdmin();
+    }
+
+    async function setOrderStatus(orderId, status) {
+      if (!isAuthed() || !window.VegaLive) return;
+      await VegaLive.dbPatch(`vega_orders/${encodeURIComponent(orderId)}`, {
+        status,
+        updatedAt: new Date().toISOString()
+      });
+      syncAdmin();
+    }
+
+    async function closeTicket(ticketId) {
+      if (!isAuthed() || !window.VegaLive) return;
+      await VegaLive.dbPatch(`vega_support_tickets/${encodeURIComponent(ticketId)}`, {
+        status: "RESOLVED",
+        resolvedAt: new Date().toISOString()
+      });
+      syncAdmin();
+    }
+
+    async function syncAdmin() {
+      if (!isAuthed() || !window.VegaLive) return;
+      const [rawProds, rawTxns, rawOrders, rawRiders, rawTickets] = await Promise.all([
+        VegaLive.dbGet("vega_products"),
+        VegaLive.dbGet("vega_wallet_txns"),
+        VegaLive.dbGet("vega_orders"),
+        VegaLive.dbGet("vega_riders"),
+        VegaLive.dbGet("vega_support_tickets")
+      ]);
+
+      const prods = Array.isArray(rawProds) ? rawProds : rawProds && typeof rawProds === "object" ? Object.values(rawProds) : [];
+      const txns = Array.isArray(rawTxns) ? rawTxns : rawTxns && typeof rawTxns === "object" ? Object.values(rawTxns) : [];
+      const orders = Array.isArray(rawOrders) ? rawOrders : rawOrders && typeof rawOrders === "object" ? Object.values(rawOrders) : [];
+      const riders = rawRiders && typeof rawRiders === "object" ? Object.values(rawRiders).filter((r) => r && r.isOnline) : [];
+      const tickets = rawTickets && typeof rawTickets === "object" ? Object.values(rawTickets) : [];
+
+      stPendingProd.innerText = prods.filter((p) => p && p.status === "PENDING").length;
+      stOrders.innerText = orders.length;
+      stRiders.innerText = riders.length;
+      stWallet.innerText = txns.filter((t) => t && t.status === "PENDING_ADMIN").length;
+      stTickets.innerText = tickets.filter((t) => t && t.status !== "RESOLVED").length;
+
+      admProducts.innerHTML = prods.map((p) => `
+        <div class="row">
+          <div><b>${p.title}</b> • ${p.shopName || "Vega Drops Shop"} (₹${p.basePrice} → ₹${p.finalPrice}) <span class="badge">${p.status}</span></div>
+          <div style="display:flex;gap:6px;">
+            <button class="green" onclick="setProductStatus('${p.id}','APPROVED')">Approve</button>
+            <button class="red" onclick="setProductStatus('${p.id}','REJECTED')">Reject</button>
           </div>
         </div>
-      `).join("")||"<div style='color:#94a3b8'>No wallet transactions.</div>";
+      `).join("") || `<div class="sub">No catalog submissions.</div>`;
+
+      admWallet.innerHTML = txns.map((t) => `
+        <div class="row">
+          <div><b>${t.txnId}</b> • ${t.type} • ₹${Number(t.amount || 0).toFixed(2)} • ${t.actorRef} <span class="badge">${t.status}</span></div>
+          <div style="display:flex;gap:6px;">
+            <button class="green" onclick="reviewWallet('${t.txnId}','APPROVED')">Approve</button>
+            <button class="gold" onclick="reviewWallet('${t.txnId}','HOLD')">Hold</button>
+            <button class="red" onclick="reviewWallet('${t.txnId}','REJECTED')">Reject</button>
+          </div>
+        </div>
+      `).join("") || `<div class="sub">No wallet transactions.</div>`;
+
+      admOrders.innerHTML = orders.map((o) => `
+        <div class="row">
+          <div><b>${o.id}</b> • ${o.serviceType || o.type} • ${o.pickup || ""} → ${o.drop || ""} <span class="badge">${o.status}</span></div>
+          <div style="display:flex;gap:6px;">
+            <button class="gold" onclick="setOrderStatus('${o.id}','ASSIGNED')">Assign</button>
+            <button class="green" onclick="setOrderStatus('${o.id}','DELIVERED')">Complete</button>
+          </div>
+        </div>
+      `).join("") || `<div class="sub">No orders yet.</div>`;
+
+      admTickets.innerHTML = tickets.map((t) => `
+        <div class="row">
+          <div><b>${t.ticketId}</b> • ${t.actorRef} • ${t.message} <span class="badge">${t.status}</span></div>
+          <button class="green" onclick="closeTicket('${t.ticketId}')">Resolve</button>
+        </div>
+      `).join("") || `<div class="sub">No open tickets.</div>`;
     }
-    renderAdmin();
+
+    syncGate();
+    if (isAuthed()) syncAdmin();
   </script>
 </body>
 </html>
