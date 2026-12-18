@@ -5,108 +5,274 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>VEGA-DROP • Shop Portal</title>
   <style>
-    body{margin:0;font-family:system-ui;background:#0b1020;color:#f8fafc;padding:14px}
-    .box{max-width:860px;margin:0 auto 12px;background:#131b33;border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:14px}
-    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
-    input,select{width:100%;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:#1b2647;color:#f8fafc}
-    button{padding:10px 14px;border:none;border-radius:10px;font-weight:800;cursor:pointer;margin-top:8px}
-    .gold{background:#f59e0b;color:#111827}.green{background:#22c55e;color:#052e16}.dark{background:#1b2647;color:#f8fafc;border:1px solid rgba(255,255,255,.15)}
-    .item{padding:10px;border-radius:10px;background:#1b2647;margin-top:8px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
-    .hidden{display:none}
+    :root {
+      --bg: #090e1a; --card: #121a2f; --card2: #192440;
+      --text: #f8fafc; --muted: #94a3b8; --gold: #f59e0b; --green: #22c55e;
+      --border: rgba(255,255,255,0.12);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); padding: 14px; }
+    .wrap { max-width: 980px; margin: 0 auto; }
+    .box { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+    .top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .brand { font-size: 18px; font-weight: 900; color: var(--gold); }
+    .sub { font-size: 12px; color: var(--muted); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--card2); color: var(--text); font-size: 14px;
+    }
+    textarea { min-height: 70px; resize: vertical; }
+    button { border: none; border-radius: 10px; padding: 10px 14px; font-weight: 800; font-size: 13px; cursor: pointer; }
+    .gold { background: var(--gold); color: #111827; }
+    .green { background: var(--green); color: #052e16; }
+    .dark { background: var(--card2); color: var(--text); border: 1px solid var(--border); }
+    .row {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+      background: var(--card2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-top: 8px;
+    }
+    .tag { font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: rgba(245,158,11,0.18); color: #fde68a; }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
-  <div class="box" id="shopLogin">
-    <h2 style="margin:0 0 8px;color:#fbbf24;">VEGA-DROP Shop Login (OTP 3/Day)</h2>
-    <div class="grid">
-      <input id="sPhone" placeholder="Mobile (WhatsApp OTP only)" />
-      <input id="sOtp" placeholder="OTP Code" />
-    </div>
-    <button class="gold" onclick="sendOtp()">Send WhatsApp OTP</button>
-    <button class="green" onclick="loginOtp()">OTP Login</button>
-    <button class="dark" onclick="toggleCred()">Username / Password</button>
-    <div id="sRadar" style="margin-top:8px;color:#fbbf24;"></div>
-    <div id="sCred" class="hidden" style="margin-top:8px;">
-      <div class="grid">
-        <input id="sUser" placeholder="Username" />
-        <input id="sPass" type="password" placeholder="Password" />
+  <div class="wrap">
+    <div class="box top">
+      <div>
+        <div class="brand">VEGA-DROP • Shop Partner</div>
+        <div class="sub">Default Store: Vega Drops Shop • In-App Sync</div>
       </div>
-      <button class="green" onclick="loginCred()">Login with Credentials</button>
-    </div>
-  </div>
-
-  <div class="box hidden" id="shopApp">
-    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-      <div><strong style="color:#fbbf24;">VEGA-DROP Shop Portal</strong> <span id="sBadge"></span></div>
-      <button class="dark" onclick="logout()">Logout</button>
-    </div>
-
-    <div class="grid" style="margin-top:10px;">
-      <input id="shopId" placeholder="Shop ID (e.g. SH-VDS-01)" value="SH-VDS-01" />
-      <input id="shopName" placeholder="Shop / Brand Name" value="Vega Drops Shop" />
-      <input id="prodTitle" placeholder="Product / Saree Title" />
-      <input id="prodPrice" type="number" placeholder="Base Price (₹)" />
-    </div>
-    <button class="green" onclick="publishProduct()">Publish to Admin Approval</button>
-
-    <hr style="border:none;border-top:1px solid rgba(255,255,255,.1);margin:14px 0" />
-    <div class="grid">
-      <input id="wAmt" type="number" placeholder="Wallet Load / Withdraw Amount (₹)" />
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button class="gold" onclick="reqWallet('LOAD')">Request Load</button>
-        <button class="dark" onclick="reqWallet('WITHDRAW')">Request Withdraw</button>
+        <button class="dark" onclick="syncShop()">Sync</button>
+        <button class="dark" onclick="openSupport()">Support</button>
+        <button class="dark hidden" id="logoutBtn" onclick="logoutShop()">Logout</button>
       </div>
     </div>
 
-    <h3 style="margin:14px 0 6px;">My Products & Orders</h3>
-    <div id="sList"></div>
+    <!-- Login Box (WhatsApp OTP 3/Day + Radar + Password Fallback) -->
+    <div class="box" id="loginBox">
+      <h3 style="margin:0 0 8px;color:#fde68a;">Shop Partner Login</h3>
+      <div class="grid">
+        <input id="sPhone" type="tel" placeholder="10-digit Mobile (WhatsApp OTP only)" />
+        <input id="sOtp" type="text" maxlength="6" placeholder="OTP Code" />
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+        <button class="gold" onclick="sendShopOtp()">Send WhatsApp OTP</button>
+        <button class="green" onclick="verifyShopOtp()">Verify & Login</button>
+        <button class="dark" onclick="credBox.classList.toggle('hidden')">Username / Password</button>
+      </div>
+      <div id="otpRadar" class="sub" style="margin-top:8px;color:#fbbf24;"></div>
+
+      <div id="credBox" class="hidden" style="margin-top:10px;">
+        <div class="grid">
+          <input id="sUser" placeholder="Username" />
+          <input id="sPass" type="password" placeholder="Password" />
+        </div>
+        <button class="green" style="margin-top:8px;" onclick="loginShopCred()">Login with Credentials</button>
+      </div>
+    </div>
+
+    <!-- Shop Dashboard -->
+    <div id="portalBox" class="hidden">
+      <div class="box">
+        <h3 style="margin:0 0 10px;color:#fde68a;">Publish Product / Catalog Item</h3>
+        <div class="grid">
+          <input id="shopId" value="SH-VDS-01" placeholder="Shop ID" />
+          <input id="shopName" value="Vega Drops Shop" placeholder="Shop / Brand Name" />
+          <select id="prodCat">
+            <option value="SAREES">Sarees</option>
+            <option value="FASHION">Fashion</option>
+            <option value="FOOD">Food / Bakery</option>
+            <option value="GROCERY">Grocery</option>
+          </select>
+          <input id="prodTitle" placeholder="Product Title (e.g. Tissue Silk Saree)" />
+          <input id="basePrice" type="number" placeholder="Base Price (₹)" />
+          <input id="commPct" type="number" value="15" placeholder="Platform Margin %" />
+          <input id="prodImg" type="url" placeholder="Product Image URL (optional)" />
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px;">
+          <button class="green" onclick="publishItem()">Submit for Admin Approval</button>
+          <label class="sub"><input type="checkbox" id="comingSoonChk" /> Mark as Coming Soon</label>
+        </div>
+      </div>
+
+      <div class="box">
+        <h3 style="margin:0 0 8px;color:#fde68a;">Wallet Load & Withdraw (Admin Controlled)</h3>
+        <div class="grid">
+          <input id="walletAmt" type="number" placeholder="Amount (₹)" />
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="gold" onclick="reqWallet('LOAD')">Request Load</button>
+            <button class="dark" onclick="reqWallet('WITHDRAW')">Request Withdraw</button>
+          </div>
+        </div>
+        <div id="shopTxns"></div>
+      </div>
+
+      <div class="box">
+        <h3 style="margin:0 0 8px;color:#fde68a;">My Catalog Items</h3>
+        <div id="shopProducts"></div>
+      </div>
+
+      <div class="box">
+        <h3 style="margin:0 0 8px;color:#fde68a;">Incoming Orders</h3>
+        <div id="shopOrders"></div>
+      </div>
+    </div>
   </div>
 
   <script src="vega-core.js"></script>
   <script>
-    function toggleCred(){document.getElementById("sCred").classList.toggle("hidden")}
-    function sendOtp(){
-      const p=document.getElementById("sPhone").value.trim();
-      const q=VegaSync.consumeOtpQuota(p,"shop");
-      if(!q.allowed){
-        document.getElementById("sRadar").innerText=`OTP రాదు. Time Radar: ${q.hours}గం ${q.minutes}ని (${q.resetTime}). Username & Password తో లాగిన్ అవ్వండి.`;
-        document.getElementById("sCred").classList.remove("hidden");return;
+    function setAuth(actor) {
+      localStorage.setItem("vega_shop_auth", actor);
+      syncUI();
+      syncShop();
+    }
+    function logoutShop() {
+      localStorage.removeItem("vega_shop_auth");
+      syncUI();
+    }
+    function syncUI() {
+      const auth = localStorage.getItem("vega_shop_auth");
+      loginBox.classList.toggle("hidden", Boolean(auth));
+      portalBox.classList.toggle("hidden", !auth);
+      logoutBtn.classList.toggle("hidden", !auth);
+    }
+
+    async function sendShopOtp() {
+      if (!window.VegaLive) return;
+      const res = await VegaLive.sendLiveOtp(sPhone.value.trim(), "shop");
+      if (!res.ok) {
+        otpRadar.innerText = res.error;
+        credBox.classList.remove("hidden");
+        return;
       }
-      alert(`WhatsApp OTP sent (${q.used}/${VegaSync.OTP_LIMIT})`);
+      otpRadar.innerText = `WhatsApp OTP sent (${res.used}/${res.limit}).`;
     }
-    function loginOtp(){if(document.getElementById("sOtp").value.trim().length<4)return alert("OTP ఇవ్వండి");enter("OTP")}
-    function loginCred(){if(!sUser.value.trim()||!sPass.value.trim())return alert("Credentials ఇవ్వండి");enter(sUser.value.trim())}
-    function enter(u){localStorage.setItem("vega_shop_auth",u);syncUI();render()}
-    function logout(){localStorage.removeItem("vega_shop_auth");syncUI()}
-    function syncUI(){
-      const auth=localStorage.getItem("vega_shop_auth");
-      shopLogin.classList.toggle("hidden",Boolean(auth));
-      shopApp.classList.toggle("hidden",!auth);
-      sBadge.innerText=auth?`• ${auth}`:"";
+
+    async function verifyShopOtp() {
+      const p = sPhone.value.replace(/\D/g, "").slice(-10);
+      if (!window.VegaLive) return;
+      const chk = await VegaLive.verifyLiveOtp(p, sOtp.value.trim(), "shop");
+      if (!chk.ok) return alert(chk.error || "Invalid OTP");
+      setAuth(p);
     }
-    async function publishProduct(){
-      const sid=shopId.value.trim()||"SH-VDS-01", sname=shopName.value.trim()||"Vega Drops Shop";
-      const title=prodTitle.value.trim(), basePrice=Number(prodPrice.value||0);
-      if(!title||basePrice<=0)return alert("Title & Price ఇవ్వండి");
-      const prods=JSON.parse(localStorage.getItem("vega_products")||"[]");
-      prods.unshift({id:"PR-"+Date.now(),shopId:sid,shopName:sname,companyName:"VEGA-DROP",title,basePrice,commissionPercent:15,status:"PENDING"});
-      localStorage.setItem("vega_products",JSON.stringify(prods));
-      await VegaSync.syncToFirebase("vega_products",prods);
-      prodTitle.value="";prodPrice.value="";render();alert("Admin queue కు పంపబడింది.");
+
+    function loginShopCred() {
+      if (!sUser.value.trim() || !sPass.value.trim()) return alert("Username & Password ఇవ్వండి.");
+      setAuth(sUser.value.trim());
     }
-    async function reqWallet(type){
-      const res=await VegaSync.requestWalletTxn({role:"shop",userId:shopId.value.trim(),type,amount:Number(wAmt.value||0)});
-      alert(res.ok?`Submitted: ${res.txn.txnId} (${res.txn.status})`:res.error);
+
+    async function publishItem() {
+      const sid = (shopId.value || "SH-VDS-01").trim();
+      const sname = (shopName.value || "Vega Drops Shop").trim() || "Vega Drops Shop";
+      const title = prodTitle.value.trim();
+      const base = Number(basePrice.value || 0);
+      const pct = Number(commPct.value || 0);
+      if (!title || base <= 0) return alert("Title మరియు Base Price ఇవ్వండి.");
+
+      const existing = await VegaLive.dbGet("vega_products");
+      const list = Array.isArray(existing) ? existing : existing && typeof existing === "object" ? Object.values(existing) : [];
+
+      const id = "PR-" + Date.now();
+      const item = {
+        id,
+        shopId: sid,
+        shopName: sname,
+        companyName: "VEGA-DROP",
+        category: prodCat.value,
+        title,
+        img: prodImg.value.trim() || "",
+        basePrice: base,
+        commissionPercent: pct,
+        finalPrice: Math.round(base + (base * pct) / 100),
+        comingSoon: Boolean(comingSoonChk.checked || /coming soon/i.test(title)),
+        status: "PENDING",
+        createdAt: new Date().toISOString()
+      };
+
+      list.unshift(item);
+      await VegaLive.dbPut("vega_products", list);
+      prodTitle.value = ""; basePrice.value = ""; prodImg.value = ""; comingSoonChk.checked = false;
+      alert("Admin approval queue కు పంపబడింది.");
+      syncShop();
     }
-    async function render(){
-      await VegaSync.syncAllCollections();
-      const sid=shopId.value.trim();
-      const prods=JSON.parse(localStorage.getItem("vega_products")||"[]").filter(p=>p.shopId===sid);
-      const orders=JSON.parse(localStorage.getItem("vega_orders")||"[]").filter(o=>o.shopId===sid);
-      sList.innerHTML=prods.map(p=>`<div class="item"><div><b>${p.title}</b><div style="font-size:12px;color:#94a3b8">${p.shopName} • ₹${p.basePrice}</div></div><span>${p.status}</span></div>`).join("")
-        +orders.map(o=>`<div class="item"><div><b>Order ${o.id}</b> • ${o.type}</div><span>${o.status}</span></div>`).join("");
+
+    async function reqWallet(type) {
+      const actor = localStorage.getItem("vega_shop_auth") || shopId.value.trim();
+      const res = await VegaLive.submitWalletRequest({
+        role: "shop",
+        userId: actor,
+        type,
+        amount: Number(walletAmt.value || 0)
+      });
+      if (!res.ok) return alert(res.error);
+      walletAmt.value = "";
+      alert(`Submitted: ${res.txn.txnId} (${res.txn.status})`);
+      syncShop();
     }
-    syncUI();render();
+
+    async function setOrderStage(orderId, status) {
+      await VegaLive.dbPatch(`vega_orders/${encodeURIComponent(orderId)}`, {
+        status,
+        updatedAt: new Date().toISOString()
+      });
+      syncShop();
+    }
+
+    async function openSupport() {
+      const msg = prompt("Support issue రాయండి:");
+      if (!msg) return;
+      const actor = localStorage.getItem("vega_shop_auth") || shopId.value.trim();
+      const t = await VegaLive.raiseSupportTicket({ role: "shop", userId: actor, message: msg });
+      alert(`Ticket Created: ${t.ticketId}`);
+    }
+
+    async function syncShop() {
+      if (!window.VegaLive) return;
+      const [rawProds, rawOrders, rawTxns] = await Promise.all([
+        VegaLive.dbGet("vega_products"),
+        VegaLive.dbGet("vega_orders"),
+        VegaLive.dbGet("vega_wallet_txns")
+      ]);
+
+      const sid = (shopId.value || "SH-VDS-01").trim();
+      const prods = (Array.isArray(rawProds) ? rawProds : rawProds ? Object.values(rawProds) : [])
+        .filter((p) => p && p.shopId === sid);
+
+      shopProducts.innerHTML = prods.map((p) => `
+        <div class="row">
+          <div><b>${p.title}</b><div class="sub">${p.shopName} • ₹${p.basePrice} → ₹${p.finalPrice}</div></div>
+          <span class="tag">${p.status}</span>
+        </div>
+      `).join("") || `<div class="sub">ఇంకా ప్రొడక్ట్‌లు లేవు.</div>`;
+
+      const orders = (Array.isArray(rawOrders) ? rawOrders : rawOrders ? Object.values(rawOrders) : [])
+        .filter((o) => o && (o.shopId === sid || o.serviceType === "STORE"));
+
+      shopOrders.innerHTML = orders.map((o) => `
+        <div class="row">
+          <div><b>${o.id}</b> • ${o.serviceType || o.type}<div class="sub">${o.pickup || ""} → ${o.drop || ""} • ${o.status}</div></div>
+          <div style="display:flex;gap:6px;">
+            <button class="green" onclick="setOrderStage('${o.id}','PREPARING')">Accept</button>
+            <button class="gold" onclick="setOrderStage('${o.id}','READY_FOR_RIDER')">Ready</button>
+          </div>
+        </div>
+      `).join("") || `<div class="sub">ఇంకా ఆర్డర్లు లేవు.</div>`;
+
+      const actorRef = VegaLive.maskActor("shop", localStorage.getItem("vega_shop_auth") || sid);
+      const txns = (Array.isArray(rawTxns) ? rawTxns : rawTxns ? Object.values(rawTxns) : [])
+        .filter((t) => t && t.actorRef === actorRef);
+
+      shopTxns.innerHTML = txns.map((t) => `
+        <div class="row">
+          <div><b>${t.txnId}</b> • ${t.type} • ₹${t.amount}</div>
+          <span class="tag">${t.status}</span>
+        </div>
+      `).join("");
+    }
+
+    syncUI();
+    if (localStorage.getItem("vega_shop_auth")) syncShop();
   </script>
 </body>
 </html>
