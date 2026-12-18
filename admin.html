@@ -17,8 +17,8 @@
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 
-  <!-- VEGA Core Modules (Unified V20 Engine) -->
-  <script src="vega-core.js?v=20"></script>
+  <!-- VEGA Core Modules (Unified V21 Engine) -->
+  <script src="vega-core.js?v=21"></script>
   <script src="vega-auth-lock.js?v=19"></script>
   <script src="vega-location.js?v=2"></script>
   <script src="vega-payments.js?v=2"></script>
@@ -63,7 +63,7 @@
       width: 100%; padding: 11px 13px; border: 1.5px solid var(--border); border-radius: 12px;
       font-size: 14px; outline: none; transition: 0.2s; background: #fff;
     }
-    .input-group input:focus, .input-group select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(255,87,34,0.12); }
+    .input-group input:focus, .input-group select:focus, .input-group textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(255,87,34,0.12); }
 
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 8px;
@@ -121,6 +121,12 @@
     .card { background: #fff; border-radius: 18px; padding: 18px; border: 1px solid var(--border); margin-bottom: 16px; }
     .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; border-bottom: 1px solid #F1F5F9; padding-bottom: 10px; gap: 8px; flex-wrap: wrap; }
     .card-title { font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+
+    /* Bulk Highlight Box */
+    .bulk-box {
+      background: linear-gradient(135deg, #FFF7ED 0%, #FFEDD5 100%);
+      border: 1.5px solid #FDBA74; border-radius: 16px; padding: 16px; margin-bottom: 16px;
+    }
 
     /* Map Container */
     #fleetMap { height: 280px; width: 100%; border-radius: 14px; z-index: 1; border: 1px solid var(--border); }
@@ -242,7 +248,7 @@
     </svg>
     <div class="brand-text">
       <div class="brand-title">VEGA<span>DROP</span></div>
-      <div class="brand-sub">ADMIN CONSOLE</div>
+      <div class="brand-sub">ADMIN CONSOLE V21</div>
     </div>
   </div>
   <div class="header-actions">
@@ -297,24 +303,68 @@
     </div>
   </div>
 
-  <!-- TAB 2: PARTNER COMPANIES & ADMIN RATE APPROVAL -->
+  <!-- TAB 2: PARTNER COMPANIES, ONE-CLICK BULK COMMISSION & AUTO-PUBLISH -->
   <div id="sec-partners" class="section">
+
+    <!-- A. ONE-CLICK COMPANY-WIDE COMMISSION & PUBLISH -->
+    <div class="bulk-box">
+      <div style="font-size:15px; font-weight:800; color:#9A3412; margin-bottom:8px;">
+        <i class="fa-solid fa-bolt"></i> 1. One-Click Company Commission % & Auto-Publish (అన్ని ఐటమ్స్‌కి ఒకేసారి %)
+      </div>
+      <p style="font-size:12px; color:#7C2D12; margin-bottom:10px;">
+        ఒక్కొక్క ఐటమ్ చెక్ చేయాల్సిన పని లేకుండా — కంపెనీ పేరు ఎంచుకుని కమీషన్ % ఇస్తే ఆ కంపెనీలోని <b>అన్ని ప్రొడక్ట్‌లు</b> ఒకే క్లిక్‌తో రేట్లు మారి Customer App లో పబ్లిష్ అవుతాయి.
+      </p>
+      <div style="display:grid; grid-template-columns: 2fr 1fr; gap:8px; margin-bottom:8px;">
+        <select id="bulkTargetCompany" style="padding:10px; border-radius:10px; border:1.5px solid #FDBA74; font-weight:700; font-size:13px;">
+          <option value="ALL">All Companies (అన్ని కంపెనీలు)</option>
+          <option value="SheScale Partner Store">SheScale Partner Store</option>
+        </select>
+        <input type="number" id="bulkCommissionInput" value="15" placeholder="Admin %" style="padding:10px; border-radius:10px; border:1.5px solid #FDBA74; font-weight:800; font-size:14px;" />
+      </div>
+      <button class="btn btn-success" onclick="applyOneClickCompanyCommission()">
+        <i class="fa-solid fa-rocket"></i> Apply % to All Items & Publish Live
+      </button>
+    </div>
+
+    <!-- B. BULK LIST IMPORT & AUTO-PUBLISH (పేజీ మొత్తాన్ని ఒకేసారి పేస్ట్ చేసి పబ్లిష్ చేయడం) -->
     <div class="card">
       <div class="card-header">
-        <div class="card-title"><i class="fa-solid fa-building" style="color:var(--primary)"></i> Add Company Store & Product (SheScale / Partner)</div>
+        <div class="card-title"><i class="fa-solid fa-layer-group" style="color:var(--primary)"></i> 2. Bulk List Import & Auto-Publish (పేజీ మొత్తాన్ని ఒకేసారి యాడ్ చేయండి)</div>
+      </div>
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+        <div class="input-group">
+          <label>Company / Store Name</label>
+          <input type="text" id="bulkCompName" value="SheScale Partner Store" />
+        </div>
+        <div class="input-group">
+          <label>Store / Order Link URL</label>
+          <input type="text" id="bulkCompUrl" value="https://store.vegadrop.in" />
+        </div>
       </div>
       <div class="input-group">
-        <label>Company / Partner Store Name</label>
-        <input type="text" id="newCompName" placeholder="ఉదా: SheScale Partner Store" value="SheScale Partner Store" />
+        <label>ప్రతి లైన్‌లో "ఐటమ్ పేరు - ధర" పేస్ట్ చేయండి (ఉదా: Silk Saree - 1200)</label>
+        <textarea id="bulkRawItems" rows="4" placeholder="SheScale Combo Pack - 500&#10;Designer Kurti Set - 850&#10;Premium Gift Box - 1200"></textarea>
       </div>
-      <div class="input-group">
-        <label>Company Order Place / Store Link URL</label>
-        <input type="text" id="newCompUrl" placeholder="https://store.vegadrop.in" value="https://store.vegadrop.in" />
+      <div style="display:grid; grid-template-columns: 1fr 2fr; gap:8px; align-items:end;">
+        <div class="input-group" style="margin-bottom:0;">
+          <label>Admin Commission %</label>
+          <input type="number" id="bulkImportPct" value="15" />
+        </div>
+        <button class="btn btn-primary" onclick="runBulkImportAndPublish()">
+          <i class="fa-solid fa-cloud-arrow-up"></i> Import All & Publish Live Now
+        </button>
+      </div>
+    </div>
+
+    <!-- C. SINGLE ITEM ADD -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><i class="fa-solid fa-plus-circle" style="color:var(--primary)"></i> 3. Single Product / Daily Offer Add</div>
       </div>
       <div style="display:grid; grid-template-columns: 2fr 1fr 1fr; gap:8px;">
         <div class="input-group">
           <label>Product Name</label>
-          <input type="text" id="newProdTitle" placeholder="ఉదా: Premium Combo Pack" />
+          <input type="text" id="newProdTitle" placeholder="ఉదా: Daily Offer Pack" />
         </div>
         <div class="input-group">
           <label>Company Rate (₹)</label>
@@ -325,12 +375,14 @@
           <input type="number" id="newProdPct" value="15" />
         </div>
       </div>
-      <button class="btn btn-primary" onclick="submitPartnerProduct()"><i class="fa-solid fa-plus-circle"></i> Submit for Admin Approval</button>
+      <button class="btn btn-dark" onclick="submitPartnerProduct()"><i class="fa-solid fa-check"></i> Add & Publish Immediately</button>
     </div>
 
+    <!-- D. ALL CATALOG ITEMS LIST -->
     <div class="card">
       <div class="card-header">
-        <div class="card-title"><i class="fa-solid fa-check-double" style="color:var(--success)"></i> Company & Product Approvals (Set % & Rates)</div>
+        <div class="card-title"><i class="fa-solid fa-check-double" style="color:var(--success)"></i> Live & Pending Catalog Items</div>
+        <button class="btn btn-success btn-sm" onclick="approveAllPendingNow()">Approve All Pending</button>
       </div>
       <div id="adminApprovalList"></div>
     </div>
@@ -478,6 +530,7 @@
   }
 
   function refreshAdminAll() {
+    populateCompanyDropdown();
     renderApprovals();
     renderOrders();
   }
@@ -506,10 +559,65 @@
     refreshAdminAll();
   }
 
-  // 5. Partner Company & Product Submission + Admin Approval
+  // 5. BULK & ONE-CLICK COMMISSION FUNCTIONS
+  function populateCompanyDropdown() {
+    if (!window.VegaPlatform) return;
+    const data = window.VegaPlatform.getAdminOverview();
+    const sel = document.getElementById('bulkTargetCompany');
+    if (!sel) return;
+    const currentVal = sel.value;
+    const uniqueNames = Array.from(new Set([
+      "SheScale Partner Store",
+      ...data.companies.map(c => c.name),
+      ...data.products.map(p => p.companyName)
+    ].filter(Boolean)));
+
+    sel.innerHTML = `<option value="ALL">All Companies (అన్ని కంపెనీలు)</option>` +
+      uniqueNames.map(name => `<option value="${name}">${name}</option>`).join('');
+    if (currentVal) sel.value = currentVal;
+  }
+
+  function applyOneClickCompanyCommission() {
+    const target = document.getElementById('bulkTargetCompany').value || 'ALL';
+    const pct = Number(document.getElementById('bulkCommissionInput').value || 0);
+    const count = window.VegaPlatform.applyBulkPercentageToCompany(target, pct);
+    refreshAdminAll();
+    alert(`✅ పూర్తయింది! "${target}" లోని ${count} ప్రొడక్ట్‌లకు ${pct}% కమీషన్ కలిపి Customer App లో లైవ్ పబ్లిష్ చేయబడింది.`);
+  }
+
+  function runBulkImportAndPublish() {
+    const compName = document.getElementById('bulkCompName').value.trim() || "SheScale Partner Store";
+    const compUrl = document.getElementById('bulkCompUrl').value.trim() || "https://store.vegadrop.in";
+    const rawText = document.getElementById('bulkRawItems').value.trim();
+    const pct = Number(document.getElementById('bulkImportPct').value || 15);
+
+    if (!rawText) {
+      alert("దయచేసి కనీసం ఒక ప్రొడక్ట్ లైన్ (ఉదా: Item Name - 500) పేస్ట్ చేయండి.");
+      return;
+    }
+
+    const res = window.VegaPlatform.bulkImportAndPublishCompany(
+      { name: compName, storeLink: compUrl },
+      rawText,
+      pct,
+      true
+    );
+
+    document.getElementById('bulkRawItems').value = '';
+    refreshAdminAll();
+    alert(`🚀 సూపర్! మొత్తం ${res.addedCount} ప్రొడక్ట్‌లకు ${pct}% కమీషన్ యాడ్ అయి Customer App లో పబ్లిష్ అయ్యాయి!`);
+  }
+
+  function approveAllPendingNow() {
+    const pct = Number(document.getElementById('bulkCommissionInput').value || 15);
+    const count = window.VegaPlatform.applyBulkPercentageToCompany('ALL', pct);
+    refreshAdminAll();
+    alert(`✅ అన్ని (${count}) ప్రొడక్ట్‌లు ${pct}% కమీషన్‌తో పబ్లిష్ అయ్యాయి!`);
+  }
+
   function submitPartnerProduct() {
-    const compName = document.getElementById('newCompName').value.trim() || "SheScale Partner Store";
-    const compUrl = document.getElementById('newCompUrl').value.trim() || "https://store.vegadrop.in";
+    const compName = document.getElementById('bulkCompName').value.trim() || "SheScale Partner Store";
+    const compUrl = document.getElementById('bulkCompUrl').value.trim() || "https://store.vegadrop.in";
     const prodTitle = document.getElementById('newProdTitle').value.trim();
     const basePrice = Number(document.getElementById('newProdBase').value || 0);
     const pct = Number(document.getElementById('newProdPct').value || 15);
@@ -520,19 +628,19 @@
     }
 
     window.VegaPlatform.registerCompanyCatalog(
-      { name: compName, storeLink: compUrl, orderForwardUrl: compUrl, commissionPercent: pct },
+      { name: compName, storeLink: compUrl, orderForwardUrl: compUrl, commissionPercent: pct, autoApprove: true },
       [{ title: prodTitle, basePrice: basePrice }]
     );
 
     document.getElementById('newProdTitle').value = '';
     document.getElementById('newProdBase').value = '';
     refreshAdminAll();
-    alert("కంపెనీ ప్రొడక్ట్ జోడించబడింది! కింద Approve నొక్కితే Customer App లో కనిపిస్తుంది.");
+    alert("✅ ప్రొడక్ట్ జోడించబడి వెంటనే Customer App లో పబ్లిష్ అయింది!");
   }
 
   function seedSampleCompany() {
     window.VegaPlatform.registerCompanyCatalog(
-      { id: "CMP-SHESCALE", name: "SheScale Partner Store", storeLink: "https://store.vegadrop.in", commissionPercent: 15 },
+      { id: "CMP-SHESCALE", name: "SheScale Partner Store", storeLink: "https://store.vegadrop.in", commissionPercent: 15, autoApprove: true },
       [
         { title: "SheScale Essentials Starter Kit", basePrice: 400 },
         { title: "SheScale Premium Retail Box", basePrice: 750 }
@@ -544,11 +652,7 @@
   function approveSingleProduct(prodId) {
     const baseVal = Number(document.getElementById('base_' + prodId).value || 0);
     const pctVal = Number(document.getElementById('pct_' + prodId).value || 0);
-    const prod = window.VegaPlatform.getAdminOverview().products.find(p => p.id === prodId);
-    if (prod) {
-      window.VegaPlatform.adminApproveCompany(prod.companyId, pctVal);
-      window.VegaPlatform.adminApproveProduct(prodId, baseVal, pctVal);
-    }
+    window.VegaPlatform.adminApproveProduct(prodId, baseVal, pctVal);
     refreshAdminAll();
   }
 
@@ -565,12 +669,15 @@
 
     const listEl = document.getElementById('adminApprovalList');
     if (!data.products.length) {
-      listEl.innerHTML = '<p style="font-size:13px; color:var(--slate); text-align:center; padding:16px;">ఇంకా ప్రొడక్ట్స్ లేవు. పైన ఫారమ్ నుండి కంపెనీ ప్రొడక్ట్ జోడించండి.</p>';
+      listEl.innerHTML = '<p style="font-size:13px; color:var(--slate); text-align:center; padding:16px;">ఇంకా ప్రొడక్ట్స్ లేవు. పైన Bulk Import బాక్స్‌లో ప్రొడక్ట్స్ పేస్ట్ చేసి పబ్లిష్ చేయండి.</p>';
       return;
     }
 
     listEl.innerHTML = data.products.map(p => {
-      const finalRate = Math.round(Number(p.basePrice) + (Number(p.basePrice) * Number(p.commissionPercent) / 100));
+      const base = Number(p.basePrice || 0);
+      const pct = Number(p.commissionPercent || 0);
+      const adminMargin = Math.round(base * pct / 100);
+      const finalRate = base + adminMargin;
       return `
         <div class="list-item">
           <div class="row-top">
@@ -581,22 +688,22 @@
             <span class="tag ${p.status === 'APPROVED' ? 'tag-paid' : (p.status === 'REJECTED' ? 'tag-danger' : 'tag-pending')}">${p.status}</span>
           </div>
           <div style="font-size:12px; color:var(--slate);">
-            Store Link: <a href="${p.storeLink}" target="_blank">${p.storeLink}</a> | Customer Final Price: <b style="color:var(--success);">₹${finalRate}</b>
+            Shop Payout: <b>₹${base}</b> | Admin Margin (${pct}%): <b style="color:var(--primary);">+₹${adminMargin}</b> | Customer Rate: <b style="color:var(--success);">₹${finalRate}</b>
           </div>
           <div class="inline-controls">
-            <label style="font-size:11px;font-weight:700;">Company Rate ₹:</label>
-            <input type="number" class="inline-input" id="base_${p.id}" value="${p.basePrice}" />
+            <label style="font-size:11px;font-weight:700;">Shop Rate ₹:</label>
+            <input type="number" class="inline-input" id="base_${p.id}" value="${base}" />
             <label style="font-size:11px;font-weight:700;">Admin %:</label>
-            <input type="number" class="inline-input" id="pct_${p.id}" value="${p.commissionPercent}" style="width:75px;" />
-            <button class="btn btn-success btn-sm" onclick="approveSingleProduct('${p.id}')"><i class="fa-solid fa-check"></i> Approve</button>
-            <button class="btn btn-danger btn-sm" onclick="rejectSingleProduct('${p.id}')"><i class="fa-solid fa-xmark"></i> Reject</button>
+            <input type="number" class="inline-input" id="pct_${p.id}" value="${pct}" style="width:75px;" />
+            <button class="btn btn-success btn-sm" onclick="approveSingleProduct('${p.id}')"><i class="fa-solid fa-check"></i> Update</button>
+            <button class="btn btn-danger btn-sm" onclick="rejectSingleProduct('${p.id}')"><i class="fa-solid fa-xmark"></i></button>
           </div>
         </div>
       `;
     }).join('');
   }
 
-  // 6. Orders Management (Company Tracking -> Hub -> Rider Assignment)
+  // 6. Orders Management (Company Tracking -> Hub -> Rider Assignment + Commission Breakdown)
   function markCompanyDispatched(orderId) {
     const trk = document.getElementById('trk_' + orderId).value.trim() || ('SHS-' + Math.floor(10000 + Math.random() * 90000));
     window.VegaPlatform.updateCompanyTracking(
@@ -650,10 +757,13 @@
           <span class="tag ${o.status === 'DELIVERED' ? 'tag-paid' : 'tag-pending'}">${o.status}</span>
         </div>
         <div style="font-size:12px; color:var(--slate);">
-          Customer: <b>${o.customerName || o.customer}</b> (${o.customerPhone || ''}) | Total: <b>₹${o.customerTotal || o.amount}</b> | Delivery OTP: <b>${o.deliveryOtp || '1234'}</b>
+          Customer: <b>${o.customerName || o.customer}</b> (${o.customerPhone || ''}) | Total: <b>₹${o.customerTotal || o.amount}</b> | OTP: <b>${o.deliveryOtp || '1234'}</b>
+        </div>
+        <div style="font-size:12px; background:#F1F5F9; padding:6px 10px; border-radius:8px; color:var(--navy);">
+          💰 Split: Shop Payout <b>₹${o.companyPayout || 0}</b> | Admin Commission <b style="color:var(--success);">₹${o.adminCommission || 0}</b> | Rider Fee <b>₹${o.deliveryFee || 40}</b>
         </div>
         <div style="font-size:12px; color:var(--navy);">
-          Company Order Place: <a href="${o.storeLink || 'https://store.vegadrop.in'}" target="_blank">${o.storeLink || 'https://store.vegadrop.in'}</a> | Tracking ID: <b>${o.companyTrackingId || 'Pending'}</b>
+          Order Place: <a href="${o.storeLink || 'https://store.vegadrop.in'}" target="_blank">${o.storeLink || 'https://store.vegadrop.in'}</a> | Tracking ID: <b>${o.companyTrackingId || 'Pending'}</b>
         </div>
 
         <div class="inline-controls">
