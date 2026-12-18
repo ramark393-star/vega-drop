@@ -1,10 +1,7 @@
-// VEGA-DROP Core, Auth Lock, Bulk Commission & Company Distribution Engine (Version 21 - Complete Unified Build)
+// VEGA-DROP Core, Auth Lock, Bulk Commission, Auto-Wallet Ledger & Company Distribution Engine (Version 22)
 (function (window) {
   'use strict';
 
-  // =========================================================
-  // టెస్టింగ్ కోసం true ఉంచండి. రియల్ OTP వచ్చాక false చేయండి!
-  // =========================================================
   const TEST_MODE = true;
   const ENDPOINT = "https://script.google.com/macros/s/AKfycbwwc6ThEFED-3ulXvDRLCbTNo0K14yinKLAEuuBaTncEnZvx1D-TWzC9l0qNLaVpChDXA/exec";
 
@@ -15,7 +12,6 @@
       '#loader', '#app-loader', '#loading-screen', '.loading-overlay', '.loader',
       '[id*="splash" i]', '[class*="splash" i]', '[id*="loader" i]', '[class*="loader" i]'
     ];
-
     splashSelectors.forEach(sel => {
       try {
         document.querySelectorAll(sel).forEach(el => {
@@ -26,21 +22,6 @@
           setTimeout(() => { el.style.display = 'none'; }, 250);
         });
       } catch (e) {}
-    });
-
-    document.querySelectorAll('div, section').forEach(el => {
-      if (el.id === 'vega-test-sms-app') return;
-      const style = window.getComputedStyle(el);
-      if (
-        style.position === 'fixed' &&
-        parseInt(style.zIndex || '0', 10) >= 999 &&
-        el.innerText &&
-        el.innerText.trim().replace(/\s+/g, '') === 'VEGADROP'
-      ) {
-        el.style.opacity = '0';
-        el.style.pointerEvents = 'none';
-        setTimeout(() => { el.style.display = 'none'; }, 250);
-      }
     });
   }
 
@@ -82,16 +63,11 @@
           <span style="display:inline-block; background:#1e293b; color:#4ade80; font-size:18px; font-weight:bold; padding:2px 8px; border-radius:6px; letter-spacing:2px;">${otp}</span>
         </p>
         <div style="display:flex; gap:8px;">
-          <button type="button" id="vega-sms-copy" style="flex:1; padding:8px; border-radius:8px; border:1px solid #334155; background:#1e293b; color:#fff; cursor:pointer; font-size:12px;">
-            Copy OTP
-          </button>
-          <button type="button" id="vega-sms-autofill" style="flex:1; padding:8px; border-radius:8px; border:none; background:#22c55e; color:#052e16; font-weight:bold; cursor:pointer; font-size:12px;">
-            Auto-Fill OTP
-          </button>
+          <button type="button" id="vega-sms-copy" style="flex:1; padding:8px; border-radius:8px; border:1px solid #334155; background:#1e293b; color:#fff; cursor:pointer; font-size:12px;">Copy OTP</button>
+          <button type="button" id="vega-sms-autofill" style="flex:1; padding:8px; border-radius:8px; border:none; background:#22c55e; color:#052e16; font-weight:bold; cursor:pointer; font-size:12px;">Auto-Fill OTP</button>
         </div>
       </div>
     `;
-
     document.body.appendChild(popup);
 
     document.getElementById("vega-sms-close").onclick = () => popup.remove();
@@ -100,24 +76,11 @@
       document.getElementById("vega-sms-copy").innerText = "Copied!";
     };
     document.getElementById("vega-sms-autofill").onclick = () => {
-      const singleField = document.querySelector(
-        'input[id*="otp" i], input[name*="otp" i], input[placeholder*="otp" i], input[maxlength="6"]'
-      );
+      const singleField = document.querySelector('input[id*="otp" i], input[name*="otp" i], input[placeholder*="otp" i], input[maxlength="6"]');
       if (singleField && singleField.maxLength !== 1) {
         singleField.value = otp;
         singleField.dispatchEvent(new Event("input", { bubbles: true }));
         singleField.dispatchEvent(new Event("change", { bubbles: true }));
-        return;
-      }
-      const digitBoxes = Array.from(document.querySelectorAll('input[maxlength="1"]'));
-      if (digitBoxes.length >= 6) {
-        otp.split("").forEach((digit, idx) => {
-          if (digitBoxes[idx]) {
-            digitBoxes[idx].value = digit;
-            digitBoxes[idx].dispatchEvent(new Event("input", { bubbles: true }));
-            digitBoxes[idx].dispatchEvent(new Event("change", { bubbles: true }));
-          }
-        });
       }
     };
   }
@@ -126,24 +89,11 @@
   async function callVegaApi(params) {
     try {
       const query = new URLSearchParams(params).toString();
-      const res = await fetch(ENDPOINT + "?" + query, {
-        method: "GET",
-        redirect: "follow",
-        cache: "no-store"
-      });
+      const res = await fetch(ENDPOINT + "?" + query, { method: "GET", redirect: "follow", cache: "no-store" });
       const text = await res.text();
       let data;
-      try {
-        data = JSON.parse(text);
-      } catch (e) {
-        return { ok: false, success: false, error: "Invalid server response" };
-      }
-      if (data && typeof data.ok === "undefined") {
-        data.ok = Boolean(data.success);
-      }
-      if (data && data.error && typeof data.error === "object") {
-        data.error = data.error.message || JSON.stringify(data.error);
-      }
+      try { data = JSON.parse(text); } catch (e) { return { ok: false, success: false, error: "Invalid server response" }; }
+      if (data && typeof data.ok === "undefined") data.ok = Boolean(data.success);
       return data;
     } catch (err) {
       return { ok: false, success: false, error: err.message || "Network error" };
@@ -152,7 +102,7 @@
 
   // 4. Centralized Auth Lock Object
   const AuthLock = {
-    version: "21.0",
+    version: "22.0",
     testMode: TEST_MODE,
     endpoint: ENDPOINT,
 
@@ -166,20 +116,9 @@
         localStorage.setItem(`vega_test_otp_${userRole}`, testOtp);
         localStorage.setItem("vega_last_test_otp", testOtp);
         showTestSmsPopup(cleanPhone, cleanEmail, testOtp, userRole);
-        return {
-          ok: true,
-          success: true,
-          otp: testOtp,
-          message: "Test OTP sent via Vega Test Messages"
-        };
+        return { ok: true, success: true, otp: testOtp, message: "Test OTP sent via Vega Test Messages" };
       }
-
-      return await callVegaApi({
-        action: "send",
-        phone: cleanPhone,
-        email: cleanEmail,
-        role: userRole
-      });
+      return await callVegaApi({ action: "send", phone: cleanPhone, email: cleanEmail, role: userRole });
     },
 
     verifyOTP: async function (code, phone, email, role) {
@@ -195,32 +134,16 @@
           localStorage.removeItem("vega_last_test_otp");
           const popup = document.getElementById("vega-test-sms-app");
           if (popup) popup.remove();
-          return {
-            ok: true,
-            success: true,
-            message: "Test OTP Verified!"
-          };
+          return { ok: true, success: true, message: "Test OTP Verified!" };
         }
-        return {
-          ok: false,
-          success: false,
-          error: "తప్పు OTP! పైన వచ్చిన Vega Test Messages బాక్స్ లోని OTP ఎంటర్ చేయండి."
-        };
+        return { ok: false, success: false, error: "తప్పు OTP! పైన వచ్చిన Vega Test Messages బాక్స్ లోని OTP ఎంటర్ చేయండి." };
       }
-
-      return await callVegaApi({
-        action: "verify",
-        phone: cleanPhone,
-        email: cleanEmail,
-        otp: cleanOtp,
-        role: userRole
-      });
+      return await callVegaApi({ action: "verify", phone: cleanPhone, email: cleanEmail, otp: cleanOtp, role: userRole });
     }
   };
 
-  // 5. UNIFIED STORE LISTING, BULK COMMISSION, ADMIN APPROVAL, ORDER FORWARDING & RIDER ENGINE
+  // 5. UNIFIED STORE LINK, BULK COMMISSION, AUTO-WALLET CREDIT & TRACKING ENGINE
   const PlatformEngine = {
-    // A. సింగిల్ లేదా స్టోర్ లింక్ రిజిస్ట్రేషన్
     registerCompanyCatalog: function (companyInfo, itemsList) {
       const companies = JSON.parse(localStorage.getItem("vega_companies") || "[]");
       const products = JSON.parse(localStorage.getItem("vega_products") || "[]");
@@ -264,7 +187,6 @@
       return compRecord;
     },
 
-    // B. BULK IMPORT & AUTO-PUBLISH (ఒకేసారి లిస్ట్ మొత్తాన్ని కమీషన్ % కలిపి పబ్లిష్ చేయడం)
     bulkImportAndPublishCompany: function (companyInfo, rawLinesText, adminCommissionPct, autoApprove) {
       const companies = JSON.parse(localStorage.getItem("vega_companies") || "[]");
       const products = JSON.parse(localStorage.getItem("vega_products") || "[]");
@@ -318,7 +240,6 @@
       return { company: compRecord, addedCount };
     },
 
-    // C. ONE-CLICK COMPANY-WIDE % UPDATE & PUBLISH (ఒక్కొక్కటి కాకుండా కంపెనీ మొత్తానికి ఒకేసారి %)
     applyBulkPercentageToCompany: function (companyNameOrId, newCommissionPct) {
       const companies = JSON.parse(localStorage.getItem("vega_companies") || "[]");
       const products = JSON.parse(localStorage.getItem("vega_products") || "[]");
@@ -346,7 +267,6 @@
       return updatedCount;
     },
 
-    // D. SINGLE ITEM APPROVE / REJECT
     adminApproveCompany: function (companyId, commissionPercent) {
       return this.applyBulkPercentageToCompany(companyId, commissionPercent);
     },
@@ -377,10 +297,8 @@
       return false;
     },
 
-    // E. CUSTOMER PORTAL CATALOG (Admin అప్రూవ్ చేసినవి + కమీషన్ కలిపిన ఫైనల్ రేట్లు)
     getCustomerCatalog: function () {
-      const companies = JSON.parse(localStorage.getItem("vega_companies") || "[]")
-        .filter(c => c.status === "APPROVED");
+      const companies = JSON.parse(localStorage.getItem("vega_companies") || "[]").filter(c => c.status === "APPROVED");
       const products = JSON.parse(localStorage.getItem("vega_products") || "[]")
         .filter(p => p.status === "APPROVED")
         .map(p => {
@@ -393,15 +311,16 @@
       return { companies, products };
     },
 
-    // F. CUSTOMER ORDER -> RETURN TO COMPANY ORDER PLACE (Shop + Admin + Rider Commission Split తో)
+    // CUSTOMER ORDER -> FORWARD COMPANY PAYOUT -> CREDIT ADMIN WALLET AUTOMATICALLY
     placeOrderAndForwardToCompany: async function (orderData) {
       const orders = JSON.parse(localStorage.getItem("vega_orders") || "[]");
+      const walletLedger = JSON.parse(localStorage.getItem("vega_admin_wallet_ledger") || "[]");
       const orderId = "ORD-" + Math.floor(100000 + Math.random() * 900000);
 
-      const shopPayout = Number(orderData.companyPayout || 0);
+      const companyPayout = Number(orderData.companyPayout || 0); // కంపెనీకి ఫార్వర్డ్ అయ్యే అసలు ధర
       const deliveryFee = Number(orderData.deliveryFee || 40);
-      const customerTotal = Number(orderData.customerTotal || (shopPayout + deliveryFee));
-      const adminCommission = Math.max(0, customerTotal - shopPayout - deliveryFee);
+      const customerTotal = Number(orderData.customerTotal || (companyPayout + deliveryFee));
+      const adminCommission = Math.max(0, customerTotal - companyPayout - deliveryFee); // మన వాలెట్‌కు జమ అయ్యే కమీషన్
 
       const newOrder = {
         id: orderId,
@@ -413,10 +332,11 @@
         customerPhone: orderData.customerPhone || "",
         deliveryAddress: orderData.deliveryAddress || "",
         items: orderData.items || [],
-        companyPayout: shopPayout,
+        companyPayout: companyPayout,
         adminCommission: adminCommission,
         deliveryFee: deliveryFee,
         customerTotal: customerTotal,
+        walletCredited: true,
         deliveryOtp: String(Math.floor(1000 + Math.random() * 9000)),
         assignedRiderId: null,
         assignedRiderName: null,
@@ -424,7 +344,7 @@
         trackingHistory: [
           {
             stage: "FORWARDED_TO_COMPANY",
-            label: "ఆర్డర్ కంపెనీ ఆర్డర్ ప్లేస్‌కి ఫార్వర్డ్ చేయబడింది",
+            label: `కంపెనీకి ₹${companyPayout} ఆర్డర్ ఫార్వర్డ్ అయింది & మీ వాలెట్‌కు ₹${adminCommission} కమీషన్ జమ అయింది`,
             time: new Date().toISOString()
           }
         ],
@@ -434,18 +354,67 @@
       orders.unshift(newOrder);
       localStorage.setItem("vega_orders", JSON.stringify(orders));
 
+      // Admin Wallet Ledger లో ఆటోమేటిక్‌గా కమీషన్ జమ చేయడం
+      walletLedger.unshift({
+        id: "WLT-" + Date.now(),
+        orderId: orderId,
+        companyName: newOrder.companyName,
+        storeLink: newOrder.storeLink,
+        customerTotal: customerTotal,
+        forwardedToCompany: companyPayout,
+        creditedToAdminWallet: adminCommission,
+        deliveryFee: deliveryFee,
+        status: "CREDITED",
+        time: new Date().toLocaleString()
+      });
+      localStorage.setItem("vega_admin_wallet_ledger", JSON.stringify(walletLedger));
+
       callVegaApi({
         action: "forward_company_order",
         orderId: orderId,
         companyName: newOrder.companyName,
+        companyPayout: String(companyPayout),
+        adminCommission: String(adminCommission),
         customerPhone: newOrder.customerPhone,
-        total: String(newOrder.customerTotal)
+        total: String(customerTotal)
       }).catch(() => {});
 
       return newOrder;
     },
 
-    // G. COMPANY TRACKING UPDATE
+    getAdminWalletSummary: function () {
+      const ledger = JSON.parse(localStorage.getItem("vega_admin_wallet_ledger") || "[]");
+      const withdrawals = JSON.parse(localStorage.getItem("vega_admin_wallet_withdrawals") || "[]");
+      const totalCommissionCredited = ledger.reduce((sum, item) => sum + Number(item.creditedToAdminWallet || 0), 0);
+      const totalForwardedToCompanies = ledger.reduce((sum, item) => sum + Number(item.forwardedToCompany || 0), 0);
+      const totalWithdrawn = withdrawals.reduce((sum, w) => sum + Number(w.amount || 0), 0);
+      const availableBalance = Math.max(0, totalCommissionCredited - totalWithdrawn);
+      return {
+        availableBalance,
+        totalCommissionCredited,
+        totalForwardedToCompanies,
+        totalWithdrawn,
+        ledger,
+        withdrawals
+      };
+    },
+
+    withdrawAdminWallet: function (amount, upiId) {
+      const amt = Number(amount || 0);
+      const summary = this.getAdminWalletSummary();
+      if (amt <= 0 || amt > summary.availableBalance) return false;
+      const withdrawals = JSON.parse(localStorage.getItem("vega_admin_wallet_withdrawals") || "[]");
+      withdrawals.unshift({
+        id: "WD-" + Date.now(),
+        amount: amt,
+        upiId: upiId || "Maddineni Technologies UPI",
+        status: "PROCESSED",
+        time: new Date().toLocaleString()
+      });
+      localStorage.setItem("vega_admin_wallet_withdrawals", JSON.stringify(withdrawals));
+      return true;
+    },
+
     updateCompanyTracking: function (orderId, companyTrackingId, nextStage, note) {
       const orders = JSON.parse(localStorage.getItem("vega_orders") || "[]");
       const idx = orders.findIndex(o => o.id === orderId);
@@ -464,7 +433,6 @@
       return null;
     },
 
-    // H. ADMIN -> RIDER ASSIGNMENT
     assignRiderAfterHubArrival: function (orderId, riderId, riderName) {
       const orders = JSON.parse(localStorage.getItem("vega_orders") || "[]");
       const idx = orders.findIndex(o => o.id === orderId);
@@ -484,7 +452,6 @@
       return null;
     },
 
-    // I. RIDER DELIVERY COMPLETION
     completeDeliveryWithOtp: function (orderId, enteredOtp) {
       const orders = JSON.parse(localStorage.getItem("vega_orders") || "[]");
       const idx = orders.findIndex(o => o.id === orderId);
@@ -519,15 +486,11 @@
 
   // 6. VegaCore Fallback Bridge + Proxy Guard
   const baseCore = Object.assign({
-    version: "21.0",
+    version: "22.0",
     endpoint: ENDPOINT,
     hideSplash: hideSplashSafely,
     getOrders: function () {
-      try {
-        return JSON.parse(localStorage.getItem("vega_orders") || "[]");
-      } catch (e) {
-        return [];
-      }
+      try { return JSON.parse(localStorage.getItem("vega_orders") || "[]"); } catch (e) { return []; }
     },
     saveOrder: function (order) {
       const orders = this.getOrders();
@@ -550,10 +513,7 @@
   window.VegaCore = new Proxy(baseCore, {
     get(target, prop) {
       if (prop in target) return target[prop];
-      return function () {
-        console.warn("VegaCore fallback called for:", String(prop));
-        return Promise.resolve([]);
-      };
+      return function () { return Promise.resolve([]); };
     }
   });
 
