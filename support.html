@@ -2,155 +2,147 @@
 <html lang="te">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>VEGADROP — 24/7 Support & Resolution Desk</title>
-
-  <!-- Fonts & Icons -->
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Noto+Sans+Telugu:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-
-  <!-- Firebase SDKs -->
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-
-  <!-- VEGA Core Modules (OTP Test SMS + GPS Location + Centralized Payments) -->
-  <script src="vega-core.js?v=17"></script>
-  <script src="vega-auth-lock.js?v=18"></script>
-  <script src="vega-location.js?v=2"></script>
-  <script src="vega-payments.js?v=2"></script>
-
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VEGA-DROP • 24x7 In-App Support</title>
   <style>
     :root {
-      --primary: #FF5722; --primary-dark: #E64A19; --navy: #0F172A;
-      --slate: #475569; --bg: #F8FAFC; --border: #E2E8F0;
-      --success: #10B981; --warning: #F59E0B; --danger: #EF4444;
+      --bg: #090e1a; --card: #121a2f; --card2: #192440;
+      --text: #f8fafc; --muted: #94a3b8; --gold: #f59e0b; --green: #22c55e;
+      --border: rgba(255,255,255,0.12);
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', 'Noto Sans Telugu', sans-serif; }
-    body { background: var(--bg); color: var(--navy); padding-bottom: 85px; }
-
-    /* Login Screen */
-    #loginScreen {
-      position: fixed; inset: 0; background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
-      display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 20px;
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); padding: 14px; }
+    .wrap { max-width: 920px; margin: 0 auto; }
+    .box { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+    .top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .brand { font-size: 18px; font-weight: 900; color: var(--gold); }
+    .sub { font-size: 12px; color: var(--muted); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--card2); color: var(--text); font-size: 14px;
     }
-    .login-card {
-      background: #fff; width: 100%; max-width: 400px; border-radius: 24px; padding: 28px 22px;
-      text-align: center; box-shadow: 0 25px 50px rgba(0,0,0,0.45);
+    textarea { min-height: 86px; resize: vertical; }
+    button { border: none; border-radius: 10px; padding: 10px 14px; font-weight: 800; font-size: 13px; cursor: pointer; }
+    .gold { background: var(--gold); color: #111827; }
+    .green { background: var(--green); color: #052e16; }
+    .dark { background: var(--card2); color: var(--text); border: 1px solid var(--border); }
+    .row {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+      background: var(--card2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-top: 8px;
     }
-    .input-group { text-align: left; margin-bottom: 12px; }
-    .input-group label { display: block; font-size: 12px; font-weight: 700; color: var(--slate); margin-bottom: 5px; }
-    .input-group input, .input-group textarea {
-      width: 100%; padding: 11px 13px; border: 1.5px solid var(--border); border-radius: 12px; font-size: 14px; outline: none;
-    }
-    .input-group input:focus, .input-group textarea:focus { border-color: var(--primary); }
-
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      padding: 12px 16px; border-radius: 12px; font-weight: 700; font-size: 14px; border: none; cursor: pointer; width: 100%; transition: 0.2s;
-    }
-    .btn-primary { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: #fff; }
-    .btn-success { background: var(--success); color: #fff; }
-    .btn-outline { background: #fff; border: 1.5px solid var(--border); color: var(--navy); }
-    .btn-sm { padding: 8px 12px; font-size: 12px; width: auto; border-radius: 9px; }
-
-    /* Header */
-    header {
-      background: #fff; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center;
-      border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100;
-    }
-    .container { max-width: 900px; margin: 0 auto; padding: 14px; }
-    .section { display: none; }
-    .section.active { display: block; }
-
-    .hero-banner {
-      background: linear-gradient(135deg, #0F172A, #1E293B); color: #fff; border-radius: 20px; padding: 18px;
-      margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center;
-    }
-
-    .kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
-    .kpi-box { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 14px; }
-    .kpi-lbl { font-size: 11px; font-weight: 700; color: var(--slate); text-transform: uppercase; }
-    .kpi-num { font-size: 20px; font-weight: 800; color: var(--navy); margin-top: 4px; }
-
-    .card { background: #fff; border-radius: 18px; padding: 16px; border: 1px solid var(--border); margin-bottom: 14px; }
-    .card-title { font-size: 15px; font-weight: 800; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
-
-    .ticket-card {
-      border: 1.5px solid var(--border); border-radius: 16px; padding: 14px; margin-bottom: 12px; background: #FAFAFA;
-    }
-    .badge { padding: 3px 9px; border-radius: 99px; font-size: 11px; font-weight: 800; }
-    .bg-open { background: #FEF3C7; color: #92400E; }
-    .bg-done { background: #DCFCE7; color: #166534; }
-    .bg-role { background: #E0E7FF; color: #3730A3; }
-
-    /* Bottom Navigation */
-    .bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0; background: #fff; display: flex; justify-content: space-around;
-      padding: 8px 4px; border-top: 1px solid var(--border); z-index: 200;
-    }
-    .nav-btn {
-      background: none; border: none; display: flex; flex-direction: column; align-items: center; gap: 4px;
-      color: var(--slate); font-size: 11px; font-weight: 700; cursor: pointer;
-    }
-    .nav-btn.active { color: var(--primary); }
-    .nav-btn i { font-size: 18px; }
+    .tag { font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: rgba(245,158,11,0.18); color: #fde68a; }
   </style>
 </head>
 <body>
-
-<!-- ==================== SUPPORT LOGIN (TEST OTP + STAFF ID) ==================== -->
-<div id="loginScreen">
-  <div class="login-card">
-    <div style="display:inline-flex; align-items:center; gap:10px; margin-bottom:14px;">
-      <svg width="44" height="44" viewBox="0 0 64 64" fill="none">
-        <rect width="64" height="64" rx="16" fill="#FF5722"/>
-        <path d="M16 20L32 48L48 20H39L32 33L25 20H16Z" fill="#FFFFFF"/>
-        <circle cx="32" cy="17" r="4.5" fill="#0F172A"/>
-      </svg>
-      <div style="text-align:left;">
-        <div style="font-size:20px; font-weight:800;">VEGA<span style="color:#FF5722;">DROP</span></div>
-        <div style="font-size:10px; font-weight:700; color:#475569; letter-spacing:1px;">24/7 SUPPORT DESK</div>
+  <div class="wrap">
+    <div class="box top">
+      <div>
+        <div class="brand">VEGA-DROP • Support Center</div>
+        <div class="sub">Maddineni Technologies • In-App Ticket & Status Tracker</div>
       </div>
+      <button class="dark" onclick="syncSupport()">Refresh</button>
     </div>
 
-    <p style="font-size:12px; color:var(--slate); margin-bottom:16px;">
-      మొబైల్ నంబర్ ద్వారా <b>Test OTP</b> తో గానీ లేదా Support ID తో గానీ లాగిన్ అవ్వండి.
-    </p>
-
-    <div class="input-group">
-      <label>మొబైల్ నంబర్ (10 అంకెలు)</label>
-      <input type="tel" id="supPhone" maxlength="10" placeholder="9876543210" />
-    </div>
-    <button class="btn btn-primary" id="btnSendSupOtp" onclick="sendSupportOtp()">
-      <i class="fa-solid fa-paper-plane"></i> Send Test OTP
-    </button>
-
-    <div id="supOtpBox" style="display:none; margin-top:12px; padding-top:12px; border-top:1px dashed var(--border);">
-      <div class="input-group">
-        <label>6-అంకెల OTP ఎంటర్ చేయండి</label>
-        <input type="tel" id="supOtpInput" maxlength="6" placeholder="••••••" style="text-align:center; font-size:20px; letter-spacing:5px; font-weight:800;" />
+    <div class="box">
+      <h3 style="margin:0 0 10px;color:#fde68a;">Raise New Support Ticket</h3>
+      <div class="grid">
+        <select id="supRole">
+          <option value="customer">Customer</option>
+          <option value="shop">Shop Partner</option>
+          <option value="rider">Rider Partner</option>
+        </select>
+        <input id="supUserId" placeholder="Mobile / Shop ID / Rider ID" />
+        <input id="supRefId" placeholder="Order ID (VD-...) or Wallet Txn (TXN-...)" />
+        <select id="supCategory">
+          <option value="ORDER_TRACKING">Order / Ride Tracking</option>
+          <option value="WALLET_QUEUE">Wallet Load / Withdraw</option>
+          <option value="CATALOG_APPROVAL">Catalog / Shop Verification</option>
+          <option value="OTP_LOGIN">OTP & Login</option>
+        </select>
       </div>
-      <button class="btn btn-success" id="btnVerifySupOtp" onclick="verifySupportOtp()">
-        <i class="fa-solid fa-headset"></i> Verify & Open Support Desk
-      </button>
+      <textarea id="supMessage" placeholder="మీ సమస్యను స్పష్టంగా రాయండి..." style="margin-top:10px;"></textarea>
+      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="green" onclick="createTicket()">Submit Ticket</button>
+        <button class="gold" onclick="checkStatus()">Check Order / Txn Status</button>
+      </div>
+      <div id="statusResult" class="sub" style="margin-top:10px;color:#4ade80;"></div>
     </div>
 
-    <div style="margin-top:14px;">
-      <a href="./index.html" style="font-size:12px; color:var(--primary); font-weight:700;">← Home Page కి తిరిగి వెళ్ళండి</a>
+    <div class="box">
+      <h3 style="margin:0 0 8px;color:#fde68a;">Recent Support Tickets</h3>
+      <div id="ticketList"></div>
     </div>
   </div>
-</div>
 
-<!-- ==================== HEADER ==================== -->
-<header>
-  <div style="display:flex; align-items:center; gap:8px;">
-    <svg width="32" height="32" viewBox="0 0 64 64" fill="none">
-      <rect width="64" height="64" rx="14" fill="#FF5722"/>
-      <path d="M16 20L32 48L48 20H39L32 33L25 20H16Z" fill="#FFFFFF"/>
-    </svg>
-    <div>
-      <div style="font-size:15px; font-weight:800;">VEGADROP Support Desk</div>
-      <div style="font-size:10px; color:var(--slate); font-weight:700;" id="supAgentLabel">Agent: Online</div>
-    </div>
-  </div>
-  <div style="display:flex; gap:6px;">
+  <script src="vega-core.js"></script>
+  <script>
+    async function createTicket() {
+      const msg = supMessage.value.trim();
+      if (!msg) return alert("సమస్య వివరాలు రాయండి.");
+      const role = supRole.value;
+      const uid = supUserId.value.trim() || "guest";
+      const refId = supRefId.value.trim() || "GENERAL";
+
+      const ticketId = "SUP-" + Date.now();
+      const ticket = {
+        ticketId,
+        role,
+        actorRef: window.VegaLive ? VegaLive.maskActor(role, uid) : uid,
+        orderId: refId,
+        category: supCategory.value,
+        message: msg,
+        status: "OPEN",
+        createdAt: new Date().toISOString()
+      };
+
+      if (window.VegaLive) {
+        await VegaLive.dbPut(`vega_support_tickets/${ticketId}`, ticket);
+      }
+      supMessage.value = "";
+      alert(`Ticket Created: ${ticketId}`);
+      syncSupport();
+    }
+
+    async function checkStatus() {
+      const refId = supRefId.value.trim();
+      if (!refId || !window.VegaLive) return alert("Order ID లేదా Txn ID ఇవ్వండి.");
+
+      if (refId.startsWith("VD-")) {
+        const ord = await VegaLive.dbGet(`vega_orders/${encodeURIComponent(refId)}`);
+        statusResult.innerText = ord
+          ? `Order ${ord.id}: Status ${ord.status} • Rider: ${ord.riderName || "Pending"}`
+          : "Order not found.";
+        return;
+      }
+      if (refId.startsWith("TXN-")) {
+        const txn = await VegaLive.dbGet(`vega_wallet_txns/${encodeURIComponent(refId)}`);
+        statusResult.innerText = txn
+          ? `Txn ${txn.txnId}: ${txn.type} ₹${txn.amount} • Status ${txn.status}`
+          : "Transaction not found.";
+        return;
+      }
+      statusResult.innerText = "VD- లేదా TXN- తో మొదలయ్యే ID ఎంటర్ చేయండి.";
+    }
+
+    async function syncSupport() {
+      if (!window.VegaLive) return;
+      const raw = await VegaLive.dbGet("vega_support_tickets");
+      const list = raw && typeof raw === "object" ? Object.values(raw) : [];
+      list.sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
+
+      ticketList.innerHTML = list.map((t) => `
+        <div class="row">
+          <div>
+            <b>${t.ticketId}</b> • ${t.category || "SUPPORT"} • ${t.actorRef}
+            <div class="sub">${t.message} (Ref: ${t.orderId || "GENERAL"})</div>
+          </div>
+          <span class="tag">${t.status}</span>
+        </div>
+      `).join("") || `<div class="sub">ఇంకా టికెట్లు లేవు.</div>`;
+    }
+
+    syncSupport();
+  </script>
+</body>
+</html>
