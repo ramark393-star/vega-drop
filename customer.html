@@ -17,8 +17,8 @@
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 
-  <!-- VEGA Core Modules (OTP Test SMS + GPS Location + Centralized Payments) -->
-  <script src="vega-core.js?v=17"></script>
+  <!-- VEGA Core Modules (Unified V20 Engine) -->
+  <script src="vega-core.js?v=20"></script>
   <script src="vega-auth-lock.js?v=18"></script>
   <script src="vega-location.js?v=2"></script>
   <script src="vega-payments.js?v=2"></script>
@@ -100,27 +100,6 @@
     .input-group input:focus, .input-group textarea:focus { border-color: var(--primary); background: #fff; }
     .err-txt { color: var(--danger); font-size: 11px; font-weight: 700; margin-top: 3px; display: none; }
 
-    .suggest-box {
-      position: absolute; left: 0; right: 0; top: 100%; z-index: 500;
-      background: #fff; border: 1.5px solid var(--primary); border-radius: 12px;
-      box-shadow: 0 12px 25px rgba(0,0,0,0.18); max-height: 170px; overflow-y: auto; display: none;
-    }
-    .suggest-item {
-      padding: 9px 12px; font-size: 12px; font-weight: 600; border-bottom: 1px solid #F1F5F9;
-      cursor: pointer; color: var(--navy);
-    }
-    .suggest-item:hover { background: #FFF3E0; }
-
-    .gps-picker-box {
-      background: #F8FAFC; border: 1.5px solid var(--border); border-radius: 16px; padding: 10px; margin-bottom: 12px;
-    }
-    .picker-map { height: 175px; width: 100%; border-radius: 12px; z-index: 1; margin-top: 8px; }
-    .radar-code-pill {
-      display: inline-flex; align-items: center; gap: 6px;
-      background: #0B1120; color: #FFB300; font-size: 11px; font-weight: 800;
-      padding: 4px 10px; border-radius: 99px; letter-spacing: 0.5px;
-    }
-
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 8px;
       padding: 13px 18px; border-radius: 14px; font-weight: 800; font-size: 14px;
@@ -188,14 +167,14 @@
     }
     .card-title { font-size: 16px; font-weight: 800; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
 
-    /* Partner Brand Card */
+    /* Partner Brand & Approved Product Card */
     .partner-card {
       border: 1.5px solid var(--border); border-radius: 18px; padding: 14px; margin-bottom: 12px;
       display: flex; justify-content: space-between; align-items: center; gap: 10px; background: #FAFAFA;
     }
 
     /* Map & PIN Banner */
-    #custMap { height: 250px; width: 100%; border-radius: 16px; border: 1px solid var(--border); z-index: 1; }
+    #custMap { height: 220px; width: 100%; border-radius: 16px; border: 1px solid var(--border); z-index: 1; }
     .secret-pin-banner {
       background: linear-gradient(135deg, #0B1120, #1E293B); color: #fff; border-radius: 16px; padding: 13px;
       margin: 10px 0; display: flex; justify-content: space-between; align-items: center;
@@ -204,6 +183,18 @@
       background: linear-gradient(135deg, #FF5722, #FF9100); color: #fff; font-size: 21px; font-weight: 800;
       letter-spacing: 5px; padding: 6px 14px; border-radius: 12px;
     }
+
+    /* Tracking Timeline */
+    .track-step {
+      display: flex; gap: 12px; padding: 10px 0; border-left: 3px solid var(--border);
+      margin-left: 10px; padding-left: 16px; position: relative;
+    }
+    .track-step.done { border-left-color: var(--success); }
+    .track-dot {
+      width: 14px; height: 14px; border-radius: 50%; background: var(--border);
+      position: absolute; left: -8.5px; top: 12px;
+    }
+    .track-step.done .track-dot { background: var(--success); box-shadow: 0 0 0 4px #DCFCE7; }
 
     /* Rider Tip Chips */
     .tip-box {
@@ -214,6 +205,7 @@
       background: #fff; border: 1.5px solid #F59E0B; color: #92400E; font-size: 12px; font-weight: 800;
       padding: 5px 11px; border-radius: 99px; cursor: pointer;
     }
+    .tip-chip.active { background: #F59E0B; color: #fff; }
 
     /* Payment Method Selector Cards */
     .pay-method-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0; }
@@ -233,7 +225,7 @@
       background: #0F172A; color: #fff; border-radius: 18px; padding: 14px; margin-bottom: 14px;
     }
     .ai-chat-stream {
-      max-height: 240px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;
+      max-height: 210px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;
       margin: 10px 0; padding-right: 4px;
     }
     .chat-bubble {
@@ -242,16 +234,121 @@
     .chat-bubble.bot { background: rgba(255,255,255,0.12); color: #F8FAFC; align-self: flex-start; border-bottom-left-radius: 4px; }
     .chat-bubble.user { background: var(--primary); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; font-weight: 600; }
 
-    /* Complaint History Cards */
-    .complaint-card {
-      border: 1.5px solid var(--border); border-radius: 16px; padding: 14px; margin-bottom: 10px; background: #FAFAFA;
-    }
-    .status-badge {
-      padding: 4px 10px; border-radius: 99px; font-size: 11px; font-weight: 800;
-    }
+    .status-badge { padding: 4px 10px; border-radius: 99px; font-size: 11px; font-weight: 800; }
     .st-pending { background: #FEF3C7; color: #92400E; }
     .st-completed { background: #DCFCE7; color: #166534; }
 
     /* Modal */
     .modal {
-      position: fixed; inset: 0; background: rgba(11,17,32,0.78
+      position: fixed; inset: 0; background: rgba(11,17,32,0.78); z-index: 8500;
+      display: none; align-items: flex-end; justify-content: center;
+    }
+    .modal-box {
+      background: #fff; width: 100%; max-width: 520px; border-radius: 26px 26px 0 0;
+      padding: 22px; max-height: 90vh; overflow-y: auto;
+    }
+
+    /* Bottom Navigation */
+    nav.bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; background: #fff;
+      border-top: 1px solid var(--border); display: flex; justify-content: space-around;
+      padding: 9px 0 12px; z-index: 200; box-shadow: 0 -6px 20px rgba(0,0,0,0.05);
+    }
+    .nav-btn {
+      background: none; border: none; color: var(--slate); font-size: 11px; font-weight: 700;
+      display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer;
+    }
+    .nav-btn.active { color: var(--primary); }
+    .nav-btn i { font-size: 19px; }
+  </style>
+</head>
+<body>
+
+  <!-- 1. SPLASH SCREEN -->
+  <div id="splashScreen">
+    <div class="logo-3d-wrap">
+      <div style="width:82px;height:82px;border-radius:24px;background:linear-gradient(135deg,#FF5722,#FFB300);display:flex;align-items:center;justify-content:center;font-size:38px;font-weight:900;color:#fff;margin:0 auto 14px;">V</div>
+    </div>
+    <h1 style="font-size:26px;font-weight:900;letter-spacing:1px;">VEGA-DROP</h1>
+    <p style="font-size:12px;color:#94A3B8;margin-top:4px;">Vijayawada's Hyperlocal Super-App & B2B Network</p>
+  </div>
+
+  <!-- 2. PROMOTIONS OVERLAY -->
+  <div id="promoScreen">
+    <div>
+      <div class="promo-hero">
+        <span style="background:rgba(255,255,255,0.2);padding:4px 10px;border-radius:99px;font-size:11px;font-weight:800;">TODAY'S DEALS</span>
+        <h2 style="font-size:22px;margin-top:8px;">విజయవాడ స్పెషల్ ఆఫర్లు!</h2>
+        <p style="font-size:13px;opacity:0.92;margin-top:4px;">Admin ధృవీకరించిన షాపులు & పార్ట్‌నర్ బ్రాండ్స్ నుండి నేరుగా ఆర్డర్ చేయండి.</p>
+      </div>
+      <div class="promo-card-item">
+        <div style="font-size:28px;">🚀</div>
+        <div>
+          <span class="promo-badge">HUB EXPRESS</span>
+          <div style="font-weight:800;font-size:14px;">కంపెనీ డైరెక్ట్ ఆర్డర్ ట్రాకింగ్</div>
+          <div style="font-size:12px;color:var(--slate);">కంపెనీ నుండి హబ్‌కు, హబ్ నుండి మీ ఇంటికి లైవ్ OTP డెలివరీ.</div>
+        </div>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="closePromo()">యాప్ లోకి వెళ్ళండి <i class="fas fa-arrow-right"></i></button>
+  </div>
+
+  <!-- 3. OTP LOGIN SCREEN -->
+  <div id="loginScreen">
+    <div class="login-card">
+      <div style="text-align:center;margin-bottom:16px;">
+        <div style="width:54px;height:54px;border-radius:16px;background:var(--primary);color:#fff;font-size:24px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;">V</div>
+        <h2 style="font-size:20px;margin-top:8px;">కస్టమర్ లాగిన్</h2>
+        <p style="font-size:12px;color:var(--slate);">మీ మొబైల్ నంబర్‌తో OTP ద్వారా సురక్షితంగా లాగిన్ అవ్వండి</p>
+      </div>
+
+      <div class="input-group">
+        <label>మీ పేరు (Full Name)</label>
+        <input type="text" id="custNameInput" placeholder="ఉదా: రామకృష్ణ" />
+      </div>
+      <div class="input-group">
+        <label>మొబైల్ నంబర్ (10 అంకెలు)</label>
+        <input type="tel" id="custPhoneInput" maxlength="10" placeholder="9876543210" />
+      </div>
+      <div class="input-group">
+        <label>డెలివరీ చిరునామా (Vijayawada Area)</label>
+        <input type="text" id="custAddrInput" placeholder="ఉదా: నిడమానూరు / బెంజ్ సర్కిల్, విజయవాడ" />
+      </div>
+
+      <button class="btn btn-dark" id="sendOtpBtn" onclick="handleSendOtp()" style="margin-bottom:10px;">
+        <i class="fas fa-sms"></i> OTP పంపండి
+      </button>
+
+      <div id="otpVerifyBox" style="display:none;">
+        <div class="input-group">
+          <label>6-అంకెల OTP ఎంటర్ చేయండి</label>
+          <input type="text" id="custOtpInput" maxlength="6" placeholder="123456" style="letter-spacing:4px;font-size:18px;text-align:center;" />
+        </div>
+        <button class="btn btn-success" onclick="handleVerifyOtp()">
+          <i class="fas fa-check-circle"></i> వెరిఫై & కొనసాగండి
+        </button>
+      </div>
+      <p id="loginMsg" style="font-size:12px;color:var(--danger);font-weight:700;margin-top:8px;text-align:center;"></p>
+    </div>
+  </div>
+
+  <!-- HEADER -->
+  <header>
+    <div class="header-top">
+      <div>
+        <div style="font-size:11px;opacity:0.9;"><i class="fas fa-location-dot"></i> <span id="hdrAddr">విజయవాడ, ఆంధ్రప్రదేశ్</span></div>
+        <div style="font-size:17px;font-weight:900;">VEGA-DROP <span style="font-size:11px;background:rgba(0,0,0,0.25);padding:2px 8px;border-radius:99px;">LIVE</span></div>
+      </div>
+      <div class="header-right-btns">
+        <button class="hdr-icon-btn" onclick="refreshAllData()"><i class="fas fa-rotate"></i> Sync</button>
+        <button class="hdr-icon-btn" onclick="logoutCustomer()"><i class="fas fa-user"></i> <span id="hdrUser">Guest</span></button>
+      </div>
+    </div>
+    <div class="search-bar">
+      <i class="fas fa-search" style="color:var(--primary);"></i>
+      <input type="text" id="searchInput" placeholder="అప్రూవ్ అయిన ప్రొడక్ట్స్ లేదా స్టోర్స్ వెతకండి..." onkeyup="renderCatalog()" />
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <div class="container
