@@ -25,7 +25,7 @@
     .brand { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .brand h1 { margin: 0; font-size: 1.05rem; color: var(--accent); }
     .mii { display: inline-flex; align-items: center; gap: 5px; background: #fff; color: #0f172a; padding: 3px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; }
-    .lang-sel { background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; font-size: 0.76rem; font-weight: 700; max-width: 140px; }
+    .lang-sel { background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; font-size: 0.76rem; font-weight: 700; max-width: 145px; }
 
     .marquee-wrap { max-width: 1060px; margin: 8px auto 0; overflow: hidden; white-space: nowrap; background: rgba(56,189,248,0.12); border: 1px solid rgba(56,189,248,0.35); border-radius: 8px; padding: 4px 0; }
     .marquee-track { display: inline-block; padding-left: 100%; font-size: 0.78rem; font-weight: 800; color: #7dd3fc; animation: marquee 13s linear infinite; }
@@ -85,22 +85,22 @@
       </div>
     </div>
     <div class="marquee-wrap">
-      <div class="marquee-track">Maddineni Technologies • మద్దినేని టెక్నాలజీస్ • Restaurant Partner &amp; Local Shops Partner • Permanent ID Lock</div>
+      <div class="marquee-track">Maddineni Technologies • మద్దినేని టెక్నాలజీస్ • Restaurant Partner &amp; Local Shops Partner • Admin Approval Queue</div>
     </div>
   </header>
 
   <div class="wrap">
-    <!-- AUTH: LOGIN / FULL KYC REGISTER / FORGOT PASSWORD -->
+    <!-- AUTH: LOGIN / FULL KYC PERMISSION REQUEST / FORGOT PASSWORD -->
     <section id="authView" class="card">
       <div class="seg-tabs">
         <button class="seg-btn active" data-auth="login" type="button">Partner Login</button>
-        <button class="seg-btn" data-auth="register" type="button">New Partner &amp; Full KYC</button>
+        <button class="seg-btn" data-auth="register" type="button">New Partner &amp; Full KYC Request</button>
         <button class="seg-btn" data-auth="forgot" type="button">Forgot Password</button>
       </div>
 
       <!-- LOGIN -->
       <div id="auth-login">
-        <h3>Partner Login (Permanent Credentials)</h3>
+        <h3>Partner Login (Approved Credentials)</h3>
         <div class="grid">
           <div>
             <label>Partner Type</label>
@@ -116,9 +116,10 @@
         <button id="loginBtn" type="button" style="margin-top:10px;">Login to Partner Portal</button>
       </div>
 
-      <!-- REGISTER + FULL KYC -->
+      <!-- REGISTER + FULL KYC PERMISSION REQUEST -->
       <div id="auth-register" class="hidden">
-        <h3>Full KYC Registration (Permanent 1-ID Lock)</h3>
+        <h3>Full KYC Access Request (Sent to Admin Permission Queue)</h3>
+        <div class="sub-note">సబ్మిట్ చేసిన వెంటనే అడ్మిన్ పర్మిషన్ లిస్ట్‌లోకి వెళ్తుంది. అప్రూవల్ అయిన తర్వాత పోర్టల్ యాక్సెస్ ఓపెన్ అవుతుంది.</div>
         <div class="grid">
           <div>
             <label>Partner Type</label>
@@ -133,13 +134,13 @@
           <div><label>Username (Permanent)</label><input id="rUser" placeholder="unique_username" /></div>
           <div><label>Password</label><input id="rPass" type="password" placeholder="••••••••" /></div>
           <div><label>Re-enter Password</label><input id="rRePass" type="password" placeholder="••••••••" /></div>
-          <div><label>GST Number</label><input id="rGst" placeholder="29ABCDE1234F1Z5" /></div>
-          <div><label>PAN / Aadhaar Ref</label><input id="rKycId" placeholder="KYC Document Ref" /></div>
-          <div><label>FSSAI / Trade License No.</label><input id="rLicense" placeholder="License Number" /></div>
+          <div><label>GST Number</label><input id="rGst" placeholder="GST Number / No" /></div>
+          <div><label>PAN / KYC Ref</label><input id="rKycId" placeholder="KYC Document Ref" /></div>
+          <div><label>FSSAI / Trade License No.</label><input id="rLicense" placeholder="License Number / No" /></div>
           <div><label>KYC Document Upload</label><input id="rKycFile" type="file" accept="image/*,.pdf" /></div>
           <div><label>Bank / UPI Settlement Ref</label><input id="rBank" placeholder="Account / UPI ID" /></div>
         </div>
-        <button class="ok" id="regBtn" type="button" style="margin-top:10px;">Submit Full KYC &amp; Lock ID</button>
+        <button class="ok" id="regBtn" type="button" style="margin-top:10px;">Send Access Request to Admin</button>
       </div>
 
       <!-- FORGOT PASSWORD -->
@@ -321,7 +322,7 @@
       function emptyState() {
         return {
           policies: { commissionPct: 12, payrollReservePct: 5, maintenanceReservePct: 3, promoCapPct: 5 },
-          users: {}, partners: {}, catalog: [], bills: [], orders: [], complaints: {}, ledger: [], auditLog: []
+          users: {}, partners: {}, partnerRequests: [], catalog: [], bills: [], orders: [], complaints: {}, ledger: [], auditLog: []
         };
       }
 
@@ -374,6 +375,7 @@
       }
       document.querySelectorAll(".nav-btn").forEach((b) => (b.onclick = () => switchTab(b.dataset.tab)));
 
+      // Submit Permission Request to Admin Queue (No immediate 1-ID Hard Lock block)
       $("regBtn").onclick = async () => {
         const phone = ($("rPhone").value || "").replace(/\D/g, "").slice(-10);
         const fullName = ($("rFullName").value || "").trim();
@@ -391,40 +393,40 @@
         if (pass.length < 4 || pass !== rePass) return showAuthMsg("Password and Re-enter Password must match (min 4 chars).");
 
         const state = loadState();
-        state.partners = state.partners || {};
-        if (state.users[phone] && state.users[phone].role !== "PARTNER") {
-          return showAuthMsg(`1-ID Hard Lock: Mobile locked to ${state.users[phone].role}.`);
-        }
-
-        const existing = state.partners[phone];
+        state.partnerRequests = state.partnerRequests || [];
+        const existingUser = state.users?.[phone];
         const kycFile = $("rKycFile").files[0];
         const kycData = await readFileDataUrl(kycFile);
 
-        const record = existing || {
-          id: "PRT-" + phone, phone, partnerType, fullName, shopName, username,
-          passwordHash: encodePass(pass), gst, kycId, license, bank,
-          kycFileName: kycFile ? kycFile.name : "", kycData,
-          kycStatus: "SUBMITTED_PENDING_VERIFY", lat: null, lng: null, createdAt: new Date().toISOString()
+        const reqId = "REQ-" + Date.now().toString().slice(-6);
+        const reqObj = {
+          id: reqId,
+          phone,
+          partnerType,
+          fullName: fullName || shopName,
+          shopName,
+          username,
+          passwordHash: encodePass(pass),
+          gst,
+          kycId,
+          license,
+          bank,
+          kycFileName: kycFile ? kycFile.name : "",
+          kycData,
+          existingRoleLock: existingUser?.role && existingUser.role !== "PARTNER" ? existingUser.role : null,
+          status: "PENDING_APPROVAL",
+          createdAt: new Date().toISOString()
         };
 
-        record.partnerType = existing ? existing.partnerType : partnerType;
-        record.username = existing ? existing.username : username;
-        record.fullName = fullName || record.fullName;
-        record.shopName = shopName || record.shopName;
-        record.gst = gst || record.gst;
-        record.kycId = kycId || record.kycId;
-        record.license = license || record.license;
-        record.bank = bank || record.bank;
-        if (kycFile) { record.kycFileName = kycFile.name; record.kycData = kycData; }
-        record.passwordHash = encodePass(pass);
-
-        state.partners[phone] = record;
-        state.users[phone] = { id: record.id, phone, role: "PARTNER", name: record.shopName };
-        appendAudit(state, "PARTNER", record.id, "PARTNER_FULL_KYC_LOCKED", record.id);
+        state.partnerRequests.unshift(reqObj);
+        appendAudit(state, "SHOP_REQUEST", reqId, "PARTNER_PERMISSION_REQUESTED", phone);
         saveState(state);
-        showAuthMsg(`Permanent Partner ID Locked (${record.id}). Now Login.`, true);
+
+        const lockNote = reqObj.existingRoleLock ? ` (Note: Mobile currently locked as ${reqObj.existingRoleLock}; Admin upgrade approval required.)` : "";
+        showAuthMsg(`Request ${reqId} sent to Admin Permission Queue.${lockNote}`, true);
       };
 
+      // Login only after Admin Approval
       $("loginBtn").onclick = () => {
         const phone = ($("lPhone").value || "").replace(/\D/g, "").slice(-10);
         const username = ($("lUser").value || "").trim().toLowerCase();
@@ -433,7 +435,12 @@
 
         const state = loadState();
         const rec = state.partners?.[phone];
-        if (!rec) return showAuthMsg("Partner not registered. Complete Full KYC first.");
+        if (!rec) {
+          const pending = (state.partnerRequests || []).find((r) => r.phone === phone && r.status === "PENDING_APPROVAL");
+          if (pending) return showAuthMsg(`Access Pending: Request ${pending.id} is awaiting Admin approval.`);
+          return showAuthMsg("Partner not approved yet. Submit Full KYC Request first.");
+        }
+        if (rec.accessStatus === "SUSPENDED") return showAuthMsg("Partner access suspended by Admin.");
         if (rec.partnerType !== pType) return showAuthMsg(`ID locked as ${rec.partnerType}. Select matching Partner Type.`);
         if (rec.username.toLowerCase() !== username) return showAuthMsg("Username does not match permanent ID.");
         if (encodePass(pass) !== rec.passwordHash) return showAuthMsg("Incorrect Password.");
@@ -444,6 +451,7 @@
         saveState(state); render();
       };
 
+      // Forgot Password
       $("resetPassBtn").onclick = () => {
         const phone = ($("fPhone").value || "").replace(/\D/g, "").slice(-10);
         const username = ($("fUser").value || "").trim().toLowerCase();
@@ -454,7 +462,7 @@
         if (!np || np.length < 4 || np !== rp) return showAuthMsg("New Password and Re-enter Password must match.");
         const state = loadState();
         const rec = state.partners?.[phone];
-        if (!rec) return showAuthMsg("No registered partner for this mobile.");
+        if (!rec) return showAuthMsg("No approved partner found for this mobile.");
         if (rec.username.toLowerCase() !== username) return showAuthMsg("Username mismatch.");
         if (rec.gst && gst && rec.gst.toLowerCase() !== gst.toLowerCase()) return showAuthMsg("GST verification mismatch.");
 
@@ -493,7 +501,7 @@
 
         const item = {
           id: "CAT-" + Date.now().toString().slice(-6),
-          shopId: s.partnerId, restaurantName: rec.shopName || s.shopName, partnerType: s.partnerType,
+          shopId: s.partnerId, restaurantName: rec.shopName || "VegaDrop", partnerType: s.partnerType,
           title, category: $("cCat").value, verifiedPrice: price,
           expectedDeliveryDate: $("cDelivDate").value || "", imageUrl: imgUrl,
           lat: rec.lat, lng: rec.lng, inStock: true, published: false, verifyStatus: "PENDING_VERIFY",
