@@ -3,338 +3,804 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VegaDrop — 02 Customer App (app.vegadrop.in)</title>
+  <title>VegaDrop — 02 Customer App (app.vegadrop.in) | Made in India</title>
   <style>
     :root {
-      --bg: #0b1120;
-      --card: #162033;
-      --line: #2b3a55;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --ok: #10b981;
-      --warn: #f59e0b;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --primary: #1d4ed8;
+      --primary-dark: #1e3a8a;
+      --ok: #16a34a;
+      --warn: #d97706;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 14px; }
-    .wrap { max-width: 960px; margin: 0 auto; }
-    header { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; border-bottom: 1px solid var(--line); padding-bottom: 12px; margin-bottom: 14px; }
-    h1 { font-size: 1.15rem; margin: 0; }
-    .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-bottom: 14px; }
-    .card h2 { font-size: 1rem; margin: 0 0 10px; color: #e2e8f0; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
-    label { display: block; font-size: 0.8rem; color: var(--muted); margin: 8px 0 4px; }
-    input, select, textarea { width: 100%; padding: 9px; border-radius: 8px; border: 1px solid var(--line); background: #0b1120; color: var(--text); font-size: 0.9rem; }
-    button { margin-top: 10px; padding: 9px 14px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; background: var(--accent); color: #082f49; }
-    button.sec { background: #2b3a55; color: var(--text); }
-    button.ok { background: var(--ok); color: #052e16; }
-    .badge { padding: 3px 9px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
-    .b-ok { background: rgba(16,185,129,0.2); color: #34d399; }
-    .b-wait { background: rgba(245,158,11,0.2); color: #fbbf24; }
+    body { margin: 0; background: var(--bg); color: var(--ink); padding-bottom: 76px; }
+
+    /* Top App Shell */
+    .top-shell { background: linear-gradient(180deg, #1d4ed8 0%, #2563eb 100%); color: #fff; padding: 10px 12px 14px; position: sticky; top: 0; z-index: 30; }
+    .brand-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+    .brand-title { font-weight: 800; font-size: 0.95rem; letter-spacing: 0.2px; }
+    .mii-badge { display: inline-flex; align-items: center; gap: 6px; background: #fff; color: #0f172a; padding: 4px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 800; box-shadow: 0 2px 6px rgba(0,0,0,0.12); }
+
+    .top-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
+    .top-tab { background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.22); color: #fff; border-radius: 10px; padding: 7px 4px; font-size: 0.76rem; font-weight: 700; cursor: pointer; text-align: center; }
+    .top-tab.active { background: #fff; color: var(--primary-dark); }
+
+    .gps-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.78rem; margin-bottom: 8px; flex-wrap: wrap; }
+    .gps-pill { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.35); border-radius: 999px; padding: 4px 10px; font-weight: 600; }
+    .gps-btn { background: #fff; color: var(--primary-dark); border: none; border-radius: 999px; padding: 4px 10px; font-size: 0.74rem; font-weight: 800; cursor: pointer; }
+    .radius-sel { background: rgba(255,255,255,0.18); color: #fff; border: 1px solid rgba(255,255,255,0.35); border-radius: 999px; padding: 4px 8px; font-size: 0.74rem; font-weight: 700; }
+    .radius-sel option { color: var(--ink); background: #fff; }
+
+    .search-box { display: flex; gap: 8px; background: #fff; border-radius: 12px; padding: 6px 10px; align-items: center; }
+    .search-box input { border: none; outline: none; width: 100%; font-size: 0.9rem; color: var(--ink); }
+
+    /* Category Strip */
+    .cat-strip { display: flex; gap: 8px; overflow-x: auto; padding: 10px 12px; background: var(--surface); border-bottom: 1px solid var(--line); }
+    .cat-pill { flex: 0 0 auto; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: #f8fafc; color: var(--ink); font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+    .cat-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .wrap { max-width: 980px; margin: 0 auto; padding: 12px; }
+    .banner { background: linear-gradient(135deg, #0f172a, #1e3a8a); color: #fff; border-radius: 14px; padding: 16px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .banner h2 { margin: 4px 0; font-size: 1.05rem; }
+    .banner p { margin: 0; font-size: 0.82rem; color: #cbd5e1; }
+
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+    .card h3 { margin: 0 0 10px; font-size: 0.98rem; }
+    .sub-note { font-size: 0.78rem; color: var(--muted); margin: -6px 0 10px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    .prod-card { border: 1px solid var(--line); border-radius: 12px; padding: 12px; background: #fff; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
+    .price { font-size: 1.05rem; font-weight: 800; color: var(--ink); }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; }
+    .b-ok { background: #dcfce7; color: #166534; }
+    .b-wait { background: #fef3c7; color: #92400e; }
+    .b-gps { background: #dbeafe; color: #1e40af; }
+    .b-ship { background: #f3e8ff; color: #6b21a8; }
+
+    label { display: block; font-size: 0.78rem; color: var(--muted); margin: 8px 0 4px; font-weight: 600; }
+    input, select, textarea { width: 100%; padding: 9px 10px; border-radius: 10px; border: 1px solid var(--line); font-size: 0.9rem; color: var(--ink); background: #fff; }
+    button { padding: 9px 13px; border-radius: 10px; border: none; font-weight: 700; cursor: pointer; background: var(--primary); color: #fff; }
+    button.sec { background: #e2e8f0; color: var(--ink); }
+    button.ok { background: var(--ok); color: #fff; }
     .hidden { display: none; }
-    .msg { font-size: 0.82rem; color: #fbbf24; margin-top: 6px; }
-    .item-box { border: 1px solid var(--line); border-radius: 10px; padding: 10px; background: #0b1120; }
+    .msg { font-size: 0.82rem; color: var(--warn); margin-top: 6px; font-weight: 600; }
+
+    .auth-overlay { position: fixed; inset: 0; background: rgba(15,23,42,0.72); z-index: 60; display: flex; align-items: flex-end; justify-content: center; padding: 12px; }
+    .auth-sheet { width: 100%; max-width: 520px; background: #fff; border-radius: 18px 18px 14px 14px; padding: 16px; box-shadow: 0 -8px 30px rgba(0,0,0,0.25); }
+
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(5, 1fr); z-index: 40; }
+    .nav-btn { background: transparent; color: var(--muted); border-radius: 0; padding: 8px 4px; font-size: 0.72rem; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+    .nav-btn.active { color: var(--primary); background: #eff6ff; }
   </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <div>
-      <h1>02 Customer App — <span style="color:#38bdf8;">app.vegadrop.in</span></h1>
-      <div style="font-size:0.78rem;color:var(--muted);">Bike • Auto • Cab • Parcel • Food • Grocery</div>
-    </div>
-    <button id="logoutBtn" class="sec hidden" style="margin:0;">Logout</button>
-  </header>
 
-  <!-- AUTH -->
-  <section id="authSection" class="card">
-    <h2>Customer Login / 1-ID Hard Lock Registration</h2>
-    <div class="grid">
-      <div>
-        <label>Full Name</label>
-        <input id="cName" placeholder="మీ పేరు" />
-        <label>10-Digit Mobile Number</label>
-        <input id="cPhone" maxlength="10" placeholder="9XXXXXXXXX" />
-        <label>Password (Fallback)</label>
-        <input id="cPass" type="password" placeholder="••••••••" />
-        <button id="cRegBtn" class="sec">Register / Lock Customer ID</button>
-      </div>
-      <div>
-        <label>WhatsApp OTP (Max 3/day + 60s Cooldown)</label>
-        <input id="cOtp" maxlength="6" placeholder="6-digit OTP" />
-        <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <button id="cOtpBtn" class="sec">Request OTP</button>
-          <button id="cLoginBtn">Login</button>
-        </div>
-        <div id="cAuthMsg" class="msg"></div>
+  <!-- TOP SHELL -->
+  <div class="top-shell">
+    <div class="brand-bar">
+      <div class="brand-title">VegaDrop • Live GPS &amp; Pan-India Delivery</div>
+      <div class="mii-badge" aria-label="Made in India">
+        <svg width="18" height="12" viewBox="0 0 18 12" xmlns="http://www.w3.org/2000/svg">
+          <rect width="18" height="4" fill="#FF9933"/>
+          <rect y="4" width="18" height="4" fill="#FFFFFF"/>
+          <rect y="8" width="18" height="4" fill="#138808"/>
+          <circle cx="9" cy="6" r="1.6" fill="none" stroke="#000080" stroke-width="0.6"/>
+        </svg>
+        <span>Made in India</span>
       </div>
     </div>
-  </section>
 
-  <!-- MAIN CUSTOMER APP -->
-  <main id="cMain" class="hidden">
-    <!-- 1. BOOKING & ZONE -->
-    <section class="card">
-      <h2>1. Pilot Zone & Service Booking</h2>
-      <div class="grid">
+    <div class="top-tabs">
+      <button class="top-tab active" data-service="ALL">VegaDrop</button>
+      <button class="top-tab" data-service="Grocery">Minutes</button>
+      <button class="top-tab" data-service="Ride">Rides &amp; Travel</button>
+      <button class="top-tab" data-service="Fancy Sarees">Fancy Sarees</button>
+    </div>
+
+    <div class="gps-row">
+      <div class="gps-pill">
+        <span>📍</span>
+        <span id="gpsLabel">Detecting GPS...</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+        <select id="radiusSel" class="radius-sel" title="Food & Grocery Radius">
+          <option value="3">Food/Grocery: 3 km</option>
+          <option value="5" selected>Food/Grocery: 5 km</option>
+          <option value="10">Food/Grocery: 10 km</option>
+          <option value="20">Food/Grocery: 20 km</option>
+        </select>
+        <button class="gps-btn" id="refreshGpsBtn">Refresh GPS</button>
+        <div id="sessionPill" style="font-weight:700;">Guest</div>
+      </div>
+    </div>
+
+    <div class="search-box">
+      <span>🔎</span>
+      <input id="searchInput" placeholder="Search nearby food/grocery or Pan-India Fancy Sarees..." />
+    </div>
+  </div>
+
+  <!-- CATEGORY STRIP -->
+  <div class="cat-strip" id="catStrip">
+    <button class="cat-pill active" data-cat="ALL">All</button>
+    <button class="cat-pill" data-cat="Food">Food (Near GPS)</button>
+    <button class="cat-pill" data-cat="Grocery">Grocery (Near GPS)</button>
+    <button class="cat-pill" data-cat="Fancy Sarees">Fancy Sarees (Delivery Date)</button>
+    <button class="cat-pill" data-cat="Parcel">Parcel</button>
+    <button class="cat-pill" data-cat="Bike">Bike</button>
+    <button class="cat-pill" data-cat="Auto">Auto</button>
+    <button class="cat-pill" data-cat="Cab">Cab</button>
+  </div>
+
+  <div class="wrap">
+    <!-- TAB 1: HOME -->
+    <section id="tab-home">
+      <div class="banner">
         <div>
-          <label>Pilot Zone</label>
-          <select id="zoneSel">
-            <option value="Vijayawada">Vijayawada</option>
-            <option value="Kanuru">Kanuru</option>
-            <option value="Gudavalli">Gudavalli</option>
-          </select>
+          <div class="mii-badge" style="margin-bottom:6px;">
+            <svg width="18" height="12" viewBox="0 0 18 12" xmlns="http://www.w3.org/2000/svg">
+              <rect width="18" height="4" fill="#FF9933"/>
+              <rect y="4" width="18" height="4" fill="#FFFFFF"/>
+              <rect y="8" width="18" height="4" fill="#138808"/>
+              <circle cx="9" cy="6" r="1.6" fill="none" stroke="#000080" stroke-width="0.6"/>
+            </svg>
+            <span>Made in India • app.vegadrop.in</span>
+          </div>
+          <h2>Nearby Food &amp; Grocery + Pan-India Fancy Sarees</h2>
+          <p>ఫుడ్ &amp; గ్రోసరీ: మీ GPS కి దగ్గరలోనివి • ఫ్యాన్సీ శారీస్: కంపెనీ పబ్లిష్ చేసిన డెలివరీ తేదీ ప్రకారం</p>
         </div>
-        <div>
-          <label>Service Type</label>
-          <select id="serviceSel">
-            <option value="Food">Food</option>
-            <option value="Grocery">Grocery</option>
-            <option value="Parcel">Parcel</option>
-            <option value="Bike">Bike</option>
-            <option value="Auto">Auto</option>
-            <option value="Cab">Cab</option>
-          </select>
+        <button class="ok" id="quickBookBtn">Book Bike / Auto / Cab</button>
+      </div>
+
+      <!-- SECTION A: NEARBY FOOD & GROCERY (GPS DISTANCE FILTERED) -->
+      <div class="card" id="localSection">
+        <h3>1. Nearby Restaurants &amp; Grocery (GPS Distance Based)</h3>
+        <div class="sub-note">మీ ప్రస్తుత GPS లొకేషన్ చుట్టూ ఉన్న రెస్టారెంట్లు &amp; కిరాణా దుకాణాలు మాత్రమే దూరం (km) తో కనిపిస్తాయి.</div>
+        <div id="localCatalogGrid" class="grid"></div>
+      </div>
+
+      <!-- SECTION B: FANCY SAREES & RETAIL (PUBLISHED DELIVERY DATE BASED) -->
+      <div class="card" id="retailSection">
+        <h3>2. Fancy Sarees &amp; Published Delivery Catalog (Pan-India)</h3>
+        <div class="sub-note">వీటికి GPS దూర పరిమితి లేదు — కంపెనీ/షాప్ పబ్లిష్ చేసిన డెలివరీ డేట్ ప్రకారం డెలివరీ అవుతాయి.</div>
+        <div id="retailCatalogGrid" class="grid"></div>
+      </div>
+
+      <!-- QUICK RIDE & PARCEL -->
+      <div class="card">
+        <h3>3. Quick Ride &amp; Parcel Booking (From Current GPS)</h3>
+        <div class="grid">
+          <div>
+            <label>Service</label>
+            <select id="serviceSel">
+              <option value="Bike">Bike</option>
+              <option value="Auto">Auto</option>
+              <option value="Cab">Cab</option>
+              <option value="Parcel">Parcel</option>
+            </select>
+          </div>
+          <div>
+            <label>Pickup / Drop Summary</label>
+            <input id="routeNote" placeholder="Current GPS → Destination" />
+          </div>
+          <div>
+            <label>Fare Estimate (₹)</label>
+            <input id="rideAmount" type="number" value="120" />
+          </div>
         </div>
-        <div>
-          <label>Pickup / Drop or Fare Estimate (₹)</label>
-          <input id="rideAmount" type="number" value="120" />
+        <button id="bookServiceBtn" style="margin-top:10px;">Confirm Booking</button>
+      </div>
+    </section>
+
+    <!-- TAB 2: CATEGORIES -->
+    <section id="tab-categories" class="hidden">
+      <div class="card">
+        <h3>All Services &amp; Verified Categories</h3>
+        <div class="grid">
+          <div class="prod-card"><b>Food &amp; Restaurants</b><span class="badge b-gps">NEARBY GPS ONLY</span><button class="sec" onclick="window.filterCat('Food')">Browse Food</button></div>
+          <div class="prod-card"><b>Minutes Grocery</b><span class="badge b-gps">NEARBY GPS ONLY</span><button class="sec" onclick="window.filterCat('Grocery')">Browse Grocery</button></div>
+          <div class="prod-card"><b>Fancy Sarees &amp; Retail</b><span class="badge b-ship">PUBLISHED DELIVERY DATE</span><button class="sec" onclick="window.filterCat('Fancy Sarees')">Browse Fancy Sarees</button></div>
+          <div class="prod-card"><b>Bike • Auto • Cab • Parcel</b><span class="badge b-ok">PIN VERIFY</span><button class="sec" onclick="window.filterCat('Bike')">Browse Rides</button></div>
         </div>
       </div>
-      <button id="bookServiceBtn">Book Ride / Parcel Request</button>
     </section>
 
-    <!-- 2. VERIFIED CATALOG (Admin Verified Rates Only) -->
-    <section class="card">
-      <h2>2. Verified Shop Catalog (Admin Verified Rates Only)</h2>
-      <div id="verifiedCatalogGrid" class="grid"></div>
-    </section>
+    <!-- TAB 3: ORDERS & CMP-... -->
+    <section id="tab-orders" class="hidden">
+      <div class="card">
+        <h3>My Orders &amp; Delivery OTP/PIN Verify</h3>
+        <div id="ordersList"></div>
+      </div>
 
-    <!-- 3. MY ORDERS & OTP/PIN DELIVERY VERIFY -->
-    <section class="card">
-      <h2>3. Orders & Delivery OTP/PIN Verify</h2>
-      <div id="ordersList"></div>
-    </section>
-
-    <!-- 4. WALLET / UPI / REFUND (COMING SOON) -->
-    <section class="card">
-      <h2>4. Wallet, UPI & Refund Tracker</h2>
-      <div style="font-size:0.88rem;color:#fbbf24;">
-        Status: <b>COMING SOON</b> — Payment gateway integration pending. Personal UPI details are kept private.
+      <div class="card">
+        <h3>Complaint Tracker (Auto-Serial CMP-...)</h3>
+        <div class="grid">
+          <div>
+            <label>Existing CMP-... Serial (కొత్తదైతే ఖాళీగా ఉంచండి)</label>
+            <input id="cCmpSerial" placeholder="CMP-20261218-XXXX" />
+            <label>Order ID (Optional)</label>
+            <input id="cCmpOrder" placeholder="ORD-..." />
+          </div>
+          <div>
+            <label>Issue Note</label>
+            <textarea id="cCmpNote" rows="2" placeholder="సమస్య వివరాలు..."></textarea>
+            <label>Photo Attachment</label>
+            <input id="cCmpPhoto" type="file" accept="image/*" />
+          </div>
+        </div>
+        <button id="cCmpBtn" style="margin-top:10px;">Submit / Append to CMP-...</button>
+        <div id="cCmpList" style="margin-top:10px;"></div>
       </div>
     </section>
 
-    <!-- 5. CMP-... COMPLAINT TRACKER -->
-    <section class="card">
-      <h2>5. Complaint Tracker (Auto-Serial CMP-...)</h2>
-      <div class="grid">
-        <div>
-          <label>Existing CMP-... Serial (కొత్తదైతే ఖాళీగా ఉంచండి)</label>
-          <input id="cCmpSerial" placeholder="CMP-20261218-XXXX" />
-          <label>Order ID (Optional)</label>
-          <input id="cCmpOrder" placeholder="ORD-..." />
+    <!-- TAB 4: CART & WALLET -->
+    <section id="tab-cart" class="hidden">
+      <div class="card">
+        <h3>My Cart</h3>
+        <div id="cartItems"></div>
+        <button class="ok" id="checkoutCartBtn" style="margin-top:10px;">Place Verified Order</button>
+      </div>
+      <div class="card">
+        <h3>Wallet, UPI &amp; Refund</h3>
+        <div class="msg">Status: COMING SOON — Payment gateway integration pending. Personal UPI details stay private.</div>
+      </div>
+    </section>
+
+    <!-- TAB 5: ACCOUNT -->
+    <section id="tab-account" class="hidden">
+      <div class="card">
+        <h3>Account &amp; Pilot Policies</h3>
+        <div class="mii-badge" style="margin-bottom:8px;">
+          <svg width="18" height="12" viewBox="0 0 18 12" xmlns="http://www.w3.org/2000/svg">
+            <rect width="18" height="4" fill="#FF9933"/>
+            <rect y="4" width="18" height="4" fill="#FFFFFF"/>
+            <rect y="8" width="18" height="4" fill="#138808"/>
+            <circle cx="9" cy="6" r="1.6" fill="none" stroke="#000080" stroke-width="0.6"/>
+          </svg>
+          <span>Made in India • Live GPS + Pan-India Delivery</span>
         </div>
-        <div>
-          <label>Issue Note</label>
-          <textarea id="cCmpNote" rows="2" placeholder="సమస్య వివరాలు..."></textarea>
-          <label>Photo Attachment</label>
-          <input id="cCmpPhoto" type="file" accept="image/*" />
+        <div id="accountSummary" style="font-size:0.9rem;margin-bottom:10px;"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="sec" id="openAuthBtn">Switch / Login ID</button>
+          <button class="sec" id="logoutBtn">Logout</button>
         </div>
       </div>
-      <button id="cCmpBtn">Submit / Append to CMP-...</button>
-      <div id="cCmpList" style="margin-top:10px;"></div>
     </section>
-  </main>
-</div>
+  </div>
 
-<script type="module">
-  import {
-    loadState,
-    saveState,
-    appendAudit,
-    registerHardLockUser,
-    requestOtp,
-    loginSession,
-    getSession,
-    logoutSession,
-    createOrAppendComplaint,
-    computeSettlement
-  } from "./vega-core.js";
+  <!-- AUTH SHEET -->
+  <div id="authOverlay" class="auth-overlay hidden">
+    <div class="auth-sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 style="margin:0;">Customer Login / 1-ID Hard Lock</h3>
+        <button class="sec" id="closeAuthBtn" style="padding:5px 10px;">✕</button>
+      </div>
+      <label>Full Name</label>
+      <input id="cName" placeholder="మీ పేరు" />
+      <label>10-Digit Mobile Number</label>
+      <input id="cPhone" maxlength="10" placeholder="9XXXXXXXXX" />
+      <label>Password (Fallback)</label>
+      <input id="cPass" type="password" placeholder="••••••••" />
+      <label>WhatsApp OTP (Max 3/day + 60s Cooldown)</label>
+      <input id="cOtp" maxlength="6" placeholder="6-digit OTP" />
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;">
+        <button class="sec" id="cRegBtn">Register ID</button>
+        <button class="sec" id="cOtpBtn">Request OTP</button>
+        <button id="cLoginBtn">Login</button>
+      </div>
+      <div id="cAuthMsg" class="msg"></div>
+    </div>
+  </div>
 
-  const $ = (id) => document.getElementById(id);
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="home">🏠<span>Home</span></button>
+    <button class="nav-btn" data-tab="categories">🗂️<span>Categories</span></button>
+    <button class="nav-btn" data-tab="orders">📦<span>Orders</span></button>
+    <button class="nav-btn" data-tab="cart">🛒<span>Cart (<span id="cartCount">0</span>)</span></button>
+    <button class="nav-btn" data-tab="account">👤<span>Account</span></button>
+  </nav>
 
-  function createOrder({ service, amount, shopId = null, itemTitle = "" }) {
-    const s = getSession();
-    const state = loadState();
-    const ordId = "ORD-" + Date.now().toString().slice(-6);
-    const otpPin = String(Math.floor(1000 + Math.random() * 9000));
-    const zone = $("zoneSel").value;
+  <script type="module">
+    import {
+      loadState,
+      saveState,
+      appendAudit,
+      registerHardLockUser,
+      loginSession,
+      getSession,
+      logoutSession,
+      createOrAppendComplaint,
+      computeSettlement
+    } from "./vega-core.js";
+    import { initRtdbSync } from "./vega-rtdb.js";
+    import { sendLoginOtpViaBridge } from "./vega-otp-bridge.js";
 
-    state.orders.unshift({
-      id: ordId,
-      zone,
-      service,
-      itemTitle: itemTitle || service,
-      shopId,
-      customerId: s.userId,
-      amount: Number(amount) || 0,
-      otpPin,
-      deliveryVerifyStatus: "PENDING_VERIFY",
-      verifyStatus: "PENDING_VERIFY",
-      sealPhoto: "",
-      createdAt: new Date().toISOString()
-    });
+    initRtdbSync();
 
-    const split = computeSettlement(amount, state.policies);
-    state.ledger.unshift({
-      id: "LED-" + Date.now(),
-      orderId: ordId,
-      gross: split.gross,
-      commission: split.commission,
-      payrollReserve: split.payrollReserve,
-      maintenanceReserve: split.maintenanceReserve,
-      netShop: split.netShop,
-      payoutVerifyStatus: "PENDING_VERIFY",
-      createdAt: new Date().toISOString()
-    });
+    const $ = (id) => document.getElementById(id);
+    let activeCat = "ALL";
+    let cart = [];
+    let currentGps = { lat: null, lng: null, place: "GPS Pending" };
+    let watchId = null;
 
-    appendAudit(state, "CUSTOMER", s.userId, `ORDER_CREATED_${service}`, ordId);
-    saveState(state);
-    render();
-  }
-
-  function render() {
-    const session = getSession();
-    const state = loadState();
-    if (!session || session.role !== "CUSTOMER") {
-      $("authSection").classList.remove("hidden");
-      $("cMain").classList.add("hidden");
-      $("logoutBtn").classList.add("hidden");
-      return;
+    function haversineKm(lat1, lon1, lat2, lon2) {
+      const toRad = (v) => (v * Math.PI) / 180;
+      const R = 6371;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a =
+        Math.sin(dLat / 2) ** 2 +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+      return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
 
-    $("authSection").classList.add("hidden");
-    $("cMain").classList.remove("hidden");
-    $("logoutBtn").classList.remove("hidden");
+    async function reverseGeocode(lat, lng) {
+      try {
+        const res = await fetch(
+          `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}`,
+          { headers: { Accept: "application/json" } }
+        );
+        if (!res.ok) return `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+        const data = await res.json();
+        const addr = data.address || {};
+        return (
+          addr.suburb ||
+          addr.neighbourhood ||
+          addr.village ||
+          addr.town ||
+          addr.city ||
+          addr.county ||
+          `${lat.toFixed(4)}, ${lng.toFixed(4)}`
+        );
+      } catch {
+        return `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+      }
+    }
 
-    // Only Admin-Verified items appear in Customer catalog
-    const verifiedItems = state.catalog.filter((c) => c.verifyStatus === "VERIFIED" && c.verifiedPrice != null);
-    $("verifiedCatalogGrid").innerHTML = verifiedItems.map((item) => `
-      <div class="item-box">
-        <div style="font-weight:700;">${item.title}</div>
-        <div style="font-size:0.8rem;color:var(--muted);">${item.category} • <span class="badge b-ok">VERIFIED</span></div>
-        <div style="margin-top:6px;font-size:1rem;color:#34d399;"><b>₹${item.verifiedPrice}</b></div>
-        <button class="ok" onclick="window.orderVerifiedItem('${item.id}')">Order Item</button>
-      </div>
-    `).join("") || `<div style="color:var(--muted);font-size:0.85rem;">Admin Verified catalog items will appear here.</div>`;
+    function startLiveGps() {
+      if (!navigator.geolocation) {
+        currentGps.place = "GPS Unsupported";
+        $("gpsLabel").textContent = currentGps.place;
+        return;
+      }
+      if (watchId !== null) navigator.geolocation.clearWatch(watchId);
 
-    const myOrders = state.orders.filter((o) => o.customerId === session.userId);
-    $("ordersList").innerHTML = myOrders.map((o) => `
-      <div class="item-box" style="margin-bottom:8px;">
-        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">
-          <b>${o.id} — ${o.service} (${o.zone})</b>
-          <span class="badge ${o.deliveryVerifyStatus === "VERIFIED" ? "b-ok" : "b-wait"}">Delivery: ${o.deliveryVerifyStatus}</span>
-        </div>
-        <div style="font-size:0.84rem;color:var(--muted);margin-top:4px;">Amount: ₹${o.amount} | Delivery OTP/PIN: <b>${o.otpPin}</b></div>
-        ${o.deliveryVerifyStatus !== "VERIFIED" ? `
-          <div style="display:flex;gap:6px;margin-top:8px;max-width:280px;">
-            <input id="pin_${o.id}" placeholder="Enter 4-digit PIN" style="margin:0;padding:6px;" />
-            <button class="ok" style="margin:0;padding:6px 10px;" onclick="window.verifyDeliveryPin('${o.id}')">Verify</button>
+      watchId = navigator.geolocation.watchPosition(
+        async (pos) => {
+          const { latitude, longitude } = pos.coords;
+          const prevLat = currentGps.lat;
+          const prevLng = currentGps.lng;
+          currentGps.lat = latitude;
+          currentGps.lng = longitude;
+
+          if (prevLat === null || haversineKm(prevLat, prevLng, latitude, longitude) > 0.3) {
+            currentGps.place = await reverseGeocode(latitude, longitude);
+          }
+          $("gpsLabel").textContent = `${currentGps.place} (${latitude.toFixed(3)}, ${longitude.toFixed(3)})`;
+          render();
+        },
+        () => {
+          currentGps.place = "Enable Location Permission";
+          $("gpsLabel").textContent = currentGps.place;
+          render();
+        },
+        { enableHighAccuracy: true, maximumAge: 10000, timeout: 15000 }
+      );
+    }
+
+    function getActiveZoneLabel() {
+      if (currentGps.lat !== null && currentGps.lng !== null) {
+        return `${currentGps.place} [${currentGps.lat.toFixed(4)},${currentGps.lng.toFixed(4)}]`;
+      }
+      return "Live GPS Pending";
+    }
+
+    function formatPublishedDeliveryDate(item) {
+      if (item.expectedDeliveryDate) return `Delivery by ${item.expectedDeliveryDate}`;
+      const days = Number(item.deliveryDays) || 4;
+      const dt = new Date(Date.now() + days * 86400000);
+      return `Expected Delivery: ${dt.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}`;
+    }
+
+    function switchTab(tabName) {
+      ["home", "categories", "orders", "cart", "account"].forEach((t) => {
+        $("tab-" + t).classList.toggle("hidden", t !== tabName);
+      });
+      document.querySelectorAll(".nav-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.tab === tabName);
+      });
+    }
+
+    document.querySelectorAll(".nav-btn").forEach((b) => {
+      b.onclick = () => switchTab(b.dataset.tab);
+    });
+
+    document.querySelectorAll(".top-tab").forEach((b) => {
+      b.onclick = () => {
+        document.querySelectorAll(".top-tab").forEach((x) => x.classList.remove("active"));
+        b.classList.add("active");
+        const s = b.dataset.service;
+        activeCat = s === "ALL" ? "ALL" : s === "Ride" ? "Bike" : s;
+        render();
+        switchTab("home");
+      };
+    });
+
+    document.querySelectorAll(".cat-pill").forEach((p) => {
+      p.onclick = () => {
+        document.querySelectorAll(".cat-pill").forEach((x) => x.classList.remove("active"));
+        p.classList.add("active");
+        activeCat = p.dataset.cat;
+        render();
+      };
+    });
+
+    window.filterCat = (cat) => {
+      activeCat = cat;
+      switchTab("home");
+      render();
+    };
+
+    function requireLogin() {
+      const s = getSession();
+      if (!s || s.role !== "CUSTOMER") {
+        $("authOverlay").classList.remove("hidden");
+        return null;
+      }
+      return s;
+    }
+
+    function createOrder({ service, amount, shopId = null, itemTitle = "", deliveryPromise = "" }) {
+      const s = requireLogin();
+      if (!s) return;
+      const state = loadState();
+      const ordId = "ORD-" + Date.now().toString().slice(-6);
+      const otpPin = String(Math.floor(1000 + Math.random() * 9000));
+      const zone = getActiveZoneLabel();
+
+      state.orders.unshift({
+        id: ordId,
+        zone,
+        gps: currentGps.lat !== null ? { lat: currentGps.lat, lng: currentGps.lng } : null,
+        service,
+        itemTitle: itemTitle || service,
+        deliveryPromise,
+        shopId,
+        customerId: s.userId,
+        amount: Number(amount) || 0,
+        otpPin,
+        deliveryVerifyStatus: "PENDING_VERIFY",
+        verifyStatus: "PENDING_VERIFY",
+        sealPhoto: "",
+        createdAt: new Date().toISOString()
+      });
+
+      const split = computeSettlement(amount, state.policies);
+      state.ledger.unshift({
+        id: "LED-" + Date.now(),
+        orderId: ordId,
+        gross: split.gross,
+        commission: split.commission,
+        payrollReserve: split.payrollReserve,
+        maintenanceReserve: split.maintenanceReserve,
+        netShop: split.netShop,
+        payoutVerifyStatus: "PENDING_VERIFY",
+        createdAt: new Date().toISOString()
+      });
+
+      appendAudit(state, "CUSTOMER", s.userId, `ORDER_CREATED_${service}`, ordId);
+      saveState(state);
+      switchTab("orders");
+      render();
+    }
+
+    function render() {
+      const s = getSession();
+      const state = loadState();
+      $("sessionPill").textContent = s && s.role === "CUSTOMER" ? s.name : "Guest";
+      $("cartCount").textContent = cart.length;
+
+      const q = ($("searchInput").value || "").trim().toLowerCase();
+      const maxRadiusKm = Number($("radiusSel").value) || 5;
+
+      const allVerified = state.catalog.filter(
+        (c) => c.verifyStatus === "VERIFIED" && c.verifiedPrice != null
+      );
+
+      // 1. LOCAL GPS ITEMS: Food & Grocery strictly filtered by distance from customer GPS
+      const localItems = allVerified
+        .filter((c) => ["Food", "Grocery"].includes(c.category))
+        .map((c) => {
+          let distKm = null;
+          if (
+            currentGps.lat !== null &&
+            currentGps.lng !== null &&
+            typeof c.lat === "number" &&
+            typeof c.lng === "number"
+          ) {
+            distKm = haversineKm(currentGps.lat, currentGps.lng, c.lat, c.lng);
+          }
+          return { ...c, distKm };
+        })
+        .filter((c) => {
+          const catMatch = activeCat === "ALL" || c.category === activeCat;
+          const textMatch =
+            !q ||
+            c.title.toLowerCase().includes(q) ||
+            c.category.toLowerCase().includes(q) ||
+            String(c.restaurantName || "").toLowerCase().includes(q);
+          const withinRadius = c.distKm === null || c.distKm <= maxRadiusKm;
+          return catMatch && textMatch && withinRadius;
+        })
+        .sort((a, b) => (a.distKm ?? 9999) - (b.distKm ?? 9999));
+
+      // 2. NON-LOCAL RETAIL ITEMS: Fancy Sarees & Parcel — No GPS distance filter; show company published delivery date
+      const retailItems = allVerified.filter((c) => {
+        const isRetail = !["Food", "Grocery"].includes(c.category);
+        const catMatch = activeCat === "ALL" || c.category === activeCat;
+        const textMatch =
+          !q ||
+          c.title.toLowerCase().includes(q) ||
+          c.category.toLowerCase().includes(q) ||
+          String(c.restaurantName || "").toLowerCase().includes(q);
+        return isRetail && catMatch && textMatch;
+      });
+
+      $("localSection").classList.toggle(
+        "hidden",
+        activeCat !== "ALL" && !["Food", "Grocery"].includes(activeCat)
+      );
+      $("retailSection").classList.toggle(
+        "hidden",
+        activeCat !== "ALL" && ["Food", "Grocery", "Bike", "Auto", "Cab"].includes(activeCat)
+      );
+
+      $("localCatalogGrid").innerHTML =
+        localItems
+          .map((item) => {
+            const etaMins = item.distKm !== null ? Math.max(15, Math.round(12 + item.distKm * 4)) : 25;
+            return `
+              <div class="prod-card">
+                <div>
+                  <div style="font-weight:700;">${item.title}</div>
+                  <div style="font-size:0.78rem;color:var(--muted);margin-top:2px;">
+                    ${item.restaurantName ? item.restaurantName + " • " : ""}${item.category}
+                  </div>
+                  <div style="margin-top:4px;display:flex;gap:4px;flex-wrap:wrap;">
+                    <span class="badge b-ok">VERIFIED</span>
+                    <span class="badge b-gps">${item.distKm !== null ? `${item.distKm.toFixed(1)} km away (~${etaMins} mins)` : "Near GPS"}</span>
+                  </div>
+                </div>
+                <div>
+                  <div class="price">₹${item.verifiedPrice}</div>
+                  <div style="display:flex;gap:6px;margin-top:8px;">
+                    <button class="sec" style="flex:1;" onclick="window.addToCart('${item.id}')">Add Cart</button>
+                    <button class="ok" style="flex:1;" onclick="window.orderVerifiedItem('${item.id}')">Order</button>
+                  </div>
+                </div>
+              </div>
+            `;
+          })
+          .join("") ||
+        `<div style="color:var(--muted);font-size:0.85rem;">మీ GPS (${maxRadiusKm} km) పరిధిలో Verified Food/Grocery షాపులు లేవు.</div>`;
+
+      $("retailCatalogGrid").innerHTML =
+        retailItems
+          .map((item) => {
+            const pubDate = formatPublishedDeliveryDate(item);
+            return `
+              <div class="prod-card">
+                <div>
+                  <div style="font-weight:700;">${item.title}</div>
+                  <div style="font-size:0.78rem;color:var(--muted);margin-top:2px;">
+                    ${item.restaurantName ? item.restaurantName + " • " : ""}${item.category}
+                  </div>
+                  <div style="margin-top:4px;display:flex;gap:4px;flex-wrap:wrap;">
+                    <span class="badge b-ok">VERIFIED</span>
+                    <span class="badge b-ship">📅 ${pubDate}</span>
+                  </div>
+                </div>
+                <div>
+                  <div class="price">₹${item.verifiedPrice}</div>
+                  <div style="display:flex;gap:6px;margin-top:8px;">
+                    <button class="sec" style="flex:1;" onclick="window.addToCart('${item.id}')">Add Cart</button>
+                    <button class="ok" style="flex:1;" onclick="window.orderVerifiedItem('${item.id}')">Order</button>
+                  </div>
+                </div>
+              </div>
+            `;
+          })
+          .join("") ||
+        `<div style="color:var(--muted);font-size:0.85rem;">Published Fancy Sarees / Retail items will appear here.</div>`;
+
+      const myOrders = s ? state.orders.filter((o) => o.customerId === s.userId) : [];
+      $("ordersList").innerHTML =
+        myOrders
+          .map(
+            (o) => `
+          <div class="prod-card" style="margin-bottom:8px;">
+            <div style="display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;">
+              <b>${o.id} — ${o.itemTitle || o.service}</b>
+              <span class="badge ${o.deliveryVerifyStatus === "VERIFIED" ? "b-ok" : "b-wait"}">${o.deliveryVerifyStatus}</span>
+            </div>
+            <div style="font-size:0.82rem;color:var(--muted);">
+              Location: ${o.zone} ${o.deliveryPromise ? `| <b>${o.deliveryPromise}</b>` : ""}
+            </div>
+            <div style="font-size:0.83rem;color:var(--muted);">Amount: ₹${o.amount} | Delivery PIN: <b>${o.otpPin}</b></div>
+            ${
+              o.deliveryVerifyStatus !== "VERIFIED"
+                ? `
+              <div style="display:flex;gap:6px;max-width:280px;">
+                <input id="pin_${o.id}" placeholder="4-digit PIN" />
+                <button class="ok" onclick="window.verifyDeliveryPin('${o.id}')">Verify</button>
+              </div>
+            `
+                : ""
+            }
           </div>
-        ` : ""}
-      </div>
-    `).join("") || `<div style="color:var(--muted);font-size:0.85rem;">No orders yet.</div>`;
+        `
+          )
+          .join("") || `<div style="color:var(--muted);font-size:0.85rem;">Login to view orders.</div>`;
 
-    const chains = Object.values(state.complaints);
-    $("cCmpList").innerHTML = chains.map((c) => `
-      <div class="item-box" style="margin-bottom:8px;font-size:0.83rem;">
-        <b>${c.serial}</b> (${c.zone}) — <span class="badge ${c.verifyStatus === "VERIFIED" ? "b-ok" : "b-wait"}">${c.verifyStatus}</span>
-        ${c.entries.map((e) => `<div style="color:var(--muted);margin-top:3px;">• [${e.actorRole}] ${e.note} ${e.photoName ? `(${e.photoName})` : ""}</div>`).join("")}
-      </div>
-    `).join("");
-  }
+      $("cartItems").innerHTML = cart.length
+        ? cart
+            .map(
+              (c, idx) =>
+                `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line);"><span>${c.title} — ₹${c.verifiedPrice}</span><button class="sec" onclick="window.removeCart(${idx})">Remove</button></div>`
+            )
+            .join("")
+        : `<div style="color:var(--muted);font-size:0.85rem;">Cart is empty.</div>`;
 
-  $("cRegBtn").onclick = () => {
-    const res = registerHardLockUser({
-      phone: $("cPhone").value,
-      role: "CUSTOMER",
-      name: $("cName").value,
-      password: $("cPass").value
-    });
-    $("cAuthMsg").textContent = res.ok ? `Customer ID Locked (${res.user.id}). Now Login.` : res.error;
-  };
+      const chains = Object.values(state.complaints);
+      $("cCmpList").innerHTML = chains
+        .map(
+          (c) => `
+        <div class="prod-card" style="margin-bottom:8px;font-size:0.83rem;">
+          <div><b>${c.serial}</b> (${c.zone}) — <span class="badge ${c.verifyStatus === "VERIFIED" ? "b-ok" : "b-wait"}">${c.verifyStatus}</span></div>
+          ${c.entries.map((e) => `<div style="color:var(--muted);">• [${e.actorRole}] ${e.note} ${e.photoName ? `(${e.photoName})` : ""}</div>`).join("")}
+        </div>
+      `
+        )
+        .join("");
 
-  $("cOtpBtn").onclick = () => {
-    const res = requestOtp($("cPhone").value);
-    $("cAuthMsg").textContent = res.ok ? `Pilot OTP: ${res.demoOtp} (Left: ${res.remainingToday})` : res.error;
-  };
+      $("accountSummary").innerHTML =
+        s && s.role === "CUSTOMER"
+          ? `Name: <b>${s.name}</b> | ID: <b>${s.userId}</b> | GPS: <b>${getActiveZoneLabel()}</b>`
+          : `Not logged in. Use 1-ID Hard Lock login.`;
+    }
 
-  $("cLoginBtn").onclick = () => {
-    const res = loginSession({
-      phone: $("cPhone").value,
-      password: $("cPass").value,
-      otpCode: $("cOtp").value,
-      role: "CUSTOMER"
-    });
-    $("cAuthMsg").textContent = res.ok ? "" : res.error;
+    window.addToCart = (id) => {
+      const item = loadState().catalog.find((c) => c.id === id);
+      if (item && item.verifyStatus === "VERIFIED") {
+        cart.push(item);
+        render();
+      }
+    };
+    window.removeCart = (idx) => {
+      cart.splice(idx, 1);
+      render();
+    };
+    window.orderVerifiedItem = (id) => {
+      const item = loadState().catalog.find((c) => c.id === id);
+      if (item && item.verifyStatus === "VERIFIED") {
+        const isLocal = ["Food", "Grocery"].includes(item.category);
+        createOrder({
+          service: item.category,
+          amount: item.verifiedPrice,
+          shopId: item.shopId,
+          itemTitle: item.title,
+          deliveryPromise: isLocal ? "Local GPS Express" : formatPublishedDeliveryDate(item)
+        });
+      }
+    };
+
+    $("checkoutCartBtn").onclick = () => {
+      if (!cart.length) return alert("Cart is empty.");
+      const total = cart.reduce((sum, i) => sum + Number(i.verifiedPrice || 0), 0);
+      const titles = cart.map((i) => i.title).join(", ");
+      const hasRetail = cart.some((i) => !["Food", "Grocery"].includes(i.category));
+      cart = [];
+      createOrder({
+        service: hasRetail ? "Fancy Sarees" : "Grocery",
+        amount: total,
+        itemTitle: titles,
+        deliveryPromise: hasRetail ? "As per company published delivery date" : "Local GPS Express"
+      });
+    };
+
+    $("quickBookBtn").onclick = () => {
+      $("serviceSel").value = "Bike";
+      $("bookServiceBtn").scrollIntoView({ behavior: "smooth" });
+    };
+
+    $("bookServiceBtn").onclick = () => {
+      createOrder({
+        service: $("serviceSel").value,
+        amount: Number($("rideAmount").value) || 0,
+        itemTitle: `${$("serviceSel").value} (${$("routeNote").value || getActiveZoneLabel()})`
+      });
+    };
+
+    window.verifyDeliveryPin = (orderId) => {
+      const s = requireLogin();
+      if (!s) return;
+      const pin = $("pin_" + orderId).value.trim();
+      const state = loadState();
+      const ord = state.orders.find((o) => o.id === orderId);
+      if (!ord || pin !== ord.otpPin) return alert("OTP/PIN mismatch.");
+      ord.deliveryVerifyStatus = "VERIFIED";
+      appendAudit(state, "CUSTOMER", s.userId, "DELIVERY_PIN_VERIFY", orderId);
+      saveState(state);
+      render();
+    };
+
+    $("cCmpBtn").onclick = () => {
+      const s = requireLogin();
+      if (!s) return;
+      const note = $("cCmpNote").value.trim();
+      if (!note) return alert("Enter issue note.");
+      const photo = $("cCmpPhoto").files[0];
+      const cmp = createOrAppendComplaint({
+        serial: $("cCmpSerial").value.trim(),
+        actorRole: "CUSTOMER",
+        actorId: s.userId,
+        zone: getActiveZoneLabel(),
+        orderId: $("cCmpOrder").value.trim(),
+        note,
+        photoName: photo ? photo.name : ""
+      });
+      $("cCmpSerial").value = cmp.serial;
+      $("cCmpNote").value = "";
+      render();
+    };
+
+    $("openAuthBtn").onclick = () => $("authOverlay").classList.remove("hidden");
+    $("closeAuthBtn").onclick = () => $("authOverlay").classList.add("hidden");
+    $("logoutBtn").onclick = () => {
+      logoutSession();
+      render();
+    };
+
+    $("cRegBtn").onclick = () => {
+      const res = registerHardLockUser({
+        phone: $("cPhone").value,
+        role: "CUSTOMER",
+        name: $("cName").value,
+        password: $("cPass").value
+      });
+      $("cAuthMsg").textContent = res.ok ? `ID Locked (${res.user.id}). Now Login.` : res.error;
+    };
+    $("cOtpBtn").onclick = async () => {
+      const res = await sendLoginOtpViaBridge($("cPhone").value, "CUSTOMER");
+      $("cAuthMsg").textContent = res.ok ? `OTP: ${res.demoOtp || "Sent"} (Left: ${res.remainingToday})` : res.error;
+    };
+    $("cLoginBtn").onclick = () => {
+      const res = loginSession({
+        phone: $("cPhone").value,
+        password: $("cPass").value,
+        otpCode: $("cOtp").value,
+        role: "CUSTOMER"
+      });
+      if (!res.ok) {
+        $("cAuthMsg").textContent = res.error;
+        return;
+      }
+      $("authOverlay").classList.add("hidden");
+      $("cAuthMsg").textContent = "";
+      render();
+    };
+
+    $("refreshGpsBtn").onclick = startLiveGps;
+    $("radiusSel").addEventListener("change", render);
+    $("searchInput").addEventListener("input", render);
+    window.addEventListener("vega:state-updated", render);
+
+    startLiveGps();
     render();
-  };
-
-  $("logoutBtn").onclick = () => { logoutSession(); render(); };
-
-  $("bookServiceBtn").onclick = () => {
-    createOrder({
-      service: $("serviceSel").value,
-      amount: Number($("rideAmount").value) || 0
-    });
-  };
-
-  window.orderVerifiedItem = (catId) => {
-    const state = loadState();
-    const item = state.catalog.find((c) => c.id === catId);
-    if (!item || item.verifyStatus !== "VERIFIED") return;
-    createOrder({
-      service: item.category,
-      amount: item.verifiedPrice,
-      shopId: item.shopId,
-      itemTitle: item.title
-    });
-  };
-
-  window.verifyDeliveryPin = (orderId) => {
-    const s = getSession();
-    const pinInput = $("pin_" + orderId).value.trim();
-    const state = loadState();
-    const ord = state.orders.find((o) => o.id === orderId);
-    if (!ord) return;
-    if (pinInput !== ord.otpPin) return alert("OTP/PIN mismatch.");
-    ord.deliveryVerifyStatus = "VERIFIED";
-    appendAudit(state, "CUSTOMER", s.userId, "DELIVERY_PIN_VERIFY", orderId);
-    saveState(state);
-    render();
-  };
-
-  $("cCmpBtn").onclick = () => {
-    const s = getSession();
-    const note = $("cCmpNote").value.trim();
-    if (!note) return alert("Enter issue details.");
-    const photo = $("cCmpPhoto").files[0];
-    const cmp = createOrAppendComplaint({
-      serial: $("cCmpSerial").value.trim(),
-      actorRole: "CUSTOMER",
-      actorId: s.userId,
-      zone: $("zoneSel").value,
-      orderId: $("cCmpOrder").value.trim(),
-      note,
-      photoName: photo ? photo.name : ""
-    });
-    $("cCmpSerial").value = cmp.serial;
-    $("cCmpNote").value = "";
-    render();
-  };
-
-  window.addEventListener("vega:state-updated", render);
-  render();
-</script>
+  </script>
 </body>
 </html>
