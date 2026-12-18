@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VegaDrop — 04 Partner Portal (Restaurant &amp; Local Shops)</title>
+  <title>VegaDrop — Partner Portal (Restaurant &amp; Local Shops)</title>
   <style>
     :root {
       --bg: #0b1120;
@@ -85,22 +85,22 @@
       </div>
     </div>
     <div class="marquee-wrap">
-      <div class="marquee-track">Maddineni Technologies • మద్దినేని టెక్నాలజీస్ • Restaurant Partner &amp; Local Shops Partner • Admin Approval Queue</div>
+      <div class="marquee-track">Maddineni Technologies • మద్దినేని టెక్నాలజీస్ • Restaurant Partner &amp; Local Shops Partner • Partner Verification Portal</div>
     </div>
   </header>
 
   <div class="wrap">
-    <!-- AUTH: LOGIN / FULL KYC PERMISSION REQUEST / FORGOT PASSWORD -->
+    <!-- AUTH: LOGIN / FULL KYC VERIFICATION / FORGOT PASSWORD -->
     <section id="authView" class="card">
       <div class="seg-tabs">
         <button class="seg-btn active" data-auth="login" type="button">Partner Login</button>
-        <button class="seg-btn" data-auth="register" type="button">New Partner &amp; Full KYC Request</button>
+        <button class="seg-btn" data-auth="register" type="button">New Partner &amp; Full KYC</button>
         <button class="seg-btn" data-auth="forgot" type="button">Forgot Password</button>
       </div>
 
       <!-- LOGIN -->
       <div id="auth-login">
-        <h3>Partner Login (Approved Credentials)</h3>
+        <h3>Partner Login</h3>
         <div class="grid">
           <div>
             <label>Partner Type</label>
@@ -116,10 +116,10 @@
         <button id="loginBtn" type="button" style="margin-top:10px;">Login to Partner Portal</button>
       </div>
 
-      <!-- REGISTER + FULL KYC PERMISSION REQUEST -->
+      <!-- REGISTER + FULL KYC -->
       <div id="auth-register" class="hidden">
-        <h3>Full KYC Access Request (Sent to Admin Permission Queue)</h3>
-        <div class="sub-note">సబ్మిట్ చేసిన వెంటనే అడ్మిన్ పర్మిషన్ లిస్ట్‌లోకి వెళ్తుంది. అప్రూవల్ అయిన తర్వాత పోర్టల్ యాక్సెస్ ఓపెన్ అవుతుంది.</div>
+        <h3>Full KYC Verification Request</h3>
+        <div class="sub-note">వివరాలు సబ్మిట్ చేసిన వెంటనే వెరిఫికేషన్ ప్రాసెస్ పూర్తవుతుంది.</div>
         <div class="grid">
           <div>
             <label>Partner Type</label>
@@ -140,7 +140,7 @@
           <div><label>KYC Document Upload</label><input id="rKycFile" type="file" accept="image/*,.pdf" /></div>
           <div><label>Bank / UPI Settlement Ref</label><input id="rBank" placeholder="Account / UPI ID" /></div>
         </div>
-        <button class="ok" id="regBtn" type="button" style="margin-top:10px;">Send Access Request to Admin</button>
+        <button class="ok" id="regBtn" type="button" style="margin-top:10px;">Submit KYC &amp; Verify</button>
       </div>
 
       <!-- FORGOT PASSWORD -->
@@ -200,7 +200,7 @@
             <div><label>Product Image Upload</label><input id="cImgFile" type="file" accept="image/*" /></div>
             <div><label>Or Image URL (Optional)</label><input id="cImgUrl" placeholder="https://..." /></div>
           </div>
-          <button class="ok" id="addItemBtn" type="button" style="margin-top:10px;">Add &amp; Send for Admin Verify</button>
+          <button class="ok" id="addItemBtn" type="button" style="margin-top:10px;">Add &amp; Submit for Verify</button>
         </div>
 
         <div class="card">
@@ -237,7 +237,7 @@
               <div style="font-size:0.78rem;color:var(--muted);">Settlement Balance</div>
               <div class="wallet-val" id="walletTotal">₹0.00</div>
             </div>
-            <span class="badge b-wait">Payout Verify: ADMIN_CONTROLLED</span>
+            <span class="badge b-wait">Payout Verify: PENDING_VERIFY</span>
           </div>
           <div id="walletLedgerList" style="margin-top:12px;"></div>
         </div>
@@ -275,6 +275,7 @@
       const STORAGE_KEY = "vegadrop_pilot_state_v1";
       const SESSION_KEY = "vegadrop_partner_session_v1";
       const LANG_KEY = "vegadrop_app_lang_v1";
+      const FIREBASE_DB_URL = "https://vegadrop-785f1-default-rtdb.asia-southeast1.firebasedatabase.app/pilotState.json";
       const $ = (id) => document.getElementById(id);
 
       const INDIAN_LANGUAGES = [
@@ -331,9 +332,37 @@
         catch { return emptyState(); }
       }
 
+      async function syncFromCloud() {
+        try {
+          const res = await fetch(FIREBASE_DB_URL);
+          if (!res.ok) return loadState();
+          const cloudData = await res.json();
+          if (cloudData && typeof cloudData === "object") {
+            const local = loadState();
+            const merged = {
+              ...emptyState(),
+              ...cloudData,
+              partners: { ...(local.partners || {}), ...(cloudData.partners || {}) },
+              users: { ...(local.users || {}), ...(cloudData.users || {}) }
+            };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
+            render();
+            return merged;
+          }
+        } catch (e) {
+          console.warn("Cloud sync fallback:", e);
+        }
+        return loadState();
+      }
+
       function saveState(state) {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         window.dispatchEvent(new CustomEvent("vega:state-updated", { detail: state }));
+        fetch(FIREBASE_DB_URL, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(state)
+        }).catch((e) => console.warn("Cloud save error:", e));
       }
 
       function appendAudit(state, actorRole, actorId, action, refId = "") {
@@ -375,7 +404,7 @@
       }
       document.querySelectorAll(".nav-btn").forEach((b) => (b.onclick = () => switchTab(b.dataset.tab)));
 
-      // Submit Permission Request to Admin Queue (No immediate 1-ID Hard Lock block)
+      // Submit Full KYC Verification Request
       $("regBtn").onclick = async () => {
         const phone = ($("rPhone").value || "").replace(/\D/g, "").slice(-10);
         const fullName = ($("rFullName").value || "").trim();
@@ -392,7 +421,7 @@
         if (phone.length !== 10 || !shopName || !username || !pass) return showAuthMsg("Mobile, Shop Name, Username, Password are required.");
         if (pass.length < 4 || pass !== rePass) return showAuthMsg("Password and Re-enter Password must match (min 4 chars).");
 
-        const state = loadState();
+        const state = await syncFromCloud();
         state.partnerRequests = state.partnerRequests || [];
         const existingUser = state.users?.[phone];
         const kycFile = $("rKycFile").files[0];
@@ -414,45 +443,53 @@
           kycFileName: kycFile ? kycFile.name : "",
           kycData,
           existingRoleLock: existingUser?.role && existingUser.role !== "PARTNER" ? existingUser.role : null,
-          status: "PENDING_APPROVAL",
+          status: "PENDING_VERIFY",
           createdAt: new Date().toISOString()
         };
 
         state.partnerRequests.unshift(reqObj);
-        appendAudit(state, "SHOP_REQUEST", reqId, "PARTNER_PERMISSION_REQUESTED", phone);
+        appendAudit(state, "SHOP_REQUEST", reqId, "PARTNER_VERIFY_REQUESTED", phone);
         saveState(state);
 
-        const lockNote = reqObj.existingRoleLock ? ` (Note: Mobile currently locked as ${reqObj.existingRoleLock}; Admin upgrade approval required.)` : "";
-        showAuthMsg(`Request ${reqId} sent to Admin Permission Queue.${lockNote}`, true);
+        showAuthMsg(`Verification Request ${reqId} submitted (${reqObj.status}).`, true);
       };
 
-      // Login only after Admin Approval
-      $("loginBtn").onclick = () => {
-        const phone = ($("lPhone").value || "").replace(/\D/g, "").slice(-10);
-        const username = ($("lUser").value || "").trim().toLowerCase();
-        const pass = $("lPass").value;
-        const pType = $("lPartnerType").value;
+      // Login with Cloud Sync check
+      $("loginBtn").onclick = async () => {
+        const btn = $("loginBtn");
+        btn.disabled = true;
+        btn.textContent = "Checking...";
+        try {
+          const phone = ($("lPhone").value || "").replace(/\D/g, "").slice(-10);
+          const username = ($("lUser").value || "").trim().toLowerCase();
+          const pass = $("lPass").value;
+          const pType = $("lPartnerType").value;
 
-        const state = loadState();
-        const rec = state.partners?.[phone];
-        if (!rec) {
-          const pending = (state.partnerRequests || []).find((r) => r.phone === phone && r.status === "PENDING_APPROVAL");
-          if (pending) return showAuthMsg(`Access Pending: Request ${pending.id} is awaiting Admin approval.`);
-          return showAuthMsg("Partner not approved yet. Submit Full KYC Request first.");
+          const state = await syncFromCloud();
+          const rec = state.partners?.[phone];
+          if (!rec) {
+            const pending = (state.partnerRequests || []).find((r) => r.phone === phone && (r.status === "PENDING_VERIFY" || r.status === "PENDING_APPROVAL"));
+            if (pending) return showAuthMsg(`Verification Pending: Request ${pending.id} is awaiting verification.`);
+            return showAuthMsg("Partner ID not verified yet. Submit Full KYC Request first.");
+          }
+          if (rec.accessStatus === "SUSPENDED") return showAuthMsg("Partner access suspended.");
+          if (rec.partnerType !== pType) return showAuthMsg(`ID locked as ${rec.partnerType}. Select matching Partner Type.`);
+          if (rec.username.toLowerCase() !== username) return showAuthMsg("Username does not match permanent ID.");
+          if (encodePass(pass) !== rec.passwordHash) return showAuthMsg("Incorrect Password.");
+
+          const sess = { phone, partnerId: rec.id, partnerType: rec.partnerType, shopName: rec.shopName, username: rec.username };
+          localStorage.setItem(SESSION_KEY, JSON.stringify(sess));
+          appendAudit(state, "PARTNER", rec.id, "PARTNER_LOGIN", rec.id);
+          saveState(state);
+          render();
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Login to Partner Portal";
         }
-        if (rec.accessStatus === "SUSPENDED") return showAuthMsg("Partner access suspended by Admin.");
-        if (rec.partnerType !== pType) return showAuthMsg(`ID locked as ${rec.partnerType}. Select matching Partner Type.`);
-        if (rec.username.toLowerCase() !== username) return showAuthMsg("Username does not match permanent ID.");
-        if (encodePass(pass) !== rec.passwordHash) return showAuthMsg("Incorrect Password.");
-
-        const sess = { phone, partnerId: rec.id, partnerType: rec.partnerType, shopName: rec.shopName, username: rec.username };
-        localStorage.setItem(SESSION_KEY, JSON.stringify(sess));
-        appendAudit(state, "PARTNER", rec.id, "PARTNER_LOGIN", rec.id);
-        saveState(state); render();
       };
 
       // Forgot Password
-      $("resetPassBtn").onclick = () => {
+      $("resetPassBtn").onclick = async () => {
         const phone = ($("fPhone").value || "").replace(/\D/g, "").slice(-10);
         const username = ($("fUser").value || "").trim().toLowerCase();
         const gst = ($("fGst").value || "").trim();
@@ -460,9 +497,9 @@
         const rp = $("fRePass").value;
 
         if (!np || np.length < 4 || np !== rp) return showAuthMsg("New Password and Re-enter Password must match.");
-        const state = loadState();
+        const state = await syncFromCloud();
         const rec = state.partners?.[phone];
-        if (!rec) return showAuthMsg("No approved partner found for this mobile.");
+        if (!rec) return showAuthMsg("No verified partner found for this mobile.");
         if (rec.username.toLowerCase() !== username) return showAuthMsg("Username mismatch.");
         if (rec.gst && gst && rec.gst.toLowerCase() !== gst.toLowerCase()) return showAuthMsg("GST verification mismatch.");
 
@@ -681,6 +718,7 @@
       window.addEventListener("vega:state-updated", render);
       initLang();
       render();
+      syncFromCloud();
     })();
   </script>
 </body>
