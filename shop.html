@@ -3,276 +3,490 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VEGA-DROP • Shop Portal</title>
+  <title>VegaDrop — 04 Shop Partner Portal (shop.vegadrop.in)</title>
   <style>
     :root {
-      --bg: #090e1a; --card: #121a2f; --card2: #192440;
-      --text: #f8fafc; --muted: #94a3b8; --gold: #f59e0b; --green: #22c55e;
-      --border: rgba(255,255,255,0.12);
+      --bg: #0f172a;
+      --card: #1e293b;
+      --line: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #10b981;
+      --warn: #f59e0b;
+      --danger: #ef4444;
     }
-    * { box-sizing: border-box; }
-    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); padding: 14px; }
-    .wrap { max-width: 980px; margin: 0 auto; }
-    .box { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
-    .top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
-    .brand { font-size: 18px; font-weight: 900; color: var(--gold); }
-    .sub { font-size: 12px; color: var(--muted); }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
-    input, select, textarea {
-      width: 100%; padding: 10px 12px; border-radius: 10px;
-      border: 1px solid var(--border); background: var(--card2); color: var(--text); font-size: 14px;
-    }
-    textarea { min-height: 70px; resize: vertical; }
-    button { border: none; border-radius: 10px; padding: 10px 14px; font-weight: 800; font-size: 13px; cursor: pointer; }
-    .gold { background: var(--gold); color: #111827; }
-    .green { background: var(--green); color: #052e16; }
-    .dark { background: var(--card2); color: var(--text); border: 1px solid var(--border); }
-    .row {
-      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
-      background: var(--card2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-top: 8px;
-    }
-    .tag { font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: rgba(245,158,11,0.18); color: #fde68a; }
-    .hidden { display: none !important; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 14px; }
+    .wrap { max-width: 960px; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; border-bottom: 1px solid var(--line); padding-bottom: 12px; margin-bottom: 14px; }
+    h1 { font-size: 1.15rem; margin: 0; }
+    .badge { padding: 4px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
+    .b-verify { background: rgba(16,185,129,0.2); color: #34d399; }
+    .b-pending { background: rgba(245,158,11,0.2); color: #fbbf24; }
+    .b-quarantine { background: rgba(239,68,68,0.2); color: #f87171; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-bottom: 14px; }
+    .card h2 { font-size: 1rem; margin: 0 0 10px; color: #e2e8f0; }
+    label { display: block; font-size: 0.8rem; color: var(--muted); margin: 8px 0 4px; }
+    input, select, textarea { width: 100%; padding: 9px; border-radius: 8px; border: 1px solid var(--line); background: #0f172a; color: var(--text); font-size: 0.9rem; }
+    button { margin-top: 10px; padding: 9px 14px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; background: var(--accent); color: #052e16; }
+    button.sec { background: #334155; color: var(--text); }
+    button.warn { background: var(--warn); color: #1c1917; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-top: 8px; }
+    th, td { border-bottom: 1px solid var(--line); padding: 8px 6px; text-align: left; }
+    .row-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .hidden { display: none; }
+    .msg { font-size: 0.82rem; margin-top: 6px; color: #fbbf24; }
+    .kpi { display: flex; gap: 12px; flex-wrap: wrap; }
+    .kpi div { background: #0f172a; border: 1px solid var(--line); padding: 10px; border-radius: 8px; flex: 1; min-width: 120px; }
+    .kpi strong { display: block; font-size: 1.05rem; margin-top: 4px; color: #34d399; }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="box top">
+<div class="wrap">
+  <header>
+    <div>
+      <h1>04 Shop Partner Portal — <span style="color:#34d399;">shop.vegadrop.in</span></h1>
+      <div style="font-size:0.78rem;color:var(--muted);">Vijayawada • Kanuru • Gudavalli Pilot | Verify-Only Workflow</div>
+    </div>
+    <div id="dutyHeader" class="hidden" style="display:flex;align-items:center;gap:8px;">
+      <button id="dutyToggleBtn" class="warn" style="margin:0;">Duty: OFF</button>
+      <button id="logoutBtn" class="sec" style="margin:0;">Logout</button>
+    </div>
+  </header>
+
+  <!-- AUTH CARD (1-ID Hard Lock + 3 OTP/day + Password Fallback) -->
+  <section id="authSection" class="card">
+    <h2>Shop Partner Login / 1-ID Hard Lock Registration</h2>
+    <div class="grid">
       <div>
-        <div class="brand">VEGA-DROP • Shop Partner</div>
-        <div class="sub">Default Store: Vega Drops Shop • In-App Sync</div>
+        <label>Shop / Owner Name</label>
+        <input id="authName" placeholder="ఉదా: విజయవాడ ఫుడ్ & స్టోర్స్" />
+        <label>10-Digit Mobile Number (1-ID Hard Lock)</label>
+        <input id="authPhone" maxlength="10" placeholder="9XXXXXXXXX" />
+        <label>Password (Fallback Login)</label>
+        <input id="authPass" type="password" placeholder="••••••••" />
+        <button id="registerBtn" class="sec">Register / Lock Shop ID</button>
       </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button class="dark" onclick="syncShop()">Sync</button>
-        <button class="dark" onclick="openSupport()">Support</button>
-        <button class="dark hidden" id="logoutBtn" onclick="logoutShop()">Logout</button>
+      <div>
+        <label>WhatsApp OTP (Max 3/day + 60s Cooldown)</label>
+        <input id="authOtp" maxlength="6" placeholder="6-digit OTP" />
+        <div class="row-actions">
+          <button id="reqOtpBtn" class="sec">Request WhatsApp OTP</button>
+          <button id="loginBtn">Login to Shop Portal</button>
+        </div>
+        <div id="authMsg" class="msg"></div>
       </div>
     </div>
+  </section>
 
-    <!-- Login Box (WhatsApp OTP 3/Day + Radar + Password Fallback) -->
-    <div class="box" id="loginBox">
-      <h3 style="margin:0 0 8px;color:#fde68a;">Shop Partner Login</h3>
+  <!-- MAIN DASHBOARD -->
+  <main id="appMain" class="hidden">
+    <!-- 1. EXTERNAL WEBSITE BRIDGE (Quarantine -> Diff Preview -> Verify Sync) -->
+    <section class="card">
+      <h2>1. External Website Link Bridge (Quarantine → Diff Preview → Verify Sync)</h2>
+      <p style="font-size:0.8rem;color:var(--muted);margin:0 0 8px;">
+        ఇతర కంపెనీల వెబ్‌సైట్ లింక్ లేదా ఆన్‌లైన్ కేటలాగ్ లింక్ యాడ్ చేసినా ముందుగా <b>Quarantine</b> లో ఆగి, Diff Preview తర్వాత <b>Admin Verify</b> కి వెళ్తుంది.
+      </p>
       <div class="grid">
-        <input id="sPhone" type="tel" placeholder="10-digit Mobile (WhatsApp OTP only)" />
-        <input id="sOtp" type="text" maxlength="6" placeholder="OTP Code" />
-      </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
-        <button class="gold" onclick="sendShopOtp()">Send WhatsApp OTP</button>
-        <button class="green" onclick="verifyShopOtp()">Verify & Login</button>
-        <button class="dark" onclick="credBox.classList.toggle('hidden')">Username / Password</button>
-      </div>
-      <div id="otpRadar" class="sub" style="margin-top:8px;color:#fbbf24;"></div>
-
-      <div id="credBox" class="hidden" style="margin-top:10px;">
-        <div class="grid">
-          <input id="sUser" placeholder="Username" />
-          <input id="sPass" type="password" placeholder="Password" />
+        <div>
+          <label>External Website / Catalog URL</label>
+          <input id="extUrl" type="url" placeholder="https://example-store.com/menu" />
+          <label>Shop / Store Title</label>
+          <input id="extShopTitle" placeholder="షాప్ పేరు" />
         </div>
-        <button class="green" style="margin-top:8px;" onclick="loginShopCred()">Login with Credentials</button>
-      </div>
-    </div>
-
-    <!-- Shop Dashboard -->
-    <div id="portalBox" class="hidden">
-      <div class="box">
-        <h3 style="margin:0 0 10px;color:#fde68a;">Publish Product / Catalog Item</h3>
-        <div class="grid">
-          <input id="shopId" value="SH-VDS-01" placeholder="Shop ID" />
-          <input id="shopName" value="Vega Drops Shop" placeholder="Shop / Brand Name" />
-          <select id="prodCat">
-            <option value="SAREES">Sarees</option>
-            <option value="FASHION">Fashion</option>
-            <option value="FOOD">Food / Bakery</option>
-            <option value="GROCERY">Grocery</option>
+        <div>
+          <label>Category</label>
+          <select id="extCategory">
+            <option value="Food">Food</option>
+            <option value="Grocery">Grocery</option>
+            <option value="Parcel">Parcel / Retail</option>
           </select>
-          <input id="prodTitle" placeholder="Product Title (e.g. Tissue Silk Saree)" />
-          <input id="basePrice" type="number" placeholder="Base Price (₹)" />
-          <input id="commPct" type="number" value="15" placeholder="Platform Margin %" />
-          <input id="prodImg" type="url" placeholder="Product Image URL (optional)" />
-        </div>
-        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px;">
-          <button class="green" onclick="publishItem()">Submit for Admin Approval</button>
-          <label class="sub"><input type="checkbox" id="comingSoonChk" /> Mark as Coming Soon</label>
-        </div>
-      </div>
-
-      <div class="box">
-        <h3 style="margin:0 0 8px;color:#fde68a;">Wallet Load & Withdraw (Admin Controlled)</h3>
-        <div class="grid">
-          <input id="walletAmt" type="number" placeholder="Amount (₹)" />
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="gold" onclick="reqWallet('LOAD')">Request Load</button>
-            <button class="dark" onclick="reqWallet('WITHDRAW')">Request Withdraw</button>
-          </div>
-        </div>
-        <div id="shopTxns"></div>
-      </div>
-
-      <div class="box">
-        <h3 style="margin:0 0 8px;color:#fde68a;">My Catalog Items</h3>
-        <div id="shopProducts"></div>
-      </div>
-
-      <div class="box">
-        <h3 style="margin:0 0 8px;color:#fde68a;">Incoming Orders</h3>
-        <div id="shopOrders"></div>
-      </div>
-    </div>
-  </div>
-
-  <script src="vega-core.js"></script>
-  <script>
-    function setAuth(actor) {
-      localStorage.setItem("vega_shop_auth", actor);
-      syncUI();
-      syncShop();
-    }
-    function logoutShop() {
-      localStorage.removeItem("vega_shop_auth");
-      syncUI();
-    }
-    function syncUI() {
-      const auth = localStorage.getItem("vega_shop_auth");
-      loginBox.classList.toggle("hidden", Boolean(auth));
-      portalBox.classList.toggle("hidden", !auth);
-      logoutBtn.classList.toggle("hidden", !auth);
-    }
-
-    async function sendShopOtp() {
-      if (!window.VegaLive) return;
-      const res = await VegaLive.sendLiveOtp(sPhone.value.trim(), "shop");
-      if (!res.ok) {
-        otpRadar.innerText = res.error;
-        credBox.classList.remove("hidden");
-        return;
-      }
-      otpRadar.innerText = `WhatsApp OTP sent (${res.used}/${res.limit}).`;
-    }
-
-    async function verifyShopOtp() {
-      const p = sPhone.value.replace(/\D/g, "").slice(-10);
-      if (!window.VegaLive) return;
-      const chk = await VegaLive.verifyLiveOtp(p, sOtp.value.trim(), "shop");
-      if (!chk.ok) return alert(chk.error || "Invalid OTP");
-      setAuth(p);
-    }
-
-    function loginShopCred() {
-      if (!sUser.value.trim() || !sPass.value.trim()) return alert("Username & Password ఇవ్వండి.");
-      setAuth(sUser.value.trim());
-    }
-
-    async function publishItem() {
-      const sid = (shopId.value || "SH-VDS-01").trim();
-      const sname = (shopName.value || "Vega Drops Shop").trim() || "Vega Drops Shop";
-      const title = prodTitle.value.trim();
-      const base = Number(basePrice.value || 0);
-      const pct = Number(commPct.value || 0);
-      if (!title || base <= 0) return alert("Title మరియు Base Price ఇవ్వండి.");
-
-      const existing = await VegaLive.dbGet("vega_products");
-      const list = Array.isArray(existing) ? existing : existing && typeof existing === "object" ? Object.values(existing) : [];
-
-      const id = "PR-" + Date.now();
-      const item = {
-        id,
-        shopId: sid,
-        shopName: sname,
-        companyName: "VEGA-DROP",
-        category: prodCat.value,
-        title,
-        img: prodImg.value.trim() || "",
-        basePrice: base,
-        commissionPercent: pct,
-        finalPrice: Math.round(base + (base * pct) / 100),
-        comingSoon: Boolean(comingSoonChk.checked || /coming soon/i.test(title)),
-        status: "PENDING",
-        createdAt: new Date().toISOString()
-      };
-
-      list.unshift(item);
-      await VegaLive.dbPut("vega_products", list);
-      prodTitle.value = ""; basePrice.value = ""; prodImg.value = ""; comingSoonChk.checked = false;
-      alert("Admin approval queue కు పంపబడింది.");
-      syncShop();
-    }
-
-    async function reqWallet(type) {
-      const actor = localStorage.getItem("vega_shop_auth") || shopId.value.trim();
-      const res = await VegaLive.submitWalletRequest({
-        role: "shop",
-        userId: actor,
-        type,
-        amount: Number(walletAmt.value || 0)
-      });
-      if (!res.ok) return alert(res.error);
-      walletAmt.value = "";
-      alert(`Submitted: ${res.txn.txnId} (${res.txn.status})`);
-      syncShop();
-    }
-
-    async function setOrderStage(orderId, status) {
-      await VegaLive.dbPatch(`vega_orders/${encodeURIComponent(orderId)}`, {
-        status,
-        updatedAt: new Date().toISOString()
-      });
-      syncShop();
-    }
-
-    async function openSupport() {
-      const msg = prompt("Support issue రాయండి:");
-      if (!msg) return;
-      const actor = localStorage.getItem("vega_shop_auth") || shopId.value.trim();
-      const t = await VegaLive.raiseSupportTicket({ role: "shop", userId: actor, message: msg });
-      alert(`Ticket Created: ${t.ticketId}`);
-    }
-
-    async function syncShop() {
-      if (!window.VegaLive) return;
-      const [rawProds, rawOrders, rawTxns] = await Promise.all([
-        VegaLive.dbGet("vega_products"),
-        VegaLive.dbGet("vega_orders"),
-        VegaLive.dbGet("vega_wallet_txns")
-      ]);
-
-      const sid = (shopId.value || "SH-VDS-01").trim();
-      const prods = (Array.isArray(rawProds) ? rawProds : rawProds ? Object.values(rawProds) : [])
-        .filter((p) => p && p.shopId === sid);
-
-      shopProducts.innerHTML = prods.map((p) => `
-        <div class="row">
-          <div><b>${p.title}</b><div class="sub">${p.shopName} • ₹${p.basePrice} → ₹${p.finalPrice}</div></div>
-          <span class="tag">${p.status}</span>
-        </div>
-      `).join("") || `<div class="sub">ఇంకా ప్రొడక్ట్‌లు లేవు.</div>`;
-
-      const orders = (Array.isArray(rawOrders) ? rawOrders : rawOrders ? Object.values(rawOrders) : [])
-        .filter((o) => o && (o.shopId === sid || o.serviceType === "STORE"));
-
-      shopOrders.innerHTML = orders.map((o) => `
-        <div class="row">
-          <div><b>${o.id}</b> • ${o.serviceType || o.type}<div class="sub">${o.pickup || ""} → ${o.drop || ""} • ${o.status}</div></div>
+          <label>Sample Imported Item & Base Rate (₹)</label>
           <div style="display:flex;gap:6px;">
-            <button class="green" onclick="setOrderStage('${o.id}','PREPARING')">Accept</button>
-            <button class="gold" onclick="setOrderStage('${o.id}','READY_FOR_RIDER')">Ready</button>
+            <input id="extItemName" placeholder="ఐటమ్ పేరు" />
+            <input id="extItemPrice" type="number" placeholder="₹ ధర" style="max-width:110px;" />
           </div>
         </div>
-      `).join("") || `<div class="sub">ఇంకా ఆర్డర్లు లేవు.</div>`;
+      </div>
+      <button id="bridgeImportBtn">Import Link to Quarantine Queue</button>
+      <div id="quarantineList"></div>
+    </section>
 
-      const actorRef = VegaLive.maskActor("shop", localStorage.getItem("vega_shop_auth") || sid);
-      const txns = (Array.isArray(rawTxns) ? rawTxns : rawTxns ? Object.values(rawTxns) : [])
-        .filter((t) => t && t.actorRef === actorRef);
-
-      shopTxns.innerHTML = txns.map((t) => `
-        <div class="row">
-          <div><b>${t.txnId}</b> • ${t.type} • ₹${t.amount}</div>
-          <span class="tag">${t.status}</span>
+    <!-- 2. MENU & RATE CHANGE (Shop Edits Rate -> Admin Verify Required) -->
+    <section class="card">
+      <h2>2. Menu & Rate Management (షాప్ రేటు మార్పు → Admin Verify)</h2>
+      <div class="grid">
+        <div>
+          <label>Item Name</label>
+          <input id="itemTitle" placeholder="ఉదా: చికెన్ బిర్యానీ / కిరాణా ప్యాక్" />
+          <label>Category</label>
+          <select id="itemCat">
+            <option value="Food">Food</option>
+            <option value="Grocery">Grocery</option>
+            <option value="Parcel">Parcel</option>
+          </select>
         </div>
-      `).join("");
+        <div>
+          <label>Shop Base Price (₹)</label>
+          <input id="itemPrice" type="number" placeholder="150" />
+          <label>Seal Photo Reference (ప్యాకింగ్ సీల్ ఫోటో)</label>
+          <input id="itemSealPhoto" type="file" accept="image/*" />
+        </div>
+      </div>
+      <button id="addMenuBtn">Save Item (Send for Admin Verify)</button>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Item</th>
+            <th>Current Verified Rate</th>
+            <th>Proposed Rate (Edit)</th>
+            <th>Seal Photo</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="menuTableBody"></tbody>
+      </table>
+    </section>
+
+    <!-- 3. KDS & SEAL PHOTO LOCK -->
+    <section class="card">
+      <h2>3. KDS (Live Orders) & Seal Photo Verify</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Order ID</th>
+            <th>Zone / Service</th>
+            <th>Amount</th>
+            <th>Seal Photo</th>
+            <th>Verify Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="kdsTableBody"></tbody>
+      </table>
+    </section>
+
+    <!-- 4. NET LEDGER VIEW (Reflects Admin Commission % & Reserves) -->
+    <section class="card">
+      <h2>4. Shop Net Ledger View (Admin Commission % & Reserve Split)</h2>
+      <div class="kpi" id="policyKpi"></div>
+      <table>
+        <thead>
+          <tr>
+            <th>Order</th>
+            <th>Gross (₹)</th>
+            <th>Admin Comm %</th>
+            <th>Reserves (Payroll+Maint)</th>
+            <th>Net Shop (₹)</th>
+            <th>Payout Verify</th>
+          </tr>
+        </thead>
+        <tbody id="ledgerTableBody"></tbody>
+      </table>
+    </section>
+
+    <!-- 5. AUTO-SERIAL COMPLAINT EVIDENCE CHAIN (CMP-...) -->
+    <section class="card">
+      <h2>5. Complaint Evidence Chain (CMP-... Serial)</h2>
+      <div class="grid">
+        <div>
+          <label>Existing CMP-... Serial (కొత్తదైతే ఖాళీగా వదలండి)</label>
+          <input id="cmpSerial" placeholder="CMP-20261218-XXXX" />
+          <label>Order ID (Optional)</label>
+          <input id="cmpOrderId" placeholder="ORD-..." />
+        </div>
+        <div>
+          <label>Shop Evidence Note</label>
+          <textarea id="cmpNote" rows="2" placeholder="సీల్ ఫోటో / ప్యాకింగ్ వివరాలు..."></textarea>
+          <label>Attach Evidence Photo</label>
+          <input id="cmpPhoto" type="file" accept="image/*" />
+        </div>
+      </div>
+      <button id="cmpSubmitBtn">Append to CMP-... Chain</button>
+      <div id="cmpChainList" style="margin-top:10px;"></div>
+    </section>
+  </main>
+</div>
+
+<script type="module">
+  import {
+    VEGA_CONFIG,
+    loadState,
+    saveState,
+    appendAudit,
+    registerHardLockUser,
+    requestOtp,
+    loginSession,
+    getSession,
+    logoutSession,
+    createOrAppendComplaint,
+    computeSettlement
+  } from "./vega-core.js";
+
+  let dutyOn = false;
+  const $ = (id) => document.getElementById(id);
+
+  function render() {
+    const session = getSession();
+    const state = loadState();
+    if (!session || session.role !== "SHOP") {
+      $("authSection").classList.remove("hidden");
+      $("appMain").classList.add("hidden");
+      $("dutyHeader").classList.add("hidden");
+      return;
     }
 
-    syncUI();
-    if (localStorage.getItem("vega_shop_auth")) syncShop();
-  </script>
+    $("authSection").classList.add("hidden");
+    $("appMain").classList.remove("hidden");
+    $("dutyHeader").classList.remove("hidden");
+    $("dutyHeader").style.display = "flex";
+
+    // Quarantine Queue
+    const qItems = state.quarantineQueue.filter((q) => q.shopId === session.userId);
+    $("quarantineList").innerHTML = qItems.map((q) => `
+      <div style="border:1px solid var(--line);padding:8px;border-radius:8px;margin-top:8px;font-size:0.83rem;">
+        <div><b>URL:</b> ${q.url} | <b>Shop:</b> ${q.shopTitle} <span class="badge b-quarantine">${q.status}</span></div>
+        <div style="color:var(--muted);margin:4px 0;">Diff Preview: ${q.itemName} — ₹${q.price} (${q.category})</div>
+        ${q.status === "QUARANTINE" ? `<button class="sec" onclick="window.moveDiffToVerify('${q.id}')">Confirm Diff Preview → Send for Admin Verify</button>` : ""}
+      </div>
+    `).join("");
+
+    // Menu & Rate Edit Table
+    const myMenu = state.catalog.filter((c) => c.shopId === session.userId);
+    $("menuTableBody").innerHTML = myMenu.map((item) => `
+      <tr>
+        <td>${item.title}<br><small style="color:var(--muted)">${item.category}</small></td>
+        <td>₹${item.verifiedPrice ?? "-"}</td>
+        <td>
+          <input type="number" id="rate_${item.id}" value="${item.proposedPrice}" style="width:90px;padding:5px;" />
+        </td>
+        <td>${item.sealPhoto || "No photo"}</td>
+        <td><span class="badge ${item.verifyStatus === "VERIFIED" ? "b-verify" : "b-pending"}">${item.verifyStatus}</span></td>
+        <td>
+          <button class="sec" style="margin:0;padding:5px 9px;" onclick="window.proposeRateChange('${item.id}')">Update Rate (Verify)</button>
+        </td>
+      </tr>
+    `).join("") || `<tr><td colspan="6" style="color:var(--muted)">No menu items yet.</td></tr>`;
+
+    // KDS Orders
+    const shopOrders = state.orders.filter((o) => !o.shopId || o.shopId === session.userId);
+    $("kdsTableBody").innerHTML = shopOrders.map((o) => `
+      <tr>
+        <td>${o.id}</td>
+        <td>${o.zone} • ${o.service}</td>
+        <td>₹${o.amount}</td>
+        <td>${o.sealPhoto || "Pending Seal"}</td>
+        <td><span class="badge ${o.verifyStatus === "VERIFIED" ? "b-verify" : "b-pending"}">${o.verifyStatus}</span></td>
+        <td>
+          <button class="sec" style="margin:0;padding:5px 9px;" onclick="window.lockOrderSeal('${o.id}')">Lock Seal & Verify</button>
+        </td>
+      </tr>
+    `).join("") || `<tr><td colspan="6" style="color:var(--muted)">No orders in KDS queue.</td></tr>`;
+
+    // Policy KPIs & Net Ledger
+    const p = state.policies;
+    $("policyKpi").innerHTML = `
+      <div><span>Admin Commission</span><strong>${p.commissionPct}%</strong></div>
+      <div><span>Payroll Reserve</span><strong>${p.payrollReservePct}%</strong></div>
+      <div><span>Maintenance Reserve</span><strong>${p.maintenanceReservePct}%</strong></div>
+      <div><span>Payment Gateway</span><strong style="color:#fbbf24;">${VEGA_CONFIG.paymentStatus}</strong></div>
+    `;
+
+    $("ledgerTableBody").innerHTML = state.ledger.map((l) => `
+      <tr>
+        <td>${l.orderId}</td>
+        <td>₹${l.gross}</td>
+        <td>₹${l.commission}</td>
+        <td>₹${(l.payrollReserve + l.maintenanceReserve).toFixed(2)}</td>
+        <td><b>₹${l.netShop}</b></td>
+        <td><span class="badge ${l.payoutVerifyStatus === "VERIFIED" ? "b-verify" : "b-pending"}">${l.payoutVerifyStatus}</span></td>
+      </tr>
+    `).join("") || `<tr><td colspan="6" style="color:var(--muted)">No ledger entries yet.</td></tr>`;
+
+    // CMP-... Chains
+    const chains = Object.values(state.complaints);
+    $("cmpChainList").innerHTML = chains.map((c) => `
+      <div style="border:1px solid var(--line);padding:8px;border-radius:8px;margin-top:6px;font-size:0.82rem;">
+        <b>${c.serial}</b> (${c.zone}) — <span class="badge ${c.verifyStatus === "VERIFIED" ? "b-verify" : "b-pending"}">${c.verifyStatus}</span>
+        ${c.entries.map((e) => `<div style="margin-top:4px;color:var(--muted);">• [${e.actorRole}] ${e.note} ${e.photoName ? `(Photo: ${e.photoName})` : ""}</div>`).join("")}
+      </div>
+    `).join("");
+  }
+
+  // Auth Handlers
+  $("registerBtn").onclick = () => {
+    const res = registerHardLockUser({
+      phone: $("authPhone").value,
+      role: "SHOP",
+      name: $("authName").value,
+      password: $("authPass").value
+    });
+    $("authMsg").textContent = res.ok ? `Shop ID Locked (${res.user.id}). Now Login.` : res.error;
+  };
+
+  $("reqOtpBtn").onclick = () => {
+    const res = requestOtp($("authPhone").value);
+    $("authMsg").textContent = res.ok
+      ? `Pilot OTP: ${res.demoOtp} (Remaining today: ${res.remainingToday})`
+      : res.error;
+  };
+
+  $("loginBtn").onclick = () => {
+    const res = loginSession({
+      phone: $("authPhone").value,
+      password: $("authPass").value,
+      otpCode: $("authOtp").value,
+      role: "SHOP"
+    });
+    $("authMsg").textContent = res.ok ? "" : res.error;
+    render();
+  };
+
+  $("logoutBtn").onclick = () => { logoutSession(); render(); };
+
+  $("dutyToggleBtn").onclick = () => {
+    dutyOn = !dutyOn;
+    $("dutyToggleBtn").textContent = dutyOn ? "Duty: ON (Live)" : "Duty: OFF";
+    $("dutyToggleBtn").className = dutyOn ? "" : "warn";
+    const s = getSession();
+    const state = loadState();
+    appendAudit(state, "SHOP", s.userId, dutyOn ? "SHOP_DUTY_ON" : "SHOP_DUTY_OFF");
+    saveState(state);
+  };
+
+  // External Link Bridge -> Quarantine
+  $("bridgeImportBtn").onclick = () => {
+    const s = getSession();
+    const url = $("extUrl").value.trim();
+    const shopTitle = $("extShopTitle").value.trim() || s.name;
+    const itemName = $("extItemName").value.trim();
+    const price = Number($("extItemPrice").value) || 0;
+    if (!url || !itemName || price <= 0) return alert("URL, Item Name, and Price required.");
+
+    const state = loadState();
+    const qId = "QRN-" + Date.now();
+    state.quarantineQueue.unshift({
+      id: qId,
+      shopId: s.userId,
+      url,
+      shopTitle,
+      category: $("extCategory").value,
+      itemName,
+      price,
+      status: "QUARANTINE",
+      createdAt: new Date().toISOString()
+    });
+    appendAudit(state, "SHOP", s.userId, "EXTERNAL_LINK_QUARANTINE", qId);
+    saveState(state);
+    $("extUrl").value = "";
+    $("extItemName").value = "";
+    $("extItemPrice").value = "";
+    render();
+  };
+
+  window.moveDiffToVerify = (qId) => {
+    const s = getSession();
+    const state = loadState();
+    const q = state.quarantineQueue.find((x) => x.id === qId);
+    if (!q) return;
+    q.status = "PENDING_VERIFY";
+    state.catalog.unshift({
+      id: "CAT-" + Date.now(),
+      shopId: s.userId,
+      title: `${q.itemName} (${q.shopTitle})`,
+      category: q.category,
+      sourceUrl: q.url,
+      verifiedPrice: null,
+      proposedPrice: q.price,
+      sealPhoto: "External-Bridge-Ref",
+      verifyStatus: "PENDING_VERIFY",
+      updatedAt: new Date().toISOString()
+    });
+    appendAudit(state, "SHOP", s.userId, "BRIDGE_DIFF_SENT_TO_VERIFY", qId);
+    saveState(state);
+    render();
+  };
+
+  // Menu Add & Rate Change -> Admin Verify
+  $("addMenuBtn").onclick = () => {
+    const s = getSession();
+    const title = $("itemTitle").value.trim();
+    const price = Number($("itemPrice").value) || 0;
+    const file = $("itemSealPhoto").files[0];
+    if (!title || price <= 0) return alert("Enter item name and rate.");
+
+    const state = loadState();
+    const id = "CAT-" + Date.now();
+    state.catalog.unshift({
+      id,
+      shopId: s.userId,
+      title,
+      category: $("itemCat").value,
+      verifiedPrice: null,
+      proposedPrice: price,
+      sealPhoto: file ? file.name : "Seal-Pending",
+      verifyStatus: "PENDING_VERIFY",
+      updatedAt: new Date().toISOString()
+    });
+    appendAudit(state, "SHOP", s.userId, "MENU_ITEM_SUBMIT_VERIFY", id);
+    saveState(state);
+    $("itemTitle").value = "";
+    $("itemPrice").value = "";
+    render();
+  };
+
+  window.proposeRateChange = (catId) => {
+    const s = getSession();
+    const newPrice = Number($("rate_" + catId).value) || 0;
+    if (newPrice <= 0) return alert("Valid rate required.");
+    const state = loadState();
+    const item = state.catalog.find((c) => c.id === catId);
+    if (!item) return;
+    item.proposedPrice = newPrice;
+    item.verifyStatus = "PENDING_VERIFY";
+    item.updatedAt = new Date().toISOString();
+    appendAudit(state, "SHOP", s.userId, `RATE_CHANGE_PROPOSED_₹${newPrice}`, catId);
+    saveState(state);
+    render();
+  };
+
+  window.lockOrderSeal = (orderId) => {
+    const s = getSession();
+    const state = loadState();
+    const ord = state.orders.find((o) => o.id === orderId);
+    if (!ord) return;
+    ord.shopId = s.userId;
+    ord.sealPhoto = "SEAL-" + Date.now();
+    ord.verifyStatus = "VERIFIED";
+    appendAudit(state, "SHOP", s.userId, "ORDER_SEAL_LOCK_VERIFY", orderId);
+    saveState(state);
+    render();
+  };
+
+  $("cmpSubmitBtn").onclick = () => {
+    const s = getSession();
+    const note = $("cmpNote").value.trim();
+    if (!note) return alert("Enter evidence note.");
+    const photo = $("cmpPhoto").files[0];
+    const cmp = createOrAppendComplaint({
+      serial: $("cmpSerial").value.trim(),
+      actorRole: "SHOP",
+      actorId: s.userId,
+      zone: "Vijayawada",
+      orderId: $("cmpOrderId").value.trim(),
+      note,
+      photoName: photo ? photo.name : ""
+    });
+    $("cmpSerial").value = cmp.serial;
+    $("cmpNote").value = "";
+    render();
+  };
+
+  window.addEventListener("vega:state-updated", render);
+  render();
+</script>
 </body>
 </html>
