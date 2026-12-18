@@ -202,7 +202,7 @@
 
     <section id="tab-orders" class="hidden">
       <div class="card">
-        <h3>My Orders &amp; Delivery OTP/PIN Verify</h3>
+        <h3>My Orders &amp; Delivery PIN Verify</h3>
         <div id="ordersList"></div>
       </div>
       <div class="card">
@@ -238,36 +238,49 @@
       </div>
     </section>
 
+    <!-- TAB 5: ACCOUNT & PASSWORD SETTINGS -->
     <section id="tab-account" class="hidden">
       <div class="card">
-        <h3>Account &amp; Pilot Policies</h3>
+        <h3>Account &amp; 1-ID Hard Lock</h3>
         <div id="accountSummary" style="font-size:0.9rem;margin-bottom:10px;"></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="sec" id="openAuthBtn" type="button">Switch / Login ID</button>
+          <button class="sec" id="openAuthBtn" type="button">Login / New ID</button>
           <button class="sec" id="logoutBtn" type="button">Logout</button>
         </div>
+      </div>
+
+      <div class="card" id="passwordSettingsCard">
+        <h3>Password Settings (Reset / Change Password)</h3>
+        <label>Current Password</label>
+        <input id="oldPassInput" type="password" placeholder="పాత పాస్‌వర్డ్" />
+        <label>New Password</label>
+        <input id="newPassInput" type="password" placeholder="కొత్త పాస్‌వర్డ్" />
+        <label>Re-enter New Password</label>
+        <input id="reNewPassInput" type="password" placeholder="కొత్త పాస్‌వర్డ్ మళ్లీ ఇవ్వండి" />
+        <button class="ok" id="changePassBtn" type="button" style="margin-top:10px;">Update Password</button>
+        <div id="passChangeMsg" class="msg hidden"></div>
       </div>
     </section>
   </div>
 
+  <!-- AUTH SHEET (PASSWORD + RE-PASSWORD ONLY — NO OTP) -->
   <div id="authOverlay" class="auth-overlay hidden">
     <div class="auth-sheet">
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <h3 style="margin:0;">Customer Login / 1-ID Hard Lock</h3>
         <button class="sec" id="closeAuthBtn" type="button" style="padding:5px 10px;">✕</button>
       </div>
-      <label>Full Name</label>
+      <label>Full Name (కొత్త రిజిస్ట్రేషన్ కోసం)</label>
       <input id="cName" placeholder="మీ పేరు" />
       <label>10-Digit Mobile Number</label>
       <input id="cPhone" maxlength="10" placeholder="9XXXXXXXXX" />
-      <label>Password (Fallback)</label>
+      <label>Password</label>
       <input id="cPass" type="password" placeholder="••••••••" />
-      <label>WhatsApp OTP (Max 3/day + 60s Cooldown)</label>
-      <input id="cOtp" maxlength="6" placeholder="6-digit OTP" />
-      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;">
-        <button class="sec" id="cRegBtn" type="button">Register ID</button>
-        <button class="sec" id="cOtpBtn" type="button">Request OTP</button>
-        <button id="cLoginBtn" type="button">Login</button>
+      <label>Re-enter Password (కొత్త రిజిస్ట్రేషన్ కోసం తప్పనిసరి)</label>
+      <input id="cRePass" type="password" placeholder="••••••••" />
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+        <button class="sec" id="cRegBtn" type="button" style="flex:1;">Register ID</button>
+        <button id="cLoginBtn" type="button" style="flex:1;">Login</button>
       </div>
       <div id="cAuthMsg" class="msg hidden"></div>
     </div>
@@ -292,8 +305,7 @@
       let currentGps = { lat: null, lng: null, place: "GPS Pending" };
       let watchId = null;
 
-      function setAuthMsg(text, isOk = false) {
-        const el = $("cAuthMsg");
+      function showBannerMsg(el, text, isOk = false) {
         el.textContent = text;
         el.classList.remove("hidden", "ok");
         if (isOk) el.classList.add("ok");
@@ -344,12 +356,15 @@
 
       function logoutSession() { localStorage.removeItem(SESSION_KEY); }
 
-      function registerUser({ phone, name, password }) {
+      function registerUser({ phone, name, password, rePassword }) {
         const cleanPhone = String(phone || "").replace(/\D/g, "").slice(-10);
         if (cleanPhone.length !== 10) return { ok: false, error: "10-digit mobile number required." };
+        if (!password || password.length < 4) return { ok: false, error: "Password must be at least 4 characters." };
+        if (password !== rePassword) return { ok: false, error: "Password and Re-enter Password do not match." };
+
         const state = loadState();
         const existing = state.users[cleanPhone];
-        if (existing && existing.role !== "CUSTOMER") {
+        if (existing && existing.role && existing.role !== "CUSTOMER") {
           return { ok: false, error: `1-ID Hard Lock: Locked to ${existing.role}.` };
         }
         const user = existing || {
@@ -357,72 +372,56 @@
           phone: cleanPhone,
           role: "CUSTOMER",
           name: (name || "Customer").trim(),
-          passwordHash: btoa(password || "vega123"),
-          status: "ACTIVE",
-          otpLog: []
+          passwordHash: btoa(password),
+          status: "ACTIVE"
         };
-        if (name) user.name = name.trim();
-        if (password) user.passwordHash = btoa(password);
+        user.role = "CUSTOMER";
+        if (name && name.trim()) user.name = name.trim();
+        user.passwordHash = btoa(password);
         state.users[cleanPhone] = user;
         appendAudit(state, "CUSTOMER", user.id, "HARD_LOCK_REGISTER_VERIFY", user.id);
         saveState(state);
         return { ok: true, user };
       }
 
-      function requestOtpLocal(phone) {
-        const cleanPhone = String(phone || "").replace(/\D/g, "").slice(-10);
-        const state = loadState();
-        let user = state.users[cleanPhone];
-        if (!user) {
-          // Auto-create draft user on OTP request so pilot testing never blocks
-          user = {
-            id: "USR-" + cleanPhone,
-            phone: cleanPhone,
-            role: "CUSTOMER",
-            name: ($("cName").value || "Customer").trim(),
-            passwordHash: btoa($("cPass").value || "vega123"),
-            status: "ACTIVE",
-            otpLog: []
-          };
-          state.users[cleanPhone] = user;
-        }
-        const today = new Date().toISOString().slice(0, 10);
-        const todayOtps = (user.otpLog || []).filter((t) => t.startsWith(today));
-        if (todayOtps.length >= 3) return { ok: false, error: "Daily OTP limit (3/day) reached. Use Password." };
-        const lastTs = user.lastOtpAt ? new Date(user.lastOtpAt).getTime() : 0;
-        if (lastTs && Math.floor((Date.now() - lastTs) / 1000) < 60) {
-          return { ok: false, error: "Wait 60s before next OTP." };
-        }
-        const code = String(Math.floor(100000 + Math.random() * 900000));
-        user.lastOtpAt = new Date().toISOString();
-        user.pendingOtp = code;
-        user.otpLog = [...(user.otpLog || []), user.lastOtpAt];
-        saveState(state);
-        return { ok: true, demoOtp: code, remainingToday: 3 - todayOtps.length - 1 };
-      }
-
-      function loginLocal({ phone, password, otpCode, name }) {
+      function loginLocal({ phone, password, name }) {
         const cleanPhone = String(phone || "").replace(/\D/g, "").slice(-10);
         if (cleanPhone.length !== 10) return { ok: false, error: "Enter valid 10-digit mobile number." };
-        const state = loadState();
-        let user = state.users[cleanPhone];
-        if (!user) {
-          return { ok: false, error: "ID not registered yet. Tap 'Register ID' or 'Request OTP' first." };
-        }
-        if (user.role !== "CUSTOMER") return { ok: false, error: `1-ID Hard Lock: Locked to ${user.role}.` };
+        if (!password) return { ok: false, error: "Enter Password." };
 
-        const otpOk = otpCode && user.pendingOtp && otpCode.trim() === user.pendingOtp;
-        const passOk = password && btoa(password) === user.passwordHash;
-        if (!otpOk && !passOk) {
-          return { ok: false, error: "OTP or Password mismatch. Check OTP or tap Register ID." };
+        const state = loadState();
+        const user = state.users[cleanPhone];
+        if (!user) return { ok: false, error: "ID not found. Enter Password & Re-enter Password and tap Register ID." };
+        if (user.role && user.role !== "CUSTOMER") {
+          return { ok: false, error: `1-ID Hard Lock: Locked to ${user.role}.` };
         }
-        user.pendingOtp = "";
+        if (btoa(password) !== user.passwordHash) {
+          return { ok: false, error: "Incorrect Password." };
+        }
+
         if (name && name.trim()) user.name = name.trim();
         const session = { phone: cleanPhone, userId: user.id, role: "CUSTOMER", name: user.name };
         localStorage.setItem(SESSION_KEY, JSON.stringify(session));
         appendAudit(state, "CUSTOMER", user.id, "SESSION_LOGIN", user.id);
         saveState(state);
         return { ok: true, session };
+      }
+
+      function updatePassword({ oldPass, newPass, reNewPass }) {
+        const s = getSession();
+        if (!s || s.role !== "CUSTOMER") return { ok: false, error: "Login first." };
+        if (!newPass || newPass.length < 4) return { ok: false, error: "New password must be at least 4 characters." };
+        if (newPass !== reNewPass) return { ok: false, error: "New Password and Re-enter Password do not match." };
+
+        const state = loadState();
+        const user = state.users[s.phone];
+        if (!user || btoa(oldPass || "") !== user.passwordHash) {
+          return { ok: false, error: "Current Password is incorrect." };
+        }
+        user.passwordHash = btoa(newPass);
+        appendAudit(state, "CUSTOMER", user.id, "PASSWORD_UPDATED_VERIFY", user.id);
+        saveState(state);
+        return { ok: true };
       }
 
       function createOrAppendComplaint({ serial, actorRole, actorId, zone, orderId, note, photoName }) {
@@ -675,9 +674,11 @@
           </div>
         `).join("");
 
-        $("accountSummary").innerHTML = s && s.role === "CUSTOMER"
+        const loggedIn = Boolean(s && s.role === "CUSTOMER");
+        $("accountSummary").innerHTML = loggedIn
           ? `Name: <b>${s.name}</b> | ID: <b>${s.userId}</b> | GPS: <b>${getActiveZoneLabel()}</b>`
-          : `Not logged in. Use 1-ID Hard Lock login.`;
+          : `Not logged in. Use 1-ID Hard Lock Password login.`;
+        $("passwordSettingsCard").classList.toggle("hidden", !loggedIn);
       }
 
       window.addToCart = (id) => { const item = loadState().catalog.find((c) => c.id === id); if (item) { cart.push(item); render(); } };
@@ -706,7 +707,7 @@
         const pin = $("pin_" + orderId).value.trim();
         const state = loadState();
         const ord = state.orders.find((o) => o.id === orderId);
-        if (!ord || pin !== ord.otpPin) return alert("OTP/PIN mismatch.");
+        if (!ord || pin !== ord.otpPin) return alert("Delivery PIN mismatch.");
         ord.deliveryVerifyStatus = "VERIFIED";
         appendAudit(state, "CUSTOMER", s.userId, "DELIVERY_PIN_VERIFY", orderId);
         saveState(state);
@@ -726,29 +727,44 @@
       $("logoutBtn").onclick = () => { logoutSession(); render(); };
 
       $("cRegBtn").onclick = () => {
-        const r = registerUser({ phone: $("cPhone").value, name: $("cName").value, password: $("cPass").value });
-        setAuthMsg(r.ok ? `ID Locked (${r.user.id}). Now tap Login.` : r.error, r.ok);
-      };
-
-      $("cOtpBtn").onclick = () => {
-        const r = requestOtpLocal($("cPhone").value);
-        if (r.ok) {
-          $("cOtp").value = r.demoOtp;
-          setAuthMsg(`OTP filled: ${r.demoOtp} (Left today: ${r.remainingToday}). Tap Login.`, true);
-        } else {
-          setAuthMsg(r.error, false);
-        }
+        const r = registerUser({
+          phone: $("cPhone").value,
+          name: $("cName").value,
+          password: $("cPass").value,
+          rePassword: $("cRePass").value
+        });
+        showBannerMsg($("cAuthMsg"), r.ok ? `ID Locked (${r.user.id}). Now tap Login.` : r.error, r.ok);
       };
 
       $("cLoginBtn").onclick = () => {
-        const r = loginLocal({ phone: $("cPhone").value, password: $("cPass").value, otpCode: $("cOtp").value, name: $("cName").value });
+        const r = loginLocal({
+          phone: $("cPhone").value,
+          password: $("cPass").value,
+          name: $("cName").value
+        });
         if (!r.ok) {
-          setAuthMsg(r.error, false);
+          showBannerMsg($("cAuthMsg"), r.error, false);
           return;
         }
         $("authOverlay").classList.add("hidden");
         $("cAuthMsg").classList.add("hidden");
         render();
+      };
+
+      $("changePassBtn").onclick = () => {
+        const r = updatePassword({
+          oldPass: $("oldPassInput").value,
+          newPass: $("newPassInput").value,
+          reNewPass: $("reNewPassInput").value
+        });
+        if (r.ok) {
+          $("oldPassInput").value = "";
+          $("newPassInput").value = "";
+          $("reNewPassInput").value = "";
+          showBannerMsg($("passChangeMsg"), "Password updated & verified.", true);
+        } else {
+          showBannerMsg($("passChangeMsg"), r.error, false);
+        }
       };
 
       $("refreshGpsBtn").onclick = startLiveGps;
