@@ -1,21 +1,16 @@
-// vega-core.js — VegaDrop 3-App Pilot Core (vegadrop.in)
-// Rules: Verify-only terminology, CMP-... auto-serial chain, 1-ID Hard Lock, 3-OTP/day cap.
+// vega-core.js — VegaDrop Cross-Portal Synced Core (vegadrop.in)
+// Rules: Verify-only terminology, CMP-... auto-serial chain, 1-ID Hard Lock, 3-OTP/day cap, Firebase Sync.
 
 export const VEGA_CONFIG = {
   brand: "VegaDrop",
   domain: "vegadrop.in",
   pilotZones: ["Vijayawada", "Kanuru", "Gudavalli"],
-  paymentStatus: "COMING_SOON", // Personal UPI details kept private; gateway pending
+  paymentStatus: "COMING_SOON",
   otpDailyLimit: 3,
   otpCooldownSec: 60,
-  // Replace with your Firebase Realtime Database config when ready
   firebase: {
-    apiKey: "",
-    authDomain: "",
-    databaseURL: "",
-    projectId: "",
-    storageBucket: "",
-    appId: ""
+    databaseURL: "https://vegadrop-785f1-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "vegadrop-785f1"
   },
   defaults: {
     commissionPct: 12,
@@ -31,13 +26,13 @@ const SESSION_KEY = "vegadrop_pilot_session_v1";
 function createInitialState() {
   return {
     policies: { ...VEGA_CONFIG.defaults },
-    users: {}, // key: normalizedId -> { id, role, name, phone, status: 'ACTIVE'|'WARNING'|'BLOCKED'|'BANNED', pin2faHash }
-    catalog: [], // { id, shopId, title, category, price, sealPhoto, verifyStatus: 'PENDING_VERIFY'|'VERIFIED'|'QUARANTINE', updatedAt }
-    quarantineQueue: [], // External website bridge items before Verify
-    orders: [], // { id, zone, service, shopId, customerId, amount, otpPin, deliveryVerifyStatus, verifyStatus, createdAt }
-    complaints: {}, // key: CMP-... -> { serial, createdByRole, createdById, zone, orderId, status: 'OPEN'|'PENDING_VERIFY'|'VERIFIED', entries: [] }
-    ledger: [], // { id, orderId, gross, commission, payrollReserve, maintenanceReserve, netShop, payoutVerifyStatus, createdAt }
-    auditLog: [] // { id, actorRole, actorId, action, refId, at }
+    users: {}, // key: normalizedId -> { id, role, name, phone, status: 'ACTIVE'|'PENDING_VERIFY'|'WARNING'|'BLOCKED'|'BANNED', verified: true|false, kyc: {}, gps: {} }
+    catalog: [],
+    quarantineQueue: [],
+    orders: [],
+    complaints: {},
+    ledger: [],
+    auditLog: []
   };
 }
 
@@ -46,7 +41,7 @@ export function loadState() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) {
       const init = createInitialState();
-      saveState(init);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(init));
       return init;
     }
     return { ...createInitialState(), ...JSON.parse(raw) };
@@ -55,9 +50,37 @@ export function loadState() {
   }
 }
 
+// Cloud Sync: Pull latest state from Firebase Realtime Database on page load
+export async function syncFromCloud() {
+  if (!VEGA_CONFIG.firebase.databaseURL) return loadState();
+  try {
+    const res = await fetch(`${VEGA_CONFIG.firebase.databaseURL}/pilotState.json`);
+    if (!res.ok) return loadState();
+    const cloudData = await res.json();
+    if (cloudData && typeof cloudData === "object") {
+      const merged = { ...createInitialState(), ...cloudData };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
+      window.dispatchEvent(new CustomEvent("vega:state-updated", { detail: merged }));
+      return merged;
+    }
+  } catch (err) {
+    console.warn("Cloud sync fallback to local:", err);
+  }
+  return loadState();
+}
+
+// Save locally AND push to Firebase Realtime Database so all browsers/portals stay synced
 export function saveState(state) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   window.dispatchEvent(new CustomEvent("vega:state-updated", { detail: state }));
+
+  if (VEGA_CONFIG.firebase.databaseURL) {
+    fetch(`${VEGA_CONFIG.firebase.databaseURL}/pilotState.json`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(state)
+    }).catch((err) => console.warn("Cloud push error:", err));
+  }
 }
 
 export function appendAudit(state, actorRole, actorId, action, refId = "") {
@@ -72,7 +95,7 @@ export function appendAudit(state, actorRole, actorId, action, refId = "") {
 }
 
 // 1-Person = 1-ID Hard Lock
-export function registerHardLockUser({ phone, role, name, password, pin2fa = "" }) {
+export function registerHardLockUser({ phone, role, name, username = "", password, pin2fa = "", kyc = null, gps = null }) {
   const cleanPhone = String(phone || "").replace(/\D/g, "").slice(-10);
   if (cleanPhone.length !== 10) {
     return { ok: false, error: "10-digit mobile number required." };
@@ -89,22 +112,43 @@ export function registerHardLockUser({ phone, role, name, password, pin2fa = "" 
     return { ok: false, error: `Account status: ${existing.status}.` };
   }
   const user = existing || {
-    id: "USR-" + cleanPhone,
+    id: (role === "SHOP" ? "PRT-" : "USR-") + cleanPhone,
     phone: cleanPhone,
     role,
     name: (name || "Pilot User").trim(),
+    username: (username || cleanPhone).trim().toLowerCase(),
     passwordHash: btoa(password || "vega123"),
     pin2faHash: pin2fa ? btoa(pin2fa) : "",
     status: "ACTIVE",
+    verified: false,
+    kyc: kyc || {},
+    gps: gps || null,
     otpLog: [],
     createdAt: new Date().toISOString()
   };
+
   if (name) user.name = name.trim();
+  if (username) user.username = username.trim().toLowerCase();
   if (password) user.passwordHash = btoa(password);
   if (pin2fa) user.pin2faHash = btoa(pin2fa);
+  if (kyc) user.kyc = { ...(user.kyc || {}), ...kyc };
+  if (gps) user.gps = gps;
 
   state.users[cleanPhone] = user;
   appendAudit(state, role, user.id, "HARD_LOCK_REGISTER_VERIFY", user.id);
+  saveState(state);
+  return { ok: true, user };
+}
+
+// Verify Partner/User from Admin Portal (neutral verify-only status)
+export function setUserVerifyStatus(phone, verified = true) {
+  const cleanPhone = String(phone || "").replace(/\D/g, "").slice(-10);
+  const state = loadState();
+  const user = state.users[cleanPhone];
+  if (!user) return { ok: false, error: "ID not found." };
+  user.verified = Boolean(verified);
+  user.status = verified ? "ACTIVE" : "PENDING_VERIFY";
+  appendAudit(state, "ADMIN", "ADMIN-ROOT", verified ? "ID_VERIFIED" : "ID_UNVERIFIED", user.id);
   saveState(state);
   return { ok: true, user };
 }
@@ -139,13 +183,17 @@ export function requestOtp(phone) {
   return { ok: true, demoOtp: code, remainingToday: VEGA_CONFIG.otpDailyLimit - todayOtps.length - 1 };
 }
 
-export function loginSession({ phone, password, otpCode, role }) {
+export async function loginSession({ phone, username, password, otpCode, role }) {
+  await syncFromCloud(); // Always check cloud before login
   const cleanPhone = String(phone || "").replace(/\D/g, "").slice(-10);
   const state = loadState();
   const user = state.users[cleanPhone];
-  if (!user) return { ok: false, error: "User not found." };
+  if (!user) return { ok: false, error: "ID not registered yet. Complete registration first." };
   if (role && user.role !== role) return { ok: false, error: "Role mismatch under 1-ID Lock." };
   if (user.status === "BANNED") return { ok: false, error: "Account BANNED." };
+  if (username && user.username && username.trim().toLowerCase() !== user.username) {
+    return { ok: false, error: "Username mismatch." };
+  }
 
   const otpValid = otpCode && user.pendingOtp && otpCode === user.pendingOtp;
   const passValid = password && btoa(password) === user.passwordHash;
@@ -159,13 +207,15 @@ export function loginSession({ phone, password, otpCode, role }) {
     userId: user.id,
     role: user.role,
     name: user.name,
+    username: user.username,
+    verified: Boolean(user.verified),
     status: user.status,
     loginAt: new Date().toISOString()
   };
   localStorage.setItem(SESSION_KEY, JSON.stringify(session));
   appendAudit(state, user.role, user.id, "SESSION_LOGIN", user.id);
   saveState(state);
-  return { ok: true, session };
+  return { ok: true, session, user };
 }
 
 export function getSession() {
