@@ -6,209 +6,183 @@
   <title>VegaDrop — 02 Customer App (app.vegadrop.in) | Made in India</title>
   <style>
     :root {
-      --bg: #f1f5f9;
+      --bg: #f6f7fb;
       --surface: #ffffff;
       --ink: #0f172a;
       --muted: #64748b;
       --line: #e2e8f0;
-      --primary: #1d4ed8;
-      --primary-dark: #1e3a8a;
+      --primary: #e11d48;
+      --primary-dark: #9f1239;
       --ok: #16a34a;
       --warn: #b45309;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--ink); padding-bottom: 76px; }
+    body { margin: 0; background: var(--bg); color: var(--ink); padding-bottom: 74px; }
 
-    .top-shell { background: linear-gradient(180deg, #1d4ed8 0%, #2563eb 100%); color: #fff; padding: 10px 12px 14px; position: sticky; top: 0; z-index: 30; }
-    .brand-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
-    .brand-title { font-weight: 800; font-size: 0.95rem; }
-    .mii-badge { display: inline-flex; align-items: center; gap: 6px; background: #fff; color: #0f172a; padding: 4px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 800; }
+    .top-shell { background: var(--surface); border-bottom: 1px solid var(--line); padding: 10px 12px; position: sticky; top: 0; z-index: 30; }
+    .brand-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .brand-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .brand-title { font-weight: 900; font-size: 1.08rem; color: var(--primary-dark); }
+    .mii-badge { display: inline-flex; align-items: center; gap: 5px; background: #f8fafc; border: 1px solid var(--line); color: var(--ink); padding: 3px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; }
+    .menu-trigger { background: #0f172a; color: #fff; border: none; border-radius: 10px; padding: 7px 12px; font-size: 0.82rem; font-weight: 800; cursor: pointer; touch-action: manipulation; }
 
-    .top-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
-    .top-tab { background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.22); color: #fff; border-radius: 10px; padding: 7px 4px; font-size: 0.76rem; font-weight: 700; cursor: pointer; text-align: center; }
-    .top-tab.active { background: #fff; color: var(--primary-dark); }
+    .gps-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 0.76rem; margin-bottom: 8px; flex-wrap: wrap; }
+    .gps-pill { display: inline-flex; align-items: center; gap: 5px; background: #f1f5f9; border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; font-weight: 700; }
+    .gps-btn { background: var(--primary); color: #fff; border: none; border-radius: 999px; padding: 5px 10px; font-size: 0.73rem; font-weight: 800; cursor: pointer; touch-action: manipulation; }
+    .gps-btn.ghost { background: #e2e8f0; color: var(--ink); }
+    .radius-sel { background: #fff; color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 4px 8px; font-size: 0.73rem; font-weight: 700; }
 
-    .gps-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.78rem; margin-bottom: 8px; flex-wrap: wrap; }
-    .gps-pill { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.35); border-radius: 999px; padding: 4px 10px; font-weight: 600; }
-    .gps-btn { background: #fff; color: var(--primary-dark); border: none; border-radius: 999px; padding: 4px 10px; font-size: 0.74rem; font-weight: 800; cursor: pointer; }
-    .radius-sel { background: rgba(255,255,255,0.18); color: #fff; border: 1px solid rgba(255,255,255,0.35); border-radius: 999px; padding: 4px 8px; font-size: 0.74rem; font-weight: 700; }
-    .radius-sel option { color: var(--ink); background: #fff; }
+    .search-box { display: flex; gap: 8px; background: #f1f5f9; border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; align-items: center; }
+    .search-box input { border: none; outline: none; width: 100%; font-size: 0.9rem; background: transparent; }
 
-    .search-box { display: flex; gap: 8px; background: #fff; border-radius: 12px; padding: 6px 10px; align-items: center; }
-    .search-box input { border: none; outline: none; width: 100%; font-size: 0.9rem; color: var(--ink); }
-
-    .cat-strip { display: flex; gap: 8px; overflow-x: auto; padding: 10px 12px; background: var(--surface); border-bottom: 1px solid var(--line); }
-    .cat-pill { flex: 0 0 auto; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: #f8fafc; color: var(--ink); font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+    .cat-strip { display: flex; gap: 8px; overflow-x: auto; padding: 9px 12px; background: var(--surface); border-bottom: 1px solid var(--line); }
+    .cat-pill { flex: 0 0 auto; padding: 6px 13px; border-radius: 999px; border: 1px solid var(--line); background: #fff; color: var(--ink); font-size: 0.8rem; font-weight: 700; cursor: pointer; touch-action: manipulation; }
     .cat-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
+    .filter-strip { display: flex; gap: 8px; overflow-x: auto; padding: 8px 12px; background: #fff; border-bottom: 1px solid var(--line); }
+    .filter-chip { flex: 0 0 auto; padding: 5px 11px; border-radius: 10px; border: 1px solid var(--line); background: #f8fafc; color: var(--ink); font-size: 0.76rem; font-weight: 700; cursor: pointer; }
+    .filter-chip.active { border-color: var(--ok); color: var(--ok); background: #f0fdf4; }
+
     .wrap { max-width: 980px; margin: 0 auto; padding: 12px; }
-    .banner { background: linear-gradient(135deg, #0f172a, #1e3a8a); color: #fff; border-radius: 14px; padding: 16px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
-    .banner h2 { margin: 4px 0; font-size: 1.05rem; }
-    .banner p { margin: 0; font-size: 0.82rem; color: #cbd5e1; }
+    .offer-banner { background: linear-gradient(135deg, #4c1d95, #be123c); color: #fff; border-radius: 16px; padding: 14px 16px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .offer-banner h2 { margin: 0; font-size: 1.05rem; }
+    .offer-banner p { margin: 3px 0 0; font-size: 0.8rem; color: #ffe4e6; }
 
     .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
-    .card h3 { margin: 0 0 10px; font-size: 0.98rem; }
-    .sub-note { font-size: 0.78rem; color: var(--muted); margin: -6px 0 10px; }
+    .card h3 { margin: 0 0 8px; font-size: 1rem; }
+    .sub-note { font-size: 0.78rem; color: var(--muted); margin: 0 0 10px; }
+
+    .quick-row { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; }
+    .quick-card { flex: 0 0 175px; border: 1px solid var(--line); border-radius: 14px; padding: 10px; background: #fff; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
+    .plus-btn { width: 32px; height: 32px; border-radius: 10px; background: #fff; color: var(--ok); border: 1px solid var(--line); font-weight: 900; font-size: 1.1rem; cursor: pointer; }
+
+    .store-list { display: flex; flex-direction: column; gap: 10px; }
+    .store-card { border: 1px solid var(--line); border-radius: 14px; padding: 12px; background: #fff; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
     .prod-card { border: 1px solid var(--line); border-radius: 12px; padding: 12px; background: #fff; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
-    .price { font-size: 1.05rem; font-weight: 800; color: var(--ink); }
-    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; }
+    .price { font-size: 1.02rem; font-weight: 800; color: var(--ink); }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.7rem; font-weight: 700; }
     .b-ok { background: #dcfce7; color: #166534; }
     .b-wait { background: #fef3c7; color: #92400e; }
     .b-gps { background: #dbeafe; color: #1e40af; }
     .b-ship { background: #f3e8ff; color: #6b21a8; }
 
+    .wallet-banner { background: linear-gradient(135deg, #0f172a, #1e293b); color: #fff; border-radius: 12px; padding: 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .wallet-amt { font-size: 1.45rem; font-weight: 900; color: #34d399; }
+
     label { display: block; font-size: 0.78rem; color: var(--muted); margin: 8px 0 4px; font-weight: 600; }
-    input, select, textarea { width: 100%; padding: 9px 10px; border-radius: 10px; border: 1px solid var(--line); font-size: 0.9rem; color: var(--ink); background: #fff; }
-    button { padding: 9px 13px; border-radius: 10px; border: none; font-weight: 700; cursor: pointer; background: var(--primary); color: #fff; }
+    input, textarea { width: 100%; padding: 9px 10px; border-radius: 10px; border: 1px solid var(--line); font-size: 0.9rem; color: var(--ink); background: #fff; }
+    button { padding: 8px 12px; border-radius: 10px; border: none; font-weight: 700; cursor: pointer; background: var(--primary); color: #fff; touch-action: manipulation; }
     button.sec { background: #e2e8f0; color: var(--ink); }
     button.ok { background: var(--ok); color: #fff; }
     .hidden { display: none !important; }
     .msg { font-size: 0.85rem; color: var(--warn); margin-top: 8px; font-weight: 700; background: #fef3c7; padding: 8px 10px; border-radius: 8px; }
     .msg.ok { color: #166534; background: #dcfce7; }
 
-    .auth-overlay { position: fixed; inset: 0; background: rgba(15,23,42,0.72); z-index: 60; display: flex; align-items: flex-end; justify-content: center; padding: 12px; }
-    .auth-sheet { width: 100%; max-width: 520px; background: #fff; border-radius: 18px 18px 14px 14px; padding: 16px; max-height: 92vh; overflow-y: auto; }
+    .overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.72); z-index: 9999; display: flex; align-items: flex-end; justify-content: center; padding: 12px; }
+    .sheet { position: relative; z-index: 10000; width: 100%; max-width: 520px; background: #fff; border-radius: 18px 18px 14px 14px; padding: 16px; max-height: 92vh; overflow-y: auto; }
+    .close-x { min-width: 42px; min-height: 42px; font-size: 1.1rem; display: inline-flex; align-items: center; justify-content: center; }
+    .menu-item { width: 100%; text-align: left; background: #f8fafc; color: var(--ink); border: 1px solid var(--line); padding: 11px 12px; border-radius: 10px; margin-top: 8px; font-size: 0.9rem; display: flex; justify-content: space-between; align-items: center; }
 
     .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(5, 1fr); z-index: 40; }
-    .nav-btn { background: transparent; color: var(--muted); border-radius: 0; padding: 8px 4px; font-size: 0.72rem; display: flex; flex-direction: column; align-items: center; gap: 2px; }
-    .nav-btn.active { color: var(--primary); background: #eff6ff; }
+    .nav-btn { background: transparent; color: var(--muted); border-radius: 0; padding: 8px 2px; font-size: 0.7rem; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+    .nav-btn.active { color: var(--primary); background: #fff1f2; }
   </style>
 </head>
 <body>
 
   <div class="top-shell">
     <div class="brand-bar">
-      <div class="brand-title">VegaDrop • Live GPS &amp; Pan-India Delivery</div>
-      <div class="mii-badge" aria-label="Made in India">
-        <svg width="18" height="12" viewBox="0 0 18 12" xmlns="http://www.w3.org/2000/svg">
-          <rect width="18" height="4" fill="#FF9933"/>
-          <rect y="4" width="18" height="4" fill="#FFFFFF"/>
-          <rect y="8" width="18" height="4" fill="#138808"/>
-          <circle cx="9" cy="6" r="1.6" fill="none" stroke="#000080" stroke-width="0.6"/>
-        </svg>
-        <span>Made in India</span>
+      <div class="brand-left">
+        <div class="brand-title">VegaDrop</div>
+        <div class="mii-badge" aria-label="Made in India">
+          <svg width="18" height="12" viewBox="0 0 18 12" xmlns="http://www.w3.org/2000/svg">
+            <rect width="18" height="4" fill="#FF9933"/>
+            <rect y="4" width="18" height="4" fill="#FFFFFF"/>
+            <rect y="8" width="18" height="4" fill="#138808"/>
+            <circle cx="9" cy="6" r="1.6" fill="none" stroke="#000080" stroke-width="0.6"/>
+          </svg>
+          <span>Made in India</span>
+        </div>
       </div>
-    </div>
-
-    <div class="top-tabs">
-      <button class="top-tab active" data-service="ALL" type="button">VegaDrop</button>
-      <button class="top-tab" data-service="Grocery" type="button">Minutes</button>
-      <button class="top-tab" data-service="Ride" type="button">Rides &amp; Travel</button>
-      <button class="top-tab" data-service="Fancy Sarees" type="button">Fancy Sarees</button>
+      <button class="menu-trigger" id="openMenuBtn" type="button">☰ Menu</button>
     </div>
 
     <div class="gps-row">
-      <div class="gps-pill">
-        <span>📍</span>
-        <span id="gpsLabel">Tap Refresh GPS</span>
-      </div>
+      <div class="gps-pill"><span>📍</span><span id="gpsLabel">Tap Refresh GPS</span></div>
       <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
         <select id="radiusSel" class="radius-sel">
-          <option value="3">Food/Grocery: 3 km</option>
-          <option value="5" selected>Food/Grocery: 5 km</option>
-          <option value="10">Food/Grocery: 10 km</option>
-          <option value="20">Food/Grocery: 20 km</option>
+          <option value="3">3 km</option>
+          <option value="5" selected>5 km</option>
+          <option value="10">10 km</option>
+          <option value="20">20 km</option>
         </select>
         <button class="gps-btn" id="refreshGpsBtn" type="button">Refresh GPS</button>
-        <button class="gps-btn" id="sessionPill" type="button">Guest (Login)</button>
+        <button class="gps-btn ghost" id="sessionPill" type="button">Guest</button>
       </div>
     </div>
 
     <div class="search-box">
       <span>🔎</span>
-      <input id="searchInput" placeholder="Search nearby food/grocery or Pan-India Fancy Sarees..." />
+      <input id="searchInput" placeholder="Search published food, grocery, sarees..." />
     </div>
   </div>
 
+  <!-- CATEGORIES BAR -->
   <div class="cat-strip" id="catStrip">
-    <button class="cat-pill active" data-cat="ALL" type="button">All</button>
+    <button class="cat-pill active" data-cat="ALL" type="button">Categories: All</button>
     <button class="cat-pill" data-cat="Food" type="button">Food (Near GPS)</button>
     <button class="cat-pill" data-cat="Grocery" type="button">Grocery (Near GPS)</button>
     <button class="cat-pill" data-cat="Fancy Sarees" type="button">Fancy Sarees (Delivery Date)</button>
     <button class="cat-pill" data-cat="Parcel" type="button">Parcel</button>
-    <button class="cat-pill" data-cat="Bike" type="button">Bike</button>
-    <button class="cat-pill" data-cat="Auto" type="button">Auto</button>
-    <button class="cat-pill" data-cat="Cab" type="button">Cab</button>
+  </div>
+
+  <!-- FILTER / SORT STRIP -->
+  <div class="filter-strip">
+    <button class="filter-chip active" data-sort="nearest" type="button">Nearest First</button>
+    <button class="filter-chip" data-sort="priceAsc" type="button">Price: Low → High</button>
+    <button class="filter-chip" data-sort="priceDesc" type="button">Price: High → Low</button>
   </div>
 
   <div class="wrap">
     <div id="globalToast" class="msg ok hidden" style="margin-bottom:10px;"></div>
 
+    <!-- TAB 1: CATEGORIES & PUBLISHED CATALOG -->
     <section id="tab-home">
-      <div class="banner">
+      <div class="offer-banner">
         <div>
-          <div class="mii-badge" style="margin-bottom:6px;">
-            <svg width="18" height="12" viewBox="0 0 18 12" xmlns="http://www.w3.org/2000/svg">
-              <rect width="18" height="4" fill="#FF9933"/>
-              <rect y="4" width="18" height="4" fill="#FFFFFF"/>
-              <rect y="8" width="18" height="4" fill="#138808"/>
-              <circle cx="9" cy="6" r="1.6" fill="none" stroke="#000080" stroke-width="0.6"/>
-            </svg>
-            <span>Made in India • app.vegadrop.in</span>
-          </div>
-          <h2>Nearby Food &amp; Grocery + Pan-India Fancy Sarees</h2>
-          <p>ఫుడ్ &amp; గ్రోసరీ: GPS దూరం ప్రకారం • ఫ్యాన్సీ శారీస్: పబ్లిష్ చేసిన డెలివరీ తేదీ ప్రకారం</p>
+          <h2>Published Live Catalog Only</h2>
+          <p>డమ్మీ ఐటమ్స్ లేవు — యాడ్ అయి, Verify &amp; Publish అయినవి మాత్రమే ఇక్కడ కనిపిస్తాయి.</p>
         </div>
-        <button class="ok" id="quickBookBtn" type="button">Book Bike / Auto / Cab</button>
+        <span class="badge b-ok">PUBLISH-ONLY</span>
+      </div>
+
+      <div class="card hidden" id="quickRowCard">
+        <h3>Quick Picks (+)</h3>
+        <div class="quick-row" id="quickRowGrid"></div>
       </div>
 
       <div class="card" id="localSection">
-        <h3>1. Nearby Restaurants &amp; Grocery (GPS Distance Based)</h3>
-        <div class="sub-note">మీ ప్రస్తుత GPS లొకేషన్ చుట్టూ ఉన్న రెస్టారెంట్లు &amp; గ్రోసరీ స్టోర్లు దూరం (km) తో కనిపిస్తాయి.</div>
-        <div id="localCatalogGrid" class="grid"></div>
+        <h3>Nearby Restaurants &amp; Grocery</h3>
+        <div class="sub-note">మీ ప్రస్తుత GPS లొకేషన్ చుట్టూ పబ్లిష్ అయిన రెస్టారెంట్లు &amp; గ్రోసరీ స్టోర్లు దూరం (km) తో కనిపిస్తాయి.</div>
+        <div class="store-list" id="localCatalogGrid"></div>
       </div>
 
       <div class="card" id="retailSection">
-        <h3>2. Fancy Sarees &amp; Published Delivery Catalog (Pan-India)</h3>
+        <h3>Fancy Sarees &amp; Published Delivery</h3>
         <div class="sub-note">GPS దూర పరిమితి లేదు — పబ్లిష్ చేసిన డెలివరీ డేట్ ప్రకారం డెలివరీ అవుతాయి.</div>
-        <div id="retailCatalogGrid" class="grid"></div>
-      </div>
-
-      <div class="card">
-        <h3>3. Quick Ride &amp; Parcel Booking (From Current GPS)</h3>
-        <div class="grid">
-          <div>
-            <label>Service</label>
-            <select id="serviceSel">
-              <option value="Bike">Bike</option>
-              <option value="Auto">Auto</option>
-              <option value="Cab">Cab</option>
-              <option value="Parcel">Parcel</option>
-            </select>
-          </div>
-          <div>
-            <label>Pickup / Drop Summary</label>
-            <input id="routeNote" placeholder="Current GPS → Destination" />
-          </div>
-          <div>
-            <label>Fare Estimate (₹)</label>
-            <input id="rideAmount" type="number" value="120" />
-          </div>
-        </div>
-        <button id="bookServiceBtn" type="button" style="margin-top:10px;">Confirm Booking</button>
+        <div class="grid" id="retailCatalogGrid"></div>
       </div>
     </section>
 
-    <section id="tab-categories" class="hidden">
-      <div class="card">
-        <h3>All Services &amp; Verified Categories</h3>
-        <div class="grid">
-          <div class="prod-card"><b>Food &amp; Restaurants</b><span class="badge b-gps">NEARBY GPS ONLY</span><button class="sec" type="button" onclick="window.filterCat('Food')">Browse Food</button></div>
-          <div class="prod-card"><b>Minutes Grocery</b><span class="badge b-gps">NEARBY GPS ONLY</span><button class="sec" type="button" onclick="window.filterCat('Grocery')">Browse Grocery</button></div>
-          <div class="prod-card"><b>Fancy Sarees &amp; Retail</b><span class="badge b-ship">PUBLISHED DELIVERY DATE</span><button class="sec" type="button" onclick="window.filterCat('Fancy Sarees')">Browse Fancy Sarees</button></div>
-          <div class="prod-card"><b>Bike • Auto • Cab • Parcel</b><span class="badge b-ok">PIN VERIFY</span><button class="sec" type="button" onclick="window.filterCat('Bike')">Browse Rides</button></div>
-        </div>
-      </div>
-    </section>
-
+    <!-- TAB 2: ORDERS & CMP-... -->
     <section id="tab-orders" class="hidden">
       <div class="card">
-        <h3>My Orders &amp; Delivery PIN Verify</h3>
+        <h3>Orders &amp; Delivery PIN Verify</h3>
         <div id="ordersList"></div>
       </div>
       <div class="card">
-        <h3>Complaint Tracker (Auto-Serial CMP-...)</h3>
+        <h3>Complaint Tracker (CMP-...)</h3>
         <div class="grid">
           <div>
             <label>Existing CMP-... Serial</label>
@@ -223,35 +197,47 @@
             <input id="cCmpPhoto" type="file" accept="image/*" />
           </div>
         </div>
-        <button id="cCmpBtn" type="button" style="margin-top:10px;">Submit / Append to CMP-...</button>
+        <button id="cCmpBtn" type="button" style="margin-top:10px;">Submit / Append CMP-...</button>
         <div id="cCmpList" style="margin-top:10px;"></div>
       </div>
     </section>
 
+    <!-- TAB 3: CART -->
     <section id="tab-cart" class="hidden">
       <div class="card">
-        <h3>My Cart</h3>
+        <h3>Cart</h3>
         <div id="cartItems"></div>
-        <button class="ok" id="checkoutCartBtn" type="button" style="margin-top:10px;">Place Verified Order</button>
-      </div>
-      <div class="card">
-        <h3>Wallet, UPI &amp; Refund</h3>
-        <div class="msg">Status: COMING SOON — Payment gateway integration pending.</div>
+        <button class="ok" id="checkoutCartBtn" type="button" style="margin-top:10px;">Place Order (Verify)</button>
       </div>
     </section>
 
+    <!-- TAB 4: WALLET -->
+    <section id="tab-wallet" class="hidden">
+      <div class="card">
+        <h3>VegaDrop Wallet &amp; Refund Ledger</h3>
+        <div class="wallet-banner">
+          <div>
+            <div style="font-size:0.78rem;color:#cbd5e1;">Verified Wallet Balance</div>
+            <div class="wallet-amt" id="walletBalText">₹0.00</div>
+          </div>
+          <span class="badge b-wait">Gateway: COMING_SOON</span>
+        </div>
+        <div id="walletHistoryList" style="margin-top:10px;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: ACCOUNT & PASSWORD SETTINGS -->
     <section id="tab-account" class="hidden">
       <div class="card">
-        <h3>Account &amp; 1-ID Hard Lock</h3>
+        <h3>Account (1-ID Hard Lock)</h3>
         <div id="accountSummary" style="font-size:0.9rem;margin-bottom:10px;"></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button class="sec" id="openAuthBtn" type="button">Login / New ID</button>
           <button class="sec" id="logoutBtn" type="button">Logout</button>
         </div>
       </div>
-
       <div class="card hidden" id="passwordSettingsCard">
-        <h3>Password Settings (Reset / Change Password)</h3>
+        <h3>Password &amp; Re-Password Settings</h3>
         <label>Current Password</label>
         <input id="oldPassInput" type="password" placeholder="పాత పాస్‌వర్డ్" />
         <label>New Password</label>
@@ -264,20 +250,38 @@
     </section>
   </div>
 
-  <!-- AUTH SHEET (PASSWORD + RE-PASSWORD ONLY — NO OTP) -->
-  <div id="authOverlay" class="auth-overlay hidden">
-    <div class="auth-sheet">
+  <!-- DRAWER MENU -->
+  <div id="menuOverlay" class="overlay hidden">
+    <div class="sheet">
       <div style="display:flex;justify-content:space-between;align-items:center;">
-        <h3 style="margin:0;">Customer Login / 1-ID Hard Lock</h3>
-        <button class="sec" id="closeAuthBtn" type="button" style="padding:5px 10px;">✕</button>
+        <h3 style="margin:0;">VegaDrop Menu</h3>
+        <button class="sec close-x" id="closeMenuBtn" type="button" onclick="document.getElementById('menuOverlay').classList.add('hidden')">✕</button>
       </div>
-      <label>Full Name (కొత్త రిజిస్ట్రేషన్ కోసం)</label>
+      <div id="menuUserHeader" style="font-size:0.84rem;color:var(--muted);margin-top:6px;"></div>
+      <button class="menu-item" type="button" data-nav="home"><span>🗂️ Categories &amp; Catalog</span><span>›</span></button>
+      <button class="menu-item" type="button" data-nav="wallet"><span>👛 Wallet &amp; Refunds</span><span id="menuWalletBadge">₹0.00</span></button>
+      <button class="menu-item" type="button" data-nav="orders"><span>📦 Orders &amp; Delivery PIN</span><span>›</span></button>
+      <button class="menu-item" type="button" data-nav="orders"><span>🛡️ Complaint Tracker (CMP-...)</span><span>›</span></button>
+      <button class="menu-item" type="button" data-nav="account"><span>🔐 Account &amp; Password Settings</span><span>›</span></button>
+      <button class="menu-item" type="button" id="menuLoginAction"><span>👤 Login / Switch ID</span><span>›</span></button>
+      <button class="menu-item" type="button" id="menuLogoutAction" style="color:#b91c1c;"><span>🚪 Logout</span><span>›</span></button>
+    </div>
+  </div>
+
+  <!-- AUTH SHEET (PASSWORD + RE-PASSWORD ONLY) -->
+  <div id="authOverlay" class="overlay hidden">
+    <div class="sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 style="margin:0;">Login / Register (1-ID Hard Lock)</h3>
+        <button class="sec close-x" id="closeAuthBtn" type="button" onclick="document.getElementById('authOverlay').classList.add('hidden')">✕</button>
+      </div>
+      <label>Full Name</label>
       <input id="cName" placeholder="మీ పేరు" />
       <label>10-Digit Mobile Number</label>
       <input id="cPhone" maxlength="10" placeholder="9XXXXXXXXX" />
       <label>Password</label>
       <input id="cPass" type="password" placeholder="••••••••" />
-      <label>Re-enter Password (కొత్త రిజిస్ట్రేషన్ కోసం తప్పనిసరి)</label>
+      <label>Re-enter Password</label>
       <input id="cRePass" type="password" placeholder="••••••••" />
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
         <button class="sec" id="cRegBtn" type="button" style="flex:1;">Register ID</button>
@@ -288,10 +292,10 @@
   </div>
 
   <nav class="bottom-nav">
-    <button class="nav-btn active" data-tab="home" type="button">🏠<span>Home</span></button>
-    <button class="nav-btn" data-tab="categories" type="button">🗂️<span>Categories</span></button>
+    <button class="nav-btn active" data-tab="home" type="button">🗂️<span>Categories</span></button>
     <button class="nav-btn" data-tab="orders" type="button">📦<span>Orders</span></button>
     <button class="nav-btn" data-tab="cart" type="button">🛒<span>Cart (<span id="cartCount">0</span>)</span></button>
+    <button class="nav-btn" data-tab="wallet" type="button">👛<span>Wallet</span></button>
     <button class="nav-btn" data-tab="account" type="button">👤<span>Account</span></button>
   </nav>
 
@@ -302,96 +306,56 @@
       const $ = (id) => document.getElementById(id);
 
       let activeCat = "ALL";
+      let sortMode = "nearest";
       let cart = [];
       let currentGps = { lat: null, lng: null, place: "GPS Pending" };
       let watchId = null;
 
       function encodePass(val) {
-        try {
-          return btoa(unescape(encodeURIComponent(String(val || ""))));
-        } catch {
-          return String(val || "");
-        }
+        try { return btoa(unescape(encodeURIComponent(String(val || "")))); }
+        catch { return String(val || ""); }
       }
-
       function showBannerMsg(el, text, isOk = false) {
-        el.textContent = text;
-        el.classList.remove("hidden", "ok");
-        if (isOk) el.classList.add("ok");
+        el.textContent = text; el.classList.remove("hidden", "ok"); if (isOk) el.classList.add("ok");
       }
-
       function notifyTop(text) {
-        const t = $("globalToast");
-        t.textContent = text;
-        t.classList.remove("hidden");
-        setTimeout(() => t.classList.add("hidden"), 4000);
+        const t = $("globalToast"); t.textContent = text; t.classList.remove("hidden");
+        setTimeout(() => t.classList.add("hidden"), 3200);
       }
 
-      function defaultState() {
-        return {
-          policies: { commissionPct: 12, payrollReservePct: 5, maintenanceReservePct: 3, promoCapPct: 5 },
-          users: {},
-          catalog: [],
-          orders: [],
-          complaints: {},
-          ledger: [],
-          auditLog: []
-        };
+      // Strictly empty initial state — zero dummy catalog/orders/complaints
+      function emptyState() {
+        return { policies: { commissionPct: 12, payrollReservePct: 5, maintenanceReservePct: 3, promoCapPct: 5 }, users: {}, catalog: [], orders: [], complaints: {}, ledger: [], auditLog: [] };
       }
-
       function loadState() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return defaultState();
-          return { ...defaultState(), ...JSON.parse(raw) };
-        } catch {
-          return defaultState();
-        }
+        try { const raw = localStorage.getItem(STORAGE_KEY); return raw ? { ...emptyState(), ...JSON.parse(raw) } : emptyState(); }
+        catch { return emptyState(); }
       }
-
       function saveState(state) {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         window.dispatchEvent(new CustomEvent("vega:state-updated", { detail: state }));
       }
-
       function appendAudit(state, actorRole, actorId, action, refId = "") {
-        state.auditLog.unshift({
-          id: "AUD-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
-          actorRole,
-          actorId,
-          action,
-          refId,
-          at: new Date().toISOString()
-        });
+        state.auditLog.unshift({ id: "AUD-" + Date.now() + "-" + Math.floor(Math.random() * 1000), actorRole, actorId, action, refId, at: new Date().toISOString() });
       }
-
-      function getSession() {
-        try { return JSON.parse(localStorage.getItem(SESSION_KEY) || "null"); }
-        catch { return null; }
-      }
-
+      function getSession() { try { return JSON.parse(localStorage.getItem(SESSION_KEY) || "null"); } catch { return null; } }
       function logoutSession() { localStorage.removeItem(SESSION_KEY); }
+
+      function isPublishedVerified(item) {
+        return Boolean(item && item.verifyStatus === "VERIFIED" && item.published !== false && Number(item.verifiedPrice) > 0);
+      }
 
       function registerUser({ phone, name, password, rePassword }) {
         const cleanPhone = String(phone || "").replace(/\D/g, "").slice(-10);
         if (cleanPhone.length !== 10) return { ok: false, error: "10-digit mobile number required." };
-        if (!password || password.length < 4) return { ok: false, error: "Password must be at least 4 characters." };
-        if (password !== rePassword) return { ok: false, error: "Password and Re-enter Password do not match." };
-
+        if (!password || password.length < 4) return { ok: false, error: "Password must be at least 4 chars." };
+        if (password !== rePassword) return { ok: false, error: "Password & Re-enter Password mismatch." };
         const state = loadState();
         const existing = state.users[cleanPhone];
-        if (existing && existing.role && existing.role !== "CUSTOMER") {
-          return { ok: false, error: `1-ID Hard Lock: Locked to ${existing.role}.` };
-        }
-        const user = existing || {
-          id: "USR-" + cleanPhone,
-          phone: cleanPhone,
-          role: "CUSTOMER",
-          name: (name || "Customer").trim(),
-          passwordHash: encodePass(password),
-          status: "ACTIVE"
-        };
+        if (existing && existing.role && existing.role !== "CUSTOMER") return { ok: false, error: `1-ID Hard Lock: Locked to ${existing.role}.` };
+        const user = existing || { id: "USR-" + cleanPhone, phone: cleanPhone, role: "CUSTOMER", name: (name || "Customer").trim(), passwordHash: encodePass(password), walletBalance: 0, status: "ACTIVE" };
         user.role = "CUSTOMER";
+        if (typeof user.walletBalance !== "number") user.walletBalance = 0;
         if (name && name.trim()) user.name = name.trim();
         user.passwordHash = encodePass(password);
         state.users[cleanPhone] = user;
@@ -404,17 +368,11 @@
         const cleanPhone = String(phone || "").replace(/\D/g, "").slice(-10);
         if (cleanPhone.length !== 10) return { ok: false, error: "Enter valid 10-digit mobile number." };
         if (!password) return { ok: false, error: "Enter Password." };
-
         const state = loadState();
         const user = state.users[cleanPhone];
-        if (!user) return { ok: false, error: "ID not found. Enter Password & Re-enter Password and tap Register ID." };
-        if (user.role && user.role !== "CUSTOMER") {
-          return { ok: false, error: `1-ID Hard Lock: Locked to ${user.role}.` };
-        }
-        if (encodePass(password) !== user.passwordHash) {
-          return { ok: false, error: "Incorrect Password." };
-        }
-
+        if (!user) return { ok: false, error: "ID not found. Tap Register ID first." };
+        if (user.role && user.role !== "CUSTOMER") return { ok: false, error: `1-ID Hard Lock: Locked to ${user.role}.` };
+        if (encodePass(password) !== user.passwordHash) return { ok: false, error: "Incorrect Password." };
         if (name && name.trim()) user.name = name.trim();
         const session = { phone: cleanPhone, userId: user.id, role: "CUSTOMER", name: user.name };
         localStorage.setItem(SESSION_KEY, JSON.stringify(session));
@@ -426,14 +384,11 @@
       function updatePassword({ oldPass, newPass, reNewPass }) {
         const s = getSession();
         if (!s || s.role !== "CUSTOMER") return { ok: false, error: "Login first." };
-        if (!newPass || newPass.length < 4) return { ok: false, error: "New password must be at least 4 characters." };
-        if (newPass !== reNewPass) return { ok: false, error: "New Password and Re-enter Password do not match." };
-
+        if (!newPass || newPass.length < 4) return { ok: false, error: "New password must be at least 4 chars." };
+        if (newPass !== reNewPass) return { ok: false, error: "New Password & Re-enter Password mismatch." };
         const state = loadState();
         const user = state.users[s.phone];
-        if (!user || encodePass(oldPass || "") !== user.passwordHash) {
-          return { ok: false, error: "Current Password is incorrect." };
-        }
+        if (!user || encodePass(oldPass || "") !== user.passwordHash) return { ok: false, error: "Current Password incorrect." };
         user.passwordHash = encodePass(newPass);
         appendAudit(state, "CUSTOMER", user.id, "PASSWORD_UPDATED_VERIFY", user.id);
         saveState(state);
@@ -444,9 +399,7 @@
         const state = loadState();
         const d = new Date().toISOString().slice(0, 10).replace(/-/g, "");
         const key = serial && state.complaints[serial] ? serial : `CMP-${d}-${Math.floor(1000 + Math.random() * 9000)}`;
-        if (!state.complaints[key]) {
-          state.complaints[key] = { serial: key, zone, orderId, verifyStatus: "PENDING_VERIFY", entries: [] };
-        }
+        if (!state.complaints[key]) state.complaints[key] = { serial: key, zone, orderId, verifyStatus: "PENDING_VERIFY", entries: [] };
         state.complaints[key].entries.push({ actorRole, actorId, note, photoName: photoName || "", at: new Date().toISOString() });
         appendAudit(state, actorRole, actorId, "COMPLAINT_CHAIN_APPEND", key);
         saveState(state);
@@ -456,8 +409,7 @@
       function haversineKm(lat1, lon1, lat2, lon2) {
         const toRad = (v) => (v * Math.PI) / 180;
         const R = 6371;
-        const dLat = toRad(lat2 - lat1);
-        const dLon = toRad(lon2 - lon1);
+        const dLat = toRad(lat2 - lat1), dLon = toRad(lon2 - lon1);
         const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
         return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
       }
@@ -469,34 +421,23 @@
           const data = await res.json();
           const addr = data.address || {};
           return addr.suburb || addr.neighbourhood || addr.village || addr.town || addr.city || `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
-        } catch {
-          return `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
-        }
+        } catch { return `${lat.toFixed(4)}, ${lng.toFixed(4)}`; }
       }
 
       function startLiveGps() {
-        if (!navigator.geolocation) {
-          currentGps.place = "GPS Unsupported";
-          $("gpsLabel").textContent = currentGps.place;
-          return;
-        }
+        if (!navigator.geolocation) { currentGps.place = "GPS Unsupported"; $("gpsLabel").textContent = currentGps.place; return; }
         $("gpsLabel").textContent = "Locating GPS...";
         if (watchId !== null) navigator.geolocation.clearWatch(watchId);
         watchId = navigator.geolocation.watchPosition(
           async (pos) => {
             const { latitude, longitude } = pos.coords;
             const moved = currentGps.lat === null || haversineKm(currentGps.lat, currentGps.lng, latitude, longitude) > 0.3;
-            currentGps.lat = latitude;
-            currentGps.lng = longitude;
+            currentGps.lat = latitude; currentGps.lng = longitude;
             if (moved) currentGps.place = await reverseGeocode(latitude, longitude);
             $("gpsLabel").textContent = `${currentGps.place} (${latitude.toFixed(3)}, ${longitude.toFixed(3)})`;
             render();
           },
-          () => {
-            currentGps.place = "Allow GPS in Browser";
-            $("gpsLabel").textContent = currentGps.place;
-            render();
-          },
+          () => { currentGps.place = "Allow GPS in Browser"; $("gpsLabel").textContent = currentGps.place; render(); },
           { enableHighAccuracy: true, maximumAge: 10000, timeout: 15000 }
         );
       }
@@ -513,30 +454,25 @@
       }
 
       function switchTab(tabName) {
-        ["home", "categories", "orders", "cart", "account"].forEach((t) => $("tab-" + t).classList.toggle("hidden", t !== tabName));
+        ["home", "orders", "cart", "wallet", "account"].forEach((t) => $("tab-" + t).classList.toggle("hidden", t !== tabName));
         document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tabName));
       }
 
       document.querySelectorAll(".nav-btn").forEach((b) => (b.onclick = () => switchTab(b.dataset.tab)));
-      document.querySelectorAll(".top-tab").forEach((b) => {
-        b.onclick = () => {
-          document.querySelectorAll(".top-tab").forEach((x) => x.classList.remove("active"));
-          b.classList.add("active");
-          const s = b.dataset.service;
-          activeCat = s === "ALL" ? "ALL" : s === "Ride" ? "Bike" : s;
-          render();
-          switchTab("home");
-        };
-      });
       document.querySelectorAll(".cat-pill").forEach((p) => {
         p.onclick = () => {
           document.querySelectorAll(".cat-pill").forEach((x) => x.classList.remove("active"));
           p.classList.add("active");
-          activeCat = p.dataset.cat;
-          render();
+          activeCat = p.dataset.cat; switchTab("home"); render();
         };
       });
-      window.filterCat = (cat) => { activeCat = cat; switchTab("home"); render(); };
+      document.querySelectorAll(".filter-chip").forEach((f) => {
+        f.onclick = () => {
+          document.querySelectorAll(".filter-chip").forEach((x) => x.classList.remove("active"));
+          f.classList.add("active");
+          sortMode = f.dataset.sort; render();
+        };
+      });
 
       function requireLogin() {
         const s = getSession();
@@ -545,8 +481,7 @@
       }
 
       function createOrder({ service, amount, shopId = null, itemTitle = "", deliveryPromise = "" }) {
-        const s = requireLogin();
-        if (!s) return;
+        const s = requireLogin(); if (!s) return;
         const state = loadState();
         const ordId = "ORD-" + Date.now().toString().slice(-6);
         const otpPin = String(Math.floor(1000 + Math.random() * 9000));
@@ -554,99 +489,100 @@
         const p = state.policies;
 
         state.orders.unshift({
-          id: ordId,
-          zone: getActiveZoneLabel(),
-          service,
-          itemTitle: itemTitle || service,
-          deliveryPromise,
-          shopId,
-          customerId: s.userId,
-          amount: gross,
-          otpPin,
-          deliveryVerifyStatus: "PENDING_VERIFY",
-          verifyStatus: "PENDING_VERIFY",
-          sealPhoto: "",
-          createdAt: new Date().toISOString()
+          id: ordId, zone: getActiveZoneLabel(), service, itemTitle: itemTitle || service,
+          deliveryPromise, shopId, customerId: s.userId, amount: gross, otpPin,
+          deliveryVerifyStatus: "PENDING_VERIFY", verifyStatus: "PENDING_VERIFY", sealPhoto: "", createdAt: new Date().toISOString()
         });
-
         state.ledger.unshift({
-          id: "LED-" + Date.now(),
-          orderId: ordId,
-          gross,
+          id: "LED-" + Date.now(), orderId: ordId, gross,
           commission: +(gross * (p.commissionPct / 100)).toFixed(2),
           payrollReserve: +(gross * (p.payrollReservePct / 100)).toFixed(2),
           maintenanceReserve: +(gross * (p.maintenanceReservePct / 100)).toFixed(2),
           netShop: +(gross * (1 - (p.commissionPct + p.payrollReservePct + p.maintenanceReservePct) / 100)).toFixed(2),
-          payoutVerifyStatus: "PENDING_VERIFY",
-          createdAt: new Date().toISOString()
+          payoutVerifyStatus: "PENDING_VERIFY", createdAt: new Date().toISOString()
         });
-
         appendAudit(state, "CUSTOMER", s.userId, `ORDER_CREATED_${service}`, ordId);
-        saveState(state);
-        switchTab("orders");
-        render();
+        saveState(state); switchTab("orders"); render();
+      }
+
+      function sortItems(arr) {
+        const copy = [...arr];
+        if (sortMode === "priceAsc") return copy.sort((a, b) => Number(a.verifiedPrice) - Number(b.verifiedPrice));
+        if (sortMode === "priceDesc") return copy.sort((a, b) => Number(b.verifiedPrice) - Number(a.verifiedPrice));
+        return copy.sort((a, b) => (a.distKm ?? 9999) - (b.distKm ?? 9999));
       }
 
       function render() {
         const s = getSession();
         const state = loadState();
         const loggedIn = Boolean(s && s.role === "CUSTOMER");
-        $("sessionPill").textContent = loggedIn ? s.name : "Guest (Login)";
+        const walletBal = Number(loggedIn ? (state.users[s.phone]?.walletBalance || 0) : 0).toFixed(2);
+
+        $("sessionPill").textContent = loggedIn ? s.name : "Guest";
         $("cartCount").textContent = cart.length;
+        $("walletBalText").textContent = `₹${walletBal}`;
+        $("menuWalletBadge").textContent = `₹${walletBal}`;
+        $("menuUserHeader").textContent = loggedIn ? `${s.name} • ${s.userId}` : "Guest Mode — Login for 1-ID Hard Lock";
 
         const q = ($("searchInput").value || "").trim().toLowerCase();
         const maxRadiusKm = Number($("radiusSel").value) || 5;
-        const allVerified = state.catalog.filter((c) => c.verifyStatus === "VERIFIED" && c.verifiedPrice != null);
+        const publishedCatalog = (state.catalog || []).filter(isPublishedVerified);
 
-        const localItems = allVerified
-          .filter((c) => ["Food", "Grocery"].includes(c.category))
-          .map((c) => {
-            let distKm = null;
-            if (currentGps.lat !== null && typeof c.lat === "number" && typeof c.lng === "number") {
-              distKm = haversineKm(currentGps.lat, currentGps.lng, c.lat, c.lng);
-            }
-            return { ...c, distKm };
-          })
-          .filter((c) => {
-            const catMatch = activeCat === "ALL" || c.category === activeCat;
-            const textMatch = !q || c.title.toLowerCase().includes(q) || c.category.toLowerCase().includes(q);
-            const withinRadius = c.distKm === null || c.distKm <= maxRadiusKm;
-            return catMatch && textMatch && withinRadius;
-          })
-          .sort((a, b) => (a.distKm ?? 9999) - (b.distKm ?? 9999));
+        // Quick Picks only when published items exist
+        $("quickRowCard").classList.toggle("hidden", publishedCatalog.length === 0);
+        $("quickRowGrid").innerHTML = publishedCatalog.slice(0, 8).map((item) => `
+          <div class="quick-card">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;">
+              <b style="font-size:0.84rem;">${item.title}</b>
+              <button class="plus-btn" type="button" onclick="window.addToCart('${item.id}')">+</button>
+            </div>
+            <div style="font-size:0.75rem;color:var(--muted);">${item.restaurantName || item.category}</div>
+            <div class="price">₹${item.verifiedPrice}</div>
+          </div>
+        `).join("");
 
-        const retailItems = allVerified.filter((c) => {
-          const isRetail = !["Food", "Grocery"].includes(c.category);
-          const catMatch = activeCat === "ALL" || c.category === activeCat;
-          const textMatch = !q || c.title.toLowerCase().includes(q) || c.category.toLowerCase().includes(q);
-          return isRetail && catMatch && textMatch;
-        });
+        const localItems = sortItems(
+          publishedCatalog
+            .filter((c) => ["Food", "Grocery"].includes(c.category))
+            .map((c) => {
+              let distKm = null;
+              if (currentGps.lat !== null && typeof c.lat === "number" && typeof c.lng === "number") {
+                distKm = haversineKm(currentGps.lat, currentGps.lng, c.lat, c.lng);
+              }
+              return { ...c, distKm };
+            })
+            .filter((c) => (activeCat === "ALL" || c.category === activeCat) && (!q || c.title.toLowerCase().includes(q) || String(c.restaurantName || "").toLowerCase().includes(q)) && (c.distKm === null || c.distKm <= maxRadiusKm))
+        );
+
+        const retailItems = sortItems(
+          publishedCatalog.filter((c) => !["Food", "Grocery"].includes(c.category) && (activeCat === "ALL" || c.category === activeCat) && (!q || c.title.toLowerCase().includes(q) || c.category.toLowerCase().includes(q)))
+        );
 
         $("localSection").classList.toggle("hidden", activeCat !== "ALL" && !["Food", "Grocery"].includes(activeCat));
-        $("retailSection").classList.toggle("hidden", activeCat !== "ALL" && ["Food", "Grocery", "Bike", "Auto", "Cab"].includes(activeCat));
+        $("retailSection").classList.toggle("hidden", activeCat !== "ALL" && ["Food", "Grocery"].includes(activeCat));
 
         $("localCatalogGrid").innerHTML = localItems.map((item) => {
           const etaMins = item.distKm !== null ? Math.max(15, Math.round(12 + item.distKm * 4)) : 25;
           return `
-            <div class="prod-card">
+            <div class="store-card">
               <div>
-                <div style="font-weight:700;">${item.title}</div>
-                <div style="font-size:0.78rem;color:var(--muted);">${item.restaurantName ? item.restaurantName + " • " : ""}${item.category}</div>
-                <div style="margin-top:4px;display:flex;gap:4px;flex-wrap:wrap;">
-                  <span class="badge b-ok">VERIFIED</span>
-                  <span class="badge b-gps">${item.distKm !== null ? `${item.distKm.toFixed(1)} km (~${etaMins} mins)` : "Near GPS"}</span>
+                <div style="font-weight:800;font-size:0.95rem;">${item.restaurantName || item.title}</div>
+                <div style="font-size:0.82rem;color:var(--muted);">${item.title} • ${item.category}</div>
+                <div style="margin-top:5px;display:flex;gap:5px;flex-wrap:wrap;">
+                  <span class="badge b-ok">PUBLISHED &amp; VERIFIED</span>
+                  <span class="badge b-gps">${item.distKm !== null ? `${item.distKm.toFixed(1)} km • ${etaMins} mins` : "Near GPS"}</span>
                 </div>
               </div>
-              <div>
+              <div style="text-align:right;">
                 <div class="price">₹${item.verifiedPrice}</div>
-                <div style="display:flex;gap:6px;margin-top:8px;">
-                  <button class="sec" type="button" style="flex:1;" onclick="window.addToCart('${item.id}')">Add Cart</button>
-                  <button class="ok" type="button" style="flex:1;" onclick="window.orderVerifiedItem('${item.id}')">Order</button>
+                <div style="display:flex;gap:6px;margin-top:6px;">
+                  <button class="sec" type="button" onclick="window.addToCart('${item.id}')">+ Cart</button>
+                  <button class="ok" type="button" onclick="window.orderVerifiedItem('${item.id}')">Order</button>
                 </div>
               </div>
             </div>
           `;
-        }).join("") || `<div style="color:var(--muted);font-size:0.85rem;">మీ GPS (${maxRadiusKm} km) పరిధిలో Verified Food/Grocery షాపులు లేవు.</div>`;
+        }).join("") || `<div style="color:var(--muted);font-size:0.85rem;">ఇంకా పబ్లిష్ అయిన Food/Grocery ఐటమ్స్ లేవు. (04-shop లో యాడ్ చేసి 01-admin లో Verify చేయండి)</div>`;
 
         $("retailCatalogGrid").innerHTML = retailItems.map((item) => `
           <div class="prod-card">
@@ -654,19 +590,19 @@
               <div style="font-weight:700;">${item.title}</div>
               <div style="font-size:0.78rem;color:var(--muted);">${item.restaurantName ? item.restaurantName + " • " : ""}${item.category}</div>
               <div style="margin-top:4px;display:flex;gap:4px;flex-wrap:wrap;">
-                <span class="badge b-ok">VERIFIED</span>
+                <span class="badge b-ok">PUBLISHED &amp; VERIFIED</span>
                 <span class="badge b-ship">📅 ${formatPublishedDeliveryDate(item)}</span>
               </div>
             </div>
             <div>
               <div class="price">₹${item.verifiedPrice}</div>
               <div style="display:flex;gap:6px;margin-top:8px;">
-                <button class="sec" type="button" style="flex:1;" onclick="window.addToCart('${item.id}')">Add Cart</button>
+                <button class="sec" type="button" style="flex:1;" onclick="window.addToCart('${item.id}')">+ Cart</button>
                 <button class="ok" type="button" style="flex:1;" onclick="window.orderVerifiedItem('${item.id}')">Order</button>
               </div>
             </div>
           </div>
-        `).join("") || `<div style="color:var(--muted);font-size:0.85rem;">Published Fancy Sarees / Retail items will appear here.</div>`;
+        `).join("") || `<div style="color:var(--muted);font-size:0.85rem;">ఇంకా పబ్లిష్ అయిన Fancy Sarees / Retail ఐటమ్స్ లేవు.</div>`;
 
         const myOrders = loggedIn ? state.orders.filter((o) => o.customerId === s.userId) : [];
         $("ordersList").innerHTML = myOrders.map((o) => `
@@ -679,7 +615,14 @@
             <div style="font-size:0.83rem;color:var(--muted);">Amount: ₹${o.amount} | Delivery PIN: <b>${o.otpPin}</b></div>
             ${o.deliveryVerifyStatus !== "VERIFIED" ? `<div style="display:flex;gap:6px;max-width:280px;"><input id="pin_${o.id}" placeholder="4-digit PIN" /><button class="ok" type="button" onclick="window.verifyDeliveryPin('${o.id}')">Verify</button></div>` : ""}
           </div>
-        `).join("") || `<div style="color:var(--muted);font-size:0.85rem;">Login to view orders.</div>`;
+        `).join("") || `<div style="color:var(--muted);font-size:0.85rem;">No orders yet.</div>`;
+
+        $("walletHistoryList").innerHTML = myOrders.map((o) => `
+          <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:0.84rem;">
+            <span>${o.id} (${o.itemTitle || o.service})</span>
+            <span>₹${o.amount} • <b>${o.deliveryVerifyStatus}</b></span>
+          </div>
+        `).join("") || `<div style="color:var(--muted);font-size:0.84rem;">No wallet transactions yet.</div>`;
 
         $("cartItems").innerHTML = cart.length
           ? cart.map((c, i) => `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line);"><span>${c.title} — ₹${c.verifiedPrice}</span><button class="sec" type="button" onclick="window.removeCart(${i})">Remove</button></div>`).join("")
@@ -692,17 +635,14 @@
           </div>
         `).join("");
 
-        $("accountSummary").innerHTML = loggedIn
-          ? `Name: <b>${s.name}</b> | ID: <b>${s.userId}</b> | GPS: <b>${getActiveZoneLabel()}</b>`
-          : `Not logged in. Use 1-ID Hard Lock Password login.`;
+        $("accountSummary").innerHTML = loggedIn ? `Name: <b>${s.name}</b> | ID: <b>${s.userId}</b> | Wallet: <b>₹${walletBal}</b> | GPS: <b>${getActiveZoneLabel()}</b>` : `Not logged in.`;
         $("passwordSettingsCard").classList.toggle("hidden", !loggedIn);
       }
 
-      window.addToCart = (id) => { const item = loadState().catalog.find((c) => c.id === id); if (item) { cart.push(item); render(); } };
+      window.addToCart = (id) => { const item = loadState().catalog.find((c) => c.id === id && isPublishedVerified(c)); if (item) { cart.push(item); render(); notifyTop("Added to cart."); } };
       window.removeCart = (i) => { cart.splice(i, 1); render(); };
       window.orderVerifiedItem = (id) => {
-        const item = loadState().catalog.find((c) => c.id === id);
-        if (!item) return;
+        const item = loadState().catalog.find((c) => c.id === id && isPublishedVerified(c)); if (!item) return;
         const isLocal = ["Food", "Grocery"].includes(item.category);
         createOrder({ service: item.category, amount: item.verifiedPrice, shopId: item.shopId, itemTitle: item.title, deliveryPromise: isLocal ? "Local GPS Express" : formatPublishedDeliveryDate(item) });
       };
@@ -716,19 +656,13 @@
         createOrder({ service: hasRetail ? "Fancy Sarees" : "Grocery", amount: total, itemTitle: titles, deliveryPromise: hasRetail ? "As per company published delivery date" : "Local GPS Express" });
       };
 
-      $("quickBookBtn").onclick = () => { $("serviceSel").value = "Bike"; $("bookServiceBtn").scrollIntoView({ behavior: "smooth" }); };
-      $("bookServiceBtn").onclick = () => createOrder({ service: $("serviceSel").value, amount: Number($("rideAmount").value) || 0, itemTitle: `${$("serviceSel").value} (${$("routeNote").value || getActiveZoneLabel()})` });
-
       window.verifyDeliveryPin = (orderId) => {
         const s = requireLogin(); if (!s) return;
         const pin = $("pin_" + orderId).value.trim();
-        const state = loadState();
-        const ord = state.orders.find((o) => o.id === orderId);
+        const state = loadState(); const ord = state.orders.find((o) => o.id === orderId);
         if (!ord || pin !== ord.otpPin) return alert("Delivery PIN mismatch.");
-        ord.deliveryVerifyStatus = "VERIFIED";
-        appendAudit(state, "CUSTOMER", s.userId, "DELIVERY_PIN_VERIFY", orderId);
-        saveState(state);
-        render();
+        ord.deliveryVerifyStatus = "VERIFIED"; appendAudit(state, "CUSTOMER", s.userId, "DELIVERY_PIN_VERIFY", orderId);
+        saveState(state); render();
       };
 
       $("cCmpBtn").onclick = () => {
@@ -739,59 +673,33 @@
         $("cCmpSerial").value = cmp.serial; $("cCmpNote").value = ""; render();
       };
 
+      $("openMenuBtn").onclick = () => $("menuOverlay").classList.remove("hidden");
+      $("closeMenuBtn").onclick = () => $("menuOverlay").classList.add("hidden");
+      $("menuOverlay").addEventListener("click", (e) => { if (e.target === $("menuOverlay")) $("menuOverlay").classList.add("hidden"); });
+      document.querySelectorAll(".menu-item[data-nav]").forEach((btn) => (btn.onclick = () => { $("menuOverlay").classList.add("hidden"); switchTab(btn.dataset.nav); }));
+      $("menuLoginAction").onclick = () => { $("menuOverlay").classList.add("hidden"); $("authOverlay").classList.remove("hidden"); };
+      $("menuLogoutAction").onclick = () => { $("menuOverlay").classList.add("hidden"); logoutSession(); render(); notifyTop("Logged out."); };
+
       $("sessionPill").onclick = () => $("authOverlay").classList.remove("hidden");
       $("openAuthBtn").onclick = () => $("authOverlay").classList.remove("hidden");
       $("closeAuthBtn").onclick = () => $("authOverlay").classList.add("hidden");
+      $("authOverlay").addEventListener("click", (e) => { if (e.target === $("authOverlay")) $("authOverlay").classList.add("hidden"); });
       $("logoutBtn").onclick = () => { logoutSession(); render(); notifyTop("Logged out."); };
 
       $("cRegBtn").onclick = () => {
-        try {
-          const r = registerUser({
-            phone: $("cPhone").value,
-            name: $("cName").value,
-            password: $("cPass").value,
-            rePassword: $("cRePass").value
-          });
-          showBannerMsg($("cAuthMsg"), r.ok ? `ID Locked (${r.user.id}). Now tap Login.` : r.error, r.ok);
-        } catch (err) {
-          showBannerMsg($("cAuthMsg"), "Error: " + err.message, false);
-        }
+        const r = registerUser({ phone: $("cPhone").value, name: $("cName").value, password: $("cPass").value, rePassword: $("cRePass").value });
+        showBannerMsg($("cAuthMsg"), r.ok ? `ID Locked (${r.user.id}). Now tap Login.` : r.error, r.ok);
       };
-
       $("cLoginBtn").onclick = () => {
-        try {
-          const r = loginLocal({
-            phone: $("cPhone").value,
-            password: $("cPass").value,
-            name: $("cName").value
-          });
-          if (!r.ok) {
-            showBannerMsg($("cAuthMsg"), r.error, false);
-            return;
-          }
-          $("cAuthMsg").classList.add("hidden");
-          $("authOverlay").classList.add("hidden");
-          render();
-          notifyTop(`Logged in as ${r.session.name} (${r.session.userId})`);
-        } catch (err) {
-          showBannerMsg($("cAuthMsg"), "Login error: " + err.message, false);
-        }
+        const r = loginLocal({ phone: $("cPhone").value, password: $("cPass").value, name: $("cName").value });
+        if (!r.ok) { showBannerMsg($("cAuthMsg"), r.error, false); return; }
+        $("cAuthMsg").classList.add("hidden"); $("authOverlay").classList.add("hidden");
+        render(); notifyTop(`Logged in as ${r.session.name}`);
       };
-
       $("changePassBtn").onclick = () => {
-        const r = updatePassword({
-          oldPass: $("oldPassInput").value,
-          newPass: $("newPassInput").value,
-          reNewPass: $("reNewPassInput").value
-        });
-        if (r.ok) {
-          $("oldPassInput").value = "";
-          $("newPassInput").value = "";
-          $("reNewPassInput").value = "";
-          showBannerMsg($("passChangeMsg"), "Password updated & verified.", true);
-        } else {
-          showBannerMsg($("passChangeMsg"), r.error, false);
-        }
+        const r = updatePassword({ oldPass: $("oldPassInput").value, newPass: $("newPassInput").value, reNewPass: $("reNewPassInput").value });
+        if (r.ok) { $("oldPassInput").value = ""; $("newPassInput").value = ""; $("reNewPassInput").value = ""; showBannerMsg($("passChangeMsg"), "Password updated & verified.", true); }
+        else showBannerMsg($("passChangeMsg"), r.error, false);
       };
 
       $("refreshGpsBtn").onclick = startLiveGps;
