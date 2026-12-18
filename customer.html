@@ -63,7 +63,7 @@
     button { padding: 9px 13px; border-radius: 10px; border: none; font-weight: 700; cursor: pointer; background: var(--primary); color: #fff; }
     button.sec { background: #e2e8f0; color: var(--ink); }
     button.ok { background: var(--ok); color: #fff; }
-    .hidden { display: none; }
+    .hidden { display: none !important; }
     .msg { font-size: 0.85rem; color: var(--warn); margin-top: 8px; font-weight: 700; background: #fef3c7; padding: 8px 10px; border-radius: 8px; }
     .msg.ok { color: #166534; background: #dcfce7; }
 
@@ -111,7 +111,7 @@
           <option value="20">Food/Grocery: 20 km</option>
         </select>
         <button class="gps-btn" id="refreshGpsBtn" type="button">Refresh GPS</button>
-        <div id="sessionPill" style="font-weight:700;">Guest</div>
+        <button class="gps-btn" id="sessionPill" type="button">Guest (Login)</button>
       </div>
     </div>
 
@@ -133,6 +133,8 @@
   </div>
 
   <div class="wrap">
+    <div id="globalToast" class="msg ok hidden" style="margin-bottom:10px;"></div>
+
     <section id="tab-home">
       <div class="banner">
         <div>
@@ -238,7 +240,6 @@
       </div>
     </section>
 
-    <!-- TAB 5: ACCOUNT & PASSWORD SETTINGS -->
     <section id="tab-account" class="hidden">
       <div class="card">
         <h3>Account &amp; 1-ID Hard Lock</h3>
@@ -249,7 +250,7 @@
         </div>
       </div>
 
-      <div class="card" id="passwordSettingsCard">
+      <div class="card hidden" id="passwordSettingsCard">
         <h3>Password Settings (Reset / Change Password)</h3>
         <label>Current Password</label>
         <input id="oldPassInput" type="password" placeholder="పాత పాస్‌వర్డ్" />
@@ -305,10 +306,25 @@
       let currentGps = { lat: null, lng: null, place: "GPS Pending" };
       let watchId = null;
 
+      function encodePass(val) {
+        try {
+          return btoa(unescape(encodeURIComponent(String(val || ""))));
+        } catch {
+          return String(val || "");
+        }
+      }
+
       function showBannerMsg(el, text, isOk = false) {
         el.textContent = text;
         el.classList.remove("hidden", "ok");
         if (isOk) el.classList.add("ok");
+      }
+
+      function notifyTop(text) {
+        const t = $("globalToast");
+        t.textContent = text;
+        t.classList.remove("hidden");
+        setTimeout(() => t.classList.add("hidden"), 4000);
       }
 
       function defaultState() {
@@ -372,12 +388,12 @@
           phone: cleanPhone,
           role: "CUSTOMER",
           name: (name || "Customer").trim(),
-          passwordHash: btoa(password),
+          passwordHash: encodePass(password),
           status: "ACTIVE"
         };
         user.role = "CUSTOMER";
         if (name && name.trim()) user.name = name.trim();
-        user.passwordHash = btoa(password);
+        user.passwordHash = encodePass(password);
         state.users[cleanPhone] = user;
         appendAudit(state, "CUSTOMER", user.id, "HARD_LOCK_REGISTER_VERIFY", user.id);
         saveState(state);
@@ -395,7 +411,7 @@
         if (user.role && user.role !== "CUSTOMER") {
           return { ok: false, error: `1-ID Hard Lock: Locked to ${user.role}.` };
         }
-        if (btoa(password) !== user.passwordHash) {
+        if (encodePass(password) !== user.passwordHash) {
           return { ok: false, error: "Incorrect Password." };
         }
 
@@ -415,10 +431,10 @@
 
         const state = loadState();
         const user = state.users[s.phone];
-        if (!user || btoa(oldPass || "") !== user.passwordHash) {
+        if (!user || encodePass(oldPass || "") !== user.passwordHash) {
           return { ok: false, error: "Current Password is incorrect." };
         }
-        user.passwordHash = btoa(newPass);
+        user.passwordHash = encodePass(newPass);
         appendAudit(state, "CUSTOMER", user.id, "PASSWORD_UPDATED_VERIFY", user.id);
         saveState(state);
         return { ok: true };
@@ -464,6 +480,7 @@
           $("gpsLabel").textContent = currentGps.place;
           return;
         }
+        $("gpsLabel").textContent = "Locating GPS...";
         if (watchId !== null) navigator.geolocation.clearWatch(watchId);
         watchId = navigator.geolocation.watchPosition(
           async (pos) => {
@@ -476,7 +493,7 @@
             render();
           },
           () => {
-            currentGps.place = "GPS Permission Needed";
+            currentGps.place = "Allow GPS in Browser";
             $("gpsLabel").textContent = currentGps.place;
             render();
           },
@@ -573,7 +590,8 @@
       function render() {
         const s = getSession();
         const state = loadState();
-        $("sessionPill").textContent = s && s.role === "CUSTOMER" ? s.name : "Guest";
+        const loggedIn = Boolean(s && s.role === "CUSTOMER");
+        $("sessionPill").textContent = loggedIn ? s.name : "Guest (Login)";
         $("cartCount").textContent = cart.length;
 
         const q = ($("searchInput").value || "").trim().toLowerCase();
@@ -650,7 +668,7 @@
           </div>
         `).join("") || `<div style="color:var(--muted);font-size:0.85rem;">Published Fancy Sarees / Retail items will appear here.</div>`;
 
-        const myOrders = s ? state.orders.filter((o) => o.customerId === s.userId) : [];
+        const myOrders = loggedIn ? state.orders.filter((o) => o.customerId === s.userId) : [];
         $("ordersList").innerHTML = myOrders.map((o) => `
           <div class="prod-card" style="margin-bottom:8px;">
             <div style="display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;">
@@ -674,7 +692,6 @@
           </div>
         `).join("");
 
-        const loggedIn = Boolean(s && s.role === "CUSTOMER");
         $("accountSummary").innerHTML = loggedIn
           ? `Name: <b>${s.name}</b> | ID: <b>${s.userId}</b> | GPS: <b>${getActiveZoneLabel()}</b>`
           : `Not logged in. Use 1-ID Hard Lock Password login.`;
@@ -722,33 +739,43 @@
         $("cCmpSerial").value = cmp.serial; $("cCmpNote").value = ""; render();
       };
 
+      $("sessionPill").onclick = () => $("authOverlay").classList.remove("hidden");
       $("openAuthBtn").onclick = () => $("authOverlay").classList.remove("hidden");
       $("closeAuthBtn").onclick = () => $("authOverlay").classList.add("hidden");
-      $("logoutBtn").onclick = () => { logoutSession(); render(); };
+      $("logoutBtn").onclick = () => { logoutSession(); render(); notifyTop("Logged out."); };
 
       $("cRegBtn").onclick = () => {
-        const r = registerUser({
-          phone: $("cPhone").value,
-          name: $("cName").value,
-          password: $("cPass").value,
-          rePassword: $("cRePass").value
-        });
-        showBannerMsg($("cAuthMsg"), r.ok ? `ID Locked (${r.user.id}). Now tap Login.` : r.error, r.ok);
+        try {
+          const r = registerUser({
+            phone: $("cPhone").value,
+            name: $("cName").value,
+            password: $("cPass").value,
+            rePassword: $("cRePass").value
+          });
+          showBannerMsg($("cAuthMsg"), r.ok ? `ID Locked (${r.user.id}). Now tap Login.` : r.error, r.ok);
+        } catch (err) {
+          showBannerMsg($("cAuthMsg"), "Error: " + err.message, false);
+        }
       };
 
       $("cLoginBtn").onclick = () => {
-        const r = loginLocal({
-          phone: $("cPhone").value,
-          password: $("cPass").value,
-          name: $("cName").value
-        });
-        if (!r.ok) {
-          showBannerMsg($("cAuthMsg"), r.error, false);
-          return;
+        try {
+          const r = loginLocal({
+            phone: $("cPhone").value,
+            password: $("cPass").value,
+            name: $("cName").value
+          });
+          if (!r.ok) {
+            showBannerMsg($("cAuthMsg"), r.error, false);
+            return;
+          }
+          $("cAuthMsg").classList.add("hidden");
+          $("authOverlay").classList.add("hidden");
+          render();
+          notifyTop(`Logged in as ${r.session.name} (${r.session.userId})`);
+        } catch (err) {
+          showBannerMsg($("cAuthMsg"), "Login error: " + err.message, false);
         }
-        $("authOverlay").classList.add("hidden");
-        $("cAuthMsg").classList.add("hidden");
-        render();
       };
 
       $("changePassBtn").onclick = () => {
