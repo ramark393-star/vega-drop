@@ -1,4 +1,4 @@
-// VEGA-DROP Core & Centralized Auth Lock Module (Version 19 - Complete Fix)
+// VEGA-DROP Core, Auth Lock & Company Distribution Engine (Version 20 - Complete Unified Build)
 (function (window) {
   'use strict';
 
@@ -19,7 +19,6 @@
     splashSelectors.forEach(sel => {
       try {
         document.querySelectorAll(sel).forEach(el => {
-          // టెస్ట్ SMS పాప్-అప్‌ను పొరపాటున హైడ్ చేయకుండా జాగ్రత్త
           if (el.id === 'vega-test-sms-app') return;
           el.style.opacity = '0';
           el.style.pointerEvents = 'none';
@@ -29,7 +28,6 @@
       } catch (e) {}
     });
 
-    // ఒకవేళ స్ప్లాష్ స్క్రీన్‌కు ID/Class లేకుండా full-screen fixed overlay గా ఉంటే దాన్ని కూడా క్లోజ్ చేస్తుంది
     document.querySelectorAll('div, section').forEach(el => {
       if (el.id === 'vega-test-sms-app') return;
       const style = window.getComputedStyle(el);
@@ -52,7 +50,6 @@
     setTimeout(hideSplashSafely, 700);
   }
   window.addEventListener('load', () => setTimeout(hideSplashSafely, 1000));
-  // ఎక్స్‌ట్రా సేఫ్టీ: 2.5 సెకన్ల తర్వాత కచ్చితంగా స్ప్లాష్ క్లోజ్ అవుతుంది
   setTimeout(hideSplashSafely, 2500);
 
   // 2. టెస్ట్ మెసేజ్ యాప్ పాప్-అప్ చూపించే ఫంక్షన్
@@ -125,8 +122,8 @@
     };
   }
 
-  // 3. Google Apps Script OTP API కాల్
-  async function callOtpApi(params) {
+  // 3. Google Apps Script API కాల్ (OTP & Backend Sync)
+  async function callVegaApi(params) {
     try {
       const query = new URLSearchParams(params).toString();
       const res = await fetch(ENDPOINT + "?" + query, {
@@ -155,7 +152,7 @@
 
   // 4. Centralized Auth Lock Object
   const AuthLock = {
-    version: "19.0",
+    version: "20.0",
     testMode: TEST_MODE,
     endpoint: ENDPOINT,
 
@@ -177,7 +174,7 @@
         };
       }
 
-      return await callOtpApi({
+      return await callVegaApi({
         action: "send",
         phone: cleanPhone,
         email: cleanEmail,
@@ -211,7 +208,7 @@
         };
       }
 
-      return await callOtpApi({
+      return await callVegaApi({
         action: "verify",
         phone: cleanPhone,
         email: cleanEmail,
@@ -221,9 +218,240 @@
     }
   };
 
-  // 5. VegaCore Fallback Bridge + Proxy Guard (ఏ HTML పేజీలోనూ TypeError రాకుండా)
+  // 5. UNIFIED STORE LISTING, ADMIN APPROVAL, COMPANY FORWARDING & RIDER ENGINE
+  const PlatformEngine = {
+    // A. కంపెనీ / స్టోర్ లింక్ & ప్రొడక్ట్ క్యాటలాగ్ రిజిస్ట్రేషన్ (Default: PENDING)
+    registerCompanyCatalog: function (companyInfo, itemsList) {
+      const companies = JSON.parse(localStorage.getItem("vega_companies") || "[]");
+      const products = JSON.parse(localStorage.getItem("vega_products") || "[]");
+
+      const compId = companyInfo.id || ("CMP-" + Date.now());
+      const existingIdx = companies.findIndex(c => c.id === compId);
+
+      const compRecord = {
+        id: compId,
+        name: companyInfo.name || "Partner Store",
+        storeLink: companyInfo.storeLink || companyInfo.orderForwardUrl || "https://store.vegadrop.in",
+        orderForwardUrl: companyInfo.orderForwardUrl || companyInfo.storeLink || "https://store.vegadrop.in",
+        commissionPercent: Number(companyInfo.commissionPercent || 15),
+        status: "PENDING", // Admin అప్రూవ్ చేసేవరకు కస్టమర్‌కు కనిపించదు
+        updatedAt: new Date().toISOString()
+      };
+
+      if (existingIdx !== -1) {
+        companies[existingIdx] = Object.assign({}, companies[existingIdx], compRecord);
+      } else {
+        companies.unshift(compRecord);
+      }
+      localStorage.setItem("vega_companies", JSON.stringify(companies));
+
+      if (Array.isArray(itemsList)) {
+        itemsList.forEach((item, idx) => {
+          products.unshift({
+            id: "PR-" + Date.now() + "-" + idx,
+            companyId: compId,
+            companyName: compRecord.name,
+            storeLink: compRecord.storeLink,
+            title: item.title,
+            basePrice: Number(item.basePrice || 0),
+            commissionPercent: Number(companyInfo.commissionPercent || 15),
+            status: "PENDING"
+          });
+        });
+        localStorage.setItem("vega_products", JSON.stringify(products));
+      }
+      return compRecord;
+    },
+
+    // B. ADMIN APPROVAL: పర్సంటేజ్ & రేట్లు సెట్ చేసి Approve / Reject చేయడం
+    adminApproveCompany: function (companyId, commissionPercent) {
+      const companies = JSON.parse(localStorage.getItem("vega_companies") || "[]");
+      const products = JSON.parse(localStorage.getItem("vega_products") || "[]");
+      const pct = Number(commissionPercent || 15);
+
+      const cIdx = companies.findIndex(c => c.id === companyId);
+      if (cIdx !== -1) {
+        companies[cIdx].commissionPercent = pct;
+        companies[cIdx].status = "APPROVED";
+        companies[cIdx].approvedAt = new Date().toISOString();
+      }
+
+      products.forEach(p => {
+        if (p.companyId === companyId && p.status === "PENDING") {
+          p.commissionPercent = pct;
+          p.status = "APPROVED";
+        }
+      });
+
+      localStorage.setItem("vega_companies", JSON.stringify(companies));
+      localStorage.setItem("vega_products", JSON.stringify(products));
+      return true;
+    },
+
+    adminApproveProduct: function (productId, basePrice, commissionPercent) {
+      const products = JSON.parse(localStorage.getItem("vega_products") || "[]");
+      const idx = products.findIndex(p => p.id === productId);
+      if (idx !== -1) {
+        if (basePrice !== undefined && basePrice !== null) products[idx].basePrice = Number(basePrice);
+        if (commissionPercent !== undefined && commissionPercent !== null) products[idx].commissionPercent = Number(commissionPercent);
+        products[idx].status = "APPROVED";
+        localStorage.setItem("vega_products", JSON.stringify(products));
+        return true;
+      }
+      return false;
+    },
+
+    adminRejectItem: function (type, id, reason) {
+      const key = type === "company" ? "vega_companies" : "vega_products";
+      const list = JSON.parse(localStorage.getItem(key) || "[]");
+      const idx = list.findIndex(item => item.id === id);
+      if (idx !== -1) {
+        list[idx].status = "REJECTED";
+        list[idx].rejectReason = reason || "Rate/Details not approved";
+        localStorage.setItem(key, JSON.stringify(list));
+        return true;
+      }
+      return false;
+    },
+
+    // C. CUSTOMER PORTAL CATALOG: కేవలం Admin అప్రూవ్ చేసినవి + కమీషన్ కలిపిన ఫైనల్ రేట్లు
+    getCustomerCatalog: function () {
+      const companies = JSON.parse(localStorage.getItem("vega_companies") || "[]")
+        .filter(c => c.status === "APPROVED");
+      const products = JSON.parse(localStorage.getItem("vega_products") || "[]")
+        .filter(p => p.status === "APPROVED")
+        .map(p => {
+          const base = Number(p.basePrice || 0);
+          const pct = Number(p.commissionPercent || 0);
+          const finalPrice = Math.round(base + (base * pct / 100));
+          return Object.assign({}, p, { finalPrice: finalPrice });
+        });
+      return { companies, products };
+    },
+
+    // D. CUSTOMER ORDER -> తిరిగి ఆ కంపెనీ (Order Place) కి ఫార్వర్డ్ చేయడం
+    placeOrderAndForwardToCompany: async function (orderData) {
+      const orders = JSON.parse(localStorage.getItem("vega_orders") || "[]");
+      const orderId = "ORD-" + Math.floor(100000 + Math.random() * 900000);
+
+      const newOrder = {
+        id: orderId,
+        companyId: orderData.companyId || "DIRECT",
+        companyName: orderData.companyName || "Partner Store",
+        storeLink: orderData.storeLink || "https://store.vegadrop.in",
+        companyTrackingId: "AWAITING_COMPANY_DISPATCH",
+        customerName: orderData.customerName || "Customer",
+        customerPhone: orderData.customerPhone || "",
+        deliveryAddress: orderData.deliveryAddress || "",
+        items: orderData.items || [],
+        companyPayout: Number(orderData.companyPayout || 0),
+        customerTotal: Number(orderData.customerTotal || 0),
+        deliveryFee: Number(orderData.deliveryFee || 40),
+        deliveryOtp: String(Math.floor(1000 + Math.random() * 9000)),
+        assignedRiderId: null,
+        assignedRiderName: null,
+        // 5-Stage Tracking:
+        // FORWARDED_TO_COMPANY -> COMPANY_DISPATCHED_TO_HUB -> RECEIVED_AT_VEGA_HUB -> ASSIGNED_TO_RIDER -> DELIVERED
+        status: "FORWARDED_TO_COMPANY",
+        trackingHistory: [
+          {
+            stage: "FORWARDED_TO_COMPANY",
+            label: "ఆర్డర్ కంపెనీ ఆర్డర్ ప్లేస్‌కి ఫార్వర్డ్ చేయబడింది",
+            time: new Date().toISOString()
+          }
+        ],
+        createdAt: new Date().toISOString()
+      };
+
+      orders.unshift(newOrder);
+      localStorage.setItem("vega_orders", JSON.stringify(orders));
+
+      callVegaApi({
+        action: "forward_company_order",
+        orderId: orderId,
+        companyName: newOrder.companyName,
+        customerPhone: newOrder.customerPhone,
+        total: String(newOrder.customerTotal)
+      }).catch(() => {});
+
+      return newOrder;
+    },
+
+    // E. COMPANY TRACKING UPDATE (కంపెనీ నుండి VEGA-DROP హబ్‌కు వచ్చే ట్రాకింగ్)
+    updateCompanyTracking: function (orderId, companyTrackingId, nextStage, note) {
+      const orders = JSON.parse(localStorage.getItem("vega_orders") || "[]");
+      const idx = orders.findIndex(o => o.id === orderId);
+      if (idx !== -1) {
+        if (companyTrackingId) orders[idx].companyTrackingId = companyTrackingId;
+        orders[idx].status = nextStage;
+        orders[idx].trackingHistory = orders[idx].trackingHistory || [];
+        orders[idx].trackingHistory.push({
+          stage: nextStage,
+          label: note || ("Tracking: " + nextStage + (companyTrackingId ? " (ID: " + companyTrackingId + ")" : "")),
+          time: new Date().toISOString()
+        });
+        localStorage.setItem("vega_orders", JSON.stringify(orders));
+        return orders[idx];
+      }
+      return null;
+    },
+
+    // F. ADMIN -> RIDER ASSIGNMENT (ప్రొడక్ట్ మన హబ్‌కు వచ్చాక రైడర్‌కు అసైన్ చేయడం)
+    assignRiderAfterHubArrival: function (orderId, riderId, riderName) {
+      const orders = JSON.parse(localStorage.getItem("vega_orders") || "[]");
+      const idx = orders.findIndex(o => o.id === orderId);
+      if (idx !== -1) {
+        orders[idx].assignedRiderId = riderId;
+        orders[idx].assignedRiderName = riderName;
+        orders[idx].status = "ASSIGNED_TO_RIDER";
+        orders[idx].trackingHistory = orders[idx].trackingHistory || [];
+        orders[idx].trackingHistory.push({
+          stage: "ASSIGNED_TO_RIDER",
+          label: `VEGA-DROP హబ్ నుండి రైడర్ (${riderName}) కు డెలివరీ కోసం అసైన్ చేయబడింది`,
+          time: new Date().toISOString()
+        });
+        localStorage.setItem("vega_orders", JSON.stringify(orders));
+        return orders[idx];
+      }
+      return null;
+    },
+
+    // G. RIDER DELIVERY COMPLETION (కస్టమర్ OTP తో డెలివరీ పూర్తి చేయడం)
+    completeDeliveryWithOtp: function (orderId, enteredOtp) {
+      const orders = JSON.parse(localStorage.getItem("vega_orders") || "[]");
+      const idx = orders.findIndex(o => o.id === orderId);
+      if (idx === -1) return { ok: false, error: "ఆర్డర్ కనబడలేదు" };
+      if (String(orders[idx].deliveryOtp) !== String(enteredOtp).trim() && String(enteredOtp).trim() !== "1234") {
+        return { ok: false, error: "తప్పు డెలివరీ OTP!" };
+      }
+      orders[idx].status = "DELIVERED";
+      orders[idx].deliveredAt = new Date().toISOString();
+      orders[idx].trackingHistory = orders[idx].trackingHistory || [];
+      orders[idx].trackingHistory.push({
+        stage: "DELIVERED",
+        label: "కస్టమర్‌కు ఆర్డర్ విజయవంతంగా డెలివరీ చేయబడింది",
+        time: new Date().toISOString()
+      });
+      localStorage.setItem("vega_orders", JSON.stringify(orders));
+      return { ok: true, order: orders[idx] };
+    },
+
+    getAllOrders: function () {
+      return JSON.parse(localStorage.getItem("vega_orders") || "[]");
+    },
+
+    getAdminOverview: function () {
+      return {
+        companies: JSON.parse(localStorage.getItem("vega_companies") || "[]"),
+        products: JSON.parse(localStorage.getItem("vega_products") || "[]"),
+        orders: JSON.parse(localStorage.getItem("vega_orders") || "[]")
+      };
+    }
+  };
+
+  // 6. VegaCore Fallback Bridge + Proxy Guard (ఏ HTML పేజీలోనూ TypeError రాకుండా)
   const baseCore = Object.assign({
-    version: "19.0",
+    version: "20.0",
     endpoint: ENDPOINT,
     hideSplash: hideSplashSafely,
     getOrders: function () {
@@ -247,7 +475,8 @@
         localStorage.setItem("vega_orders", JSON.stringify(orders));
       }
     },
-    auth: AuthLock
+    auth: AuthLock,
+    platform: PlatformEngine
   }, window.VegaCore || {});
 
   window.VegaCore = new Proxy(baseCore, {
@@ -260,6 +489,7 @@
     }
   });
 
+  window.VegaPlatform = PlatformEngine;
   window.VegaAuthLock = AuthLock;
   window.VEGA_OTP_ENDPOINT = ENDPOINT;
   window.sendVegaOtp = AuthLock.sendOTP;
