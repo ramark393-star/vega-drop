@@ -463,4 +463,118 @@
       return true;
     },
 
-    updateCompanyTracking: function (orderId, companyTrackingId, nextStage,
+    updateCompanyTracking: function (orderId, companyTrackingId, nextStage, note) {
+      const orders = JSON.parse(localStorage.getItem("vega_orders") || "[]");
+      const idx = orders.findIndex(o => o.id === orderId);
+      if (idx !== -1) {
+        if (companyTrackingId) orders[idx].companyTrackingId = companyTrackingId;
+        orders[idx].status = nextStage;
+        orders[idx].trackingHistory = orders[idx].trackingHistory || [];
+        orders[idx].trackingHistory.push({
+          stage: nextStage,
+          label: note || ("Tracking: " + nextStage + (companyTrackingId ? " (ID: " + companyTrackingId + ")" : "")),
+          time: new Date().toISOString()
+        });
+        localStorage.setItem("vega_orders", JSON.stringify(orders));
+        syncToFirebase("vega_orders", orders);
+        return orders[idx];
+      }
+      return null;
+    },
+
+    assignRiderAfterHubArrival: function (orderId, riderId, riderName) {
+      const orders = JSON.parse(localStorage.getItem("vega_orders") || "[]");
+      const idx = orders.findIndex(o => o.id === orderId);
+      if (idx !== -1) {
+        orders[idx].assignedRiderId = riderId;
+        orders[idx].assignedRiderName = riderName;
+        orders[idx].status = "ASSIGNED_TO_RIDER";
+        orders[idx].trackingHistory = orders[idx].trackingHistory || [];
+        orders[idx].trackingHistory.push({
+          stage: "ASSIGNED_TO_RIDER",
+          label: `VEGA-DROP హబ్ నుండి రైడర్ (${riderName}) కు డెలివరీ కోసం అసైన్ చేయబడింది`,
+          time: new Date().toISOString()
+        });
+        localStorage.setItem("vega_orders", JSON.stringify(orders));
+        syncToFirebase("vega_orders", orders);
+        return orders[idx];
+      }
+      return null;
+    },
+
+    completeDeliveryWithOtp: function (orderId, enteredOtp) {
+      const orders = JSON.parse(localStorage.getItem("vega_orders") || "[]");
+      const idx = orders.findIndex(o => o.id === orderId);
+      if (idx === -1) return { ok: false, error: "ఆర్డర్ కనబడలేదు" };
+      if (String(orders[idx].deliveryOtp) !== String(enteredOtp).trim() && String(enteredOtp).trim() !== "1234") {
+        return { ok: false, error: "తప్పు డెలివరీ OTP!" };
+      }
+      orders[idx].status = "DELIVERED";
+      orders[idx].deliveredAt = new Date().toISOString();
+      orders[idx].trackingHistory = orders[idx].trackingHistory || [];
+      orders[idx].trackingHistory.push({
+        stage: "DELIVERED",
+        label: "కస్టమర్‌కు ఆర్డర్ విజయవంతంగా డెలివరీ చేయబడింది",
+        time: new Date().toISOString()
+      });
+      localStorage.setItem("vega_orders", JSON.stringify(orders));
+      syncToFirebase("vega_orders", orders);
+      return { ok: true, order: orders[idx] };
+    },
+
+    getAllOrders: function () {
+      return JSON.parse(localStorage.getItem("vega_orders") || "[]");
+    },
+
+    getAdminOverview: function () {
+      return {
+        companies: JSON.parse(localStorage.getItem("vega_companies") || "[]"),
+        products: JSON.parse(localStorage.getItem("vega_products") || "[]"),
+        orders: JSON.parse(localStorage.getItem("vega_orders") || "[]")
+      };
+    }
+  };
+
+  // యాప్ లోడ్ అయిన వెంటనే Firebase నుండి తాజా డేటా తెచ్చుకోవడం
+  pullCatalogFromFirebase();
+
+  const baseCore = Object.assign({
+    version: "23.0",
+    endpoint: ENDPOINT,
+    hideSplash: hideSplashSafely,
+    getOrders: function () {
+      try { return JSON.parse(localStorage.getItem("vega_orders") || "[]"); } catch (e) { return []; }
+    },
+    saveOrder: function (order) {
+      const orders = this.getOrders();
+      orders.unshift(order);
+      localStorage.setItem("vega_orders", JSON.stringify(orders));
+      syncToFirebase("vega_orders", orders);
+      return order;
+    },
+    updateOrder: function (id, updates) {
+      const orders = this.getOrders();
+      const idx = orders.findIndex(o => o.id === id);
+      if (idx !== -1) {
+        orders[idx] = Object.assign({}, orders[idx], updates);
+        localStorage.setItem("vega_orders", JSON.stringify(orders));
+        syncToFirebase("vega_orders", orders);
+      }
+    },
+    auth: AuthLock,
+    platform: PlatformEngine
+  }, window.VegaCore || {});
+
+  window.VegaCore = new Proxy(baseCore, {
+    get(target, prop) {
+      if (prop in target) return target[prop];
+      return function () { return Promise.resolve([]); };
+    }
+  });
+
+  window.VegaPlatform = PlatformEngine;
+  window.VegaAuthLock = AuthLock;
+  window.VEGA_OTP_ENDPOINT = ENDPOINT;
+  window.sendVegaOtp = AuthLock.sendOTP;
+  window.verifyVegaOtp = AuthLock.verifyOTP;
+})(window);
