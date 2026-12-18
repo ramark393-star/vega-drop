@@ -3,386 +3,485 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VegaDrop — 01 Admin Control Tower (admin.vegadrop.in)</title>
+  <title>VegaDrop — 01 Admin Control Panel (Maddineni Technologies)</title>
   <style>
     :root {
-      --bg: #090d16;
-      --card: #111827;
-      --line: #263248;
-      --text: #f8fafc;
+      --bg: #070d19;
+      --surface: #0f172a;
+      --card: #162238;
+      --line: #2a3d5e;
+      --ink: #f8fafc;
       --muted: #94a3b8;
-      --accent: #a855f7;
+      --accent: #38bdf8;
       --ok: #10b981;
       --warn: #f59e0b;
       --danger: #ef4444;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 14px; }
-    .wrap { max-width: 1080px; margin: 0 auto; }
-    header { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; border-bottom: 1px solid var(--line); padding-bottom: 12px; margin-bottom: 14px; }
-    h1 { font-size: 1.15rem; margin: 0; }
-    .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-bottom: 14px; }
-    .card h2 { font-size: 1rem; margin: 0 0 10px; color: #e2e8f0; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
-    label { display: block; font-size: 0.8rem; color: var(--muted); margin: 8px 0 4px; }
-    input, select { width: 100%; padding: 8px; border-radius: 8px; border: 1px solid var(--line); background: #090d16; color: var(--text); font-size: 0.88rem; }
-    button { margin-top: 10px; padding: 8px 13px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; background: var(--accent); color: #fff; }
-    button.ok { background: var(--ok); color: #052e16; }
-    button.warn { background: var(--warn); color: #1c1917; }
+    body { margin: 0; background: var(--bg); color: var(--ink); padding-bottom: 76px; }
+
+    .topbar { position: sticky; top: 0; z-index: 30; background: rgba(7,13,25,0.95); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); padding: 10px 14px; }
+    .bar-row { max-width: 1120px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .brand h1 { margin: 0; font-size: 1.05rem; color: var(--accent); }
+    .mii { display: inline-flex; align-items: center; gap: 5px; background: #fff; color: #0f172a; padding: 3px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; }
+
+    .marquee-wrap { max-width: 1120px; margin: 8px auto 0; overflow: hidden; white-space: nowrap; background: rgba(56,189,248,0.12); border: 1px solid rgba(56,189,248,0.35); border-radius: 8px; padding: 4px 0; }
+    .marquee-track { display: inline-block; padding-left: 100%; font-size: 0.78rem; font-weight: 800; color: #7dd3fc; animation: marquee 13s linear infinite; }
+    @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-100%); } }
+
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 14px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 14px; }
+    .card h2, .card h3 { margin: 0 0 10px; font-size: 1rem; }
+    .sub { font-size: 0.78rem; color: var(--muted); margin: -4px 0 10px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 12px; }
+    .kpi { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+    .kpi .lbl { font-size: 0.74rem; color: var(--muted); }
+    .kpi .val { font-size: 1.25rem; font-weight: 900; color: var(--accent); margin-top: 4px; }
+
+    label { display: block; font-size: 0.76rem; color: var(--muted); margin: 8px 0 4px; font-weight: 600; }
+    input, select, textarea { width: 100%; padding: 9px 10px; border-radius: 9px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font-size: 0.9rem; }
+    button { padding: 9px 13px; border-radius: 9px; border: none; font-weight: 700; cursor: pointer; background: var(--accent); color: #062033; touch-action: manipulation; }
+    button.sec { background: #2a3d5e; color: var(--ink); }
+    button.ok { background: var(--ok); color: #042416; }
+    button.warn { background: var(--warn); color: #2a1700; }
     button.danger { background: var(--danger); color: #fff; }
-    button.sec { background: #263248; color: var(--text); }
-    table { width: 100%; border-collapse: collapse; font-size: 0.83rem; margin-top: 8px; }
-    th, td { border-bottom: 1px solid var(--line); padding: 8px 6px; text-align: left; }
-    .badge { padding: 3px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; }
-    .b-ok { background: rgba(16,185,129,0.2); color: #34d399; }
-    .b-wait { background: rgba(245,158,11,0.2); color: #fbbf24; }
-    .b-bad { background: rgba(239,68,68,0.2); color: #f87171; }
-    .hidden { display: none; }
-    .msg { font-size: 0.82rem; color: #fbbf24; margin-top: 6px; }
+    .hidden { display: none !important; }
+
+    .msg { margin-top: 8px; padding: 8px 10px; border-radius: 8px; font-size: 0.84rem; font-weight: 700; background: rgba(245,158,11,0.18); color: #fde68a; }
+    .msg.ok { background: rgba(16,185,129,0.2); color: #6ee7b7; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; }
+    .b-ok { background: rgba(16,185,129,0.22); color: #6ee7b7; }
+    .b-wait { background: rgba(245,158,11,0.22); color: #fcd34d; }
+    .row-card { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 8px; }
+
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface); border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(5, 1fr); z-index: 40; }
+    .nav-btn { background: transparent; color: var(--muted); border-radius: 0; padding: 9px 4px; font-size: 0.73rem; }
+    .nav-btn.active { color: var(--accent); background: rgba(56,189,248,0.12); }
   </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <div>
-      <h1>01 Admin Control Tower — <span style="color:#c084fc;">admin.vegadrop.in</span></h1>
-      <div style="font-size:0.78rem;color:var(--muted);">Verify-Only Governance • Reserve Pools • 2FA Payout Bridge • CMP Dossier</div>
+  <header class="topbar">
+    <div class="bar-row">
+      <div class="brand">
+        <h1>VegaDrop Admin</h1>
+        <span class="mii">
+          <svg width="16" height="11" viewBox="0 0 18 12"><rect width="18" height="4" fill="#FF9933"/><rect y="4" width="18" height="4" fill="#FFF"/><rect y="8" width="18" height="4" fill="#138808"/><circle cx="9" cy="6" r="1.5" fill="none" stroke="#000080" stroke-width="0.6"/></svg>
+          Made in India
+        </span>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <span id="adminBadge" style="font-size:0.8rem;color:var(--muted);">Locked</span>
+        <button id="logoutBtn" class="sec hidden" type="button">Logout</button>
+      </div>
     </div>
-    <button id="logoutBtn" class="sec hidden" style="margin:0;">Logout</button>
+    <div class="marquee-wrap">
+      <div class="marquee-track">Maddineni Technologies • మద్దినేని టెక్నాలజీస్ • Exclusive Admin Control • No OTP</div>
+    </div>
   </header>
 
-  <!-- AUTH -->
-  <section id="authSection" class="card">
-    <h2>Admin Login / 1-ID Hard Lock Setup</h2>
-    <div class="grid">
-      <div>
-        <label>Admin Name</label>
-        <input id="aName" placeholder="Control Tower Admin" />
-        <label>10-Digit Mobile Number</label>
-        <input id="aPhone" maxlength="10" placeholder="9XXXXXXXXX" />
-      </div>
-      <div>
-        <label>Password</label>
-        <input id="aPass" type="password" placeholder="••••••••" />
-        <label>2FA Payout PIN (4-6 digits)</label>
-        <input id="aPin" type="password" maxlength="6" placeholder="1234" />
-      </div>
-    </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;">
-      <button id="aRegBtn" class="sec">Register / Lock Admin ID</button>
-      <button id="aLoginBtn">Login to Control Tower</button>
-    </div>
-    <div id="aAuthMsg" class="msg"></div>
-  </section>
-
-  <!-- ADMIN MAIN -->
-  <main id="aMain" class="hidden">
-    <!-- 1. COMMISSION % & RESERVE POOLS -->
-    <section class="card">
-      <h2>1. Commission % & Reserve Pools (Live Policy Sync)</h2>
+  <div class="wrap">
+    <!-- AUTH: LOGIN (USERNAME + PASSWORD) & ONE-TIME ADMIN CREATE -->
+    <section id="authSection" class="card">
+      <h2>Admin Login (Username + Password — No OTP)</h2>
       <div class="grid">
-        <div>
-          <label>Commission %</label>
-          <input id="polComm" type="number" step="0.5" />
-        </div>
-        <div>
-          <label>Payroll Reserve %</label>
-          <input id="polPayroll" type="number" step="0.5" />
-        </div>
-        <div>
-          <label>Maintenance Reserve %</label>
-          <input id="polMaint" type="number" step="0.5" />
-        </div>
-        <div>
-          <label>Promo Cap %</label>
-          <input id="polPromo" type="number" step="0.5" />
-        </div>
+        <div><label>Admin Username</label><input id="lUser" placeholder="admin_username" /></div>
+        <div><label>Admin Password</label><input id="lPass" type="password" placeholder="••••••••" /></div>
       </div>
-      <button id="savePoliciesBtn" class="ok">Save & Sync Percentages</button>
-      <span id="polMsg" class="msg" style="margin-left:10px;"></span>
-    </section>
+      <button id="loginBtn" type="button" style="margin-top:10px;">Login to Admin Panel</button>
 
-    <!-- 2. CATALOG & RATE VERIFY -->
-    <section class="card">
-      <h2>2. Menu & Rate Verify Queue (Shop Edits → Admin Verify)</h2>
-      <table>
-        <thead>
-          <tr>
-            <th>Item</th>
-            <th>Shop ID</th>
-            <th>Current Verified</th>
-            <th>Proposed Rate</th>
-            <th>Status</th>
-            <th>Action</th>
-          </tr>
-        </thead>
-        <tbody id="adminCatalogBody"></tbody>
-      </table>
-    </section>
-
-    <!-- 3. 2FA PIN PAYOUT BRIDGE -->
-    <section class="card">
-      <h2>3. Payout Bridge (2FA PIN Verify)</h2>
-      <div style="max-width:300px;">
-        <label>Enter Admin 2FA PIN for Payout Verify</label>
-        <input id="payout2faInput" type="password" maxlength="6" placeholder="2FA PIN" />
-      </div>
-      <table>
-        <thead>
-          <tr>
-            <th>Order</th>
-            <th>Gross</th>
-            <th>Comm</th>
-            <th>Reserves</th>
-            <th>Net Shop</th>
-            <th>Status</th>
-            <th>Bridge</th>
-          </tr>
-        </thead>
-        <tbody id="adminLedgerBody"></tbody>
-      </table>
-    </section>
-
-    <!-- 4. CMP-... DOSSIER & CONNECTOR DOCK VERIFY -->
-    <section class="card">
-      <h2>4. Complaint Dossier & Connector Dock (CMP-... Chain)</h2>
-      <div id="adminCmpList"></div>
-    </section>
-
-    <!-- 5. 1-ID HARD LOCK USERS (WARNING / BLOCK / BAN) -->
-    <section class="card">
-      <h2>5. Users (1-ID Hard Lock Controls)</h2>
-      <table>
-        <thead>
-          <tr>
-            <th>User ID</th>
-            <th>Role</th>
-            <th>Phone</th>
-            <th>Status</th>
-            <th>Action</th>
-          </tr>
-        </thead>
-        <tbody id="adminUsersBody"></tbody>
-      </table>
-    </section>
-
-    <!-- 6. AUDIT LOG -->
-    <section class="card">
-      <h2>6. Audit Log</h2>
-      <table>
-        <thead>
-          <tr>
-            <th>Time</th>
-            <th>Actor</th>
-            <th>Action</th>
-            <th>Ref</th>
-          </tr>
-        </thead>
-        <tbody id="adminAuditBody"></tbody>
-      </table>
-    </section>
-  </main>
-</div>
-
-<script type="module">
-  import {
-    loadState,
-    saveState,
-    appendAudit,
-    registerHardLockUser,
-    loginSession,
-    getSession,
-    logoutSession,
-    computeSettlement
-  } from "./vega-core.js";
-
-  const $ = (id) => document.getElementById(id);
-
-  function render() {
-    const session = getSession();
-    const state = loadState();
-    if (!session || session.role !== "ADMIN") {
-      $("authSection").classList.remove("hidden");
-      $("aMain").classList.add("hidden");
-      $("logoutBtn").classList.add("hidden");
-      return;
-    }
-
-    $("authSection").classList.add("hidden");
-    $("aMain").classList.remove("hidden");
-    $("logoutBtn").classList.remove("hidden");
-
-    $("polComm").value = state.policies.commissionPct;
-    $("polPayroll").value = state.policies.payrollReservePct;
-    $("polMaint").value = state.policies.maintenanceReservePct;
-    $("polPromo").value = state.policies.promoCapPct;
-
-    // Catalog Verify
-    $("adminCatalogBody").innerHTML = state.catalog.map((c) => `
-      <tr>
-        <td>${c.title}</td>
-        <td>${c.shopId}</td>
-        <td>${c.verifiedPrice != null ? "₹" + c.verifiedPrice : "-"}</td>
-        <td><b>₹${c.proposedPrice}</b></td>
-        <td><span class="badge ${c.verifyStatus === "VERIFIED" ? "b-ok" : "b-wait"}">${c.verifyStatus}</span></td>
-        <td><button class="ok" style="margin:0;padding:5px 9px;" onclick="window.verifyCatalogItem('${c.id}')">Verify Rate & Lock</button></td>
-      </tr>
-    `).join("") || `<tr><td colspan="6" style="color:var(--muted)">No items to verify.</td></tr>`;
-
-    // Ledger & 2FA Payout Bridge
-    $("adminLedgerBody").innerHTML = state.ledger.map((l) => `
-      <tr>
-        <td>${l.orderId}</td>
-        <td>₹${l.gross}</td>
-        <td>₹${l.commission}</td>
-        <td>₹${(l.payrollReserve + l.maintenanceReserve).toFixed(2)}</td>
-        <td><b>₹${l.netShop}</b></td>
-        <td><span class="badge ${l.payoutVerifyStatus === "VERIFIED" ? "b-ok" : "b-wait"}">${l.payoutVerifyStatus}</span></td>
-        <td><button class="ok" style="margin:0;padding:5px 9px;" onclick="window.verifyPayout('${l.id}')">2FA Verify</button></td>
-      </tr>
-    `).join("") || `<tr><td colspan="7" style="color:var(--muted)">No ledger entries.</td></tr>`;
-
-    // CMP Dossiers
-    const chains = Object.values(state.complaints);
-    $("adminCmpList").innerHTML = chains.map((c) => `
-      <div style="border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px;background:#090d16;">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
-          <b>${c.serial}</b> (${c.zone}) — <span class="badge ${c.verifyStatus === "VERIFIED" ? "b-ok" : "b-wait"}">${c.verifyStatus}</span>
-          <button class="ok" style="margin:0;padding:5px 10px;" onclick="window.verifyComplaint('${c.serial}')">Verify Dossier</button>
+      <div id="createAdminBox" style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line);">
+        <h3>One-Time Admin Registration (Hard Locked After Creation)</h3>
+        <div class="sub">ఇది ఒకసారి మాత్రమే సెట్ అవుతుంది. తర్వాత మరెవరూ కొత్త అడ్మిన్ క్రియేట్ చేయలేరు.</div>
+        <div class="grid">
+          <div><label>Admin Full Name</label><input id="rName" placeholder="పూర్తి పేరు" /></div>
+          <div><label>Admin Mobile Number</label><input id="rPhone" maxlength="10" placeholder="9XXXXXXXXX" /></div>
+          <div><label>Admin Username (Permanent)</label><input id="rUser" placeholder="admin_id" /></div>
+          <div><label>Password</label><input id="rPass" type="password" placeholder="••••••••" /></div>
+          <div><label>Re-enter Password</label><input id="rRePass" type="password" placeholder="••••••••" /></div>
         </div>
-        ${c.entries.map((e) => `<div style="font-size:0.82rem;color:var(--muted);margin-top:4px;">• [${e.actorRole}] ${e.note} ${e.photoName ? `(${e.photoName})` : ""}</div>`).join("")}
+        <button class="ok" id="createAdminBtn" type="button" style="margin-top:10px;">Create &amp; Lock Admin Account</button>
       </div>
-    `).join("") || `<div style="color:var(--muted);font-size:0.85rem;">No CMP dossiers.</div>`;
+      <div id="adminLockedNotice" class="msg hidden" style="margin-top:12px;">
+        Admin Registration is permanently locked. Only the existing Admin can login with Username &amp; Password.
+      </div>
+      <div id="authMsg" class="msg hidden"></div>
+    </section>
 
-    // Users
-    const users = Object.values(state.users);
-    $("adminUsersBody").innerHTML = users.map((u) => `
-      <tr>
-        <td>${u.id}</td>
-        <td>${u.role}</td>
-        <td>${u.phone}</td>
-        <td><span class="badge ${u.status === "ACTIVE" ? "b-ok" : u.status === "WARNING" ? "b-wait" : "b-bad"}">${u.status}</span></td>
-        <td style="display:flex;gap:4px;flex-wrap:wrap;">
-          <button class="warn" style="margin:0;padding:4px 8px;" onclick="window.setUserStatus('${u.phone}','WARNING')">Warning</button>
-          <button class="sec" style="margin:0;padding:4px 8px;" onclick="window.setUserStatus('${u.phone}','BLOCKED')">Block</button>
-          <button class="danger" style="margin:0;padding:4px 8px;" onclick="window.setUserStatus('${u.phone}','BANNED')">Ban</button>
-        </td>
-      </tr>
-    `).join("") || `<tr><td colspan="5" style="color:var(--muted)">No users registered.</td></tr>`;
+    <!-- MAIN ADMIN PANEL -->
+    <main id="adminMain" class="hidden">
+      <!-- TAB 1: PRICING, MARKUP & SETTLEMENT ENGINE -->
+      <section id="tab-pricing">
+        <div class="kpi-grid" id="kpiGrid"></div>
 
-    // Audit Log
-    $("adminAuditBody").innerHTML = state.auditLog.slice(0, 30).map((a) => `
-      <tr>
-        <td>${a.at.slice(0, 19).replace("T", " ")}</td>
-        <td>${a.actorRole} (${a.actorId})</td>
-        <td>${a.action}</td>
-        <td>${a.refId}</td>
-      </tr>
-    `).join("");
-  }
+        <div class="card">
+          <h3>Hidden Pricing, Markup &amp; Rider Split Engine</h3>
+          <div class="sub">ఈ నియమాలు Customer / Rider / Partner పోర్టల్స్‌లో కనిపించవు. Publish నొక్కిన వెంటనే Settlement లెక్కింపు అప్‌డేట్ అవుతుంది.</div>
+          <div class="grid">
+            <div><label>Restaurant Item Markup (%)</label><input id="pMarkupPct" type="number" step="0.5" value="15" /></div>
+            <div><label>Rider Base Pay (₹)</label><input id="pRiderBase" type="number" value="20" /></div>
+            <div><label>Customer Base Charge (₹)</label><input id="pCustBase" type="number" value="40" /></div>
+            <div><label>Free / Base Distance (km)</label><input id="pBaseKm" type="number" step="0.5" value="2" /></div>
+            <div><label>Customer Per-Km After Base (₹)</label><input id="pCustKm" type="number" value="12" /></div>
+            <div><label>Rider Per-Km Payout (₹)</label><input id="pRiderKm" type="number" value="7" /></div>
+            <div>
+              <label>Settlement Cycle</label>
+              <select id="pCycle">
+                <option value="24_HOURS">24 Hours</option>
+                <option value="1_WEEK">1 Week</option>
+                <option value="15_DAYS">15 Days</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+            <button class="ok" id="savePolicyBtn" type="button">Save Policies</button>
+            <button class="warn" id="publishPoliciesBtn" type="button">Publish &amp; Sync Rules</button>
+          </div>
+          <div id="policyMsg" class="msg hidden"></div>
+        </div>
+      </section>
 
-  $("aRegBtn").onclick = () => {
-    const res = registerHardLockUser({
-      phone: $("aPhone").value,
-      role: "ADMIN",
-      name: $("aName").value,
-      password: $("aPass").value,
-      pin2fa: $("aPin").value
-    });
-    $("aAuthMsg").textContent = res.ok ? `Admin ID Locked (${res.user.id}). Now Login.` : res.error;
-  };
+      <!-- TAB 2: CATALOG VERIFY & PUBLISH -->
+      <section id="tab-catalog" class="hidden">
+        <div class="card">
+          <h3>Partner Catalog — Verify &amp; Publish to Customer App</h3>
+          <div id="catalogList"></div>
+        </div>
+      </section>
 
-  $("aLoginBtn").onclick = () => {
-    const res = loginSession({
-      phone: $("aPhone").value,
-      password: $("aPass").value,
-      role: "ADMIN"
-    });
-    $("aAuthMsg").textContent = res.ok ? "" : res.error;
-    render();
-  };
+      <!-- TAB 3: BUDGET & SETTLEMENTS -->
+      <section id="tab-budget" class="hidden">
+        <div class="card">
+          <h3>Budget &amp; Settlement Run</h3>
+          <div class="sub" id="budgetCycleInfo"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+            <button class="ok" id="runSettlementBtn" type="button">Settle Pending Payouts Now</button>
+          </div>
+          <div id="ledgerList"></div>
+        </div>
+      </section>
 
-  $("logoutBtn").onclick = () => { logoutSession(); render(); };
+      <!-- TAB 4: PARTNERS & KYC -->
+      <section id="tab-partners" class="hidden">
+        <div class="card">
+          <h3>Restaurant &amp; Local Shop Partners (KYC &amp; Bills)</h3>
+          <div id="partnersList"></div>
+        </div>
+      </section>
 
-  $("savePoliciesBtn").onclick = () => {
-    const s = getSession();
-    const state = loadState();
-    state.policies = {
-      commissionPct: Number($("polComm").value) || 0,
-      payrollReservePct: Number($("polPayroll").value) || 0,
-      maintenanceReservePct: Number($("polMaint").value) || 0,
-      promoCapPct: Number($("polPromo").value) || 0
-    };
-    // Recalculate unverified ledger entries with new percentages
-    state.ledger = state.ledger.map((l) => {
-      if (l.payoutVerifyStatus === "VERIFIED") return l;
-      const calc = computeSettlement(l.gross, state.policies);
-      return {
-        ...l,
-        commission: calc.commission,
-        payrollReserve: calc.payrollReserve,
-        maintenanceReserve: calc.maintenanceReserve,
-        netShop: calc.netShop
+      <!-- TAB 5: ORDERS & CMP-... -->
+      <section id="tab-orders" class="hidden">
+        <div class="card">
+          <h3>Orders &amp; Split Breakdown</h3>
+          <div id="ordersList"></div>
+        </div>
+        <div class="card">
+          <h3>Complaint Tracker (CMP-...)</h3>
+          <div id="cmpList"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <nav class="bottom-nav" id="bottomNav" class="hidden">
+    <button class="nav-btn active" data-tab="pricing" type="button">⚙️<span>Pricing</span></button>
+    <button class="nav-btn" data-tab="catalog" type="button">🛍️<span>Catalog</span></button>
+    <button class="nav-btn" data-tab="budget" type="button">💰<span>Budget</span></button>
+    <button class="nav-btn" data-tab="partners" type="button">🏪<span>Partners</span></button>
+    <button class="nav-btn" data-tab="orders" type="button">📦<span>Orders</span></button>
+  </nav>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "vegadrop_pilot_state_v1";
+      const ADMIN_SESSION_KEY = "vegadrop_admin_session_v1";
+      const $ = (id) => document.getElementById(id);
+
+      function encodePass(v) {
+        try { return btoa(unescape(encodeURIComponent(String(v || "")))); }
+        catch { return String(v || ""); }
+      }
+
+      function emptyState() {
+        return {
+          adminAccount: null,
+          policies: {
+            markupPct: 15,
+            riderBase: 20,
+            custBase: 40,
+            baseKm: 2,
+            custKm: 12,
+            riderKm: 7,
+            settlementCycle: "24_HOURS",
+            publishedAt: null
+          },
+          partners: {},
+          catalog: [],
+          bills: [],
+          orders: [],
+          complaints: {},
+          ledger: [],
+          auditLog: []
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return emptyState();
+          const parsed = JSON.parse(raw);
+          return { ...emptyState(), ...parsed, policies: { ...emptyState().policies, ...(parsed.policies || {}) } };
+        } catch { return emptyState(); }
+      }
+
+      function saveState(state) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        window.dispatchEvent(new CustomEvent("vega:state-updated", { detail: state }));
+      }
+
+      function appendAudit(state, actorId, action, refId = "") {
+        state.auditLog.unshift({ id: "AUD-" + Date.now() + "-" + Math.floor(Math.random() * 1000), actorRole: "ADMIN", actorId, action, refId, at: new Date().toISOString() });
+      }
+
+      function getAdminSession() {
+        try { return JSON.parse(localStorage.getItem(ADMIN_SESSION_KEY) || "null"); }
+        catch { return null; }
+      }
+
+      function showAuthMsg(txt, ok = false) {
+        const el = $("authMsg");
+        el.textContent = txt; el.classList.remove("hidden", "ok"); if (ok) el.classList.add("ok");
+      }
+
+      function switchTab(tab) {
+        ["pricing", "catalog", "budget", "partners", "orders"].forEach((t) => $("tab-" + t).classList.toggle("hidden", t !== tab));
+        document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
+      }
+      document.querySelectorAll(".nav-btn").forEach((b) => (b.onclick = () => switchTab(b.dataset.tab)));
+
+      // One-time Admin Create (Hard Locked after first creation)
+      $("createAdminBtn").onclick = () => {
+        const state = loadState();
+        if (state.adminAccount) return showAuthMsg("Admin already exists. Registration is permanently locked.");
+        const name = ($("rName").value || "").trim();
+        const phone = ($("rPhone").value || "").replace(/\D/g, "").slice(-10);
+        const username = ($("rUser").value || "").trim().toLowerCase();
+        const pass = $("rPass").value;
+        const rePass = $("rRePass").value;
+        if (phone.length !== 10 || !username || !pass) return showAuthMsg("Mobile, Username, and Password are required.");
+        if (pass.length < 4 || pass !== rePass) return showAuthMsg("Password and Re-enter Password must match.");
+
+        state.adminAccount = { id: "ADM-LOCKED", name: name || "Admin", phone, username, passwordHash: encodePass(pass), createdAt: new Date().toISOString() };
+        appendAudit(state, "ADM-LOCKED", "ADMIN_ONE_TIME_LOCKED", phone);
+        saveState(state);
+        showAuthMsg("Admin account created & permanently locked. Now Login.", true);
+        render();
       };
-    });
-    appendAudit(state, "ADMIN", s.userId, "POLICY_PCT_SYNC", JSON.stringify(state.policies));
-    saveState(state);
-    $("polMsg").textContent = "Updated & synced across Shop ledger.";
-    render();
-  };
 
-  window.verifyCatalogItem = (catId) => {
-    const s = getSession();
-    const state = loadState();
-    const item = state.catalog.find((c) => c.id === catId);
-    if (!item) return;
-    item.verifiedPrice = item.proposedPrice;
-    item.verifyStatus = "VERIFIED";
-    appendAudit(state, "ADMIN", s.userId, `CATALOG_RATE_VERIFY_₹${item.verifiedPrice}`, catId);
-    saveState(state);
-    render();
-  };
+      // Admin Login (Username + Password only, NO OTP)
+      $("loginBtn").onclick = () => {
+        const state = loadState();
+        const adm = state.adminAccount;
+        if (!adm) return showAuthMsg("No Admin created yet. Complete One-Time Admin Registration first.");
+        const u = ($("lUser").value || "").trim().toLowerCase();
+        const p = $("lPass").value;
+        if (u !== adm.username.toLowerCase() || encodePass(p) !== adm.passwordHash) return showAuthMsg("Invalid Admin Username or Password.");
 
-  window.verifyPayout = (ledId) => {
-    const s = getSession();
-    const pin = $("payout2faInput").value.trim();
-    const state = loadState();
-    const adminUser = state.users[s.phone];
-    if (!adminUser || !adminUser.pin2faHash || btoa(pin) !== adminUser.pin2faHash) {
-      return alert("Invalid 2FA PIN.");
-    }
-    const row = state.ledger.find((l) => l.id === ledId);
-    if (!row) return;
-    row.payoutVerifyStatus = "VERIFIED";
-    appendAudit(state, "ADMIN", s.userId, "PAYOUT_2FA_VERIFY", ledId);
-    saveState(state);
-    render();
-  };
+        localStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify({ id: adm.id, username: adm.username, phone: adm.phone }));
+        appendAudit(state, adm.id, "ADMIN_LOGIN", adm.username);
+        saveState(state);
+        render();
+      };
 
-  window.verifyComplaint = (serial) => {
-    const s = getSession();
-    const state = loadState();
-    const cmp = state.complaints[serial];
-    if (!cmp) return;
-    cmp.verifyStatus = "VERIFIED";
-    appendAudit(state, "ADMIN", s.userId, "COMPLAINT_DOSSIER_VERIFY", serial);
-    saveState(state);
-    render();
-  };
+      $("logoutBtn").onclick = () => { localStorage.removeItem(ADMIN_SESSION_KEY); render(); };
 
-  window.setUserStatus = (phone, status) => {
-    const s = getSession();
-    const state = loadState();
-    const u = state.users[phone];
-    if (!u) return;
-    u.status = status;
-    appendAudit(state, "ADMIN", s.userId, `USER_STATUS_${status}`, u.id);
-    saveState(state);
-    render();
-  };
+      function readPoliciesFromForm() {
+        return {
+          markupPct: Number($("pMarkupPct").value) || 0,
+          riderBase: Number($("pRiderBase").value) || 0,
+          custBase: Number($("pCustBase").value) || 0,
+          baseKm: Number($("pBaseKm").value) || 0,
+          custKm: Number($("pCustKm").value) || 0,
+          riderKm: Number($("pRiderKm").value) || 0,
+          settlementCycle: $("pCycle").value
+        };
+      }
 
-  window.addEventListener("vega:state-updated", render);
-  render();
-</script>
+      $("savePolicyBtn").onclick = () => {
+        const state = loadState();
+        state.policies = { ...state.policies, ...readPoliciesFromForm() };
+        appendAudit(state, "ADMIN", "POLICIES_SAVED", state.policies.settlementCycle);
+        saveState(state);
+        $("policyMsg").textContent = "Policies saved locally."; $("policyMsg").classList.remove("hidden"); $("policyMsg").classList.add("ok");
+        render();
+      };
+
+      $("publishPoliciesBtn").onclick = () => {
+        const state = loadState();
+        state.policies = { ...state.policies, ...readPoliciesFromForm(), publishedAt: new Date().toISOString() };
+        appendAudit(state, "ADMIN", "POLICIES_PUBLISHED", state.policies.settlementCycle);
+        saveState(state);
+        $("policyMsg").textContent = "Policies published & synced to settlement engine (hidden from riders/customers).";
+        $("policyMsg").classList.remove("hidden"); $("policyMsg").classList.add("ok");
+        render();
+      };
+
+      window.verifyPublishCatalog = (id) => {
+        const state = loadState();
+        const item = state.catalog.find((c) => c.id === id);
+        if (!item) return;
+        const p = state.policies;
+        const base = Number(item.verifiedPrice) || 0;
+        const customerPrice = +(base * (1 + (Number(p.markupPct) || 0) / 100)).toFixed(2);
+        item.shopBasePrice = base;
+        item.verifiedPrice = customerPrice;
+        item.verifyStatus = "VERIFIED";
+        item.published = true;
+        appendAudit(state, "ADMIN", "CATALOG_VERIFIED_PUBLISHED", id);
+        saveState(state); render();
+      };
+
+      window.rejectCatalog = (id) => {
+        const state = loadState();
+        const item = state.catalog.find((c) => c.id === id);
+        if (!item) return;
+        item.verifyStatus = "REJECTED"; item.published = false;
+        appendAudit(state, "ADMIN", "CATALOG_REJECTED", id);
+        saveState(state); render();
+      };
+
+      window.verifyPartnerKyc = (phone) => {
+        const state = loadState();
+        const rec = state.partners?.[phone];
+        if (!rec) return;
+        rec.kycStatus = "VERIFIED";
+        appendAudit(state, "ADMIN", "PARTNER_KYC_VERIFIED", rec.id);
+        saveState(state); render();
+      };
+
+      $("runSettlementBtn").onclick = () => {
+        const state = loadState();
+        const cycle = state.policies.settlementCycle;
+        (state.ledger || []).forEach((l) => {
+          l.payoutVerifyStatus = "SETTLED";
+          l.settlementCycle = cycle;
+          l.settledAt = new Date().toISOString();
+        });
+        appendAudit(state, "ADMIN", "SETTLEMENT_RUN", cycle);
+        saveState(state); render();
+      };
+
+      window.resolveCmp = (serial) => {
+        const state = loadState();
+        const c = state.complaints?.[serial];
+        if (!c) return;
+        c.verifyStatus = "VERIFIED";
+        appendAudit(state, "ADMIN", "CMP_RESOLVED", serial);
+        saveState(state); render();
+      };
+
+      function render() {
+        const state = loadState();
+        const sess = getAdminSession();
+        const hasAdmin = Boolean(state.adminAccount);
+
+        $("createAdminBox").classList.toggle("hidden", hasAdmin);
+        $("adminLockedNotice").classList.toggle("hidden", !hasAdmin);
+
+        if (!sess || !hasAdmin) {
+          $("authSection").classList.remove("hidden");
+          $("adminMain").classList.add("hidden");
+          $("bottomNav").classList.add("hidden");
+          $("logoutBtn").classList.add("hidden");
+          $("adminBadge").textContent = hasAdmin ? "Locked (Login Required)" : "Setup Required";
+          return;
+        }
+
+        $("authSection").classList.add("hidden");
+        $("adminMain").classList.remove("hidden");
+        $("bottomNav").classList.remove("hidden");
+        $("logoutBtn").classList.remove("hidden");
+        $("adminBadge").textContent = `Admin: ${sess.username}`;
+
+        const p = state.policies;
+        $("pMarkupPct").value = p.markupPct;
+        $("pRiderBase").value = p.riderBase;
+        $("pCustBase").value = p.custBase;
+        $("pBaseKm").value = p.baseKm;
+        $("pCustKm").value = p.custKm;
+        $("pRiderKm").value = p.riderKm;
+        $("pCycle").value = p.settlementCycle;
+
+        const grossTotal = (state.ledger || []).reduce((s, l) => s + Number(l.gross || 0), 0);
+        const commTotal = (state.ledger || []).reduce((s, l) => s + Number(l.commission || 0), 0);
+        const netShopTotal = (state.ledger || []).reduce((s, l) => s + Number(l.netShop || 0), 0);
+        const publishedCount = (state.catalog || []).filter((c) => c.verifyStatus === "VERIFIED" && c.published).length;
+
+        $("kpiGrid").innerHTML = `
+          <div class="kpi"><div class="lbl">Gross Orders</div><div class="val">₹${grossTotal.toFixed(2)}</div></div>
+          <div class="kpi"><div class="lbl">Company Margin</div><div class="val">₹${commTotal.toFixed(2)}</div></div>
+          <div class="kpi"><div class="lbl">Partner Net Pool</div><div class="val">₹${netShopTotal.toFixed(2)}</div></div>
+          <div class="kpi"><div class="lbl">Published Items</div><div class="val">${publishedCount}</div></div>
+        `;
+
+        $("budgetCycleInfo").textContent = `Active Cycle: ${p.settlementCycle} • Rider Base ₹${p.riderBase} / Cust Base ₹${p.custBase} • After ${p.baseKm}km: Cust ₹${p.custKm}/km, Rider ₹${p.riderKm}/km`;
+
+        // Catalog
+        $("catalogList").innerHTML = (state.catalog || []).map((c) => `
+          <div class="row-card">
+            <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+              <b>${c.title}</b> <span class="badge ${c.verifyStatus === "VERIFIED" ? "b-ok" : "b-wait"}">${c.verifyStatus}</span>
+            </div>
+            <div style="font-size:0.82rem;color:var(--muted);">Shop: ${c.restaurantName || c.shopId} • Cat: ${c.category} • Base: ₹${c.shopBasePrice || c.verifiedPrice} • Cust Price: ₹${c.verifiedPrice}</div>
+            <div style="display:flex;gap:8px;margin-top:8px;">
+              <button class="ok" type="button" onclick="window.verifyPublishCatalog('${c.id}')">Verify &amp; Publish</button>
+              <button class="danger" type="button" onclick="window.rejectCatalog('${c.id}')">Reject</button>
+            </div>
+          </div>
+        `).join("") || `<div style="color:var(--muted);font-size:0.85rem;">No partner items submitted yet.</div>`;
+
+        // Ledger
+        $("ledgerList").innerHTML = (state.ledger || []).map((l) => `
+          <div class="row-card" style="font-size:0.84rem;">
+            <div style="display:flex;justify-content:space-between;"><b>${l.orderId || l.id}</b><span class="badge ${l.payoutVerifyStatus === "SETTLED" ? "b-ok" : "b-wait"}">${l.payoutVerifyStatus || "PENDING_VERIFY"}</span></div>
+            <div style="color:var(--muted);">Gross ₹${l.gross} • Margin ₹${l.commission} • Net Shop ₹${l.netShop} • Cycle: ${l.settlementCycle || p.settlementCycle}</div>
+          </div>
+        `).join("") || `<div style="color:var(--muted);font-size:0.85rem;">No ledger entries yet.</div>`;
+
+        // Partners
+        const pList = Object.values(state.partners || {});
+        $("partnersList").innerHTML = pList.map((pt) => `
+          <div class="row-card">
+            <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+              <b>${pt.shopName} (${pt.id})</b>
+              <span class="badge ${pt.kycStatus === "VERIFIED" ? "b-ok" : "b-wait"}">${pt.kycStatus || "SUBMITTED"}</span>
+            </div>
+            <div style="font-size:0.82rem;color:var(--muted);">Type: ${pt.partnerType} • Mobile: ${pt.phone} • GST: ${pt.gst || "N/A"} • KYC: ${pt.kycFileName || "None"}</div>
+            ${pt.kycStatus !== "VERIFIED" ? `<button class="ok" type="button" style="margin-top:8px;" onclick="window.verifyPartnerKyc('${pt.phone}')">Verify KYC</button>` : ""}
+          </div>
+        `).join("") || `<div style="color:var(--muted);font-size:0.85rem;">No partners registered yet.</div>`;
+
+        // Orders
+        $("ordersList").innerHTML = (state.orders || []).map((o) => `
+          <div class="row-card" style="font-size:0.84rem;">
+            <b>${o.id} — ${o.itemTitle || o.service}</b> • ₹${o.amount} • Delivery: ${o.deliveryVerifyStatus}
+          </div>
+        `).join("") || `<div style="color:var(--muted);font-size:0.85rem;">No orders yet.</div>`;
+
+        // Complaints
+        $("cmpList").innerHTML = Object.values(state.complaints || {}).map((c) => `
+          <div class="row-card" style="font-size:0.83rem;">
+            <div style="display:flex;justify-content:space-between;"><b>${c.serial}</b><span class="badge ${c.verifyStatus === "VERIFIED" ? "b-ok" : "b-wait"}">${c.verifyStatus}</span></div>
+            ${(c.entries || []).map((e) => `<div style="color:var(--muted);">• [${e.actorRole}] ${e.note}</div>`).join("")}
+            ${c.verifyStatus !== "VERIFIED" ? `<button class="ok" type="button" style="margin-top:6px;" onclick="window.resolveCmp('${c.serial}')">Mark Verified</button>` : ""}
+          </div>
+        `).join("") || `<div style="color:var(--muted);font-size:0.85rem;">No complaints yet.</div>`;
+      }
+
+      window.addEventListener("vega:state-updated", render);
+      render();
+    })();
+  </script>
 </body>
 </html>
