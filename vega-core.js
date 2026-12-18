@@ -1,9 +1,47 @@
-// VEGA-DROP Core, Auth Lock, Bulk Commission, Auto-Wallet Ledger & Company Distribution Engine (Version 22)
+// VEGA-DROP Core, Auth Lock, Bulk Commission, Auto-Wallet & Firebase Live Catalog Sync (Version 23)
 (function (window) {
   'use strict';
 
   const TEST_MODE = true;
   const ENDPOINT = "https://script.google.com/macros/s/AKfycbwwc6ThEFED-3ulXvDRLCbTNo0K14yinKLAEuuBaTncEnZvx1D-TWzC9l0qNLaVpChDXA/exec";
+  const FIREBASE_DB_URL = "https://vega-drop-default-rtdb.firebaseio.com";
+
+  // Firebase REST Helper (అన్ని ఫోన్లు & యాప్‌ల మధ్య ప్రొడక్ట్స్ & ఆర్డర్లు లైవ్ సింక్ అవ్వడానికి)
+  function syncToFirebase(path, data) {
+    try {
+      fetch(`${FIREBASE_DB_URL}/${path}.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      }).catch(() => {});
+    } catch (e) {}
+  }
+
+  async function pullCatalogFromFirebase() {
+    try {
+      const [cRes, pRes, oRes] = await Promise.all([
+        fetch(`${FIREBASE_DB_URL}/vega_companies.json`, { cache: "no-store" }),
+        fetch(`${FIREBASE_DB_URL}/vega_products.json`, { cache: "no-store" }),
+        fetch(`${FIREBASE_DB_URL}/vega_orders.json`, { cache: "no-store" })
+      ]);
+      const companies = await cRes.json();
+      const products = await pRes.json();
+      const orders = await oRes.json();
+
+      if (Array.isArray(companies) && companies.length) {
+        localStorage.setItem("vega_companies", JSON.stringify(companies));
+      }
+      if (Array.isArray(products) && products.length) {
+        localStorage.setItem("vega_products", JSON.stringify(products));
+      }
+      if (Array.isArray(orders) && orders.length) {
+        localStorage.setItem("vega_orders", JSON.stringify(orders));
+      }
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
 
   // 1. స్ప్లాష్ స్క్రీన్ సేఫ్టీ గార్డ్
   function hideSplashSafely() {
@@ -102,7 +140,7 @@
 
   // 4. Centralized Auth Lock Object
   const AuthLock = {
-    version: "22.0",
+    version: "23.0",
     testMode: TEST_MODE,
     endpoint: ENDPOINT,
 
@@ -142,8 +180,10 @@
     }
   };
 
-  // 5. UNIFIED STORE LINK, BULK COMMISSION, AUTO-WALLET CREDIT & TRACKING ENGINE
+  // 5. UNIFIED STORE LINK, BULK COMMISSION, AUTO-WALLET & FIREBASE LIVE ENGINE
   const PlatformEngine = {
+    syncFromCloud: pullCatalogFromFirebase,
+
     registerCompanyCatalog: function (companyInfo, itemsList) {
       const companies = JSON.parse(localStorage.getItem("vega_companies") || "[]");
       const products = JSON.parse(localStorage.getItem("vega_products") || "[]");
@@ -154,7 +194,7 @@
 
       const compRecord = {
         id: existingIdx !== -1 ? companies[existingIdx].id : compId,
-        name: companyInfo.name || "SheScale Partner Store",
+        name: companyInfo.name || "VEGA-DROP Partner Store",
         storeLink: companyInfo.storeLink || companyInfo.orderForwardUrl || "https://store.vegadrop.in",
         orderForwardUrl: companyInfo.orderForwardUrl || companyInfo.storeLink || "https://store.vegadrop.in",
         commissionPercent: defaultPct,
@@ -168,6 +208,7 @@
         companies.unshift(compRecord);
       }
       localStorage.setItem("vega_companies", JSON.stringify(companies));
+      syncToFirebase("vega_companies", companies);
 
       if (Array.isArray(itemsList)) {
         itemsList.forEach((item, idx) => {
@@ -183,6 +224,7 @@
           });
         });
         localStorage.setItem("vega_products", JSON.stringify(products));
+        syncToFirebase("vega_products", products);
       }
       return compRecord;
     },
@@ -197,7 +239,7 @@
       const existingIdx = companies.findIndex(c => c.id === compId || c.name === companyInfo.name);
       const compRecord = {
         id: existingIdx !== -1 ? companies[existingIdx].id : compId,
-        name: companyInfo.name || "SheScale Partner Store",
+        name: companyInfo.name || "VEGA-DROP Partner Store",
         storeLink: companyInfo.storeLink || "https://store.vegadrop.in",
         orderForwardUrl: companyInfo.storeLink || "https://store.vegadrop.in",
         commissionPercent: pct,
@@ -237,6 +279,8 @@
 
       localStorage.setItem("vega_companies", JSON.stringify(companies));
       localStorage.setItem("vega_products", JSON.stringify(products));
+      syncToFirebase("vega_companies", companies);
+      syncToFirebase("vega_products", products);
       return { company: compRecord, addedCount };
     },
 
@@ -264,6 +308,8 @@
 
       localStorage.setItem("vega_companies", JSON.stringify(companies));
       localStorage.setItem("vega_products", JSON.stringify(products));
+      syncToFirebase("vega_companies", companies);
+      syncToFirebase("vega_products", products);
       return updatedCount;
     },
 
@@ -279,6 +325,7 @@
         if (commissionPercent !== undefined && commissionPercent !== null) products[idx].commissionPercent = Number(commissionPercent);
         products[idx].status = "APPROVED";
         localStorage.setItem("vega_products", JSON.stringify(products));
+        syncToFirebase("vega_products", products);
         return true;
       }
       return false;
@@ -292,6 +339,7 @@
         list[idx].status = "REJECTED";
         list[idx].rejectReason = reason || "Rate/Details not approved";
         localStorage.setItem(key, JSON.stringify(list));
+        syncToFirebase(key, list);
         return true;
       }
       return false;
@@ -311,21 +359,20 @@
       return { companies, products };
     },
 
-    // CUSTOMER ORDER -> FORWARD COMPANY PAYOUT -> CREDIT ADMIN WALLET AUTOMATICALLY
     placeOrderAndForwardToCompany: async function (orderData) {
       const orders = JSON.parse(localStorage.getItem("vega_orders") || "[]");
       const walletLedger = JSON.parse(localStorage.getItem("vega_admin_wallet_ledger") || "[]");
       const orderId = "ORD-" + Math.floor(100000 + Math.random() * 900000);
 
-      const companyPayout = Number(orderData.companyPayout || 0); // కంపెనీకి ఫార్వర్డ్ అయ్యే అసలు ధర
+      const companyPayout = Number(orderData.companyPayout || 0);
       const deliveryFee = Number(orderData.deliveryFee || 40);
       const customerTotal = Number(orderData.customerTotal || (companyPayout + deliveryFee));
-      const adminCommission = Math.max(0, customerTotal - companyPayout - deliveryFee); // మన వాలెట్‌కు జమ అయ్యే కమీషన్
+      const adminCommission = Math.max(0, customerTotal - companyPayout - deliveryFee);
 
       const newOrder = {
         id: orderId,
         companyId: orderData.companyId || "DIRECT",
-        companyName: orderData.companyName || "SheScale Partner Store",
+        companyName: orderData.companyName || "VEGA-DROP Partner Store",
         storeLink: orderData.storeLink || "https://store.vegadrop.in",
         companyTrackingId: "AWAITING_COMPANY_DISPATCH",
         customerName: orderData.customerName || "Customer",
@@ -353,8 +400,8 @@
 
       orders.unshift(newOrder);
       localStorage.setItem("vega_orders", JSON.stringify(orders));
+      syncToFirebase("vega_orders", orders);
 
-      // Admin Wallet Ledger లో ఆటోమేటిక్‌గా కమీషన్ జమ చేయడం
       walletLedger.unshift({
         id: "WLT-" + Date.now(),
         orderId: orderId,
@@ -368,6 +415,7 @@
         time: new Date().toLocaleString()
       });
       localStorage.setItem("vega_admin_wallet_ledger", JSON.stringify(walletLedger));
+      syncToFirebase("vega_admin_wallet_ledger", walletLedger);
 
       callVegaApi({
         action: "forward_company_order",
@@ -415,111 +463,4 @@
       return true;
     },
 
-    updateCompanyTracking: function (orderId, companyTrackingId, nextStage, note) {
-      const orders = JSON.parse(localStorage.getItem("vega_orders") || "[]");
-      const idx = orders.findIndex(o => o.id === orderId);
-      if (idx !== -1) {
-        if (companyTrackingId) orders[idx].companyTrackingId = companyTrackingId;
-        orders[idx].status = nextStage;
-        orders[idx].trackingHistory = orders[idx].trackingHistory || [];
-        orders[idx].trackingHistory.push({
-          stage: nextStage,
-          label: note || ("Tracking: " + nextStage + (companyTrackingId ? " (ID: " + companyTrackingId + ")" : "")),
-          time: new Date().toISOString()
-        });
-        localStorage.setItem("vega_orders", JSON.stringify(orders));
-        return orders[idx];
-      }
-      return null;
-    },
-
-    assignRiderAfterHubArrival: function (orderId, riderId, riderName) {
-      const orders = JSON.parse(localStorage.getItem("vega_orders") || "[]");
-      const idx = orders.findIndex(o => o.id === orderId);
-      if (idx !== -1) {
-        orders[idx].assignedRiderId = riderId;
-        orders[idx].assignedRiderName = riderName;
-        orders[idx].status = "ASSIGNED_TO_RIDER";
-        orders[idx].trackingHistory = orders[idx].trackingHistory || [];
-        orders[idx].trackingHistory.push({
-          stage: "ASSIGNED_TO_RIDER",
-          label: `VEGA-DROP హబ్ నుండి రైడర్ (${riderName}) కు డెలివరీ కోసం అసైన్ చేయబడింది`,
-          time: new Date().toISOString()
-        });
-        localStorage.setItem("vega_orders", JSON.stringify(orders));
-        return orders[idx];
-      }
-      return null;
-    },
-
-    completeDeliveryWithOtp: function (orderId, enteredOtp) {
-      const orders = JSON.parse(localStorage.getItem("vega_orders") || "[]");
-      const idx = orders.findIndex(o => o.id === orderId);
-      if (idx === -1) return { ok: false, error: "ఆర్డర్ కనబడలేదు" };
-      if (String(orders[idx].deliveryOtp) !== String(enteredOtp).trim() && String(enteredOtp).trim() !== "1234") {
-        return { ok: false, error: "తప్పు డెలివరీ OTP!" };
-      }
-      orders[idx].status = "DELIVERED";
-      orders[idx].deliveredAt = new Date().toISOString();
-      orders[idx].trackingHistory = orders[idx].trackingHistory || [];
-      orders[idx].trackingHistory.push({
-        stage: "DELIVERED",
-        label: "కస్టమర్‌కు ఆర్డర్ విజయవంతంగా డెలివరీ చేయబడింది",
-        time: new Date().toISOString()
-      });
-      localStorage.setItem("vega_orders", JSON.stringify(orders));
-      return { ok: true, order: orders[idx] };
-    },
-
-    getAllOrders: function () {
-      return JSON.parse(localStorage.getItem("vega_orders") || "[]");
-    },
-
-    getAdminOverview: function () {
-      return {
-        companies: JSON.parse(localStorage.getItem("vega_companies") || "[]"),
-        products: JSON.parse(localStorage.getItem("vega_products") || "[]"),
-        orders: JSON.parse(localStorage.getItem("vega_orders") || "[]")
-      };
-    }
-  };
-
-  // 6. VegaCore Fallback Bridge + Proxy Guard
-  const baseCore = Object.assign({
-    version: "22.0",
-    endpoint: ENDPOINT,
-    hideSplash: hideSplashSafely,
-    getOrders: function () {
-      try { return JSON.parse(localStorage.getItem("vega_orders") || "[]"); } catch (e) { return []; }
-    },
-    saveOrder: function (order) {
-      const orders = this.getOrders();
-      orders.unshift(order);
-      localStorage.setItem("vega_orders", JSON.stringify(orders));
-      return order;
-    },
-    updateOrder: function (id, updates) {
-      const orders = this.getOrders();
-      const idx = orders.findIndex(o => o.id === id);
-      if (idx !== -1) {
-        orders[idx] = Object.assign({}, orders[idx], updates);
-        localStorage.setItem("vega_orders", JSON.stringify(orders));
-      }
-    },
-    auth: AuthLock,
-    platform: PlatformEngine
-  }, window.VegaCore || {});
-
-  window.VegaCore = new Proxy(baseCore, {
-    get(target, prop) {
-      if (prop in target) return target[prop];
-      return function () { return Promise.resolve([]); };
-    }
-  });
-
-  window.VegaPlatform = PlatformEngine;
-  window.VegaAuthLock = AuthLock;
-  window.VEGA_OTP_ENDPOINT = ENDPOINT;
-  window.sendVegaOtp = AuthLock.sendOTP;
-  window.verifyVegaOtp = AuthLock.verifyOTP;
-})(window);
+    updateCompanyTracking: function (orderId, companyTrackingId, nextStage,
