@@ -3,22 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>VEGADROP — Master Admin & Super-App Control</title>
+  <title>VEGADROP — మద్దినేని టెక్నాలజీస్ | Master Admin & Wallet Control</title>
   
-  <!-- Fonts & Icons -->
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Noto+Sans+Telugu:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  
-  <!-- Leaflet Live GPS Map -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
-  <!-- Firebase SDKs -->
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 
-  <!-- VEGA Core Modules (Unified V21 Engine) -->
-  <script src="vega-core.js?v=21"></script>
+  <script src="vega-core.js?v=22"></script>
   <script src="vega-auth-lock.js?v=19"></script>
   <script src="vega-location.js?v=2"></script>
   <script src="vega-payments.js?v=2"></script>
@@ -27,7 +22,6 @@
     :root {
       --primary: #FF5722;
       --primary-dark: #E64A19;
-      --primary-soft: #FFF3E0;
       --navy: #0F172A;
       --slate: #475569;
       --bg: #F8FAFC;
@@ -41,14 +35,12 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', 'Noto Sans Telugu', sans-serif; }
     body { background: var(--bg); color: var(--navy); padding-bottom: 85px; }
 
-    /* Brand Logo */
     .brand-logo { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
     .brand-text { display: flex; flex-direction: column; line-height: 1.05; }
     .brand-title { font-size: 20px; font-weight: 800; letter-spacing: -0.5px; color: var(--navy); }
     .brand-title span { color: var(--primary); }
     .brand-sub { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.2px; color: var(--slate); }
 
-    /* Login Overlay */
     #loginScreen {
       position: fixed; inset: 0; background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
       display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 20px;
@@ -63,15 +55,13 @@
       width: 100%; padding: 11px 13px; border: 1.5px solid var(--border); border-radius: 12px;
       font-size: 14px; outline: none; transition: 0.2s; background: #fff;
     }
-    .input-group input:focus, .input-group select:focus, .input-group textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(255,87,34,0.12); }
 
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 8px;
       padding: 12px 18px; border-radius: 12px; font-weight: 700; font-size: 14px;
       border: none; cursor: pointer; transition: 0.2s; width: 100%;
     }
-    .btn-primary { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: #fff; box-shadow: 0 4px 12px rgba(255,87,34,0.3); }
-    .btn-primary:active { transform: scale(0.98); }
+    .btn-primary { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: #fff; }
     .btn-success { background: var(--success); color: #fff; }
     .btn-warning { background: var(--warning); color: #fff; }
     .btn-danger { background: var(--danger); color: #fff; }
@@ -79,7 +69,6 @@
     .btn-outline { background: #fff; border: 1.5px solid var(--border); color: var(--navy); }
     .btn-sm { padding: 7px 12px; font-size: 12px; border-radius: 8px; width: auto; }
 
-    /* Top Header */
     header {
       background: #fff; padding: 14px 18px; position: sticky; top: 0; z-index: 100;
       display: flex; align-items: center; justify-content: space-between;
@@ -90,48 +79,39 @@
     .dot-pulse { width: 7px; height: 7px; background: #16A34A; border-radius: 50%; animation: pulse 1.5s infinite; }
     @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.3; } 100% { opacity: 1; } }
 
-    /* Container & Sections */
     .container { max-width: 1120px; margin: 0 auto; padding: 16px; }
-    .section { display: none; animation: fadeIn 0.25s ease; }
+    .section { display: none; }
     .section.active { display: block; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
-    /* Hero Banner */
     .hero-banner {
       background: linear-gradient(135deg, #FF5722 0%, #FF8A65 100%);
       border-radius: 20px; padding: 20px; color: #fff; margin-bottom: 18px;
       display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
-      box-shadow: 0 10px 25px rgba(255,87,34,0.25);
     }
-    .hero-banner h2 { font-size: 20px; font-weight: 800; margin-bottom: 4px; }
-    .hero-banner p { font-size: 12px; opacity: 0.95; }
 
-    /* KPI Grid */
     .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 18px; }
     @media(min-width: 768px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); } }
-    .kpi-card {
-      background: #fff; padding: 16px; border-radius: 16px; border: 1px solid var(--border);
-      box-shadow: 0 2px 6px rgba(0,0,0,0.02);
-    }
+    .kpi-card { background: #fff; padding: 16px; border-radius: 16px; border: 1px solid var(--border); }
     .kpi-label { font-size: 11px; font-weight: 700; color: var(--slate); text-transform: uppercase; }
     .kpi-val { font-size: 22px; font-weight: 800; color: var(--navy); margin-top: 4px; }
     .kpi-sub { font-size: 11px; color: var(--success); font-weight: 600; margin-top: 2px; }
 
-    /* Cards & Lists */
     .card { background: #fff; border-radius: 18px; padding: 18px; border: 1px solid var(--border); margin-bottom: 16px; }
     .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; border-bottom: 1px solid #F1F5F9; padding-bottom: 10px; gap: 8px; flex-wrap: wrap; }
     .card-title { font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
 
-    /* Bulk Highlight Box */
     .bulk-box {
       background: linear-gradient(135deg, #FFF7ED 0%, #FFEDD5 100%);
       border: 1.5px solid #FDBA74; border-radius: 16px; padding: 16px; margin-bottom: 16px;
     }
 
-    /* Map Container */
-    #fleetMap { height: 280px; width: 100%; border-radius: 14px; z-index: 1; border: 1px solid var(--border); }
+    .wallet-hero {
+      background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+      color: #fff; border-radius: 18px; padding: 20px; margin-bottom: 16px;
+    }
 
-    /* Lists & Tags */
+    #fleetMap { height: 260px; width: 100%; border-radius: 14px; z-index: 1; border: 1px solid var(--border); }
+
     .list-item {
       padding: 14px; border: 1px solid var(--border); border-radius: 14px; margin-bottom: 10px;
       display: flex; flex-direction: column; gap: 8px; background: #FAFAFA;
@@ -149,17 +129,6 @@
       font-size: 12px; font-weight: 700; width: 110px; background: #fff;
     }
 
-    /* Commission Ratio Bar */
-    .preview-box { background: #FFF7ED; border: 1.5px dashed var(--primary); border-radius: 14px; padding: 14px; margin: 12px 0; }
-    .ratio-bar { display: flex; height: 14px; border-radius: 99px; overflow: hidden; background: #E2E8F0; margin: 10px 0; }
-    .ratio-seg-rest { background: #2563EB; transition: width 0.2s; }
-    .ratio-seg-rider { background: #10B981; transition: width 0.2s; }
-    .ratio-seg-plat { background: #FF5722; transition: width 0.2s; }
-    .ratio-alert { padding: 8px 12px; border-radius: 10px; font-size: 12px; font-weight: 700; margin-top: 8px; }
-    .ratio-ok { background: #DCFCE7; color: #166534; }
-    .ratio-err { background: #FEE2E2; color: #991B1B; }
-
-    /* AI Assistant Box */
     .ai-box { background: linear-gradient(135deg, #0F172A, #1E293B); color: #fff; border-radius: 18px; padding: 16px; margin-bottom: 16px; }
     .ai-messages { max-height: 190px; overflow-y: auto; font-size: 13px; margin: 10px 0; display: flex; flex-direction: column; gap: 8px; }
     .ai-msg { background: rgba(255,255,255,0.1); padding: 10px 12px; border-radius: 12px; line-height: 1.45; }
@@ -167,11 +136,10 @@
     .ai-input-row { display: flex; gap: 8px; }
     .ai-input-row input { flex: 1; padding: 10px 12px; border-radius: 10px; border: none; font-size: 13px; }
 
-    /* Bottom Navigation */
     .bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; background: #fff;
       display: flex; justify-content: space-around; padding: 8px 4px;
-      border-top: 1px solid var(--border); z-index: 200; box-shadow: 0 -4px 15px rgba(0,0,0,0.04);
+      border-top: 1px solid var(--border); z-index: 200;
     }
     .nav-btn {
       background: none; border: none; display: flex; flex-direction: column; align-items: center;
@@ -183,72 +151,35 @@
 </head>
 <body>
 
-<!-- ==================== 1. SECURE ADMIN LOGIN ==================== -->
 <div id="loginScreen">
   <div class="login-card">
-    <div style="margin-bottom: 18px; display:flex; justify-content:center;">
-      <div class="brand-logo">
-        <svg width="46" height="46" viewBox="0 0 64 64" fill="none">
-          <defs>
-            <linearGradient id="vgGrad1" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#FF5722"/>
-              <stop offset="100%" stop-color="#FF9100"/>
-            </linearGradient>
-          </defs>
-          <rect width="64" height="64" rx="18" fill="url(#vgGrad1)"/>
-          <path d="M16 20L32 48L48 20H39L32 33L25 20H16Z" fill="#FFFFFF"/>
-          <circle cx="32" cy="17" r="4.5" fill="#0F172A"/>
-          <path d="M11 27H20M9 33H17" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
-        </svg>
-        <div class="brand-text" style="text-align:left;">
-          <div class="brand-title">VEGA<span>DROP</span></div>
-          <div class="brand-sub">MASTER ADMIN CONTROL</div>
-        </div>
-      </div>
-    </div>
-
-    <p style="font-size:13px; color:var(--slate); margin-bottom:18px;">
-      మద్దినేని టెక్నాలజీస్ — సూపర్ యాప్ అడ్మిన్ లాగిన్
-    </p>
+    <h2 style="font-size:22px;font-weight:900;">VEGA<span style="color:var(--primary);">DROP</span></h2>
+    <p style="font-size:12px;color:var(--slate);margin:6px 0 16px;">మద్దినేని టెక్నాలజీస్ — Master Admin & Wallet Control</p>
 
     <div class="input-group">
-      <label>Admin Phone Number / Email</label>
-      <input type="text" id="adminPhone" placeholder="ఉదా: 9494612961" value="9494612961" />
+      <label>Admin Phone Number</label>
+      <input type="text" id="adminPhone" value="9494612961" />
     </div>
 
     <div id="otpBox" style="display:none;">
       <div class="input-group">
-        <label>Enter 6-Digit OTP (లేదా 123456)</label>
+        <label>Enter 6-Digit OTP</label>
         <input type="text" id="adminOtp" maxlength="6" placeholder="••••••" />
       </div>
-      <button type="button" class="btn btn-success" onclick="verifyAdminLogin()">
-        <i class="fa-solid fa-shield-check"></i> Verify & Open Dashboard
-      </button>
+      <button type="button" class="btn btn-success" onclick="verifyAdminLogin()">Verify & Open Dashboard</button>
     </div>
 
-    <button type="button" id="sendOtpBtn" class="btn btn-primary" onclick="requestAdminOtp()">
-      <i class="fa-solid fa-paper-plane"></i> Send Test OTP
-    </button>
-
-    <button type="button" class="btn btn-outline" style="margin-top:10px;" onclick="quickDemoLogin()">
-      <i class="fa-solid fa-bolt"></i> Instant Admin Bypass (Demo)
-    </button>
-
+    <button type="button" id="sendOtpBtn" class="btn btn-primary" onclick="requestAdminOtp()">Send Test OTP</button>
+    <button type="button" class="btn btn-outline" style="margin-top:10px;" onclick="quickDemoLogin()">Instant Admin Bypass (Demo)</button>
     <p id="loginMsg" style="font-size:12px; color:var(--danger); margin-top:10px; font-weight:700;"></p>
   </div>
 </div>
 
-<!-- ==================== 2. TOP HEADER ==================== -->
 <header>
   <div class="brand-logo">
-    <svg width="36" height="36" viewBox="0 0 64 64" fill="none">
-      <rect width="64" height="64" rx="16" fill="#FF5722"/>
-      <path d="M16 20L32 48L48 20H39L32 33L25 20H16Z" fill="#FFFFFF"/>
-      <circle cx="32" cy="17" r="4.5" fill="#0F172A"/>
-    </svg>
     <div class="brand-text">
       <div class="brand-title">VEGA<span>DROP</span></div>
-      <div class="brand-sub">ADMIN CONSOLE V21</div>
+      <div class="brand-sub">మద్దినేని టెక్నాలజీస్ • ADMIN V22</div>
     </div>
   </div>
   <div class="header-actions">
@@ -258,188 +189,148 @@
   </div>
 </header>
 
-<!-- ==================== 3. MAIN DASHBOARD ==================== -->
 <div class="container">
 
-  <!-- TAB 1: OVERVIEW & LIVE MAP -->
+  <!-- TAB 1: DASHBOARD -->
   <div id="sec-dashboard" class="section active">
     <div class="hero-banner">
       <div>
-        <h2>నమస్కారం, అడ్మిన్! 👋</h2>
-        <p>Vijayawada Hyperlocal B2B Distribution & Rider Dispatch Control</p>
+        <h2>మద్దినేని టెక్నాలజీస్ — కంట్రోల్ సెంటర్</h2>
+        <p>Company Order Forwarding + Auto Commission Wallet Settlement</p>
       </div>
-      <button class="btn btn-dark btn-sm" onclick="seedSampleCompany()"><i class="fa-solid fa-store"></i> + Add SheScale Sample</button>
+      <button class="btn btn-dark btn-sm" onclick="seedSampleCompany()">+ Add SheScale Sample</button>
     </div>
 
     <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">My Commission Wallet</div>
+        <div class="kpi-val" id="kpiWallet" style="color:var(--success);">₹0</div>
+        <div class="kpi-sub">Auto-Credited Profit</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Forwarded to Company</div>
+        <div class="kpi-val" id="kpiForwarded">₹0</div>
+        <div class="kpi-sub">Partner Base Payouts</div>
+      </div>
       <div class="kpi-card">
         <div class="kpi-label">Total Orders</div>
         <div class="kpi-val" id="kpiOrders">0</div>
         <div class="kpi-sub">Company → Hub → Rider</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">Total GMV</div>
-        <div class="kpi-val" id="kpiRevenue">₹0</div>
-        <div class="kpi-sub">Customer Orders</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Approved Products</div>
+        <div class="kpi-label">Live Products</div>
         <div class="kpi-val" id="kpiProducts">0</div>
-        <div class="kpi-sub">Live on Customer App</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Partner Companies</div>
-        <div class="kpi-val" id="kpiCompanies">0</div>
-        <div class="kpi-sub">SheScale & Local</div>
+        <div class="kpi-sub">Published on App</div>
       </div>
     </div>
 
     <div class="card">
       <div class="card-header">
-        <div class="card-title"><i class="fa-solid fa-location-dot" style="color:var(--primary)"></i> Vijayawada Live Fleet & Distribution Hub GPS</div>
-        <span class="tag tag-paid">GPS Active</span>
+        <div class="card-title"><i class="fa-solid fa-location-dot" style="color:var(--primary)"></i> Vijayawada Live Fleet & Hub GPS</div>
       </div>
       <div id="fleetMap"></div>
     </div>
   </div>
 
-  <!-- TAB 2: PARTNER COMPANIES, ONE-CLICK BULK COMMISSION & AUTO-PUBLISH -->
+  <!-- TAB 2: PARTNERS & BULK COMMISSION -->
   <div id="sec-partners" class="section">
-
-    <!-- A. ONE-CLICK COMPANY-WIDE COMMISSION & PUBLISH -->
     <div class="bulk-box">
-      <div style="font-size:15px; font-weight:800; color:#9A3412; margin-bottom:8px;">
-        <i class="fa-solid fa-bolt"></i> 1. One-Click Company Commission % & Auto-Publish (అన్ని ఐటమ్స్‌కి ఒకేసారి %)
+      <div style="font-size:15px; font-weight:800; color:#9A3412; margin-bottom:6px;">
+        <i class="fa-solid fa-bolt"></i> One-Click Commission % & Auto-Publish
       </div>
       <p style="font-size:12px; color:#7C2D12; margin-bottom:10px;">
-        ఒక్కొక్క ఐటమ్ చెక్ చేయాల్సిన పని లేకుండా — కంపెనీ పేరు ఎంచుకుని కమీషన్ % ఇస్తే ఆ కంపెనీలోని <b>అన్ని ప్రొడక్ట్‌లు</b> ఒకే క్లిక్‌తో రేట్లు మారి Customer App లో పబ్లిష్ అవుతాయి.
+        కంపెనీ లింక్ ప్రొడక్ట్‌లపై మీ కమీషన్ % సెట్ చేయండి. కస్టమర్ ఆర్డర్ పెట్టినప్పుడు బేస్ ధర కంపెనీకి వెళ్లి, మీ కమీషన్ % నేరుగా మీ వాలెట్‌లోకి జమ అవుతుంది.
       </p>
       <div style="display:grid; grid-template-columns: 2fr 1fr; gap:8px; margin-bottom:8px;">
-        <select id="bulkTargetCompany" style="padding:10px; border-radius:10px; border:1.5px solid #FDBA74; font-weight:700; font-size:13px;">
+        <select id="bulkTargetCompany" style="padding:10px; border-radius:10px; border:1.5px solid #FDBA74; font-weight:700;">
           <option value="ALL">All Companies (అన్ని కంపెనీలు)</option>
           <option value="SheScale Partner Store">SheScale Partner Store</option>
         </select>
-        <input type="number" id="bulkCommissionInput" value="15" placeholder="Admin %" style="padding:10px; border-radius:10px; border:1.5px solid #FDBA74; font-weight:800; font-size:14px;" />
+        <input type="number" id="bulkCommissionInput" value="15" placeholder="Admin %" style="padding:10px; border-radius:10px; border:1.5px solid #FDBA74; font-weight:800;" />
       </div>
       <button class="btn btn-success" onclick="applyOneClickCompanyCommission()">
-        <i class="fa-solid fa-rocket"></i> Apply % to All Items & Publish Live
+        <i class="fa-solid fa-rocket"></i> Apply % to All & Publish Live
       </button>
     </div>
 
-    <!-- B. BULK LIST IMPORT & AUTO-PUBLISH (పేజీ మొత్తాన్ని ఒకేసారి పేస్ట్ చేసి పబ్లిష్ చేయడం) -->
     <div class="card">
       <div class="card-header">
-        <div class="card-title"><i class="fa-solid fa-layer-group" style="color:var(--primary)"></i> 2. Bulk List Import & Auto-Publish (పేజీ మొత్తాన్ని ఒకేసారి యాడ్ చేయండి)</div>
+        <div class="card-title"><i class="fa-solid fa-layer-group" style="color:var(--primary)"></i> Bulk List Import from Partner Store Link</div>
       </div>
       <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
         <div class="input-group">
-          <label>Company / Store Name</label>
+          <label>Partner Store Name</label>
           <input type="text" id="bulkCompName" value="SheScale Partner Store" />
         </div>
         <div class="input-group">
-          <label>Store / Order Link URL</label>
+          <label>Company Order Place URL</label>
           <input type="text" id="bulkCompUrl" value="https://store.vegadrop.in" />
         </div>
       </div>
       <div class="input-group">
-        <label>ప్రతి లైన్‌లో "ఐటమ్ పేరు - ధర" పేస్ట్ చేయండి (ఉదా: Silk Saree - 1200)</label>
+        <label>ప్రతి లైన్‌లో "ఐటమ్ పేరు - కంపెనీ బేస్ ధర" పేస్ట్ చేయండి:</label>
         <textarea id="bulkRawItems" rows="4" placeholder="SheScale Combo Pack - 500&#10;Designer Kurti Set - 850&#10;Premium Gift Box - 1200"></textarea>
       </div>
       <div style="display:grid; grid-template-columns: 1fr 2fr; gap:8px; align-items:end;">
         <div class="input-group" style="margin-bottom:0;">
-          <label>Admin Commission %</label>
+          <label>My Commission %</label>
           <input type="number" id="bulkImportPct" value="15" />
         </div>
-        <button class="btn btn-primary" onclick="runBulkImportAndPublish()">
-          <i class="fa-solid fa-cloud-arrow-up"></i> Import All & Publish Live Now
-        </button>
+        <button class="btn btn-primary" onclick="runBulkImportAndPublish()">Import All & Publish Live</button>
       </div>
     </div>
 
-    <!-- C. SINGLE ITEM ADD -->
     <div class="card">
       <div class="card-header">
-        <div class="card-title"><i class="fa-solid fa-plus-circle" style="color:var(--primary)"></i> 3. Single Product / Daily Offer Add</div>
-      </div>
-      <div style="display:grid; grid-template-columns: 2fr 1fr 1fr; gap:8px;">
-        <div class="input-group">
-          <label>Product Name</label>
-          <input type="text" id="newProdTitle" placeholder="ఉదా: Daily Offer Pack" />
-        </div>
-        <div class="input-group">
-          <label>Company Rate (₹)</label>
-          <input type="number" id="newProdBase" placeholder="500" />
-        </div>
-        <div class="input-group">
-          <label>Admin %</label>
-          <input type="number" id="newProdPct" value="15" />
-        </div>
-      </div>
-      <button class="btn btn-dark" onclick="submitPartnerProduct()"><i class="fa-solid fa-check"></i> Add & Publish Immediately</button>
-    </div>
-
-    <!-- D. ALL CATALOG ITEMS LIST -->
-    <div class="card">
-      <div class="card-header">
-        <div class="card-title"><i class="fa-solid fa-check-double" style="color:var(--success)"></i> Live & Pending Catalog Items</div>
-        <button class="btn btn-success btn-sm" onclick="approveAllPendingNow()">Approve All Pending</button>
+        <div class="card-title"><i class="fa-solid fa-list-check" style="color:var(--success)"></i> Published & Pending Items</div>
+        <button class="btn btn-success btn-sm" onclick="approveAllPendingNow()">Approve All</button>
       </div>
       <div id="adminApprovalList"></div>
     </div>
   </div>
 
-  <!-- TAB 3: ORDERS MANAGEMENT (COMPANY FORWARD -> TRACKING -> HUB -> RIDER) -->
+  <!-- TAB 3: ORDERS -->
   <div id="sec-orders" class="section">
     <div class="card">
       <div class="card-header">
-        <div class="card-title"><i class="fa-solid fa-truck-fast" style="color:var(--primary)"></i> Company Order Forwarding & Hub-to-Rider Dispatch</div>
+        <div class="card-title"><i class="fa-solid fa-truck-fast" style="color:var(--primary)"></i> Orders, Company Forwarding & Hub Dispatch</div>
         <button class="btn btn-dark btn-sm" onclick="refreshAdminAll()">Refresh</button>
       </div>
       <div id="ordersList"></div>
     </div>
   </div>
 
-  <!-- TAB 4: COMMISSION & RATIO CONTROL -->
+  <!-- TAB 4: ADMIN COMMISSION WALLET & LEDGER -->
   <div id="sec-finance" class="section">
+    <div class="wallet-hero">
+      <div style="font-size:12px;color:#94A3B8;">మద్దినేని టెక్నాలజీస్ — ADMIN COMMISSION WALLET</div>
+      <div style="font-size:32px;font-weight:900;color:#4ADE80;margin:6px 0;" id="walletHeroBalance">₹0.00</div>
+      <div style="font-size:12px;color:#CBD5E1;margin-bottom:14px;">
+        కంపెనీకి ఫార్వర్డ్ అయిన మొత్తం: <b id="walletForwardedTotal">₹0</b> | మొత్తం కమీషన్ జమ: <b id="walletCreditedTotal">₹0</b>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <input type="number" id="adminWdAmt" placeholder="విత్‌డ్రా మొత్తం (₹)" style="flex:1;padding:10px;border-radius:10px;border:none;font-weight:700;" />
+        <button class="btn btn-success btn-sm" onclick="handleAdminWithdraw()">Withdraw to Bank/UPI</button>
+      </div>
+    </div>
+
     <div class="card">
       <div class="card-header">
-        <div class="card-title"><i class="fa-solid fa-percent" style="color:var(--primary)"></i> Revenue Split Control (100% Rule)</div>
+        <div class="card-title"><i class="fa-solid fa-receipt" style="color:var(--success)"></i> Auto-Wallet Commission Ledger (ఆర్డర్ వారీగా జమ వివరాలు)</div>
       </div>
-      <div class="input-group">
-        <label>Partner Company Share (%)</label>
-        <input type="number" id="pctRest" value="75" oninput="updateRatioBar()" />
-      </div>
-      <div class="input-group">
-        <label>Rider Delivery Share (%)</label>
-        <input type="number" id="pctRider" value="15" oninput="updateRatioBar()" />
-      </div>
-      <div class="input-group">
-        <label>VegaDrop Platform Fee (%)</label>
-        <input type="number" id="pctPlat" value="10" oninput="updateRatioBar()" />
-      </div>
-
-      <div class="preview-box">
-        <div style="font-size:12px; font-weight:800;">Live Split Ratio Preview</div>
-        <div class="ratio-bar">
-          <div id="barRest" class="ratio-seg-rest" style="width:75%"></div>
-          <div id="barRider" class="ratio-seg-rider" style="width:15%"></div>
-          <div id="barPlat" class="ratio-seg-plat" style="width:10%"></div>
-        </div>
-        <div id="ratioAlert" class="ratio-alert ratio-ok">✅ Total = 100% (Valid Split)</div>
-      </div>
-      <button class="btn btn-primary" onclick="saveSplitSettings()">Save Split Rules</button>
+      <div id="walletLedgerList"></div>
     </div>
   </div>
 
-  <!-- TAB 5: AI ADMIN ASSISTANT -->
+  <!-- TAB 5: AI HELPER -->
   <div id="sec-ai" class="section">
     <div class="ai-box">
-      <div style="font-weight:800; font-size:15px;"><i class="fa-solid fa-robot"></i> VegaDrop AI Operations Co-Pilot</div>
+      <div style="font-weight:800; font-size:15px;"><i class="fa-solid fa-robot"></i> VegaDrop AI Operations & Wallet Co-Pilot</div>
       <div class="ai-messages" id="aiMessages">
-        <div class="ai-msg">నమస్కారం! కంపెనీ ఆర్డర్లు, అప్రూవల్స్, హబ్ డిస్పాచ్ లేదా రైడర్ల వివరాలు అడగండి.</div>
+        <div class="ai-msg">నమస్కారం! మీ వాలెట్ కమీషన్ జమలు, కంపెనీ ఫార్వర్డ్ ఆర్డర్లు లేదా హబ్ డిస్పాచ్ వివరాలు అడగండి.</div>
       </div>
       <div class="ai-input-row">
-        <input type="text" id="aiPrompt" placeholder="ఉదా: Pending approvals & orders report..." onkeypress="if(event.key==='Enter') askVegaAi()" />
+        <input type="text" id="aiPrompt" placeholder="ఉదా: నా వాలెట్ బ్యాలెన్స్ & ఆర్డర్ల రిపోర్ట్..." onkeypress="if(event.key==='Enter') askVegaAi()" />
         <button class="btn btn-primary btn-sm" onclick="askVegaAi()">Send</button>
       </div>
     </div>
@@ -447,7 +338,6 @@
 
 </div>
 
-<!-- ==================== 4. BOTTOM NAVIGATION ==================== -->
 <nav class="bottom-nav">
   <button class="nav-btn active" onclick="switchTab('dashboard', this)">
     <i class="fa-solid fa-gauge-high"></i><span>Dashboard</span>
@@ -459,7 +349,7 @@
     <i class="fa-solid fa-box"></i><span>Orders</span>
   </button>
   <button class="nav-btn" onclick="switchTab('finance', this)">
-    <i class="fa-solid fa-coins"></i><span>Split %</span>
+    <i class="fa-solid fa-wallet"></i><span>My Wallet</span>
   </button>
   <button class="nav-btn" onclick="switchTab('ai', this)">
     <i class="fa-solid fa-robot"></i><span>AI Helper</span>
@@ -476,14 +366,10 @@
     }
   });
 
-  // 1. Send Test OTP via VegaAuthLock
   async function requestAdminOtp() {
     const phone = document.getElementById('adminPhone').value.trim();
     const msg = document.getElementById('loginMsg');
-    if (!phone) {
-      msg.innerText = "దయచేసి ఫోన్ నంబర్ ఎంటర్ చేయండి.";
-      return;
-    }
+    if (!phone) { msg.innerText = "దయచేసి ఫోన్ నంబర్ ఎంటర్ చేయండి."; return; }
     msg.style.color = "#10B981";
     msg.innerText = "OTP పంపుతున్నాము...";
     const res = await window.VegaAuthLock.sendOTP(phone, "", "admin");
@@ -491,24 +377,19 @@
       document.getElementById('otpBox').style.display = 'block';
       document.getElementById('sendOtpBtn').style.display = 'none';
       msg.innerText = "పైన వచ్చిన Vega Test Messages బాక్స్ లోని OTP ఎంటర్ చేయండి.";
-    } else {
-      msg.style.color = "#EF4444";
-      msg.innerText = (res && res.error) || "OTP పంపడంలో లోపం జరిగింది.";
     }
   }
 
-  // 2. Verify OTP
   async function verifyAdminLogin() {
     const phone = document.getElementById('adminPhone').value.trim();
     const otp = document.getElementById('adminOtp').value.trim();
-    const msg = document.getElementById('loginMsg');
     const res = await window.VegaAuthLock.verifyOTP(otp, phone, "", "admin");
     if (res && res.ok) {
       localStorage.setItem('vega_admin_logged_in', 'true');
       document.getElementById('loginScreen').style.display = 'none';
       initDashboard();
     } else {
-      msg.innerText = (res && res.error) || "తప్పు OTP!";
+      document.getElementById('loginMsg').innerText = "తప్పు OTP!";
     }
   }
 
@@ -523,7 +404,6 @@
     location.reload();
   }
 
-  // 3. Initialize Dashboard & Map
   function initDashboard() {
     refreshAdminAll();
     initMap();
@@ -533,33 +413,25 @@
     populateCompanyDropdown();
     renderApprovals();
     renderOrders();
+    renderAdminWallet();
   }
 
   function initMap() {
     if (mapInstance || typeof L === 'undefined') return;
     mapInstance = L.map('fleetMap').setView([16.5062, 80.6480], 13);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '© OpenStreetMap'
-    }).addTo(mapInstance);
-
-    L.marker([16.5062, 80.6480]).addTo(mapInstance).bindPopup('<b>VegaDrop Distribution Hub</b><br>Benz Circle, Vijayawada').openPopup();
-    L.marker([16.5150, 80.6320]).addTo(mapInstance).bindPopup('<b>Rider #101</b><br>MG Road - Ready for Hub Pickup');
-    L.marker([16.4980, 80.6550]).addTo(mapInstance).bindPopup('<b>Abhi Bakers & Partner Hub</b><br>Vijayawada');
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(mapInstance);
+    L.marker([16.5062, 80.6480]).addTo(mapInstance).bindPopup('<b>VegaDrop Hub</b><br>మద్దినేని టెక్నాలజీస్, విజయవాడ').openPopup();
   }
 
-  // 4. Tab Switcher
   function switchTab(tabName, btn) {
     document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
     document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
     document.getElementById('sec-' + tabName).classList.add('active');
     btn.classList.add('active');
-    if (tabName === 'dashboard' && mapInstance) {
-      setTimeout(() => mapInstance.invalidateSize(), 200);
-    }
+    if (tabName === 'dashboard' && mapInstance) setTimeout(() => mapInstance.invalidateSize(), 200);
     refreshAdminAll();
   }
 
-  // 5. BULK & ONE-CLICK COMMISSION FUNCTIONS
   function populateCompanyDropdown() {
     if (!window.VegaPlatform) return;
     const data = window.VegaPlatform.getAdminOverview();
@@ -571,7 +443,6 @@
       ...data.companies.map(c => c.name),
       ...data.products.map(p => p.companyName)
     ].filter(Boolean)));
-
     sel.innerHTML = `<option value="ALL">All Companies (అన్ని కంపెనీలు)</option>` +
       uniqueNames.map(name => `<option value="${name}">${name}</option>`).join('');
     if (currentVal) sel.value = currentVal;
@@ -582,7 +453,7 @@
     const pct = Number(document.getElementById('bulkCommissionInput').value || 0);
     const count = window.VegaPlatform.applyBulkPercentageToCompany(target, pct);
     refreshAdminAll();
-    alert(`✅ పూర్తయింది! "${target}" లోని ${count} ప్రొడక్ట్‌లకు ${pct}% కమీషన్ కలిపి Customer App లో లైవ్ పబ్లిష్ చేయబడింది.`);
+    alert(`✅ "${target}" లోని ${count} ప్రొడక్ట్‌లకు ${pct}% కమీషన్ సెట్ అయి పబ్లిష్ చేయబడింది!`);
   }
 
   function runBulkImportAndPublish() {
@@ -590,52 +461,19 @@
     const compUrl = document.getElementById('bulkCompUrl').value.trim() || "https://store.vegadrop.in";
     const rawText = document.getElementById('bulkRawItems').value.trim();
     const pct = Number(document.getElementById('bulkImportPct').value || 15);
+    if (!rawText) return alert("కనీసం ఒక ప్రొడక్ట్ లైన్ పేస్ట్ చేయండి.");
 
-    if (!rawText) {
-      alert("దయచేసి కనీసం ఒక ప్రొడక్ట్ లైన్ (ఉదా: Item Name - 500) పేస్ట్ చేయండి.");
-      return;
-    }
-
-    const res = window.VegaPlatform.bulkImportAndPublishCompany(
-      { name: compName, storeLink: compUrl },
-      rawText,
-      pct,
-      true
-    );
-
+    const res = window.VegaPlatform.bulkImportAndPublishCompany({ name: compName, storeLink: compUrl }, rawText, pct, true);
     document.getElementById('bulkRawItems').value = '';
     refreshAdminAll();
-    alert(`🚀 సూపర్! మొత్తం ${res.addedCount} ప్రొడక్ట్‌లకు ${pct}% కమీషన్ యాడ్ అయి Customer App లో పబ్లిష్ అయ్యాయి!`);
+    alert(`🚀 మొత్తం ${res.addedCount} ప్రొడక్ట్‌లకు ${pct}% కమీషన్ కలిపి పబ్లిష్ చేయబడ్డాయి!`);
   }
 
   function approveAllPendingNow() {
     const pct = Number(document.getElementById('bulkCommissionInput').value || 15);
     const count = window.VegaPlatform.applyBulkPercentageToCompany('ALL', pct);
     refreshAdminAll();
-    alert(`✅ అన్ని (${count}) ప్రొడక్ట్‌లు ${pct}% కమీషన్‌తో పబ్లిష్ అయ్యాయి!`);
-  }
-
-  function submitPartnerProduct() {
-    const compName = document.getElementById('bulkCompName').value.trim() || "SheScale Partner Store";
-    const compUrl = document.getElementById('bulkCompUrl').value.trim() || "https://store.vegadrop.in";
-    const prodTitle = document.getElementById('newProdTitle').value.trim();
-    const basePrice = Number(document.getElementById('newProdBase').value || 0);
-    const pct = Number(document.getElementById('newProdPct').value || 15);
-
-    if (!prodTitle || basePrice <= 0) {
-      alert("దయచేసి Product Name మరియు Company Rate నమోదు చేయండి.");
-      return;
-    }
-
-    window.VegaPlatform.registerCompanyCatalog(
-      { name: compName, storeLink: compUrl, orderForwardUrl: compUrl, commissionPercent: pct, autoApprove: true },
-      [{ title: prodTitle, basePrice: basePrice }]
-    );
-
-    document.getElementById('newProdTitle').value = '';
-    document.getElementById('newProdBase').value = '';
-    refreshAdminAll();
-    alert("✅ ప్రొడక్ట్ జోడించబడి వెంటనే Customer App లో పబ్లిష్ అయింది!");
+    alert(`✅ అన్ని (${count}) ప్రొడక్ట్‌లు పబ్లిష్ అయ్యాయి!`);
   }
 
   function seedSampleCompany() {
@@ -664,64 +502,49 @@
   function renderApprovals() {
     if (!window.VegaPlatform) return;
     const data = window.VegaPlatform.getAdminOverview();
-    document.getElementById('kpiCompanies').innerText = data.companies.length;
     document.getElementById('kpiProducts').innerText = data.products.filter(p => p.status === 'APPROVED').length;
 
     const listEl = document.getElementById('adminApprovalList');
     if (!data.products.length) {
-      listEl.innerHTML = '<p style="font-size:13px; color:var(--slate); text-align:center; padding:16px;">ఇంకా ప్రొడక్ట్స్ లేవు. పైన Bulk Import బాక్స్‌లో ప్రొడక్ట్స్ పేస్ట్ చేసి పబ్లిష్ చేయండి.</p>';
+      listEl.innerHTML = '<p style="font-size:13px; color:var(--slate); text-align:center; padding:16px;">ఇంకా ప్రొడక్ట్స్ లేవు. పైన Bulk Import బాక్స్‌లో పేస్ట్ చేసి పబ్లిష్ చేయండి.</p>';
       return;
     }
 
     listEl.innerHTML = data.products.map(p => {
       const base = Number(p.basePrice || 0);
       const pct = Number(p.commissionPercent || 0);
-      const adminMargin = Math.round(base * pct / 100);
-      const finalRate = base + adminMargin;
+      const walletProfit = Math.round(base * pct / 100);
+      const finalRate = base + walletProfit;
       return `
         <div class="list-item">
           <div class="row-top">
-            <div>
-              <span class="tag tag-role">${p.companyName}</span>
-              <strong style="margin-left:6px; font-size:14px;">${p.title}</strong>
-            </div>
-            <span class="tag ${p.status === 'APPROVED' ? 'tag-paid' : (p.status === 'REJECTED' ? 'tag-danger' : 'tag-pending')}">${p.status}</span>
+            <div><span class="tag tag-role">${p.companyName}</span> <strong style="margin-left:6px;">${p.title}</strong></div>
+            <span class="tag ${p.status === 'APPROVED' ? 'tag-paid' : 'tag-pending'}">${p.status}</span>
           </div>
           <div style="font-size:12px; color:var(--slate);">
-            Shop Payout: <b>₹${base}</b> | Admin Margin (${pct}%): <b style="color:var(--primary);">+₹${adminMargin}</b> | Customer Rate: <b style="color:var(--success);">₹${finalRate}</b>
+            Company Forward: <b>₹${base}</b> | My Wallet Profit (${pct}%): <b style="color:var(--success);">+₹${walletProfit}</b> | Customer Price: <b>₹${finalRate}</b>
           </div>
           <div class="inline-controls">
-            <label style="font-size:11px;font-weight:700;">Shop Rate ₹:</label>
+            <label style="font-size:11px;font-weight:700;">Company ₹:</label>
             <input type="number" class="inline-input" id="base_${p.id}" value="${base}" />
-            <label style="font-size:11px;font-weight:700;">Admin %:</label>
+            <label style="font-size:11px;font-weight:700;">My %:</label>
             <input type="number" class="inline-input" id="pct_${p.id}" value="${pct}" style="width:75px;" />
-            <button class="btn btn-success btn-sm" onclick="approveSingleProduct('${p.id}')"><i class="fa-solid fa-check"></i> Update</button>
-            <button class="btn btn-danger btn-sm" onclick="rejectSingleProduct('${p.id}')"><i class="fa-solid fa-xmark"></i></button>
+            <button class="btn btn-success btn-sm" onclick="approveSingleProduct('${p.id}')">Update</button>
+            <button class="btn btn-danger btn-sm" onclick="rejectSingleProduct('${p.id}')">✖</button>
           </div>
         </div>
       `;
     }).join('');
   }
 
-  // 6. Orders Management (Company Tracking -> Hub -> Rider Assignment + Commission Breakdown)
   function markCompanyDispatched(orderId) {
     const trk = document.getElementById('trk_' + orderId).value.trim() || ('SHS-' + Math.floor(10000 + Math.random() * 90000));
-    window.VegaPlatform.updateCompanyTracking(
-      orderId,
-      trk,
-      'COMPANY_DISPATCHED_TO_HUB',
-      `కంపెనీ ఆర్డర్ ప్లేస్ నుండి VEGA-DROP హబ్‌కు పంపబడింది (Tracking ID: ${trk})`
-    );
+    window.VegaPlatform.updateCompanyTracking(orderId, trk, 'COMPANY_DISPATCHED_TO_HUB', `కంపెనీ నుండి హబ్‌కు పంపబడింది (Tracking ID: ${trk})`);
     refreshAdminAll();
   }
 
   function markReceivedAtHub(orderId) {
-    window.VegaPlatform.updateCompanyTracking(
-      orderId,
-      null,
-      'RECEIVED_AT_VEGA_HUB',
-      'ప్రొడక్ట్ VEGA-DROP డిస్ట్రిబ్యూషన్ హబ్‌కు చేరుకుంది — రైడర్ అసైన్‌మెంట్ కోసం సిద్ధం'
-    );
+    window.VegaPlatform.updateCompanyTracking(orderId, null, 'RECEIVED_AT_VEGA_HUB', 'VEGA-DROP హబ్‌కు చేరుకుంది');
     refreshAdminAll();
   }
 
@@ -732,48 +555,37 @@
   }
 
   function markOrderDeliveredAdmin(orderId) {
-    window.VegaPlatform.updateCompanyTracking(orderId, null, 'DELIVERED', 'కస్టమర్‌కు ఆర్డర్ డెలివరీ పూర్తయింది');
+    window.VegaPlatform.updateCompanyTracking(orderId, null, 'DELIVERED', 'కస్టమర్‌కు డెలివరీ పూర్తయింది');
     refreshAdminAll();
   }
 
   function renderOrders() {
     const orders = window.VegaPlatform ? window.VegaPlatform.getAllOrders() : [];
     document.getElementById('kpiOrders').innerText = orders.length;
-    const totalRev = orders.reduce((sum, o) => sum + (Number(o.customerTotal || o.amount) || 0), 0);
-    document.getElementById('kpiRevenue').innerText = '₹' + totalRev;
 
     const listEl = document.getElementById('ordersList');
     if (!orders.length) {
-      listEl.innerHTML = '<p style="font-size:13px; color:var(--slate); text-align:center; padding:20px;">ఇంకా కస్టమర్ ఆర్డర్లు లేవు. Customer App లో ఆర్డర్ పెట్టగానే ఇక్కడ కనిపిస్తుంది.</p>';
+      listEl.innerHTML = '<p style="font-size:13px; color:var(--slate); text-align:center; padding:20px;">ఇంకా ఆర్డర్లు లేవు.</p>';
       return;
     }
 
     listEl.innerHTML = orders.map(o => `
       <div class="list-item">
         <div class="row-top">
-          <div>
-            <strong>${o.id}</strong> — <span class="tag tag-role">${o.companyName || 'Partner Store'}</span>
-          </div>
+          <div><strong>${o.id}</strong> — <span class="tag tag-role">${o.companyName}</span></div>
           <span class="tag ${o.status === 'DELIVERED' ? 'tag-paid' : 'tag-pending'}">${o.status}</span>
         </div>
+        <div style="font-size:12px; background:#ECFDF5; border:1px solid #A7F3D0; padding:7px 10px; border-radius:8px;">
+          ✅ కంపెనీకి ఫార్వర్డ్: <b>₹${o.companyPayout || 0}</b> (<a href="${o.storeLink}" target="_blank">Order Link</a>) | 💰 మీ వాలెట్‌కు జమ అయిన కమీషన్: <b style="color:#059669;">+₹${o.adminCommission || 0}</b>
+        </div>
         <div style="font-size:12px; color:var(--slate);">
-          Customer: <b>${o.customerName || o.customer}</b> (${o.customerPhone || ''}) | Total: <b>₹${o.customerTotal || o.amount}</b> | OTP: <b>${o.deliveryOtp || '1234'}</b>
+          Customer: <b>${o.customerName}</b> (${o.customerPhone}) | Tracking ID: <b>${o.companyTrackingId}</b> | OTP: <b>${o.deliveryOtp}</b>
         </div>
-        <div style="font-size:12px; background:#F1F5F9; padding:6px 10px; border-radius:8px; color:var(--navy);">
-          💰 Split: Shop Payout <b>₹${o.companyPayout || 0}</b> | Admin Commission <b style="color:var(--success);">₹${o.adminCommission || 0}</b> | Rider Fee <b>₹${o.deliveryFee || 40}</b>
-        </div>
-        <div style="font-size:12px; color:var(--navy);">
-          Order Place: <a href="${o.storeLink || 'https://store.vegadrop.in'}" target="_blank">${o.storeLink || 'https://store.vegadrop.in'}</a> | Tracking ID: <b>${o.companyTrackingId || 'Pending'}</b>
-        </div>
-
         <div class="inline-controls">
-          <input type="text" class="inline-input" id="trk_${o.id}" placeholder="Company Track ID" value="${o.companyTrackingId && o.companyTrackingId !== 'AWAITING_COMPANY_DISPATCH' ? o.companyTrackingId : ''}" style="width:140px;" />
-          <button class="btn btn-warning btn-sm" onclick="markCompanyDispatched('${o.id}')">1. Company Dispatched</button>
-          <button class="btn btn-dark btn-sm" onclick="markReceivedAtHub('${o.id}')">2. Received at Hub</button>
-        </div>
-
-        <div class="inline-controls">
-          <input type="text" class="inline-input" id="rdr_${o.id}" placeholder="Rider Name / ID" value="${o.assignedRiderName || 'Ravi Kumar (Rider #101)'}" style="width:165px;" />
+          <input type="text" class="inline-input" id="trk_${o.id}" placeholder="Company Track ID" value="${o.companyTrackingId !== 'AWAITING_COMPANY_DISPATCH' ? o.companyTrackingId : ''}" style="width:140px;" />
+          <button class="btn btn-warning btn-sm" onclick="markCompanyDispatched('${o.id}')">1. Dispatched</button>
+          <button class="btn btn-dark btn-sm" onclick="markReceivedAtHub('${o.id}')">2. At Hub</button>
+          <input type="text" class="inline-input" id="rdr_${o.id}" value="${o.assignedRiderName || 'Ravi Kumar (Rider #101)'}" style="width:155px;" />
           <button class="btn btn-primary btn-sm" onclick="assignOrderToRider('${o.id}')">3. Assign Rider</button>
           ${o.status !== 'DELIVERED' ? `<button class="btn btn-success btn-sm" onclick="markOrderDeliveredAdmin('${o.id}')">4. Delivered</button>` : ''}
         </div>
@@ -781,32 +593,45 @@
     `).join('');
   }
 
-  // 7. Ratio Split Calculator
-  function updateRatioBar() {
-    const r = Number(document.getElementById('pctRest').value) || 0;
-    const d = Number(document.getElementById('pctRider').value) || 0;
-    const p = Number(document.getElementById('pctPlat').value) || 0;
-    const sum = r + d + p;
+  function renderAdminWallet() {
+    if (!window.VegaPlatform) return;
+    const summary = window.VegaPlatform.getAdminWalletSummary();
+    document.getElementById('kpiWallet').innerText = '₹' + summary.availableBalance;
+    document.getElementById('kpiForwarded').innerText = '₹' + summary.totalForwardedToCompanies;
+    document.getElementById('walletHeroBalance').innerText = '₹' + summary.availableBalance.toFixed(2);
+    document.getElementById('walletForwardedTotal').innerText = '₹' + summary.totalForwardedToCompanies;
+    document.getElementById('walletCreditedTotal').innerText = '₹' + summary.totalCommissionCredited;
 
-    document.getElementById('barRest').style.width = Math.min(r, 100) + '%';
-    document.getElementById('barRider').style.width = Math.min(d, 100) + '%';
-    document.getElementById('barPlat').style.width = Math.min(p, 100) + '%';
-
-    const alertEl = document.getElementById('ratioAlert');
-    if (sum === 100) {
-      alertEl.className = 'ratio-alert ratio-ok';
-      alertEl.innerText = '✅ Total = 100% (Valid Split)';
-    } else {
-      alertEl.className = 'ratio-alert ratio-err';
-      alertEl.innerText = `❌ Total = ${sum}% (కచ్చితంగా 100% ఉండాలి)`;
+    const ledgerEl = document.getElementById('walletLedgerList');
+    if (!summary.ledger.length) {
+      ledgerEl.innerHTML = '<p style="font-size:13px; color:var(--slate); text-align:center; padding:16px;">కస్టమర్ ఆర్డర్ చేసిన వెంటనే కంపెనీ ఫార్వర్డ్ మొత్తం మరియు మీ కమీషన్ జమ ఇక్కడ కనిపిస్తాయి.</p>';
+      return;
     }
+
+    ledgerEl.innerHTML = summary.ledger.map(item => `
+      <div class="list-item">
+        <div class="row-top">
+          <div><strong>${item.orderId}</strong> — ${item.companyName}</div>
+          <span class="tag tag-paid">+₹${item.creditedToAdminWallet} Credited</span>
+        </div>
+        <div style="font-size:12px; color:var(--slate);">
+          కస్టమర్ బిల్లు: ₹${item.customerTotal} | కంపెనీకి ఫార్వర్డ్: <b>₹${item.forwardedToCompany}</b> | మీ వాలెట్ కమీషన్: <b style="color:var(--success);">₹${item.creditedToAdminWallet}</b>
+        </div>
+        <div style="font-size:11px; color:var(--slate);">${item.time}</div>
+      </div>
+    `).join('');
   }
 
-  function saveSplitSettings() {
-    alert('Commission Split Rules Saved!');
+  function handleAdminWithdraw() {
+    const amt = Number(document.getElementById('adminWdAmt').value || 0);
+    if (!window.VegaPlatform.withdrawAdminWallet(amt, 'Maddineni Technologies Bank/UPI')) {
+      return alert('సరైన మొత్తం ఎంటర్ చేయండి (Available Balance లోపు ఉండాలి).');
+    }
+    document.getElementById('adminWdAmt').value = '';
+    refreshAdminAll();
+    alert(`✅ ₹${amt} మీ వాలెట్ నుండి విత్‌డ్రా చేయబడింది!`);
   }
 
-  // 8. Simple AI Co-Pilot
   function askVegaAi() {
     const input = document.getElementById('aiPrompt');
     const text = input.value.trim();
@@ -814,11 +639,9 @@
     const box = document.getElementById('aiMessages');
     box.innerHTML += `<div class="ai-msg user">${text}</div>`;
     input.value = '';
-
-    const data = window.VegaPlatform.getAdminOverview();
-    const pendingProds = data.products.filter(p => p.status === 'PENDING').length;
+    const summary = window.VegaPlatform.getAdminWalletSummary();
     setTimeout(() => {
-      box.innerHTML += `<div class="ai-msg">📊 ప్రస్తుతం <b>${data.companies.length}</b> పార్ట్‌నర్ కంపెనీలు, <b>${pendingProds}</b> పెండింగ్ ప్రొడక్ట్ అప్రూవల్స్, మరియు <b>${data.orders.length}</b> యాక్టివ్ ఆర్డర్లు ఉన్నాయి.</div>`;
+      box.innerHTML += `<div class="ai-msg">💰 మీ వాలెట్ బ్యాలెన్స్: <b>₹${summary.availableBalance}</b> | కంపెనీలకు ఫార్వర్డ్ అయిన మొత్తం: <b>₹${summary.totalForwardedToCompanies}</b>.</div>`;
       box.scrollTop = box.scrollHeight;
     }, 300);
   }
