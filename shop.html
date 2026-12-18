@@ -52,6 +52,10 @@
     .msg { margin-top: 8px; padding: 8px 10px; border-radius: 8px; font-size: 0.84rem; font-weight: 700; background: rgba(245,158,11,0.18); color: #fde68a; }
     .msg.ok { background: rgba(16,185,129,0.2); color: #6ee7b7; }
 
+    .cred-box { background: var(--bg); border: 1px solid var(--accent); border-radius: 12px; padding: 12px; margin-top: 10px; }
+    .cred-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 0.88rem; }
+    .cred-row:last-child { border-bottom: none; }
+
     .id-card { background: linear-gradient(135deg, #0f172a, #1d4ed8); border: 1px solid #60a5fa; border-radius: 16px; padding: 16px; color: #fff; }
     .id-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; margin-top: 10px; font-size: 0.84rem; }
     .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; }
@@ -90,12 +94,12 @@
   </header>
 
   <div class="wrap">
-    <!-- AUTH: LOGIN / FULL KYC VERIFICATION / FORGOT PASSWORD -->
+    <!-- AUTH: LOGIN / FULL KYC / FORGOT USERNAME & PASSWORD -->
     <section id="authView" class="card">
       <div class="seg-tabs">
         <button class="seg-btn active" data-auth="login" type="button">Partner Login</button>
         <button class="seg-btn" data-auth="register" type="button">New Partner &amp; Full KYC</button>
-        <button class="seg-btn" data-auth="forgot" type="button">Forgot Password</button>
+        <button class="seg-btn" data-auth="forgot" type="button">Forgot Username / Password</button>
       </div>
 
       <!-- LOGIN -->
@@ -143,17 +147,63 @@
         <button class="ok" id="regBtn" type="button" style="margin-top:10px;">Submit KYC &amp; Verify</button>
       </div>
 
-      <!-- FORGOT PASSWORD -->
+      <!-- FORGOT USERNAME & PASSWORD -->
       <div id="auth-forgot" class="hidden">
-        <h3>Forgot Password — Reset &amp; Create New Password</h3>
+        <h3>Recover or Change Username &amp; Password</h3>
+        <div class="sub-note">మొబైల్ నంబర్ ఎంటర్ చేయగానే మీ యూజర్నేమ్ మరియు పాస్‌వర్డ్ వివరాలు వస్తాయి. కావాలంటే మార్చుకోవచ్చు.</div>
+
         <div class="grid">
-          <div><label>Registered Mobile Number</label><input id="fPhone" maxlength="10" placeholder="9XXXXXXXXX" /></div>
-          <div><label>Registered Username</label><input id="fUser" placeholder="username" /></div>
-          <div><label>GST / KYC Ref (Verification)</label><input id="fGst" placeholder="GST Number" /></div>
-          <div><label>New Password</label><input id="fNewPass" type="password" placeholder="కొత్త పాస్‌వర్డ్" /></div>
-          <div><label>Re-enter New Password</label><input id="fRePass" type="password" placeholder="మళ్లీ ఇవ్వండి" /></div>
+          <div>
+            <label>Select Recovery Option (ఏది కావాలి?)</label>
+            <select id="recoverChoice">
+              <option value="BOTH">Username &amp; Password (రెండూ కావాలి)</option>
+              <option value="USERNAME">Forgot Username (యూజర్నేమ్ మాత్రమే)</option>
+              <option value="PASSWORD">Forgot Password (పాస్‌వర్డ్ మాత్రమే)</option>
+            </select>
+          </div>
+          <div>
+            <label>Registered Mobile Number (10-digit)</label>
+            <input id="fPhone" maxlength="10" placeholder="9XXXXXXXXX" inputmode="numeric" />
+          </div>
         </div>
-        <button class="warn" id="resetPassBtn" type="button" style="margin-top:10px;">Create New Password</button>
+
+        <div style="margin-top:10px;">
+          <button class="sec" id="lookupCredBtn" type="button">Show Username &amp; Password</button>
+        </div>
+
+        <!-- AUTO-DISPLAYED CREDENTIALS BOX -->
+        <div id="foundCredBox" class="cred-box hidden">
+          <div style="font-size:0.8rem;color:var(--accent);font-weight:800;margin-bottom:6px;">Registered Account Details:</div>
+          <div id="foundUserRow" class="cred-row">
+            <span>Username:</span>
+            <strong id="dispUsername" style="color:#6ee7b7;">-</strong>
+          </div>
+          <div id="foundPassRow" class="cred-row">
+            <span>Password:</span>
+            <strong id="dispPassword" style="color:#fde68a;">-</strong>
+          </div>
+
+          <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="sec" id="toggleChangeUserBtn" type="button">Change Username</button>
+            <button class="warn" id="toggleChangePassBtn" type="button">Change Password</button>
+          </div>
+
+          <!-- CHANGE USERNAME FORM -->
+          <div id="changeUserBox" class="hidden" style="margin-top:10px;border-top:1px solid var(--line);padding-top:10px;">
+            <label>New Username</label>
+            <input id="fNewUser" placeholder="కొత్త యూజర్నేమ్ ఎంటర్ చేయండి" />
+            <button class="ok" id="saveNewUserBtn" type="button" style="margin-top:8px;">Save New Username</button>
+          </div>
+
+          <!-- CHANGE PASSWORD FORM -->
+          <div id="changePassBox" class="hidden" style="margin-top:10px;border-top:1px solid var(--line);padding-top:10px;">
+            <div class="grid">
+              <div><label>New Password</label><input id="fNewPass" type="password" placeholder="కొత్త పాస్‌వర్డ్" /></div>
+              <div><label>Re-enter New Password</label><input id="fRePass" type="password" placeholder="మళ్లీ ఇవ్వండి" /></div>
+            </div>
+            <button class="ok" id="resetPassBtn" type="button" style="margin-top:8px;">Save New Password</button>
+          </div>
+        </div>
       </div>
 
       <div id="authMsg" class="msg hidden"></div>
@@ -320,6 +370,11 @@
         catch { return String(v || ""); }
       }
 
+      function decodePass(h) {
+        try { return decodeURIComponent(escape(atob(String(h || "")))); }
+        catch { return String(h || ""); }
+      }
+
       function emptyState() {
         return {
           policies: { commissionPct: 12, payrollReservePct: 5, maintenanceReservePct: 3, promoCapPct: 5 },
@@ -379,6 +434,10 @@
         el.textContent = txt; el.classList.remove("hidden", "ok"); if (ok) el.classList.add("ok");
       }
 
+      function hideAuthMsg() {
+        $("authMsg").classList.add("hidden");
+      }
+
       function readFileDataUrl(file) {
         return new Promise((resolve) => {
           if (!file) return resolve("");
@@ -395,6 +454,7 @@
           b.classList.add("active");
           const mode = b.dataset.auth;
           ["login", "register", "forgot"].forEach((m) => $("auth-" + m).classList.toggle("hidden", m !== mode));
+          hideAuthMsg();
         };
       });
 
@@ -488,25 +548,120 @@
         }
       };
 
-      // Forgot Password
+      // FORGOT USERNAME & PASSWORD AUTO-LOOKUP
+      function findAccountRecord(state, phone) {
+        if (state.partners?.[phone]) return { source: "PARTNER", record: state.partners[phone] };
+        const req = (state.partnerRequests || []).find((r) => r.phone === phone);
+        if (req) return { source: "REQUEST", record: req };
+        if (state.users?.[phone]) return { source: "USER", record: state.users[phone] };
+        return null;
+      }
+
+      function applyRecoveryDisplayChoice() {
+        const choice = $("recoverChoice").value;
+        $("foundUserRow").classList.toggle("hidden", choice === "PASSWORD");
+        $("foundPassRow").classList.toggle("hidden", choice === "USERNAME");
+        $("toggleChangeUserBtn").classList.toggle("hidden", choice === "PASSWORD");
+        $("toggleChangePassBtn").classList.toggle("hidden", choice === "USERNAME");
+        if (choice === "PASSWORD") $("changeUserBox").classList.add("hidden");
+        if (choice === "USERNAME") $("changePassBox").classList.add("hidden");
+      }
+
+      async function lookupCredentials() {
+        const phone = ($("fPhone").value || "").replace(/\D/g, "").slice(-10);
+        if (phone.length !== 10) {
+          $("foundCredBox").classList.add("hidden");
+          return showAuthMsg("10 అంకెల రిజిస్టర్డ్ మొబైల్ నంబర్ ఎంటర్ చేయండి.");
+        }
+
+        const state = await syncFromCloud();
+        const found = findAccountRecord(state, phone);
+        if (!found) {
+          $("foundCredBox").classList.add("hidden");
+          return showAuthMsg("ఈ మొబైల్ నంబర్‌పై ఏ అకౌంట్ నమోదు కాలేదు.");
+        }
+
+        hideAuthMsg();
+        const rec = found.record;
+        $("dispUsername").textContent = rec.username || rec.id || "Not Set";
+        $("dispPassword").textContent = rec.passwordHash ? decodePass(rec.passwordHash) : "Not Set";
+        applyRecoveryDisplayChoice();
+        $("foundCredBox").classList.remove("hidden");
+      }
+
+      $("fPhone").addEventListener("input", () => {
+        const digits = ($("fPhone").value || "").replace(/\D/g, "");
+        if (digits.length === 10) lookupCredentials();
+        else $("foundCredBox").classList.add("hidden");
+      });
+
+      $("recoverChoice").addEventListener("change", () => {
+        applyRecoveryDisplayChoice();
+        const digits = ($("fPhone").value || "").replace(/\D/g, "");
+        if (digits.length === 10) lookupCredentials();
+      });
+
+      $("lookupCredBtn").onclick = lookupCredentials;
+
+      $("toggleChangeUserBtn").onclick = () => {
+        $("changeUserBox").classList.toggle("hidden");
+        $("changePassBox").classList.add("hidden");
+      };
+
+      $("toggleChangePassBtn").onclick = () => {
+        $("changePassBox").classList.toggle("hidden");
+        $("changeUserBox").classList.add("hidden");
+      };
+
+      // Save New Username
+      $("saveNewUserBtn").onclick = async () => {
+        const phone = ($("fPhone").value || "").replace(/\D/g, "").slice(-10);
+        const newUser = ($("fNewUser").value || "").trim().toLowerCase();
+        if (phone.length !== 10 || newUser.length < 3) return showAuthMsg("కనీసం 3 అక్షరాల కొత్త యూజర్నేమ్ ఎంటర్ చేయండి.");
+
+        const state = await syncFromCloud();
+        const found = findAccountRecord(state, phone);
+        if (!found) return showAuthMsg("ఈ మొబైల్ నంబర్‌పై అకౌంట్ దొరకలేదు.");
+
+        found.record.username = newUser;
+        if (state.partners?.[phone]) state.partners[phone].username = newUser;
+        if (state.users?.[phone]) state.users[phone].username = newUser;
+        (state.partnerRequests || []).forEach((r) => { if (r.phone === phone) r.username = newUser; });
+
+        appendAudit(state, "PARTNER", found.record.id || phone, "PARTNER_USERNAME_UPDATED", phone);
+        saveState(state);
+        $("dispUsername").textContent = newUser;
+        $("fNewUser").value = "";
+        $("changeUserBox").classList.add("hidden");
+        showAuthMsg("కొత్త Username విజయవంతంగా అప్‌డేట్ అయింది.", true);
+      };
+
+      // Save New Password
       $("resetPassBtn").onclick = async () => {
         const phone = ($("fPhone").value || "").replace(/\D/g, "").slice(-10);
-        const username = ($("fUser").value || "").trim().toLowerCase();
-        const gst = ($("fGst").value || "").trim();
         const np = $("fNewPass").value;
         const rp = $("fRePass").value;
 
-        if (!np || np.length < 4 || np !== rp) return showAuthMsg("New Password and Re-enter Password must match.");
-        const state = await syncFromCloud();
-        const rec = state.partners?.[phone];
-        if (!rec) return showAuthMsg("No verified partner found for this mobile.");
-        if (rec.username.toLowerCase() !== username) return showAuthMsg("Username mismatch.");
-        if (rec.gst && gst && rec.gst.toLowerCase() !== gst.toLowerCase()) return showAuthMsg("GST verification mismatch.");
+        if (phone.length !== 10) return showAuthMsg("10 అంకెల మొబైల్ నంబర్ ఎంటర్ చేయండి.");
+        if (!np || np.length < 4 || np !== rp) return showAuthMsg("కొత్త పాస్‌వర్డ్ మరియు రీ-ఎంటర్ పాస్‌వర్డ్ ఒకేలా ఉండాలి (కనీసం 4 అక్షరాలు).");
 
-        rec.passwordHash = encodePass(np);
-        appendAudit(state, "PARTNER", rec.id, "PARTNER_PASSWORD_RESET", rec.id);
+        const state = await syncFromCloud();
+        const found = findAccountRecord(state, phone);
+        if (!found) return showAuthMsg("ఈ మొబైల్ నంబర్‌పై అకౌంట్ దొరకలేదు.");
+
+        const newHash = encodePass(np);
+        found.record.passwordHash = newHash;
+        if (state.partners?.[phone]) state.partners[phone].passwordHash = newHash;
+        if (state.users?.[phone]) state.users[phone].passwordHash = newHash;
+        (state.partnerRequests || []).forEach((r) => { if (r.phone === phone) r.passwordHash = newHash; });
+
+        appendAudit(state, "PARTNER", found.record.id || phone, "PARTNER_PASSWORD_RESET", phone);
         saveState(state);
-        showAuthMsg("New Password created. You can Login now.", true);
+        $("dispPassword").textContent = np;
+        $("fNewPass").value = "";
+        $("fRePass").value = "";
+        $("changePassBox").classList.add("hidden");
+        showAuthMsg("కొత్త Password విజయవంతంగా సేవ్ అయింది. ఇప్పుడు లాగిన్ అవ్వవచ్చు.", true);
       };
 
       $("logoutBtn").onclick = () => { localStorage.removeItem(SESSION_KEY); render(); };
@@ -648,7 +803,7 @@
             <div><b>ID:</b> ${rec.id}</div>
             <div><b>Owner:</b> ${rec.fullName}</div>
             <div><b>Mobile:</b> ${rec.phone}</div>
-            <div><b>Username:</b> ${rec.username} (Locked)</div>
+            <div><b>Username:</b> ${rec.username}</div>
             <div><b>GST:</b> ${rec.gst || "Pending"}</div>
             <div><b>License:</b> ${rec.license || "Pending"}</div>
             <div><b>KYC Ref:</b> ${rec.kycId || "Pending"} (${rec.kycFileName || "No File"})</div>
