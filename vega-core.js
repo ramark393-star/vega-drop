@@ -1,4 +1,4 @@
-// VEGA-DROP Core, Auth Lock & Company Distribution Engine (Version 20 - Complete Unified Build)
+// VEGA-DROP Core, Auth Lock, Bulk Commission & Company Distribution Engine (Version 21 - Complete Unified Build)
 (function (window) {
   'use strict';
 
@@ -8,7 +8,7 @@
   const TEST_MODE = true;
   const ENDPOINT = "https://script.google.com/macros/s/AKfycbwwc6ThEFED-3ulXvDRLCbTNo0K14yinKLAEuuBaTncEnZvx1D-TWzC9l0qNLaVpChDXA/exec";
 
-  // 1. ఏ పేరుతో ఉన్న స్ప్లాష్ స్క్రీన్ అయినా ఆటోమేటిక్‌గా క్లోజ్ చేసే సేఫ్టీ గార్డ్
+  // 1. స్ప్లాష్ స్క్రీన్ సేఫ్టీ గార్డ్
   function hideSplashSafely() {
     const splashSelectors = [
       '#splash', '#splash-screen', '#splashScreen', '.splash-screen', '.splash',
@@ -52,7 +52,7 @@
   window.addEventListener('load', () => setTimeout(hideSplashSafely, 1000));
   setTimeout(hideSplashSafely, 2500);
 
-  // 2. టెస్ట్ మెసేజ్ యాప్ పాప్-అప్ చూపించే ఫంక్షన్
+  // 2. టెస్ట్ మెసేజ్ యాప్ పాప్-అప్
   function showTestSmsPopup(phone, email, otp, role) {
     const oldPopup = document.getElementById("vega-test-sms-app");
     if (oldPopup) oldPopup.remove();
@@ -122,7 +122,7 @@
     };
   }
 
-  // 3. Google Apps Script API కాల్ (OTP & Backend Sync)
+  // 3. Google Apps Script API కాల్
   async function callVegaApi(params) {
     try {
       const query = new URLSearchParams(params).toString();
@@ -152,7 +152,7 @@
 
   // 4. Centralized Auth Lock Object
   const AuthLock = {
-    version: "20.0",
+    version: "21.0",
     testMode: TEST_MODE,
     endpoint: ENDPOINT,
 
@@ -218,23 +218,24 @@
     }
   };
 
-  // 5. UNIFIED STORE LISTING, ADMIN APPROVAL, COMPANY FORWARDING & RIDER ENGINE
+  // 5. UNIFIED STORE LISTING, BULK COMMISSION, ADMIN APPROVAL, ORDER FORWARDING & RIDER ENGINE
   const PlatformEngine = {
-    // A. కంపెనీ / స్టోర్ లింక్ & ప్రొడక్ట్ క్యాటలాగ్ రిజిస్ట్రేషన్ (Default: PENDING)
+    // A. సింగిల్ లేదా స్టోర్ లింక్ రిజిస్ట్రేషన్
     registerCompanyCatalog: function (companyInfo, itemsList) {
       const companies = JSON.parse(localStorage.getItem("vega_companies") || "[]");
       const products = JSON.parse(localStorage.getItem("vega_products") || "[]");
 
       const compId = companyInfo.id || ("CMP-" + Date.now());
-      const existingIdx = companies.findIndex(c => c.id === compId);
+      const existingIdx = companies.findIndex(c => c.id === compId || c.name === companyInfo.name);
+      const defaultPct = Number(companyInfo.commissionPercent || 15);
 
       const compRecord = {
-        id: compId,
-        name: companyInfo.name || "Partner Store",
+        id: existingIdx !== -1 ? companies[existingIdx].id : compId,
+        name: companyInfo.name || "SheScale Partner Store",
         storeLink: companyInfo.storeLink || companyInfo.orderForwardUrl || "https://store.vegadrop.in",
         orderForwardUrl: companyInfo.orderForwardUrl || companyInfo.storeLink || "https://store.vegadrop.in",
-        commissionPercent: Number(companyInfo.commissionPercent || 15),
-        status: "PENDING", // Admin అప్రూవ్ చేసేవరకు కస్టమర్‌కు కనిపించదు
+        commissionPercent: defaultPct,
+        status: companyInfo.autoApprove ? "APPROVED" : "PENDING",
         updatedAt: new Date().toISOString()
       };
 
@@ -249,13 +250,13 @@
         itemsList.forEach((item, idx) => {
           products.unshift({
             id: "PR-" + Date.now() + "-" + idx,
-            companyId: compId,
+            companyId: compRecord.id,
             companyName: compRecord.name,
             storeLink: compRecord.storeLink,
             title: item.title,
             basePrice: Number(item.basePrice || 0),
-            commissionPercent: Number(companyInfo.commissionPercent || 15),
-            status: "PENDING"
+            commissionPercent: defaultPct,
+            status: companyInfo.autoApprove ? "APPROVED" : "PENDING"
           });
         });
         localStorage.setItem("vega_products", JSON.stringify(products));
@@ -263,29 +264,91 @@
       return compRecord;
     },
 
-    // B. ADMIN APPROVAL: పర్సంటేజ్ & రేట్లు సెట్ చేసి Approve / Reject చేయడం
-    adminApproveCompany: function (companyId, commissionPercent) {
+    // B. BULK IMPORT & AUTO-PUBLISH (ఒకేసారి లిస్ట్ మొత్తాన్ని కమీషన్ % కలిపి పబ్లిష్ చేయడం)
+    bulkImportAndPublishCompany: function (companyInfo, rawLinesText, adminCommissionPct, autoApprove) {
       const companies = JSON.parse(localStorage.getItem("vega_companies") || "[]");
       const products = JSON.parse(localStorage.getItem("vega_products") || "[]");
-      const pct = Number(commissionPercent || 15);
+      const compId = companyInfo.id || ("CMP-" + Date.now());
+      const pct = Number(adminCommissionPct || 15);
+      const status = autoApprove ? "APPROVED" : "PENDING";
 
-      const cIdx = companies.findIndex(c => c.id === companyId);
-      if (cIdx !== -1) {
-        companies[cIdx].commissionPercent = pct;
-        companies[cIdx].status = "APPROVED";
-        companies[cIdx].approvedAt = new Date().toISOString();
+      const existingIdx = companies.findIndex(c => c.id === compId || c.name === companyInfo.name);
+      const compRecord = {
+        id: existingIdx !== -1 ? companies[existingIdx].id : compId,
+        name: companyInfo.name || "SheScale Partner Store",
+        storeLink: companyInfo.storeLink || "https://store.vegadrop.in",
+        orderForwardUrl: companyInfo.storeLink || "https://store.vegadrop.in",
+        commissionPercent: pct,
+        status: status,
+        updatedAt: new Date().toISOString()
+      };
+
+      if (existingIdx !== -1) {
+        companies[existingIdx] = Object.assign({}, companies[existingIdx], compRecord);
+      } else {
+        companies.unshift(compRecord);
       }
 
-      products.forEach(p => {
-        if (p.companyId === companyId && p.status === "PENDING") {
-          p.commissionPercent = pct;
-          p.status = "APPROVED";
+      const lines = String(rawLinesText || "").split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      let addedCount = 0;
+
+      lines.forEach((line, idx) => {
+        const match = line.match(/^(.*?)[\-\–\:\,\|]\s*(\d+(?:\.\d+)?)$/);
+        if (match) {
+          const title = match[1].trim();
+          const basePrice = Number(match[2]);
+          if (title && basePrice > 0) {
+            products.unshift({
+              id: "PR-" + Date.now() + "-" + idx,
+              companyId: compRecord.id,
+              companyName: compRecord.name,
+              storeLink: compRecord.storeLink,
+              title: title,
+              basePrice: basePrice,
+              commissionPercent: pct,
+              status: status
+            });
+            addedCount++;
+          }
         }
       });
 
       localStorage.setItem("vega_companies", JSON.stringify(companies));
       localStorage.setItem("vega_products", JSON.stringify(products));
-      return true;
+      return { company: compRecord, addedCount };
+    },
+
+    // C. ONE-CLICK COMPANY-WIDE % UPDATE & PUBLISH (ఒక్కొక్కటి కాకుండా కంపెనీ మొత్తానికి ఒకేసారి %)
+    applyBulkPercentageToCompany: function (companyNameOrId, newCommissionPct) {
+      const companies = JSON.parse(localStorage.getItem("vega_companies") || "[]");
+      const products = JSON.parse(localStorage.getItem("vega_products") || "[]");
+      const pct = Number(newCommissionPct || 0);
+      let updatedCount = 0;
+
+      companies.forEach(c => {
+        if (companyNameOrId === "ALL" || c.id === companyNameOrId || c.name === companyNameOrId) {
+          c.commissionPercent = pct;
+          c.status = "APPROVED";
+          c.approvedAt = new Date().toISOString();
+        }
+      });
+
+      products.forEach(p => {
+        if (companyNameOrId === "ALL" || p.companyId === companyNameOrId || p.companyName === companyNameOrId) {
+          p.commissionPercent = pct;
+          p.status = "APPROVED";
+          updatedCount++;
+        }
+      });
+
+      localStorage.setItem("vega_companies", JSON.stringify(companies));
+      localStorage.setItem("vega_products", JSON.stringify(products));
+      return updatedCount;
+    },
+
+    // D. SINGLE ITEM APPROVE / REJECT
+    adminApproveCompany: function (companyId, commissionPercent) {
+      return this.applyBulkPercentageToCompany(companyId, commissionPercent);
     },
 
     adminApproveProduct: function (productId, basePrice, commissionPercent) {
@@ -314,7 +377,7 @@
       return false;
     },
 
-    // C. CUSTOMER PORTAL CATALOG: కేవలం Admin అప్రూవ్ చేసినవి + కమీషన్ కలిపిన ఫైనల్ రేట్లు
+    // E. CUSTOMER PORTAL CATALOG (Admin అప్రూవ్ చేసినవి + కమీషన్ కలిపిన ఫైనల్ రేట్లు)
     getCustomerCatalog: function () {
       const companies = JSON.parse(localStorage.getItem("vega_companies") || "[]")
         .filter(c => c.status === "APPROVED");
@@ -323,35 +386,40 @@
         .map(p => {
           const base = Number(p.basePrice || 0);
           const pct = Number(p.commissionPercent || 0);
-          const finalPrice = Math.round(base + (base * pct / 100));
-          return Object.assign({}, p, { finalPrice: finalPrice });
+          const commissionAmount = Math.round(base * pct / 100);
+          const finalPrice = base + commissionAmount;
+          return Object.assign({}, p, { commissionAmount, finalPrice });
         });
       return { companies, products };
     },
 
-    // D. CUSTOMER ORDER -> తిరిగి ఆ కంపెనీ (Order Place) కి ఫార్వర్డ్ చేయడం
+    // F. CUSTOMER ORDER -> RETURN TO COMPANY ORDER PLACE (Shop + Admin + Rider Commission Split తో)
     placeOrderAndForwardToCompany: async function (orderData) {
       const orders = JSON.parse(localStorage.getItem("vega_orders") || "[]");
       const orderId = "ORD-" + Math.floor(100000 + Math.random() * 900000);
 
+      const shopPayout = Number(orderData.companyPayout || 0);
+      const deliveryFee = Number(orderData.deliveryFee || 40);
+      const customerTotal = Number(orderData.customerTotal || (shopPayout + deliveryFee));
+      const adminCommission = Math.max(0, customerTotal - shopPayout - deliveryFee);
+
       const newOrder = {
         id: orderId,
         companyId: orderData.companyId || "DIRECT",
-        companyName: orderData.companyName || "Partner Store",
+        companyName: orderData.companyName || "SheScale Partner Store",
         storeLink: orderData.storeLink || "https://store.vegadrop.in",
         companyTrackingId: "AWAITING_COMPANY_DISPATCH",
         customerName: orderData.customerName || "Customer",
         customerPhone: orderData.customerPhone || "",
         deliveryAddress: orderData.deliveryAddress || "",
         items: orderData.items || [],
-        companyPayout: Number(orderData.companyPayout || 0),
-        customerTotal: Number(orderData.customerTotal || 0),
-        deliveryFee: Number(orderData.deliveryFee || 40),
+        companyPayout: shopPayout,
+        adminCommission: adminCommission,
+        deliveryFee: deliveryFee,
+        customerTotal: customerTotal,
         deliveryOtp: String(Math.floor(1000 + Math.random() * 9000)),
         assignedRiderId: null,
         assignedRiderName: null,
-        // 5-Stage Tracking:
-        // FORWARDED_TO_COMPANY -> COMPANY_DISPATCHED_TO_HUB -> RECEIVED_AT_VEGA_HUB -> ASSIGNED_TO_RIDER -> DELIVERED
         status: "FORWARDED_TO_COMPANY",
         trackingHistory: [
           {
@@ -377,7 +445,7 @@
       return newOrder;
     },
 
-    // E. COMPANY TRACKING UPDATE (కంపెనీ నుండి VEGA-DROP హబ్‌కు వచ్చే ట్రాకింగ్)
+    // G. COMPANY TRACKING UPDATE
     updateCompanyTracking: function (orderId, companyTrackingId, nextStage, note) {
       const orders = JSON.parse(localStorage.getItem("vega_orders") || "[]");
       const idx = orders.findIndex(o => o.id === orderId);
@@ -396,7 +464,7 @@
       return null;
     },
 
-    // F. ADMIN -> RIDER ASSIGNMENT (ప్రొడక్ట్ మన హబ్‌కు వచ్చాక రైడర్‌కు అసైన్ చేయడం)
+    // H. ADMIN -> RIDER ASSIGNMENT
     assignRiderAfterHubArrival: function (orderId, riderId, riderName) {
       const orders = JSON.parse(localStorage.getItem("vega_orders") || "[]");
       const idx = orders.findIndex(o => o.id === orderId);
@@ -416,7 +484,7 @@
       return null;
     },
 
-    // G. RIDER DELIVERY COMPLETION (కస్టమర్ OTP తో డెలివరీ పూర్తి చేయడం)
+    // I. RIDER DELIVERY COMPLETION
     completeDeliveryWithOtp: function (orderId, enteredOtp) {
       const orders = JSON.parse(localStorage.getItem("vega_orders") || "[]");
       const idx = orders.findIndex(o => o.id === orderId);
@@ -449,9 +517,9 @@
     }
   };
 
-  // 6. VegaCore Fallback Bridge + Proxy Guard (ఏ HTML పేజీలోనూ TypeError రాకుండా)
+  // 6. VegaCore Fallback Bridge + Proxy Guard
   const baseCore = Object.assign({
-    version: "20.0",
+    version: "21.0",
     endpoint: ENDPOINT,
     hideSplash: hideSplashSafely,
     getOrders: function () {
