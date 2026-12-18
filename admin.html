@@ -57,6 +57,10 @@
     .b-no { background: rgba(239,68,68,0.22); color: #fca5a5; }
     .row-card { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 8px; }
 
+    .cred-box { background: var(--bg); border: 1px solid var(--accent); border-radius: 12px; padding: 12px; margin-top: 10px; }
+    .cred-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 0.9rem; }
+    .cred-row:last-child { border-bottom: none; }
+
     .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface); border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(6, 1fr); z-index: 40; }
     .nav-btn { background: transparent; color: var(--muted); border-radius: 0; padding: 9px 2px; font-size: 0.7rem; }
     .nav-btn.active { color: var(--accent); background: rgba(56,189,248,0.12); }
@@ -83,14 +87,62 @@
   </header>
 
   <div class="wrap">
-    <!-- AUTH: ONE-TIME ADMIN CREATE & USERNAME/PASSWORD LOGIN -->
+    <!-- AUTH: ONE-TIME ADMIN CREATE, LOGIN & FORGOT USERNAME/PASSWORD -->
     <section id="authSection" class="card">
       <h2>Admin Login (Username + Password — No OTP)</h2>
       <div class="grid">
         <div><label>Admin Username</label><input id="lUser" placeholder="admin_username" /></div>
         <div><label>Admin Password</label><input id="lPass" type="password" placeholder="••••••••" /></div>
       </div>
-      <button id="loginBtn" type="button" style="margin-top:10px;">Login to Admin Hub</button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+        <button id="loginBtn" type="button">Login to Admin Hub</button>
+        <button id="toggleForgotAdminBtn" class="sec" type="button">Forgot Username / Password</button>
+      </div>
+
+      <!-- FORGOT ADMIN USERNAME & PASSWORD -->
+      <div id="forgotAdminBox" class="hidden" style="margin-top:14px;padding:12px;border-radius:12px;background:var(--surface);border:1px solid var(--line);">
+        <h3>Recover Admin Username &amp; Password</h3>
+        <div class="sub">రిజిస్టర్డ్ అడ్మిన్ మొబైల్ నంబర్ ఎంటర్ చేసి సబ్మిట్ చేయగానే అడ్మిన్ యూజర్నేమ్ మరియు పాస్‌వర్డ్ ఇక్కడే కనిపిస్తాయి.</div>
+        <div class="grid">
+          <div>
+            <label>Select Option (ఏది కావాలి?)</label>
+            <select id="admRecoverChoice">
+              <option value="BOTH">Username &amp; Password (రెండూ కావాలి)</option>
+              <option value="USERNAME">Forgot Username (యూజర్నేమ్ మాత్రమే)</option>
+              <option value="PASSWORD">Forgot Password (పాస్‌వర్డ్ మాత్రమే)</option>
+            </select>
+          </div>
+          <div>
+            <label>Admin Registered Mobile Number (10-digit)</label>
+            <input id="admRecoverPhone" maxlength="10" placeholder="9XXXXXXXXX" inputmode="numeric" />
+          </div>
+        </div>
+        <button id="admRecoverSubmitBtn" class="warn" type="button" style="margin-top:10px;">Submit &amp; Show Admin Details</button>
+
+        <div id="admFoundBox" class="cred-box hidden">
+          <div style="font-size:0.8rem;color:var(--accent);font-weight:800;margin-bottom:6px;">Admin Account Details:</div>
+          <div id="admUserRow" class="cred-row">
+            <span>Admin Username:</span>
+            <strong id="dispAdmUser" style="color:#6ee7b7;">-</strong>
+          </div>
+          <div id="admPassRow" class="cred-row">
+            <span>Admin Password:</span>
+            <strong id="dispAdmPass" style="color:#fde68a;">-</strong>
+          </div>
+          <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="fillLoginBtn" class="ok" type="button">Auto-Fill Login Box</button>
+            <button id="toggleAdmChangeBtn" class="sec" type="button">Change Username / Password</button>
+          </div>
+
+          <div id="admChangeForm" class="hidden" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line);">
+            <div class="grid">
+              <div><label>New Admin Username</label><input id="newAdmUser" placeholder="కొత్త యూజర్నేమ్" /></div>
+              <div><label>New Admin Password</label><input id="newAdmPass" type="password" placeholder="కొత్త పాస్‌వర్డ్" /></div>
+            </div>
+            <button id="saveAdmChangeBtn" class="ok" type="button" style="margin-top:8px;">Save Updated Admin Details</button>
+          </div>
+        </div>
+      </div>
 
       <div id="createAdminBox" style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line);">
         <h3>One-Time Admin Registration (Hard Locked After Creation)</h3>
@@ -239,11 +291,17 @@
     (function () {
       const STORAGE_KEY = "vegadrop_pilot_state_v1";
       const ADMIN_SESSION_KEY = "vegadrop_admin_session_v1";
+      const FIREBASE_DB_URL = "https://vegadrop-785f1-default-rtdb.asia-southeast1.firebasedatabase.app/pilotState.json";
       const $ = (id) => document.getElementById(id);
 
       function encodePass(v) {
         try { return btoa(unescape(encodeURIComponent(String(v || "")))); }
         catch { return String(v || ""); }
+      }
+
+      function decodePass(h) {
+        try { return decodeURIComponent(escape(atob(String(h || "")))); }
+        catch { return String(h || ""); }
       }
 
       function emptyState() {
@@ -272,9 +330,39 @@
         } catch { return emptyState(); }
       }
 
+      async function syncFromCloud() {
+        try {
+          const res = await fetch(FIREBASE_DB_URL);
+          if (!res.ok) return loadState();
+          const cloudData = await res.json();
+          if (cloudData && typeof cloudData === "object") {
+            const local = loadState();
+            const merged = {
+              ...emptyState(),
+              ...cloudData,
+              adminAccount: cloudData.adminAccount || local.adminAccount || null,
+              partners: { ...(local.partners || {}), ...(cloudData.partners || {}) },
+              users: { ...(local.users || {}), ...(cloudData.users || {}) },
+              policies: { ...emptyState().policies, ...(local.policies || {}), ...(cloudData.policies || {}) }
+            };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
+            render();
+            return merged;
+          }
+        } catch (e) {
+          console.warn("Cloud sync fallback:", e);
+        }
+        return loadState();
+      }
+
       function saveState(state) {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         window.dispatchEvent(new CustomEvent("vega:state-updated", { detail: state }));
+        fetch(FIREBASE_DB_URL, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(state)
+        }).catch((e) => console.warn("Cloud save error:", e));
       }
 
       function appendAudit(state, actorId, action, refId = "") {
@@ -291,15 +379,98 @@
         el.textContent = txt; el.classList.remove("hidden", "ok"); if (ok) el.classList.add("ok");
       }
 
+      function hideAuthMsg() {
+        $("authMsg").classList.add("hidden");
+      }
+
       function switchTab(tab) {
         ["permissions", "pricing", "support", "budget", "partners", "orders"].forEach((t) => $("tab-" + t).classList.toggle("hidden", t !== tab));
         document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
       }
       document.querySelectorAll(".nav-btn").forEach((b) => (b.onclick = () => switchTab(b.dataset.tab)));
 
-      // One-time Admin Create
-      $("createAdminBtn").onclick = () => {
+      // Toggle Forgot Admin Username/Password Box
+      $("toggleForgotAdminBtn").onclick = () => {
+        $("forgotAdminBox").classList.toggle("hidden");
+        hideAuthMsg();
+      };
+
+      function applyAdminRecoveryChoice() {
+        const c = $("admRecoverChoice").value;
+        $("admUserRow").classList.toggle("hidden", c === "PASSWORD");
+        $("admPassRow").classList.toggle("hidden", c === "USERNAME");
+      }
+
+      async function lookupAdminDetails() {
+        const phone = ($("admRecoverPhone").value || "").replace(/\D/g, "").slice(-10);
+        if (phone.length !== 10) {
+          $("admFoundBox").classList.add("hidden");
+          return showAuthMsg("10 అంకెల అడ్మిన్ మొబైల్ నంబర్ ఎంటర్ చేయండి.");
+        }
+        const state = await syncFromCloud();
+        const adm = state.adminAccount;
+        if (!adm) {
+          $("admFoundBox").classList.add("hidden");
+          return showAuthMsg("ఇంకా అడ్మిన్ అకౌంట్ క్రియేట్ కాలేదు.");
+        }
+        if (adm.phone !== phone) {
+          $("admFoundBox").classList.add("hidden");
+          return showAuthMsg("ఈ మొబైల్ నంబర్ అడ్మిన్ అకౌంట్‌తో మ్యాచ్ అవ్వలేదు.");
+        }
+        hideAuthMsg();
+        $("dispAdmUser").textContent = adm.username;
+        $("dispAdmPass").textContent = decodePass(adm.passwordHash);
+        applyAdminRecoveryChoice();
+        $("admFoundBox").classList.remove("hidden");
+      }
+
+      $("admRecoverSubmitBtn").onclick = lookupAdminDetails;
+      $("admRecoverPhone").addEventListener("input", () => {
+        const d = ($("admRecoverPhone").value || "").replace(/\D/g, "");
+        if (d.length === 10) lookupAdminDetails();
+        else $("admFoundBox").classList.add("hidden");
+      });
+      $("admRecoverChoice").addEventListener("change", () => {
+        applyAdminRecoveryChoice();
+        const d = ($("admRecoverPhone").value || "").replace(/\D/g, "");
+        if (d.length === 10) lookupAdminDetails();
+      });
+
+      $("fillLoginBtn").onclick = () => {
         const state = loadState();
+        if (!state.adminAccount) return;
+        $("lUser").value = state.adminAccount.username;
+        $("lPass").value = decodePass(state.adminAccount.passwordHash);
+        showAuthMsg("లాగిన్ బాక్స్‌లో Username మరియు Password నింపబడ్డాయి. Login నొక్కండి.", true);
+      };
+
+      $("toggleAdmChangeBtn").onclick = () => {
+        $("admChangeForm").classList.toggle("hidden");
+      };
+
+      $("saveAdmChangeBtn").onclick = async () => {
+        const phone = ($("admRecoverPhone").value || "").replace(/\D/g, "").slice(-10);
+        const nu = ($("newAdmUser").value || "").trim().toLowerCase();
+        const np = $("newAdmPass").value;
+        const state = await syncFromCloud();
+        if (!state.adminAccount || state.adminAccount.phone !== phone) {
+          return showAuthMsg("సరైన అడ్మిన్ మొబైల్ నంబర్ ఎంటర్ చేయండి.");
+        }
+        if (nu && nu.length >= 3) state.adminAccount.username = nu;
+        if (np && np.length >= 4) state.adminAccount.passwordHash = encodePass(np);
+        appendAudit(state, "ADM-LOCKED", "ADMIN_CREDENTIALS_UPDATED", phone);
+        saveState(state);
+        $("dispAdmUser").textContent = state.adminAccount.username;
+        $("dispAdmPass").textContent = decodePass(state.adminAccount.passwordHash);
+        $("newAdmUser").value = "";
+        $("newAdmPass").value = "";
+        $("admChangeForm").classList.add("hidden");
+        showAuthMsg("Admin Username / Password విజయవంతంగా అప్‌డేట్ అయ్యాయి.", true);
+      };
+
+      // One-time Admin Create
+      $("createAdminBtn").onclick = async () => {
+        const state = await syncFromCloud();
         if (state.adminAccount) return showAuthMsg("Admin already exists. Registration is permanently locked.");
         const name = ($("rName").value || "").trim();
         const phone = ($("rPhone").value || "").replace(/\D/g, "").slice(-10);
@@ -317,8 +488,8 @@
       };
 
       // Admin Login (No OTP)
-      $("loginBtn").onclick = () => {
-        const state = loadState();
+      $("loginBtn").onclick = async () => {
+        const state = await syncFromCloud();
         const adm = state.adminAccount;
         if (!adm) return showAuthMsg("Create Admin account first.");
         const u = ($("lUser").value || "").trim().toLowerCase();
@@ -521,8 +692,9 @@
         $("pMarkupPct").value = p.markupPct; $("pRiderBase").value = p.riderBase; $("pCustBase").value = p.custBase;
         $("pBaseKm").value = p.baseKm; $("pCustKm").value = p.custKm; $("pRiderKm").value = p.riderKm; $("pCycle").value = p.settlementCycle;
 
-        const pendingShops = (state.partnerRequests || []).filter((r) => r.status === "PENDING_APPROVAL").length;
-        const pendingRiders = (state.riderRequests || []).filter((r) => r.status === "PENDING_APPROVAL").length;
+        const isPendingShop = (r) => r.status === "PENDING_APPROVAL" || r.status === "PENDING_VERIFY";
+        const pendingShops = (state.partnerRequests || []).filter(isPendingShop).length;
+        const pendingRiders = (state.riderRequests || []).filter((r) => r.status === "PENDING_APPROVAL" || r.status === "PENDING_VERIFY").length;
         const pendingCat = (state.catalog || []).filter((c) => c.verifyStatus !== "VERIFIED").length;
         const openCmp = Object.values(state.complaints || {}).filter((c) => c.verifyStatus !== "VERIFIED").length;
         const grossTotal = (state.ledger || []).reduce((s, l) => s + Number(l.gross || 0), 0);
@@ -545,7 +717,7 @@
               <span class="badge ${r.status === "APPROVED" ? "b-ok" : r.status === "REJECTED" ? "b-no" : "b-wait"}">${r.status}</span>
             </div>
             <div style="font-size:0.82rem;color:var(--muted);">Mobile: ${r.phone} • User: ${r.username} • GST: ${r.gst || "No"} ${r.existingRoleLock ? `• <b style="color:#fcd34d;">Locked as ${r.existingRoleLock}</b>` : ""}</div>
-            ${r.status === "PENDING_APPROVAL" ? `<div style="display:flex;gap:8px;margin-top:8px;"><button class="ok" type="button" onclick="window.decideShopReq('${r.id}','APPROVED')">Approve &amp; Activate</button><button class="danger" type="button" onclick="window.decideShopReq('${r.id}','REJECTED')">Reject</button></div>` : ""}
+            ${isPendingShop(r) ? `<div style="display:flex;gap:8px;margin-top:8px;"><button class="ok" type="button" onclick="window.decideShopReq('${r.id}','APPROVED')">Approve &amp; Activate</button><button class="danger" type="button" onclick="window.decideShopReq('${r.id}','REJECTED')">Reject</button></div>` : ""}
           </div>
         `).join("") || `<div style="color:var(--muted);font-size:0.84rem;">No shop permission requests.</div>`;
 
@@ -557,7 +729,7 @@
               <span class="badge ${r.status === "APPROVED" ? "b-ok" : r.status === "REJECTED" ? "b-no" : "b-wait"}">${r.status}</span>
             </div>
             <div style="font-size:0.82rem;color:var(--muted);">Doc: ${r.docRef}</div>
-            ${r.status === "PENDING_APPROVAL" ? `<div style="display:flex;gap:8px;margin-top:8px;"><button class="ok" type="button" onclick="window.decideRiderReq('${r.id}','APPROVED')">Approve Rider</button><button class="danger" type="button" onclick="window.decideRiderReq('${r.id}','REJECTED')">Reject</button></div>` : ""}
+            ${(r.status === "PENDING_APPROVAL" || r.status === "PENDING_VERIFY") ? `<div style="display:flex;gap:8px;margin-top:8px;"><button class="ok" type="button" onclick="window.decideRiderReq('${r.id}','APPROVED')">Approve Rider</button><button class="danger" type="button" onclick="window.decideRiderReq('${r.id}','REJECTED')">Reject</button></div>` : ""}
           </div>
         `).join("") || `<div style="color:var(--muted);font-size:0.84rem;">No rider permission requests.</div>`;
 
@@ -616,6 +788,7 @@
       window.addEventListener("vega:state-updated", render);
       window.addEventListener("storage", (e) => { if (e.key === STORAGE_KEY) render(); });
       render();
+      syncFromCloud();
     })();
   </script>
 </body>
