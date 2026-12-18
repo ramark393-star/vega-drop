@@ -1,459 +1,340 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="te">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Vega Drop — All-in-One Customer App</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <title>VegaDrop — 02 Customer App (app.vegadrop.in)</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #162033;
+      --line: #2b3a55;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #10b981;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 14px; }
+    .wrap { max-width: 960px; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; border-bottom: 1px solid var(--line); padding-bottom: 12px; margin-bottom: 14px; }
+    h1 { font-size: 1.15rem; margin: 0; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-bottom: 14px; }
+    .card h2 { font-size: 1rem; margin: 0 0 10px; color: #e2e8f0; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    label { display: block; font-size: 0.8rem; color: var(--muted); margin: 8px 0 4px; }
+    input, select, textarea { width: 100%; padding: 9px; border-radius: 8px; border: 1px solid var(--line); background: #0b1120; color: var(--text); font-size: 0.9rem; }
+    button { margin-top: 10px; padding: 9px 14px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; background: var(--accent); color: #082f49; }
+    button.sec { background: #2b3a55; color: var(--text); }
+    button.ok { background: var(--ok); color: #052e16; }
+    .badge { padding: 3px 9px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
+    .b-ok { background: rgba(16,185,129,0.2); color: #34d399; }
+    .b-wait { background: rgba(245,158,11,0.2); color: #fbbf24; }
+    .hidden { display: none; }
+    .msg { font-size: 0.82rem; color: #fbbf24; margin-top: 6px; }
+    .item-box { border: 1px solid var(--line); border-radius: 10px; padding: 10px; background: #0b1120; }
+  </style>
 </head>
-<body class="bg-slate-50 text-slate-900 antialiased">
-  <div id="root"></div>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>02 Customer App — <span style="color:#38bdf8;">app.vegadrop.in</span></h1>
+      <div style="font-size:0.78rem;color:var(--muted);">Bike • Auto • Cab • Parcel • Food • Grocery</div>
+    </div>
+    <button id="logoutBtn" class="sec hidden" style="margin:0;">Logout</button>
+  </header>
 
-  <script type="text/babel">
-    const { useState, useMemo } = React;
+  <!-- AUTH -->
+  <section id="authSection" class="card">
+    <h2>Customer Login / 1-ID Hard Lock Registration</h2>
+    <div class="grid">
+      <div>
+        <label>Full Name</label>
+        <input id="cName" placeholder="మీ పేరు" />
+        <label>10-Digit Mobile Number</label>
+        <input id="cPhone" maxlength="10" placeholder="9XXXXXXXXX" />
+        <label>Password (Fallback)</label>
+        <input id="cPass" type="password" placeholder="••••••••" />
+        <button id="cRegBtn" class="sec">Register / Lock Customer ID</button>
+      </div>
+      <div>
+        <label>WhatsApp OTP (Max 3/day + 60s Cooldown)</label>
+        <input id="cOtp" maxlength="6" placeholder="6-digit OTP" />
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button id="cOtpBtn" class="sec">Request OTP</button>
+          <button id="cLoginBtn">Login</button>
+        </div>
+        <div id="cAuthMsg" class="msg"></div>
+      </div>
+    </div>
+  </section>
 
-    const SERVICES = [
-      {
-        id: 'bike',
-        name: 'Bike Ride',
-        sub: 'వేగవంతమైన బైక్ రైడ్',
-        badge: 'Rapido Style',
-        eta: '3–5 mins',
-        baseFare: 39,
-        kycNote: 'Safety PIN & Ride OTP తప్పనిసరి',
-        type: 'ride'
-      },
-      {
-        id: 'auto',
-        name: 'Auto Ride',
-        sub: 'సురక్షిత ఆటో బుకింగ్',
-        badge: 'No Haggle',
-        eta: '4–7 mins',
-        baseFare: 69,
-        kycNote: 'Start OTP & Share Live Trip తప్పనిసరి',
-        type: 'ride'
-      },
-      {
-        id: 'cab',
-        name: 'Cab Ride',
-        sub: 'Sedan / Hatchback / SUV',
-        badge: 'AC & Outstation',
-        eta: '6–10 mins',
-        baseFare: 149,
-        kycNote: 'Safety PIN & Level-2 KYC (లాంగ్ ట్రిప్)',
-        type: 'ride'
-      },
-      {
-        id: 'parcel',
-        name: 'Parcel Drop',
-        sub: 'ఒక చోట నుండి ఇంకో చోటికి',
-        badge: 'Photo Proof',
-        eta: '5–8 mins',
-        baseFare: 59,
-        kycNote: 'నిషేధిత వస్తువులు నిషిద్ధం • Delivery OTP',
-        type: 'parcel'
-      },
-      {
-        id: 'food',
-        name: 'Food Delivery',
-        sub: 'రెస్టారెంట్లు & హోటళ్లు',
-        badge: 'Seal Verified',
-        eta: '25–35 mins',
-        baseFare: 0,
-        kycNote: 'No-Contact Delivery & Seal Check',
-        type: 'store'
-      },
-      {
-        id: 'grocery',
-        name: 'Grocery Mart',
-        sub: 'కూరగాయలు, పాలు & నిత్యావసరాలు',
-        badge: 'Stock Sync',
-        eta: '15–25 mins',
-        baseFare: 0,
-        kycNote: 'Out-of-Stock ఆటో-సింక్ సపోర్ట్',
-        type: 'store'
-      },
-      {
-        id: 'shopping',
-        name: 'Vega Shopping',
-        sub: 'ఎలక్ట్రానిక్స్, బట్టలు & లోకల్ స్టోర్స్',
-        badge: 'All-in-One',
-        eta: 'Same Day',
-        baseFare: 0,
-        kycNote: 'Digital Bill & Warranty Locker',
-        type: 'store'
-      }
-    ];
+  <!-- MAIN CUSTOMER APP -->
+  <main id="cMain" class="hidden">
+    <!-- 1. BOOKING & ZONE -->
+    <section class="card">
+      <h2>1. Pilot Zone & Service Booking</h2>
+      <div class="grid">
+        <div>
+          <label>Pilot Zone</label>
+          <select id="zoneSel">
+            <option value="Vijayawada">Vijayawada</option>
+            <option value="Kanuru">Kanuru</option>
+            <option value="Gudavalli">Gudavalli</option>
+          </select>
+        </div>
+        <div>
+          <label>Service Type</label>
+          <select id="serviceSel">
+            <option value="Food">Food</option>
+            <option value="Grocery">Grocery</option>
+            <option value="Parcel">Parcel</option>
+            <option value="Bike">Bike</option>
+            <option value="Auto">Auto</option>
+            <option value="Cab">Cab</option>
+          </select>
+        </div>
+        <div>
+          <label>Pickup / Drop or Fare Estimate (₹)</label>
+          <input id="rideAmount" type="number" value="120" />
+        </div>
+      </div>
+      <button id="bookServiceBtn">Book Ride / Parcel Request</button>
+    </section>
 
-    const STORE_ITEMS = {
-      food: [
-        { id: 'f1', title: 'Veg Meals Box', seller: 'Gudavalli Kitchen', price: 180, tag: 'Sealed' },
-        { id: 'f2', title: 'Paneer Biryani', seller: 'NTR Spice Hub', price: 260, tag: 'Hot' },
-        { id: 'f3', title: 'Filter Coffee Flask', seller: 'Morning Brew', price: 110, tag: 'Fresh' }
-      ],
-      grocery: [
-        { id: 'g1', title: 'Farm Milk (1L)', seller: 'Vega Mart', price: 62, tag: 'Daily' },
-        { id: 'g2', title: 'Fresh Tomato & Onion Combo', seller: 'Vega Mart', price: 95, tag: 'In Stock' },
-        { id: 'g3', title: 'Sona Masoori Rice (5kg)', seller: 'Vega Mart', price: 320, tag: 'Heavy' }
-      ],
-      shopping: [
-        { id: 's1', title: 'Fast USB-C Charger 30W', seller: 'Vijayawada Tech', price: 699, tag: 'Warranty' },
-        { id: 's2', title: 'Cotton Everyday Tee', seller: 'Urban Loom', price: 449, tag: 'Local Store' },
-        { id: 's3', title: 'Bike Phone Mount Pro', seller: 'Rider Gear Hub', price: 549, tag: 'Verified' }
-      ]
-    };
+    <!-- 2. VERIFIED CATALOG (Admin Verified Rates Only) -->
+    <section class="card">
+      <h2>2. Verified Shop Catalog (Admin Verified Rates Only)</h2>
+      <div id="verifiedCatalogGrid" class="grid"></div>
+    </section>
 
-    function App() {
-      const [tab, setTab] = useState('home'); // home | orders | kyc
-      const [selectedId, setSelectedId] = useState(null);
-      const [query, setQuery] = useState('');
-      const [pickup, setPickup] = useState('Gudavalli, Vijayawada Rural');
-      const [drop, setDrop] = useState('');
-      const [parcelNote, setParcelNote] = useState('');
-      const [agreed, setAgreed] = useState(false);
-      const [applyOffer, setApplyOffer] = useState(true);
-      const [cart, setCart] = useState({});
-      const [orders, setOrders] = useState([
-        {
-          id: 'VG-1001',
-          service: 'Food Delivery',
-          total: 240,
-          status: 'Completed',
-          otp: '4821'
-        }
-      ]);
-      const [toast, setToast] = useState('');
-      const [kycLevel2, setKycLevel2] = useState({
-        pan: '',
-        bank: '',
-        ifsc: '',
-        verified: false
-      });
+    <!-- 3. MY ORDERS & OTP/PIN DELIVERY VERIFY -->
+    <section class="card">
+      <h2>3. Orders & Delivery OTP/PIN Verify</h2>
+      <div id="ordersList"></div>
+    </section>
 
-      const showToast = (msg) => {
-        setToast(msg);
-        setTimeout(() => setToast(''), 3000);
-      };
+    <!-- 4. WALLET / UPI / REFUND (COMING SOON) -->
+    <section class="card">
+      <h2>4. Wallet, UPI & Refund Tracker</h2>
+      <div style="font-size:0.88rem;color:#fbbf24;">
+        Status: <b>COMING SOON</b> — Payment gateway integration pending. Personal UPI details are kept private.
+      </div>
+    </section>
 
-      const activeService = useMemo(
-        () => SERVICES.find((s) => s.id === selectedId) || null,
-        [selectedId]
-      );
+    <!-- 5. CMP-... COMPLAINT TRACKER -->
+    <section class="card">
+      <h2>5. Complaint Tracker (Auto-Serial CMP-...)</h2>
+      <div class="grid">
+        <div>
+          <label>Existing CMP-... Serial (కొత్తదైతే ఖాళీగా ఉంచండి)</label>
+          <input id="cCmpSerial" placeholder="CMP-20261218-XXXX" />
+          <label>Order ID (Optional)</label>
+          <input id="cCmpOrder" placeholder="ORD-..." />
+        </div>
+        <div>
+          <label>Issue Note</label>
+          <textarea id="cCmpNote" rows="2" placeholder="సమస్య వివరాలు..."></textarea>
+          <label>Photo Attachment</label>
+          <input id="cCmpPhoto" type="file" accept="image/*" />
+        </div>
+      </div>
+      <button id="cCmpBtn">Submit / Append to CMP-...</button>
+      <div id="cCmpList" style="margin-top:10px;"></div>
+    </section>
+  </main>
+</div>
 
-      const filteredServices = useMemo(() => {
-        const q = query.trim().toLowerCase();
-        if (!q) return SERVICES;
-        return SERVICES.filter(
-          (s) => s.name.toLowerCase().includes(q) || s.sub.toLowerCase().includes(q)
-        );
-      }, [query]);
+<script type="module">
+  import {
+    loadState,
+    saveState,
+    appendAudit,
+    registerHardLockUser,
+    requestOtp,
+    loginSession,
+    getSession,
+    logoutSession,
+    createOrAppendComplaint,
+    computeSettlement
+  } from "./vega-core.js";
 
-      const updateQty = (item, delta) => {
-        setCart((prev) => {
-          const current = prev[item.id] ? prev[item.id].qty : 0;
-          const nextQty = current + delta;
-          if (nextQty <= 0) {
-            const copy = { ...prev };
-            delete copy[item.id];
-            return copy;
-          }
-          return { ...prev, [item.id]: { ...item, qty: nextQty } };
-        });
-      };
+  const $ = (id) => document.getElementById(id);
 
-      const cartItems = Object.values(cart);
-      const subtotal = cartItems.reduce((sum, i) => sum + i.price * i.qty, 0);
-      const deliveryFee = activeService?.type === 'store' ? (subtotal >= 249 ? 40 : 30) : (activeService?.baseFare || 0);
-      const discount = applyOffer && (subtotal >= 249 || activeService?.type !== 'store') ? Math.min(40, deliveryFee) : 0;
-      const finalPayable = Math.max(0, (activeService?.type === 'store' ? subtotal : 0) + deliveryFee - discount);
+  function createOrder({ service, amount, shopId = null, itemTitle = "" }) {
+    const s = getSession();
+    const state = loadState();
+    const ordId = "ORD-" + Date.now().toString().slice(-6);
+    const otpPin = String(Math.floor(1000 + Math.random() * 9000));
+    const zone = $("zoneSel").value;
 
-      const handleConfirm = () => {
-        if (!agreed || !activeService) return;
-        const needsLevel2 = activeService.id === 'cab' || (activeService.type === 'store' && finalPayable >= 2000);
-        if (needsLevel2 && !kycLevel2.verified) {
-          showToast('ఈ సర్వీస్‌కు Level-2 KYC (PAN & Bank) పూర్తి చేయండి.');
-          setTab('kyc');
-          return;
-        }
-        const newOrder = {
-          id: 'VG-' + Math.floor(1002 + Math.random() * 8997),
-          service: activeService.name,
-          total: finalPayable,
-          status: 'Pending Admin/Dispatch Sync',
-          otp: String(Math.floor(1000 + Math.random() * 9000))
-        };
-        setOrders((prev) => [newOrder, ...prev]);
-        setAgreed(false);
-        setSelectedId(null);
-        setTab('orders');
-        showToast(`${activeService.name} రిక్వెస్ట్ నమోదైంది • OTP: ${newOrder.otp}`);
-      };
+    state.orders.unshift({
+      id: ordId,
+      zone,
+      service,
+      itemTitle: itemTitle || service,
+      shopId,
+      customerId: s.userId,
+      amount: Number(amount) || 0,
+      otpPin,
+      deliveryVerifyStatus: "PENDING_VERIFY",
+      verifyStatus: "PENDING_VERIFY",
+      sealPhoto: "",
+      createdAt: new Date().toISOString()
+    });
 
-      const saveKyc = (e) => {
-        e.preventDefault();
-        if (!kycLevel2.pan.trim() || !kycLevel2.bank.trim() || !kycLevel2.ifsc.trim()) {
-          showToast('PAN, Bank Account, IFSC అన్నీ తప్పనిసరి.');
-          return;
-        }
-        setKycLevel2((prev) => ({ ...prev, verified: true }));
-        showToast('Level-2 KYC డ్రాఫ్ట్ సేవ్ అయింది (Verification Ready).');
-      };
+    const split = computeSettlement(amount, state.policies);
+    state.ledger.unshift({
+      id: "LED-" + Date.now(),
+      orderId: ordId,
+      gross: split.gross,
+      commission: split.commission,
+      payrollReserve: split.payrollReserve,
+      maintenanceReserve: split.maintenanceReserve,
+      netShop: split.netShop,
+      payoutVerifyStatus: "PENDING_VERIFY",
+      createdAt: new Date().toISOString()
+    });
 
-      return (
-        <div className="min-h-screen pb-24">
-          {/* Header */}
-          <header className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-4 py-3 flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              {tab === 'home' && activeService && (
-                <button
-                  onClick={() => { setSelectedId(null); setAgreed(false); }}
-                  className="px-2.5 py-1.5 rounded-lg bg-slate-100 text-xs font-bold hover:bg-slate-200"
-                >
-                  ← వెనక్కి
-                </button>
-              )}
-              <div>
-                <h1 className="text-sm font-extrabold tracking-tight">Vega Drop</h1>
-                <p className="text-[11px] text-slate-500">Gudavalli, Vijayawada • Live</p>
-              </div>
-            </div>
-            <button
-              onClick={() => showToast('SOS Alert sent to Vega Drop Safety Desk!')}
-              className="text-xs font-bold bg-red-600 text-white px-3 py-1.5 rounded-full shadow-sm"
-            >
-              SOS
-            </button>
-          </header>
+    appendAudit(state, "CUSTOMER", s.userId, `ORDER_CREATED_${service}`, ordId);
+    saveState(state);
+    render();
+  }
 
-          {/* Toast */}
-          {toast && (
-            <div className="fixed top-16 left-1/2 -translate-x-1/2 z-40 bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg max-w-sm w-[92%] text-center">
-              {toast}
-            </div>
-          )}
+  function render() {
+    const session = getSession();
+    const state = loadState();
+    if (!session || session.role !== "CUSTOMER") {
+      $("authSection").classList.remove("hidden");
+      $("cMain").classList.add("hidden");
+      $("logoutBtn").classList.add("hidden");
+      return;
+    }
 
-          {/* Main Content */}
-          <main className="max-w-md mx-auto p-4 space-y-4">
-            {tab === 'home' && !activeService && (
-              <>
-                <input
-                  type="text"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Bike, Auto, Cab, Parcel, Food, Grocery, Shopping..."
-                  className="w-full px-4 py-3 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
-                />
+    $("authSection").classList.add("hidden");
+    $("cMain").classList.remove("hidden");
+    $("logoutBtn").classList.remove("hidden");
 
-                {/* Offer Banner */}
-                <div className="bg-slate-900 text-white rounded-2xl p-4 flex items-center justify-between gap-3">
-                  <div>
-                    <p className="text-[11px] font-bold text-amber-400 uppercase tracking-wide">
-                      Admin-Capped Offer
-                    </p>
-                    <p className="text-sm font-bold mt-0.5">First Ride / Delivery Free (Up to ₹40)</p>
-                    <p className="text-xs text-slate-300 mt-0.5">Min ₹249 • One-Time User Lock</p>
-                  </div>
-                  <span className="text-xs font-mono bg-white/10 px-2.5 py-1.5 rounded-lg shrink-0">
-                    VEGAFIRST
-                  </span>
-                </div>
+    // Only Admin-Verified items appear in Customer catalog
+    const verifiedItems = state.catalog.filter((c) => c.verifyStatus === "VERIFIED" && c.verifiedPrice != null);
+    $("verifiedCatalogGrid").innerHTML = verifiedItems.map((item) => `
+      <div class="item-box">
+        <div style="font-weight:700;">${item.title}</div>
+        <div style="font-size:0.8rem;color:var(--muted);">${item.category} • <span class="badge b-ok">VERIFIED</span></div>
+        <div style="margin-top:6px;font-size:1rem;color:#34d399;"><b>₹${item.verifiedPrice}</b></div>
+        <button class="ok" onclick="window.orderVerifiedItem('${item.id}')">Order Item</button>
+      </div>
+    `).join("") || `<div style="color:var(--muted);font-size:0.85rem;">Admin Verified catalog items will appear here.</div>`;
 
-                {/* All-in-One Grid */}
-                <div>
-                  <div className="flex items-center justify-between mb-2.5">
-                    <h2 className="text-sm font-bold text-slate-800">అన్ని సర్వీసులు (Select One)</h2>
-                    <span className="text-xs text-slate-500">{filteredServices.length} Services</span>
-                  </div>
-                  <div className="grid grid-cols-2 gap-3">
-                    {filteredServices.map((s) => (
-                      <button
-                        key={s.id}
-                        onClick={() => { setSelectedId(s.id); setAgreed(false); }}
-                        className="text-left p-4 rounded-2xl bg-white border border-slate-200 hover:border-slate-900 hover:shadow-sm transition flex flex-col justify-between"
-                      >
-                        <div className="flex items-center justify-between gap-1">
-                          <span className="text-[10px] font-bold bg-slate-100 text-slate-700 px-2 py-0.5 rounded-full">
-                            {s.badge}
-                          </span>
-                          <span className="text-[10px] text-emerald-700 font-semibold">{s.eta}</span>
-                        </div>
-                        <div className="mt-3">
-                          <h3 className="text-sm font-bold text-slate-900">{s.name}</h3>
-                          <p className="text-xs text-slate-500 mt-0.5 leading-snug">{s.sub}</p>
-                        </div>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </>
-            )}
+    const myOrders = state.orders.filter((o) => o.customerId === session.userId);
+    $("ordersList").innerHTML = myOrders.map((o) => `
+      <div class="item-box" style="margin-bottom:8px;">
+        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+          <b>${o.id} — ${o.service} (${o.zone})</b>
+          <span class="badge ${o.deliveryVerifyStatus === "VERIFIED" ? "b-ok" : "b-wait"}">Delivery: ${o.deliveryVerifyStatus}</span>
+        </div>
+        <div style="font-size:0.84rem;color:var(--muted);margin-top:4px;">Amount: ₹${o.amount} | Delivery OTP/PIN: <b>${o.otpPin}</b></div>
+        ${o.deliveryVerifyStatus !== "VERIFIED" ? `
+          <div style="display:flex;gap:6px;margin-top:8px;max-width:280px;">
+            <input id="pin_${o.id}" placeholder="Enter 4-digit PIN" style="margin:0;padding:6px;" />
+            <button class="ok" style="margin:0;padding:6px 10px;" onclick="window.verifyDeliveryPin('${o.id}')">Verify</button>
+          </div>
+        ` : ""}
+      </div>
+    `).join("") || `<div style="color:var(--muted);font-size:0.85rem;">No orders yet.</div>`;
 
-            {tab === 'home' && activeService && (
-              <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-4">
-                <div className="flex items-start justify-between">
-                  <div>
-                    <span className="text-[10px] font-bold bg-slate-100 px-2 py-0.5 rounded-full">
-                      {activeService.badge}
-                    </span>
-                    <h2 className="text-lg font-extrabold mt-1">{activeService.name}</h2>
-                    <p className="text-xs text-slate-500">{activeService.sub}</p>
-                  </div>
-                  <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg">
-                    ETA {activeService.eta}
-                  </span>
-                </div>
+    const chains = Object.values(state.complaints);
+    $("cCmpList").innerHTML = chains.map((c) => `
+      <div class="item-box" style="margin-bottom:8px;font-size:0.83rem;">
+        <b>${c.serial}</b> (${c.zone}) — <span class="badge ${c.verifyStatus === "VERIFIED" ? "b-ok" : "b-wait"}">${c.verifyStatus}</span>
+        ${c.entries.map((e) => `<div style="color:var(--muted);margin-top:3px;">• [${e.actorRole}] ${e.note} ${e.photoName ? `(${e.photoName})` : ""}</div>`).join("")}
+      </div>
+    `).join("");
+  }
 
-                {activeService.type !== 'store' ? (
-                  <div className="space-y-2.5">
-                    <input
-                      value={pickup}
-                      onChange={(e) => setPickup(e.target.value)}
-                      placeholder="Pickup Address"
-                      className="w-full p-3 rounded-xl border border-slate-200 text-sm"
-                    />
-                    <input
-                      value={drop}
-                      onChange={(e) => setDrop(e.target.value)}
-                      placeholder="Drop Address"
-                      className="w-full p-3 rounded-xl border border-slate-200 text-sm"
-                    />
-                    {activeService.type === 'parcel' && (
-                      <input
-                        value={parcelNote}
-                        onChange={(e) => setParcelNote(e.target.value)}
-                        placeholder="వస్తువు వివరాలు & బరువు (ఉదా: డాక్యుమెంట్ / 1kg)"
-                        className="w-full p-3 rounded-xl border border-slate-200 text-sm"
-                      />
-                    )}
-                  </div>
-                ) : (
-                  <div className="space-y-2.5">
-                    <p className="text-xs font-bold text-slate-700">Available Items</p>
-                    {(STORE_ITEMS[activeService.id] || []).map((item) => {
-                      const qty = cart[item.id]?.qty || 0;
-                      return (
-                        <div
-                          key={item.id}
-                          className="flex items-center justify-between p-3 rounded-xl border border-slate-100 bg-slate-50"
-                        >
-                          <div>
-                            <p className="text-sm font-bold">{item.title}</p>
-                            <p className="text-xs text-slate-500">{item.seller} • ₹{item.price}</p>
-                          </div>
-                          {qty === 0 ? (
-                            <button
-                              onClick={() => updateQty(item, 1)}
-                              className="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold"
-                            >
-                              + Add
-                            </button>
-                          ) : (
-                            <div className="flex items-center gap-2">
-                              <button
-                                onClick={() => updateQty(item, -1)}
-                                className="w-7 h-7 rounded-lg bg-white border font-bold text-sm"
-                              >
-                                -
-                              </button>
-                              <span className="text-xs font-bold w-4 text-center">{qty}</span>
-                              <button
-                                onClick={() => updateQty(item, 1)}
-                                className="w-7 h-7 rounded-lg bg-slate-900 text-white font-bold text-sm"
-                              >
-                                +
-                              </button>
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
+  $("cRegBtn").onclick = () => {
+    const res = registerHardLockUser({
+      phone: $("cPhone").value,
+      role: "CUSTOMER",
+      name: $("cName").value,
+      password: $("cPass").value
+    });
+    $("cAuthMsg").textContent = res.ok ? `Customer ID Locked (${res.user.id}). Now Login.` : res.error;
+  };
 
-                {/* Fare & Offer Breakdown */}
-                <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5 text-xs">
-                  {activeService.type === 'store' && (
-                    <div className="flex justify-between">
-                      <span>Items Subtotal</span>
-                      <span className="font-semibold">₹{subtotal}</span>
-                    </div>
-                  )}
-                  <div className="flex justify-between">
-                    <span>Base / Delivery Fee</span>
-                    <span className="font-semibold">₹{deliveryFee}</span>
-                  </div>
-                  <label className="flex items-center justify-between pt-1 cursor-pointer">
-                    <span className="flex items-center gap-1.5 text-emerald-700 font-semibold">
-                      <input
-                        type="checkbox"
-                        checked={applyOffer}
-                        onChange={(e) => setApplyOffer(e.target.checked)}
-                      />
-                      Apply VEGAFIRST (Max ₹40)
-                    </span>
-                    <span className="font-bold text-emerald-700">-₹{discount}</span>
-                  </label>
-                  <div className="flex justify-between pt-2 border-t border-slate-200 text-sm font-extrabold">
-                    <span>Total Payable</span>
-                    <span>₹{finalPayable}</span>
-                  </div>
-                </div>
+  $("cOtpBtn").onclick = () => {
+    const res = requestOtp($("cPhone").value);
+    $("cAuthMsg").textContent = res.ok ? `Pilot OTP: ${res.demoOtp} (Left: ${res.remainingToday})` : res.error;
+  };
 
-                {/* Mandatory Terms Gate */}
-                <label className="flex items-start gap-2.5 p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={agreed}
-                    onChange={(e) => setAgreed(e.target.checked)}
-                    className="mt-0.5"
-                  />
-                  <span>
-                    <strong>{activeService.kycNote}.</strong> ఫేక్ పేమెంట్/UTR లేదా నిషేధిత వస్తువులు పంపితే అకౌంట్ బ్లాక్ అవుతుంది.
-                  </span>
-                </label>
+  $("cLoginBtn").onclick = () => {
+    const res = loginSession({
+      phone: $("cPhone").value,
+      password: $("cPass").value,
+      otpCode: $("cOtp").value,
+      role: "CUSTOMER"
+    });
+    $("cAuthMsg").textContent = res.ok ? "" : res.error;
+    render();
+  };
 
-                <button
-                  disabled={!agreed}
-                  onClick={handleConfirm}
-                  className="w-full py-3.5 rounded-xl bg-slate-900 text-white font-bold text-sm disabled:opacity-40"
-                >
-                  Confirm {activeService.name} • ₹{finalPayable}
-                </button>
-              </div>
-            )}
+  $("logoutBtn").onclick = () => { logoutSession(); render(); };
 
-            {tab === 'orders' && (
-              <div className="space-y-3">
-                <h2 className="text-sm font-bold">My Bookings & Orders</h2>
-                {orders.map((o) => (
-                  <div key={o.id} className="bg-white rounded-2xl border border-slate-200 p-4 flex items-center justify-between">
-                    <div>
-                      <p className="text-xs font-mono text-slate-500">{o.id} • OTP {o.otp}</p>
-                      <h3 className="text-sm font-bold mt-0.5">{o.service}</h3>
-                      <p className="text-xs text-emerald-700 font-semibold mt-0.5">{o.status}</p>
-                    </div>
-                    <span className="text-sm font-extrabold">₹{o.total}</span>
-                  </div>
-                ))}
-              </div>
-            )}
+  $("bookServiceBtn").onclick = () => {
+    createOrder({
+      service: $("serviceSel").value,
+      amount: Number($("rideAmount").value) || 0
+    });
+  };
 
-            {tab === 'kyc' && (
-              <form onSubmit={saveKyc} className="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
-                <div className="flex items-center justify-between">
-                  <h2 className="text-sm font-bold">Customer KYC (Level-1 & Level-2)</h2>
-                  <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${kycLevel2.verified ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}`}>
-                    {kycLevel2.verified ? 'Verified' : 'Pending'}
-                  </span>
-                </div>
-                <p className="text-xs text-slate-500">
-                  చిన్న ఫుడ్/గ్రోసరీ ఆర్డర్లకు బేసిక్ లాగిన్ సరిపోతుంది. Cab, పెద్ద ఆర్డర్లు, లేదా బ్యాంక్ రీఫండ్ కోసం PAN & Bank వివరాలు అవసరం.
-                </p>
-                <input
-                  value={kycLevel2.pan}
-                  onChange={(e) => setKycLevel2({ ...kycLevel2, pan: e.target.value.toUpperCase() })}
-                  placeholder="PAN Number (ఉదా: ABCDE1234F)"
-       
+  window.orderVerifiedItem = (catId) => {
+    const state = loadState();
+    const item = state.catalog.find((c) => c.id === catId);
+    if (!item || item.verifyStatus !== "VERIFIED") return;
+    createOrder({
+      service: item.category,
+      amount: item.verifiedPrice,
+      shopId: item.shopId,
+      itemTitle: item.title
+    });
+  };
+
+  window.verifyDeliveryPin = (orderId) => {
+    const s = getSession();
+    const pinInput = $("pin_" + orderId).value.trim();
+    const state = loadState();
+    const ord = state.orders.find((o) => o.id === orderId);
+    if (!ord) return;
+    if (pinInput !== ord.otpPin) return alert("OTP/PIN mismatch.");
+    ord.deliveryVerifyStatus = "VERIFIED";
+    appendAudit(state, "CUSTOMER", s.userId, "DELIVERY_PIN_VERIFY", orderId);
+    saveState(state);
+    render();
+  };
+
+  $("cCmpBtn").onclick = () => {
+    const s = getSession();
+    const note = $("cCmpNote").value.trim();
+    if (!note) return alert("Enter issue details.");
+    const photo = $("cCmpPhoto").files[0];
+    const cmp = createOrAppendComplaint({
+      serial: $("cCmpSerial").value.trim(),
+      actorRole: "CUSTOMER",
+      actorId: s.userId,
+      zone: $("zoneSel").value,
+      orderId: $("cCmpOrder").value.trim(),
+      note,
+      photoName: photo ? photo.name : ""
+    });
+    $("cCmpSerial").value = cmp.serial;
+    $("cCmpNote").value = "";
+    render();
+  };
+
+  window.addEventListener("vega:state-updated", render);
+  render();
+</script>
+</body>
+</html>
