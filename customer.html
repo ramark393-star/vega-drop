@@ -20,14 +20,16 @@
     body { margin: 0; background: var(--bg); color: var(--ink); padding-bottom: 74px; }
 
     .top-shell { background: var(--surface); border-bottom: 1px solid var(--line); padding: 10px 12px; position: sticky; top: 0; z-index: 30; }
-    .brand-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .brand-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
     .brand-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .brand-title { font-weight: 900; font-size: 1.08rem; color: var(--primary-dark); }
     .mii-badge { display: inline-flex; align-items: center; gap: 5px; background: #f8fafc; border: 1px solid var(--line); color: var(--ink); padding: 3px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; }
+    .top-actions { display: flex; align-items: center; gap: 6px; }
+    .lang-sel { background: #f8fafc; color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 6px 8px; font-size: 0.76rem; font-weight: 800; max-width: 132px; cursor: pointer; }
     .menu-trigger { background: #0f172a; color: #fff; border: none; border-radius: 10px; padding: 7px 12px; font-size: 0.82rem; font-weight: 800; cursor: pointer; touch-action: manipulation; }
 
     .marquee-wrap { overflow: hidden; white-space: nowrap; background: #fff1f2; border: 1px solid #fecdd3; border-radius: 8px; padding: 4px 0; margin-bottom: 8px; }
-    .marquee-track { display: inline-block; padding-left: 100%; font-size: 0.78rem; font-weight: 800; color: var(--primary-dark); animation: scrollText 12s linear infinite; }
+    .marquee-track { display: inline-block; padding-left: 100%; font-size: 0.78rem; font-weight: 800; color: var(--primary-dark); animation: scrollText 13s linear infinite; }
     @keyframes scrollText {
       0% { transform: translateX(0); }
       100% { transform: translateX(-100%); }
@@ -116,11 +118,14 @@
           <span>Made in India</span>
         </div>
       </div>
-      <button class="menu-trigger" id="openMenuBtn" type="button">☰ Menu</button>
+      <div class="top-actions">
+        <select id="langSel" class="lang-sel" aria-label="Select Indian Language"></select>
+        <button class="menu-trigger" id="openMenuBtn" type="button">☰ Menu</button>
+      </div>
     </div>
 
     <div class="marquee-wrap" aria-label="Scrolling Brand Banner">
-      <div class="marquee-track">పంతినేని టెక్నాలజీస్ • VegaDrop • Made in India</div>
+      <div class="marquee-track">Maddineni Technologies • మద్దినేని టెక్నాలజీస్ • VegaDrop • Made in India</div>
     </div>
 
     <div class="gps-row">
@@ -132,7 +137,7 @@
           <option value="10">10 km</option>
           <option value="20">20 km</option>
         </select>
-        <button class="gps-btn" id="refreshGpsBtn" type="button">Refresh GPS</button>
+        <button class="gps-btn" id="refreshGpsBtn" type="button" data-i18n="refreshGps">Refresh GPS</button>
         <button class="gps-btn ghost" id="sessionPill" type="button">Guest</button>
       </div>
     </div>
@@ -145,18 +150,18 @@
 
   <!-- CATEGORIES BAR -->
   <div class="cat-strip" id="catStrip">
-    <button class="cat-pill active" data-cat="ALL" type="button">Categories: All</button>
-    <button class="cat-pill" data-cat="Food" type="button">Food (Near GPS)</button>
-    <button class="cat-pill" data-cat="Grocery" type="button">Grocery (Near GPS)</button>
-    <button class="cat-pill" data-cat="Fancy Sarees" type="button">Fancy Sarees (Delivery Date)</button>
-    <button class="cat-pill" data-cat="Parcel" type="button">Parcel</button>
+    <button class="cat-pill active" data-cat="ALL" type="button" data-i18n="catAll">Categories: All</button>
+    <button class="cat-pill" data-cat="Food" type="button" data-i18n="catFood">Food (Near GPS)</button>
+    <button class="cat-pill" data-cat="Grocery" type="button" data-i18n="catGrocery">Grocery (Near GPS)</button>
+    <button class="cat-pill" data-cat="Fancy Sarees" type="button" data-i18n="catSarees">Fancy Sarees (Delivery Date)</button>
+    <button class="cat-pill" data-cat="Parcel" type="button" data-i18n="catParcel">Parcel</button>
   </div>
 
   <!-- FILTER / SORT STRIP -->
   <div class="filter-strip">
-    <button class="filter-chip active" data-sort="nearest" type="button">Nearest First</button>
-    <button class="filter-chip" data-sort="priceAsc" type="button">Price: Low → High</button>
-    <button class="filter-chip" data-sort="priceDesc" type="button">Price: High → Low</button>
+    <button class="filter-chip active" data-sort="nearest" type="button" data-i18n="sortNear">Nearest First</button>
+    <button class="filter-chip" data-sort="priceAsc" type="button" data-i18n="sortLow">Price: Low → High</button>
+    <button class="filter-chip" data-sort="priceDesc" type="button" data-i18n="sortHigh">Price: High → Low</button>
   </div>
 
   <div class="wrap">
@@ -166,8 +171,8 @@
     <section id="tab-home">
       <div class="offer-banner">
         <div>
-          <h2>Published Live Catalog Only</h2>
-          <p>డమ్మీ ఐటమ్స్ లేవు — Verify &amp; Publish అయినవి మాత్రమే ఇక్కడ కనిపిస్తాయి.</p>
+          <h2 data-i18n="bannerTitle">Published Live Catalog Only</h2>
+          <p data-i18n="bannerSub">No dummy items — only verified and published listings appear here.</p>
         </div>
         <span class="badge b-ok">VERIFY-ONLY</span>
       </div>
@@ -175,7 +180,7 @@
       <!-- PICKUP & DROP TRIP / PARCEL BOOKING -->
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-          <h3 style="margin:0;">Pickup &amp; Drop Request</h3>
+          <h3 style="margin:0;" data-i18n="tripTitle">Pickup &amp; Drop Request</h3>
           <select id="riderForSel" style="width:auto;padding:5px 10px;font-size:0.8rem;">
             <option value="For me">For me</option>
             <option value="Someone else">Someone else</option>
@@ -194,7 +199,7 @@
         </div>
         <div class="grid" style="margin-top:8px;">
           <div>
-            <label>Mode</label>
+            <label data-i18n="modeLbl">Mode</label>
             <select id="tripModeSel">
               <option value="Bike">Bike</option>
               <option value="Auto">Auto</option>
@@ -203,11 +208,11 @@
             </select>
           </div>
           <div>
-            <label>Estimate (₹)</label>
+            <label data-i18n="estLbl">Estimate (₹)</label>
             <input id="tripFareInput" type="number" value="90" />
           </div>
         </div>
-        <button class="ok" id="bookTripBtn" type="button" style="margin-top:10px;">Request Pickup &amp; Drop</button>
+        <button class="ok" id="bookTripBtn" type="button" style="margin-top:10px;" data-i18n="reqTripBtn">Request Pickup &amp; Drop</button>
       </div>
 
       <div class="card hidden" id="quickRowCard">
@@ -216,14 +221,14 @@
       </div>
 
       <div class="card" id="localSection">
-        <h3>Nearby Restaurants &amp; Grocery</h3>
-        <div class="sub-note">మీ ప్రస్తుత GPS లొకేషన్ చుట్టూ పబ్లిష్ అయినవి దూరం (km) &amp; సమయంతో కనిపిస్తాయి.</div>
+        <h3 data-i18n="nearbyTitle">Nearby Restaurants &amp; Grocery</h3>
+        <div class="sub-note" data-i18n="nearbySub">Published items near your live GPS appear with distance (km) &amp; ETA.</div>
         <div class="store-list" id="localCatalogGrid"></div>
       </div>
 
       <div class="card" id="retailSection">
-        <h3>Fancy Sarees &amp; Published Delivery</h3>
-        <div class="sub-note">GPS దూర పరిమితి లేదు — పబ్లిష్ చేసిన డెలివరీ డేట్ ప్రకారం డెలివరీ అవుతాయి.</div>
+        <h3 data-i18n="sareeTitle">Fancy Sarees &amp; Published Delivery</h3>
+        <div class="sub-note" data-i18n="sareeSub">No GPS radius limit — delivered as per published delivery date.</div>
         <div class="grid" id="retailCatalogGrid"></div>
       </div>
     </section>
@@ -231,11 +236,11 @@
     <!-- TAB 2: ORDERS & CMP-... -->
     <section id="tab-orders" class="hidden">
       <div class="card">
-        <h3>Orders &amp; Delivery PIN Verify</h3>
+        <h3 data-i18n="ordersTitle">Orders &amp; Delivery PIN Verify</h3>
         <div id="ordersList"></div>
       </div>
       <div class="card">
-        <h3>Complaint Tracker (CMP-...)</h3>
+        <h3 data-i18n="cmpTitle">Complaint Tracker (CMP-...)</h3>
         <div class="grid">
           <div>
             <label>Existing CMP-... Serial</label>
@@ -245,7 +250,7 @@
           </div>
           <div>
             <label>Issue Note</label>
-            <textarea id="cCmpNote" rows="2" placeholder="సమస్య వివరాలు..."></textarea>
+            <textarea id="cCmpNote" rows="2" placeholder="Issue details..."></textarea>
             <label>Photo Attachment</label>
             <input id="cCmpPhoto" type="file" accept="image/*" />
           </div>
@@ -258,37 +263,41 @@
     <!-- TAB 3: CART -->
     <section id="tab-cart" class="hidden">
       <div class="card">
-        <h3>Cart</h3>
+        <h3 data-i18n="cartTitle">Cart</h3>
         <div id="cartItems"></div>
-        <button class="ok" id="checkoutCartBtn" type="button" style="margin-top:10px;">Place Order (Verify)</button>
+        <button class="ok" id="checkoutCartBtn" type="button" style="margin-top:10px;" data-i18n="placeOrderBtn">Place Order (Verify)</button>
       </div>
     </section>
 
     <!-- TAB 4: ACCOUNT & PASSWORD SETTINGS -->
     <section id="tab-account" class="hidden">
       <div class="card">
-        <h3>Account (1-ID Hard Lock)</h3>
+        <h3 data-i18n="accTitle">Account (1-ID Hard Lock)</h3>
         <div id="accountSummary" style="font-size:0.9rem;margin-bottom:10px;"></div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
           <button class="sec" id="openAuthBtn" type="button">Login / New ID</button>
           <button class="sec" id="logoutBtn" type="button">Logout</button>
+        </div>
+        <div style="margin-top:12px;">
+          <label data-i18n="langLbl">App Language (All Indian Languages)</label>
+          <select id="accountLangSel"></select>
         </div>
       </div>
       <div class="card hidden" id="passwordSettingsCard">
         <h3>Password &amp; Re-Password Settings</h3>
         <label>Current Password</label>
-        <input id="oldPassInput" type="password" placeholder="పాత పాస్‌వర్డ్" />
+        <input id="oldPassInput" type="password" placeholder="Current password" />
         <label>New Password</label>
-        <input id="newPassInput" type="password" placeholder="కొత్త పాస్‌వర్డ్" />
+        <input id="newPassInput" type="password" placeholder="New password" />
         <label>Re-enter New Password</label>
-        <input id="reNewPassInput" type="password" placeholder="కొత్త పాస్‌వర్డ్ మళ్లీ ఇవ్వండి" />
+        <input id="reNewPassInput" type="password" placeholder="Re-enter new password" />
         <button class="ok" id="changePassBtn" type="button" style="margin-top:10px;">Update Password</button>
         <div id="passChangeMsg" class="msg hidden"></div>
       </div>
     </section>
   </div>
 
-  <!-- DRAWER MENU (NO WALLET + SCROLLING MARQUEE UNDER VEGADROP MENU) -->
+  <!-- DRAWER MENU (MADDINENI TECHNOLOGIES SCROLLING + LANGUAGE SELECT) -->
   <div id="menuOverlay" class="overlay hidden">
     <div class="sheet">
       <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -296,13 +305,17 @@
         <button class="sec close-x" id="closeMenuBtn" type="button" onclick="document.getElementById('menuOverlay').classList.add('hidden')">✕</button>
       </div>
       <div class="marquee-wrap" style="margin-top:8px;">
-        <div class="marquee-track">పంతినేని టెక్నాలజీస్</div>
+        <div class="marquee-track">Maddineni Technologies • మద్దినేని టెక్నాలజీస్</div>
       </div>
       <div id="menuUserHeader" style="font-size:0.84rem;color:var(--muted);margin-top:6px;"></div>
-      <button class="menu-item" type="button" data-nav="home"><span>🗂️ Categories &amp; Catalog</span><span>›</span></button>
-      <button class="menu-item" type="button" data-nav="orders"><span>📦 Orders &amp; Delivery PIN</span><span>›</span></button>
-      <button class="menu-item" type="button" data-nav="orders"><span>🛡️ Complaint Tracker (CMP-...)</span><span>›</span></button>
-      <button class="menu-item" type="button" data-nav="account"><span>🔐 Account &amp; Password Settings</span><span>›</span></button>
+      <div style="margin-top:8px;">
+        <label style="margin-top:0;" data-i18n="langLbl">App Language (All Indian Languages)</label>
+        <select id="menuLangSel"></select>
+      </div>
+      <button class="menu-item" type="button" data-nav="home"><span data-i18n="menuCat">🗂️ Categories &amp; Catalog</span><span>›</span></button>
+      <button class="menu-item" type="button" data-nav="orders"><span data-i18n="menuOrd">📦 Orders &amp; Delivery PIN</span><span>›</span></button>
+      <button class="menu-item" type="button" data-nav="orders"><span data-i18n="menuCmp">🛡️ Complaint Tracker (CMP-...)</span><span>›</span></button>
+      <button class="menu-item" type="button" data-nav="account"><span data-i18n="menuAcc">🔐 Account &amp; Password Settings</span><span>›</span></button>
       <button class="menu-item" type="button" id="menuLoginAction"><span>👤 Login / Switch ID</span><span>›</span></button>
       <button class="menu-item" type="button" id="menuLogoutAction" style="color:#b91c1c;"><span>🚪 Logout</span><span>›</span></button>
     </div>
@@ -316,7 +329,7 @@
         <button class="sec close-x" id="closeAuthBtn" type="button" onclick="document.getElementById('authOverlay').classList.add('hidden')">✕</button>
       </div>
       <label>Full Name</label>
-      <input id="cName" placeholder="మీ పేరు" />
+      <input id="cName" placeholder="Full Name" />
       <label>10-Digit Mobile Number</label>
       <input id="cPhone" maxlength="10" placeholder="9XXXXXXXXX" />
       <label>Password</label>
@@ -332,10 +345,10 @@
   </div>
 
   <nav class="bottom-nav">
-    <button class="nav-btn active" data-tab="home" type="button">🗂️<span>Categories</span></button>
-    <button class="nav-btn" data-tab="orders" type="button">📦<span>Orders</span></button>
-    <button class="nav-btn" data-tab="cart" type="button">🛒<span>Cart (<span id="cartCount">0</span>)</span></button>
-    <button class="nav-btn" data-tab="account" type="button">👤<span>Account</span></button>
+    <button class="nav-btn active" data-tab="home" type="button">🗂️<span data-i18n="navCat">Categories</span></button>
+    <button class="nav-btn" data-tab="orders" type="button">📦<span data-i18n="navOrd">Orders</span></button>
+    <button class="nav-btn" data-tab="cart" type="button">🛒<span><span data-i18n="navCart">Cart</span> (<span id="cartCount">0</span>)</span></button>
+    <button class="nav-btn" data-tab="account" type="button">👤<span data-i18n="navAcc">Account</span></button>
   </nav>
 
   <script>
@@ -343,14 +356,294 @@
       const STORAGE_KEY = "vegadrop_pilot_state_v1";
       const SESSION_KEY = "vegadrop_pilot_session_v1";
       const PLACES_KEY = "vegadrop_saved_places_v1";
+      const LANG_KEY = "vegadrop_app_lang_v1";
       const DEFAULT_SAVED_PLACES = ["Rk House, Enikepadu, Vijayawada"];
       const $ = (id) => document.getElementById(id);
+
+      const INDIAN_LANGUAGES = [
+        { code: "te", label: "తెలుగు (Telugu)" },
+        { code: "en", label: "English" },
+        { code: "hi", label: "हिन्दी (Hindi)" },
+        { code: "ta", label: "தமிழ் (Tamil)" },
+        { code: "kn", label: "ಕನ್ನಡ (Kannada)" },
+        { code: "ml", label: "മലയാളം (Malayalam)" },
+        { code: "mr", label: "मराठी (Marathi)" },
+        { code: "bn", label: "বাংলা (Bengali)" },
+        { code: "gu", label: "ગુજરાતી (Gujarati)" },
+        { code: "pa", label: "ਪੰਜਾਬੀ (Punjabi)" },
+        { code: "or", label: "ଓଡ଼ିଆ (Odia)" },
+        { code: "as", label: "অসমীয়া (Assamese)" },
+        { code: "ur", label: "اردو (Urdu)" },
+        { code: "sa", label: "संस्कृतम् (Sanskrit)" },
+        { code: "ne", label: "नेपाली (Nepali)" },
+        { code: "kok", label: "कोंकणी (Konkani)" },
+        { code: "mai", label: "मैथिली (Maithili)" },
+        { code: "doi", label: "डोगरी (Dogri)" },
+        { code: "mni", label: "মৈতৈলোন্ (Manipuri)" },
+        { code: "brx", label: "बड़ो (Bodo)" },
+        { code: "sat", label: "संताली (Santali)" },
+        { code: "ks", label: "كٲشُر (Kashmiri)" }
+      ];
+
+      const I18N = {
+        en: {
+          refreshGps: "Refresh GPS",
+          searchPh: "Search published food, grocery, sarees...",
+          catAll: "Categories: All",
+          catFood: "Food (Near GPS)",
+          catGrocery: "Grocery (Near GPS)",
+          catSarees: "Fancy Sarees (Delivery Date)",
+          catParcel: "Parcel",
+          sortNear: "Nearest First",
+          sortLow: "Price: Low → High",
+          sortHigh: "Price: High → Low",
+          bannerTitle: "Published Live Catalog Only",
+          bannerSub: "No dummy items — only verified and published listings appear here.",
+          tripTitle: "Pickup & Drop Request",
+          modeLbl: "Mode",
+          estLbl: "Estimate (₹)",
+          reqTripBtn: "Request Pickup & Drop",
+          nearbyTitle: "Nearby Restaurants & Grocery",
+          nearbySub: "Published items near your live GPS appear with distance (km) & ETA.",
+          sareeTitle: "Fancy Sarees & Published Delivery",
+          sareeSub: "No GPS radius limit — delivered as per published delivery date.",
+          ordersTitle: "Orders & Delivery PIN Verify",
+          cmpTitle: "Complaint Tracker (CMP-...)",
+          cartTitle: "Cart",
+          placeOrderBtn: "Place Order (Verify)",
+          accTitle: "Account (1-ID Hard Lock)",
+          langLbl: "App Language (All Indian Languages)",
+          menuCat: "🗂️ Categories & Catalog",
+          menuOrd: "📦 Orders & Delivery PIN",
+          menuCmp: "🛡️ Complaint Tracker (CMP-...)",
+          menuAcc: "🔐 Account & Password Settings",
+          navCat: "Categories",
+          navOrd: "Orders",
+          navCart: "Cart",
+          navAcc: "Account"
+        },
+        te: {
+          refreshGps: "GPS రిఫ్రెష్",
+          searchPh: "పబ్లిష్ అయిన ఫుడ్, గ్రోసరీ, శారీస్ వెతకండి...",
+          catAll: "కేటగిరీలు: అన్నీ",
+          catFood: "ఫుడ్ (GPS దగ్గర)",
+          catGrocery: "గ్రోసరీ (GPS దగ్గర)",
+          catSarees: "ఫ్యాన్సీ శారీస్ (డెలివరీ తేదీ)",
+          catParcel: "పార్సెల్",
+          sortNear: "దగ్గరలోనివి ముందు",
+          sortLow: "ధర: తక్కువ → ఎక్కువ",
+          sortHigh: "ధర: ఎక్కువ → తక్కువ",
+          bannerTitle: "పబ్లిష్ అయిన లైవ్ కేటలాగ్ మాత్రమే",
+          bannerSub: "డమ్మీ ఐటమ్స్ లేవు — Verify & Publish అయినవి మాత్రమే ఇక్కడ కనిపిస్తాయి.",
+          tripTitle: "పికప్ & డ్రాప్ రిక్వెస్ట్",
+          modeLbl: "వాహనం / మోడ్",
+          estLbl: "అంచనా ఛార్జీ (₹)",
+          reqTripBtn: "పికప్ & డ్రాప్ బుక్ చేయండి",
+          nearbyTitle: "దగ్గరలోని రెస్టారెంట్లు & గ్రోసరీ",
+          nearbySub: "మీ ప్రస్తుత GPS లొకేషన్ చుట్టూ పబ్లిష్ అయినవి దూరం (km) & సమయంతో కనిపిస్తాయి.",
+          sareeTitle: "ఫ్యాన్సీ శారీస్ & పబ్లిష్ డెలివరీ",
+          sareeSub: "GPS దూర పరిమితి లేదు — పబ్లిష్ చేసిన డెలివరీ డేట్ ప్రకారం డెలివరీ అవుతాయి.",
+          ordersTitle: "ఆర్డర్లు & డెలివరీ PIN వెరిఫై",
+          cmpTitle: "కంప్లైంట్ ట్రాకర్ (CMP-...)",
+          cartTitle: "కార్ట్",
+          placeOrderBtn: "ఆర్డర్ ప్లేస్ చేయండి (Verify)",
+          accTitle: "అకౌంట్ (1-ID Hard Lock)",
+          langLbl: "యాప్ భాష (భారతదేశంలోని అన్ని భాషలు)",
+          menuCat: "🗂️ కేటగిరీలు & కేటలాగ్",
+          menuOrd: "📦 ఆర్డర్లు & డెలివరీ PIN",
+          menuCmp: "🛡️ కంప్లైంట్ ట్రాకర్ (CMP-...)",
+          menuAcc: "🔐 అకౌంట్ & పాస్‌వర్డ్ సెట్టింగ్స్",
+          navCat: "కేటగిరీలు",
+          navOrd: "ఆర్డర్లు",
+          navCart: "కార్ట్",
+          navAcc: "అకౌంట్"
+        },
+        hi: {
+          refreshGps: "GPS रिफ्रेश",
+          searchPh: "प्रकाशित फ़ूड, किराना, साड़ियाँ खोजें...",
+          catAll: "श्रेणियाँ: सभी",
+          catFood: "फ़ूड (GPS के पास)",
+          catGrocery: "किराना (GPS के पास)",
+          catSarees: "फ़ैंसी साड़ियाँ (डिलीवरी तारीख)",
+          catParcel: "पार्सल",
+          sortNear: "सबसे नज़दीकी पहले",
+          sortLow: "कीमत: कम → ज़्यादा",
+          sortHigh: "कीमत: ज़्यादा → कम",
+          bannerTitle: "केवल प्रकाशित लाइव कैटलॉग",
+          bannerSub: "कोई डमी आइटम नहीं — केवल सत्यापित और प्रकाशित उत्पाद ही दिखते हैं।",
+          tripTitle: "पिकअप और ड्रॉप अनुरोध",
+          modeLbl: "मोड",
+          estLbl: "अनुमानित किराया (₹)",
+          reqTripBtn: "पिकअप और ड्रॉप बुक करें",
+          nearbyTitle: "नज़दीकी रेस्टोरेंट और किराना",
+          nearbySub: "आपके लाइव GPS के पास प्रकाशित दुकानें दूरी (km) के साथ दिखेंगी।",
+          sareeTitle: "फ़ैंसी साड़ियाँ और प्रकाशित डिलीवरी",
+          sareeSub: "GPS दूरी की सीमा नहीं — प्रकाशित डिलीवरी तारीख के अनुसार डिलीवरी।",
+          ordersTitle: "ऑर्डर और डिलीवरी PIN सत्यापन",
+          cmpTitle: "शिकायत ट्रैकर (CMP-...)",
+          cartTitle: "कार्ट",
+          placeOrderBtn: "ऑर्डर दें (Verify)",
+          accTitle: "अकाउंट (1-ID Hard Lock)",
+          langLbl: "ऐप भाषा (भारत की सभी भाषाएँ)",
+          menuCat: "🗂️ श्रेणियाँ और कैटलॉग",
+          menuOrd: "📦 ऑर्डर और डिलीवरी PIN",
+          menuCmp: "🛡️ शिकायत ट्रैकर (CMP-...)",
+          menuAcc: "🔐 अकाउंट और पासवर्ड सेटिंग्स",
+          navCat: "श्रेणियाँ",
+          navOrd: "ऑर्डर",
+          navCart: "कार्ट",
+          navAcc: "अकाउंट"
+        },
+        ta: {
+          refreshGps: "GPS புதுப்பி",
+          searchPh: "வெளியிடப்பட்ட உணவு, மளிகை, புடவைகள் தேடுக...",
+          catAll: "வகைகள்: அனைத்தும்",
+          catFood: "உணவு (GPS அருகில்)",
+          catGrocery: "மளிகை (GPS அருகில்)",
+          catSarees: "ஃபேன்ஸி புடவைகள் (டெலிவரி தேதி)",
+          catParcel: "பார்சல்",
+          sortNear: "அருகிலுள்ளவை முதலில்",
+          sortLow: "விலை: குறைவு → அதிகம்",
+          sortHigh: "விலை: அதிகம் → குறைவு",
+          bannerTitle: "வெளியிடப்பட்ட நேரடி பட்டியல் மட்டும்",
+          bannerSub: "போலி பொருட்கள் இல்லை — சரிபார்க்கப்பட்டு வெளியிடப்பட்டவை மட்டுமே.",
+          tripTitle: "பிக்கப் & டிராப் கோரிக்கை",
+          modeLbl: "வகை",
+          estLbl: "மதிப்பீடு (₹)",
+          reqTripBtn: "பிக்கப் & டிராப் பதிவு செய்க",
+          nearbyTitle: "அருகிலுள்ள உணவகங்கள் & மளிகை",
+          nearbySub: "உங்கள் GPS அருகிலுள்ள கடைகள் தூரம் (km) உடன் காட்டப்படும்.",
+          sareeTitle: "ஃபேன்ஸி புடவைகள் & டெலிவரி தேதி",
+          sareeSub: "GPS தூர வரம்பு இல்லை — வெளியிடப்பட்ட டெலிவரி தேதியில் வரும்.",
+          ordersTitle: "ஆர்டர்கள் & டெலிவரி PIN சரிபார்ப்பு",
+          cmpTitle: "புகார் கண்காணிப்பு (CMP-...)",
+          cartTitle: "கார்ட்",
+          placeOrderBtn: "ஆர்டர் செய்க (Verify)",
+          accTitle: "கணக்கு (1-ID Hard Lock)",
+          langLbl: "செயலி மொழி (இந்திய மொழிகள் அனைத்தும்)",
+          menuCat: "🗂️ வகைகள் & பட்டியல்",
+          menuOrd: "📦 ஆர்டர்கள் & டெலிவரி PIN",
+          menuCmp: "🛡️ புகார் கண்காணிப்பு (CMP-...)",
+          menuAcc: "🔐 கணக்கு & கடவுச்சொல் அமைப்புகள்",
+          navCat: "வகைகள்",
+          navOrd: "ஆர்டர்கள்",
+          navCart: "கார்ட்",
+          navAcc: "கணக்கு"
+        },
+        kn: {
+          refreshGps: "GPS ರಿಫ್ರೆಶ್",
+          searchPh: "ಪ್ರಕಟಿತ ಆಹಾರ, ದಿನಸಿ, ಸೀರೆಗಳನ್ನು ಹುಡುಕಿ...",
+          catAll: "ವರ್ಗಗಳು: ಎಲ್ಲಾ",
+          catFood: "ಆಹಾರ (GPS ಹತ್ತಿರ)",
+          catGrocery: "ದಿನಸಿ (GPS ಹತ್ತಿರ)",
+          catSarees: "ಫ್ಯಾನ್ಸಿ ಸೀರೆಗಳು (ಡೆಲಿವರಿ ದಿನಾಂಕ)",
+          catParcel: "ಪಾರ್ಸೆಲ್",
+          sortNear: "ಹತ್ತಿರದವು ಮೊದಲು",
+          sortLow: "ಬೆಲೆ: ಕಡಿಮೆ → ಹೆಚ್ಚು",
+          sortHigh: "ಬೆಲೆ: ಹೆಚ್ಚು → ಕಡಿಮೆ",
+          bannerTitle: "ಪ್ರಕಟಿತ ಲೈವ್ ಕ್ಯಾಟಲಾಗ್ ಮಾತ್ರ",
+          bannerSub: "ಡಮ್ಮಿ ವಸ್ತುಗಳಿಲ್ಲ — ಪರಿಶೀಲಿಸಿ ಪ್ರಕಟಿಸಿದವು ಮಾತ್ರ ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತವೆ.",
+          tripTitle: "ಪಿಕಪ್ ಮತ್ತು ಡ್ರಾಪ್ ವಿನಂತಿ",
+          modeLbl: "ಮೋಡ್",
+          estLbl: "ಅಂದಾಜು ದರ (₹)",
+          reqTripBtn: "ಪಿಕಪ್ ಮತ್ತು ಡ್ರಾಪ್ ಬುಕ್ ಮಾಡಿ",
+          nearbyTitle: "ಹತ್ತಿರದ ರೆಸ್ಟೋರೆಂಟ್‌ಗಳು ಮತ್ತು ದಿನಸಿ",
+          nearbySub: "ನಿಮ್ಮ GPS ಸುತ್ತಮುತ್ತಲಿನ ಅಂಗಡಿಗಳು ದೂರ (km) ಜೊತೆ ಕಾಣಿಸುತ್ತವೆ.",
+          sareeTitle: "ಫ್ಯಾನ್ಸಿ ಸೀರೆಗಳು ಮತ್ತು ಪ್ರಕಟಿತ ಡೆಲಿವರಿ",
+          sareeSub: "GPS ದೂರ ಮಿತಿಯಿಲ್ಲ — ಪ್ರಕಟಿಸಿದ ಡೆಲಿವರಿ ದಿನಾಂಕದಂದು ತಲುಪುತ್ತದೆ.",
+          ordersTitle: "ಆರ್ಡರ್‌ಗಳು ಮತ್ತು ಡೆಲಿವರಿ PIN ಪರಿಶೀಲನೆ",
+          cmpTitle: "ದೂರು ಟ್ರ್ಯಾಕರ್ (CMP-...)",
+          cartTitle: "ಕಾರ್ಟ್",
+          placeOrderBtn: "ಆರ್ಡರ್ ಮಾಡಿ (Verify)",
+          accTitle: "ಖಾತೆ (1-ID Hard Lock)",
+          langLbl: "ಆ್ಯಪ್ ಭಾಷೆ (ಭಾರತದ ಎಲ್ಲಾ ಭಾಷೆಗಳು)",
+          menuCat: "🗂️ ವರ್ಗಗಳು ಮತ್ತು ಕ್ಯಾಟಲಾಗ್",
+          menuOrd: "📦 ಆರ್ಡರ್‌ಗಳು ಮತ್ತು ಡೆಲಿವರಿ PIN",
+          menuCmp: "🛡️ ದೂರು ಟ್ರ್ಯಾಕರ್ (CMP-...)",
+          menuAcc: "🔐 ಖಾತೆ ಮತ್ತು ಪಾಸ್‌ವರ್ಡ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳು",
+          navCat: "ವರ್ಗಗಳು",
+          navOrd: "ಆರ್ಡರ್‌ಗಳು",
+          navCart: "ಕಾರ್ಟ್",
+          navAcc: "ಖಾತೆ"
+        },
+        ml: {
+          refreshGps: "GPS പുതുക്കുക",
+          searchPh: "പ്രസിദ്ധീകരിച്ച ഭക്ഷണം, പലചരക്ക്, സാരികൾ തിരയുക...",
+          catAll: "വിഭാഗങ്ങൾ: എല്ലാം",
+          catFood: "ഭക്ഷണം (GPS അടുത്ത്)",
+          catGrocery: "പലചരക്ക് (GPS അടുത്ത്)",
+          catSarees: "ഫാൻസി സാരികൾ (ഡെലിവറി തീയതി)",
+          catParcel: "പാർസൽ",
+          sortNear: "അടുത്തുള്ളവ ആദ്യം",
+          sortLow: "വില: കുറവ് → കൂടുതൽ",
+          sortHigh: "വില: കൂടുതൽ → കുറവ്",
+          bannerTitle: "പ്രസിദ്ധീകരിച്ച ലൈവ് കാറ്റലോഗ് മാത്രം",
+          bannerSub: "ഡമ്മി ഇനങ്ങൾ ഇല്ല — പരിശോധിച്ചു പ്രസിദ്ധീകരിച്ചവ മാത്രം.",
+          tripTitle: "പിക്കപ്പ് & ഡ്രോപ്പ് അഭ്യർത്ഥന",
+          modeLbl: "മോഡ്",
+          estLbl: "നിരക്ക് (₹)",
+          reqTripBtn: "പിക്കപ്പ് & ഡ്രോപ്പ് ബുക്ക് ചെയ്യുക",
+          nearbyTitle: "അടുത്തുള്ള റെസ്റ്റോറന്റുകളും പലചരക്കും",
+          nearbySub: "നിങ്ങളുടെ GPS പരിധിയിലുള്ളവ ദൂരം (km) സഹിതം കാണാം.",
+          sareeTitle: "ഫാൻസി സാരികൾ & ഡെലിവറി തീയതി",
+          sareeSub: "GPS ദൂരപരിധി ഇല്ല — പ്രസിദ്ധീകരിച്ച തീയതിയിൽ ഡെലിവറി.",
+          ordersTitle: "ഓർഡറുകൾ & ഡെലിവറി PIN",
+          cmpTitle: "പരാതി ട്രാക്കർ (CMP-...)",
+          cartTitle: "കാർട്ട്",
+          placeOrderBtn: "ഓർഡർ നൽകുക (Verify)",
+          accTitle: "അക്കൗണ്ട് (1-ID Hard Lock)",
+          langLbl: "ആപ്പ് ഭാഷ (എല്ലാ ഇന്ത്യൻ ഭാഷകളും)",
+          menuCat: "🗂️ വിഭാഗങ്ങളും കാറ്റലോഗും",
+          menuOrd: "📦 ഓർഡറുകളും ഡെലിവറി PIN-ഉം",
+          menuCmp: "🛡️ പരാതി ട്രാക്കർ (CMP-...)",
+          menuAcc: "🔐 അക്കൗണ്ട് & പാസ്‌വേഡ് ക്രമീകരണങ്ങൾ",
+          navCat: "വിഭാഗങ്ങൾ",
+          navOrd: "ഓർഡറുകൾ",
+          navCart: "കാർട്ട്",
+          navAcc: "അക്കൗണ്ട്"
+        }
+      };
 
       let activeCat = "ALL";
       let sortMode = "nearest";
       let cart = [];
       let currentGps = { lat: null, lng: null, place: "GPS Pending" };
       let watchId = null;
+
+      function getCurrentLang() {
+        return localStorage.getItem(LANG_KEY) || "te";
+      }
+
+      function applyLanguage(code) {
+        const lang = INDIAN_LANGUAGES.some((l) => l.code === code) ? code : "te";
+        localStorage.setItem(LANG_KEY, lang);
+        document.documentElement.lang = lang;
+        const dict = I18N[lang] || I18N.en;
+
+        document.querySelectorAll("[data-i18n]").forEach((el) => {
+          const key = el.getAttribute("data-i18n");
+          if (dict[key]) el.textContent = dict[key];
+        });
+        if ($("searchInput") && dict.searchPh) $("searchInput").placeholder = dict.searchPh;
+
+        ["langSel", "menuLangSel", "accountLangSel"].forEach((id) => {
+          if ($(id)) $(id).value = lang;
+        });
+      }
+
+      function populateLanguageSelectors() {
+        const opts = INDIAN_LANGUAGES.map((l) => `<option value="${l.code}">${l.label}</option>`).join("");
+        ["langSel", "menuLangSel", "accountLangSel"].forEach((id) => {
+          const el = $(id);
+          if (!el) return;
+          el.innerHTML = opts;
+          el.addEventListener("change", (e) => {
+            applyLanguage(e.target.value);
+            const chosen = INDIAN_LANGUAGES.find((x) => x.code === e.target.value);
+            if (chosen) notifyTop(`Language: ${chosen.label}`);
+          });
+        });
+      }
 
       function encodePass(val) {
         try { return btoa(unescape(encodeURIComponent(String(val || "")))); }
@@ -642,7 +935,7 @@
               </div>
             </div>
           `;
-        }).join("") || `<div style="color:var(--muted);font-size:0.85rem;">ఇంకా పబ్లిష్ అయిన Food/Grocery ఐటమ్స్ లేవు.</div>`;
+        }).join("") || `<div style="color:var(--muted);font-size:0.85rem;">No published Food/Grocery items in range yet.</div>`;
 
         $("retailCatalogGrid").innerHTML = retailItems.map((item) => `
           <div class="prod-card">
@@ -662,7 +955,7 @@
               </div>
             </div>
           </div>
-        `).join("") || `<div style="color:var(--muted);font-size:0.85rem;">ఇంకా పబ్లిష్ అయిన Fancy Sarees / Retail ఐటమ్స్ లేవు.</div>`;
+        `).join("") || `<div style="color:var(--muted);font-size:0.85rem;">No published Fancy Sarees / Retail items yet.</div>`;
 
         const myOrders = loggedIn ? state.orders.filter((o) => o.customerId === s.userId) : [];
         $("ordersList").innerHTML = myOrders.map((o) => `
@@ -769,6 +1062,9 @@
         if (r.ok) { $("oldPassInput").value = ""; $("newPassInput").value = ""; $("reNewPassInput").value = ""; showBannerMsg($("passChangeMsg"), "Password updated & verified.", true); }
         else showBannerMsg($("passChangeMsg"), r.error, false);
       };
+
+      populateLanguageSelectors();
+      applyLanguage(getCurrentLang());
 
       $("refreshGpsBtn").onclick = startLiveGps;
       $("radiusSel").addEventListener("change", render);
