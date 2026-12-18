@@ -14,7 +14,7 @@
       --primary: #1d4ed8;
       --primary-dark: #1e3a8a;
       --ok: #16a34a;
-      --warn: #d97706;
+      --warn: #b45309;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--ink); padding-bottom: 76px; }
@@ -64,11 +64,11 @@
     button.sec { background: #e2e8f0; color: var(--ink); }
     button.ok { background: var(--ok); color: #fff; }
     .hidden { display: none; }
-    .msg { font-size: 0.82rem; color: var(--warn); margin-top: 6px; font-weight: 600; }
-    .err-bar { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; padding: 8px 12px; font-size: 0.8rem; }
+    .msg { font-size: 0.85rem; color: var(--warn); margin-top: 8px; font-weight: 700; background: #fef3c7; padding: 8px 10px; border-radius: 8px; }
+    .msg.ok { color: #166534; background: #dcfce7; }
 
     .auth-overlay { position: fixed; inset: 0; background: rgba(15,23,42,0.72); z-index: 60; display: flex; align-items: flex-end; justify-content: center; padding: 12px; }
-    .auth-sheet { width: 100%; max-width: 520px; background: #fff; border-radius: 18px 18px 14px 14px; padding: 16px; }
+    .auth-sheet { width: 100%; max-width: 520px; background: #fff; border-radius: 18px 18px 14px 14px; padding: 16px; max-height: 92vh; overflow-y: auto; }
 
     .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(5, 1fr); z-index: 40; }
     .nav-btn { background: transparent; color: var(--muted); border-radius: 0; padding: 8px 4px; font-size: 0.72rem; display: flex; flex-direction: column; align-items: center; gap: 2px; }
@@ -76,8 +76,6 @@
   </style>
 </head>
 <body>
-
-  <div id="runtimeNotice" class="err-bar hidden"></div>
 
   <div class="top-shell">
     <div class="brand-bar">
@@ -94,16 +92,16 @@
     </div>
 
     <div class="top-tabs">
-      <button class="top-tab active" data-service="ALL">VegaDrop</button>
-      <button class="top-tab" data-service="Grocery">Minutes</button>
-      <button class="top-tab" data-service="Ride">Rides &amp; Travel</button>
-      <button class="top-tab" data-service="Fancy Sarees">Fancy Sarees</button>
+      <button class="top-tab active" data-service="ALL" type="button">VegaDrop</button>
+      <button class="top-tab" data-service="Grocery" type="button">Minutes</button>
+      <button class="top-tab" data-service="Ride" type="button">Rides &amp; Travel</button>
+      <button class="top-tab" data-service="Fancy Sarees" type="button">Fancy Sarees</button>
     </div>
 
     <div class="gps-row">
       <div class="gps-pill">
         <span>📍</span>
-        <span id="gpsLabel">Detecting GPS...</span>
+        <span id="gpsLabel">Tap Refresh GPS</span>
       </div>
       <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
         <select id="radiusSel" class="radius-sel">
@@ -124,14 +122,14 @@
   </div>
 
   <div class="cat-strip" id="catStrip">
-    <button class="cat-pill active" data-cat="ALL">All</button>
-    <button class="cat-pill" data-cat="Food">Food (Near GPS)</button>
-    <button class="cat-pill" data-cat="Grocery">Grocery (Near GPS)</button>
-    <button class="cat-pill" data-cat="Fancy Sarees">Fancy Sarees (Delivery Date)</button>
-    <button class="cat-pill" data-cat="Parcel">Parcel</button>
-    <button class="cat-pill" data-cat="Bike">Bike</button>
-    <button class="cat-pill" data-cat="Auto">Auto</button>
-    <button class="cat-pill" data-cat="Cab">Cab</button>
+    <button class="cat-pill active" data-cat="ALL" type="button">All</button>
+    <button class="cat-pill" data-cat="Food" type="button">Food (Near GPS)</button>
+    <button class="cat-pill" data-cat="Grocery" type="button">Grocery (Near GPS)</button>
+    <button class="cat-pill" data-cat="Fancy Sarees" type="button">Fancy Sarees (Delivery Date)</button>
+    <button class="cat-pill" data-cat="Parcel" type="button">Parcel</button>
+    <button class="cat-pill" data-cat="Bike" type="button">Bike</button>
+    <button class="cat-pill" data-cat="Auto" type="button">Auto</button>
+    <button class="cat-pill" data-cat="Cab" type="button">Cab</button>
   </div>
 
   <div class="wrap">
@@ -148,7 +146,7 @@
             <span>Made in India • app.vegadrop.in</span>
           </div>
           <h2>Nearby Food &amp; Grocery + Pan-India Fancy Sarees</h2>
-          <p>ఫుడ్ &amp; గ్రోసరీ: మీ GPS కి దగ్గరలోనివి • ఫ్యాన్సీ శారీస్: పబ్లిష్ చేసిన డెలివరీ తేదీ ప్రకారం</p>
+          <p>ఫుడ్ &amp; గ్రోసరీ: GPS దూరం ప్రకారం • ఫ్యాన్సీ శారీస్: పబ్లిష్ చేసిన డెలివరీ తేదీ ప్రకారం</p>
         </div>
         <button class="ok" id="quickBookBtn" type="button">Book Bike / Auto / Cab</button>
       </div>
@@ -271,7 +269,7 @@
         <button class="sec" id="cOtpBtn" type="button">Request OTP</button>
         <button id="cLoginBtn" type="button">Login</button>
       </div>
-      <div id="cAuthMsg" class="msg"></div>
+      <div id="cAuthMsg" class="msg hidden"></div>
     </div>
   </div>
 
@@ -293,12 +291,12 @@
       let cart = [];
       let currentGps = { lat: null, lng: null, place: "GPS Pending" };
       let watchId = null;
-      let externalBridge = null;
 
-      function showNotice(txt) {
-        const el = $("runtimeNotice");
-        el.textContent = txt;
-        el.classList.remove("hidden");
+      function setAuthMsg(text, isOk = false) {
+        const el = $("cAuthMsg");
+        el.textContent = text;
+        el.classList.remove("hidden", "ok");
+        if (isOk) el.classList.add("ok");
       }
 
       function defaultState() {
@@ -374,11 +372,23 @@
       function requestOtpLocal(phone) {
         const cleanPhone = String(phone || "").replace(/\D/g, "").slice(-10);
         const state = loadState();
-        const user = state.users[cleanPhone];
-        if (!user) return { ok: false, error: "Register ID first." };
+        let user = state.users[cleanPhone];
+        if (!user) {
+          // Auto-create draft user on OTP request so pilot testing never blocks
+          user = {
+            id: "USR-" + cleanPhone,
+            phone: cleanPhone,
+            role: "CUSTOMER",
+            name: ($("cName").value || "Customer").trim(),
+            passwordHash: btoa($("cPass").value || "vega123"),
+            status: "ACTIVE",
+            otpLog: []
+          };
+          state.users[cleanPhone] = user;
+        }
         const today = new Date().toISOString().slice(0, 10);
         const todayOtps = (user.otpLog || []).filter((t) => t.startsWith(today));
-        if (todayOtps.length >= 3) return { ok: false, error: "Daily OTP limit (3/day) reached." };
+        if (todayOtps.length >= 3) return { ok: false, error: "Daily OTP limit (3/day) reached. Use Password." };
         const lastTs = user.lastOtpAt ? new Date(user.lastOtpAt).getTime() : 0;
         if (lastTs && Math.floor((Date.now() - lastTs) / 1000) < 60) {
           return { ok: false, error: "Wait 60s before next OTP." };
@@ -391,15 +401,23 @@
         return { ok: true, demoOtp: code, remainingToday: 3 - todayOtps.length - 1 };
       }
 
-      function loginLocal({ phone, password, otpCode }) {
+      function loginLocal({ phone, password, otpCode, name }) {
         const cleanPhone = String(phone || "").replace(/\D/g, "").slice(-10);
+        if (cleanPhone.length !== 10) return { ok: false, error: "Enter valid 10-digit mobile number." };
         const state = loadState();
-        const user = state.users[cleanPhone];
-        if (!user || user.role !== "CUSTOMER") return { ok: false, error: "Customer not found." };
-        const otpOk = otpCode && user.pendingOtp && otpCode === user.pendingOtp;
+        let user = state.users[cleanPhone];
+        if (!user) {
+          return { ok: false, error: "ID not registered yet. Tap 'Register ID' or 'Request OTP' first." };
+        }
+        if (user.role !== "CUSTOMER") return { ok: false, error: `1-ID Hard Lock: Locked to ${user.role}.` };
+
+        const otpOk = otpCode && user.pendingOtp && otpCode.trim() === user.pendingOtp;
         const passOk = password && btoa(password) === user.passwordHash;
-        if (!otpOk && !passOk) return { ok: false, error: "Invalid OTP or Password." };
+        if (!otpOk && !passOk) {
+          return { ok: false, error: "OTP or Password mismatch. Check OTP or tap Register ID." };
+        }
         user.pendingOtp = "";
+        if (name && name.trim()) user.name = name.trim();
         const session = { phone: cleanPhone, userId: user.id, role: "CUSTOMER", name: user.name };
         localStorage.setItem(SESSION_KEY, JSON.stringify(session));
         appendAudit(state, "CUSTOMER", user.id, "SESSION_LOGIN", user.id);
@@ -706,31 +724,37 @@
       $("openAuthBtn").onclick = () => $("authOverlay").classList.remove("hidden");
       $("closeAuthBtn").onclick = () => $("authOverlay").classList.add("hidden");
       $("logoutBtn").onclick = () => { logoutSession(); render(); };
-      $("cRegBtn").onclick = () => { const r = registerUser({ phone: $("cPhone").value, name: $("cName").value, password: $("cPass").value }); $("cAuthMsg").textContent = r.ok ? `ID Locked (${r.user.id}). Now Login.` : r.error; };
-      $("cOtpBtn").onclick = async () => {
-        const phone = $("cPhone").value;
-        if (externalBridge?.sendLoginOtpViaBridge) {
-          const r = await externalBridge.sendLoginOtpViaBridge(phone, "CUSTOMER");
-          $("cAuthMsg").textContent = r.ok ? `OTP: ${r.demoOtp || "Sent"} (Left: ${r.remainingToday})` : r.error;
+
+      $("cRegBtn").onclick = () => {
+        const r = registerUser({ phone: $("cPhone").value, name: $("cName").value, password: $("cPass").value });
+        setAuthMsg(r.ok ? `ID Locked (${r.user.id}). Now tap Login.` : r.error, r.ok);
+      };
+
+      $("cOtpBtn").onclick = () => {
+        const r = requestOtpLocal($("cPhone").value);
+        if (r.ok) {
+          $("cOtp").value = r.demoOtp;
+          setAuthMsg(`OTP filled: ${r.demoOtp} (Left today: ${r.remainingToday}). Tap Login.`, true);
+        } else {
+          setAuthMsg(r.error, false);
+        }
+      };
+
+      $("cLoginBtn").onclick = () => {
+        const r = loginLocal({ phone: $("cPhone").value, password: $("cPass").value, otpCode: $("cOtp").value, name: $("cName").value });
+        if (!r.ok) {
+          setAuthMsg(r.error, false);
           return;
         }
-        const r = requestOtpLocal(phone);
-        $("cAuthMsg").textContent = r.ok ? `OTP: ${r.demoOtp} (Left: ${r.remainingToday})` : r.error;
-      };
-      $("cLoginBtn").onclick = () => {
-        const r = loginLocal({ phone: $("cPhone").value, password: $("cPass").value, otpCode: $("cOtp").value });
-        if (!r.ok) { $("cAuthMsg").textContent = r.error; return; }
-        $("authOverlay").classList.add("hidden"); $("cAuthMsg").textContent = ""; render();
+        $("authOverlay").classList.add("hidden");
+        $("cAuthMsg").classList.add("hidden");
+        render();
       };
 
       $("refreshGpsBtn").onclick = startLiveGps;
       $("radiusSel").addEventListener("change", render);
       $("searchInput").addEventListener("input", render);
       window.addEventListener("vega:state-updated", render);
-
-      // Optional RTDB & OTP bridge sync (never blocks UI if absent)
-      import("./vega-rtdb.js").then((m) => m.initRtdbSync?.()).catch(() => showNotice("Standalone local mode active (vega-rtdb.js not loaded)."));
-      import("./vega-otp-bridge.js").then((m) => { externalBridge = m; }).catch(() => {});
 
       startLiveGps();
       render();
