@@ -1,205 +1,128 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1.0" />
-  <title>Vega Drop — Help &amp; Support</title>
-  <script src="vega-core.js"></script>
-  <script src="vega-sync-bridge.js"></script>
-  <!-- VEGA_PWA_META -->
-  <link rel="manifest" href="manifest.json" />
-  <link rel="icon" href="icon.svg" type="image/svg+xml" />
-  <meta name="theme-color" content="#ff5722" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>VegaDrop — Support & Resolution Desk</title>
+  <script src="./vega-core.js"></script>
+  <style>
+    .vd-sup-hero { background: linear-gradient(135deg, #0f172a 0%, #0d9488 100%); color: #fff; border-radius: 20px; padding: 18px; margin-bottom: 14px; }
+    .vd-input { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 12px; font-size: 14px; background: #fff; }
+  </style>
 </head>
 <body>
-<!-- VEGA_V2_PORTAL_ENHANCED -->
-<div id="vd-v2-toolbar" style="position:sticky;top:0;z-index:92;backdrop-filter:blur(16px);background:rgba(15,23,42,0.92);color:#fff;padding:8px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;">
-  <div style="display:flex;align-items:center;gap:8px;">
-    <span style="font-weight:800;font-size:14px;">🇮🇳 Vega Drop • Support</span>
-    <span id="vd-v2-user-pill" class="vd-pill" style="background:rgba(255,255,255,0.16);color:#fff;">Session</span>
+
+<header class="vd-topbar">
+  <div class="vd-topbar-row">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div style="width:38px;height:38px;border-radius:12px;background:#0d9488;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;">?</div>
+      <div>
+        <div style="font-weight:900;font-size:16px;line-height:1.1;">VegaDrop Support</div>
+        <div style="font-size:11px;color:#64748b;">24×7 Live Helpdesk & Order Resolution</div>
+      </div>
+    </div>
+    <button type="button" class="vd-btn vd-btn-ghost" onclick="VegaCore.pullFromRtdb()" style="min-height:38px;padding:6px 12px;font-size:12px;">↻ Sync</button>
   </div>
-  <div style="display:flex;align-items:center;gap:6px;">
-    <button type="button" class="vd-btn vd-btn-ghost" style="min-height:36px;padding:6px 10px;font-size:12px;" onclick="VegaPortalV2.openWallet()">💰 Wallet</button>
-    <button type="button" class="vd-btn vd-btn-ghost" style="min-height:36px;padding:6px 10px;font-size:12px;" onclick="VegaPortalV2.openMenu()">🪪 Digital ID</button>
-    <button type="button" class="vd-btn vd-btn-red" style="min-height:36px;padding:6px 10px;font-size:12px;" onclick="VegaPortalV2.logout()">Logout</button>
+</header>
+
+<main class="vd-container">
+  <div class="vd-sup-hero">
+    <div style="font-size:11px;font-weight:700;opacity:.85;">VEGADROP CARE DESK</div>
+    <h1 style="margin:4px 0;font-size:21px;">Raise or Resolve Support Tickets</h1>
+    <p style="margin:0;font-size:13px;opacity:.9;">Instant assistance for Customers, Delivery Captains, and Merchant Stores.</p>
   </div>
-</div>
-<div id="vd-v2-auth-gate" style="display:none;position:fixed;inset:0;z-index:9500;background:rgba(15,23,42,0.92);backdrop-filter:blur(10px);align-items:center;justify-content:center;padding:20px;">
-  <div class="vd-card" style="width:100%;max-width:420px;padding:22px;">
-    <div style="font-size:11px;font-weight:800;color:#ff5722;letter-spacing:.08em;">VEGA DROP • MADE IN INDIA</div>
-    <h2 style="margin:6px 0 4px;">Support Sign In</h2>
-    <p style="margin:0 0 14px;font-size:13px;color:#64748b;">Your session stays logged in across reloads &amp; app switches until you explicitly click Logout.</p>
-    <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">Full Name</label>
-    <input id="vd-v2-name" type="text" placeholder="Enter your full name" style="width:100%;padding:10px 12px;border-radius:12px;border:1px solid #cbd5e1;margin-bottom:10px;" />
-    <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">Mobile Number</label>
-    <input id="vd-v2-phone" type="tel" placeholder="10-digit mobile number" style="width:100%;padding:10px 12px;border-radius:12px;border:1px solid #cbd5e1;margin-bottom:14px;" />
-    <button type="button" class="vd-btn" style="width:100%;" onclick="VegaPortalV2.login()">Continue to Support</button>
+
+  <!-- RAISE TICKET CARD -->
+  <div class="vd-card" style="display:flex;flex-direction:column;gap:10px;margin-bottom:14px;">
+    <h3 style="margin:0;font-size:16px;">+ Raise New Support Ticket</h3>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <select id="tkt-role" class="vd-input">
+        <option value="Customer">Customer</option>
+        <option value="Rider">Delivery Captain</option>
+        <option value="Merchant">Merchant Store</option>
+      </select>
+      <input id="tkt-phone" class="vd-input" type="tel" maxlength="10" placeholder="10-Digit Mobile">
+    </div>
+    <input id="tkt-order" class="vd-input" placeholder="Order ID (e.g., VDG-123456) — Optional">
+    <textarea id="tkt-msg" class="vd-input" rows="3" placeholder="Describe your issue (delay, wallet, OTP, payment)..."></textarea>
+    <button type="button" class="vd-btn" onclick="submitTicket()">Submit Ticket →</button>
   </div>
-</div>
+
+  <!-- LIVE TICKETS LIST -->
+  <h3 style="margin:0 0 10px 0;font-size:16px;">Live Support Queue</h3>
+  <div id="tickets-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+</main>
+
 <script>
-  window.VegaPortalV2 = (function () {
-    var ROLE = "support";
-    function getActiveUser() { return VegaCore.getSession(ROLE); }
-    function syncHeader() {
-      var u = getActiveUser();
-      var pill = document.getElementById("vd-v2-user-pill");
-      var gate = document.getElementById("vd-v2-auth-gate");
-      if (u && u.phone) {
-        if (pill) pill.textContent = (u.name || u.phone) + " • " + (u.vegaId || "");
-        if (gate) gate.style.display = "none";
-      } else {
-        if (pill) pill.textContent = "Not Signed In";
-        if (gate) gate.style.display = "flex";
-      }
+  function init() {
+    VegaCore.startLiveSync(4000);
+    window.addEventListener('vega:state', renderTickets);
+    renderTickets();
+  }
+
+  function submitTicket() {
+    const role = document.getElementById('tkt-role').value;
+    const phone = document.getElementById('tkt-phone').value.trim();
+    const orderId = document.getElementById('tkt-order').value.trim().toUpperCase();
+    const msg = document.getElementById('tkt-msg').value.trim();
+    if (!phone || !msg) {
+      alert('Please enter your mobile number and issue details.');
+      return;
     }
-    function login() {
-      var name = (document.getElementById("vd-v2-name").value || "").trim();
-      var phone = (document.getElementById("vd-v2-phone").value || "").trim();
-      if (!name || phone.length < 10) { alert("Please enter your full name and valid 10-digit mobile number."); return; }
-      var session = VegaCore.setSession(ROLE, { name: name, phone: phone, id: phone, kycStatus: "verified" });
-      VegaCore.updateState(function (s) {
-        var listKey = ROLE === "customer" ? "customers" : (ROLE === "shop" ? "shops" : (ROLE === "rider" ? "riders" : null));
-        if (listKey && Array.isArray(s[listKey])) {
-          var idx = s[listKey].findIndex(function (x) { return x && (x.phone === phone || x.id === phone); });
-          if (idx === -1) s[listKey].push({ id: phone, phone: phone, name: name, vegaId: session.vegaId, kycStatus: "verified" });
-        }
-        return s;
+    VegaCore.updateState((s) => {
+      s.tickets.unshift({
+        id: 'TKT-' + String(Date.now()).slice(-5),
+        role,
+        phone,
+        orderId,
+        message: msg,
+        status: 'OPEN',
+        reply: '',
+        createdAt: new Date().toISOString()
       });
-      syncHeader();
-    }
-    function logout() {
-      if (!confirm("Log out of Vega Drop Support?")) return;
-      VegaCore.clearSession(ROLE);
-      syncHeader();
-    }
-    function openMenu() {
-      var u = getActiveUser();
-      if (!u) { syncHeader(); return; }
-      VegaCore.openDigitalIdSheet(u);
-    }
-    function openWallet() {
-      var u = getActiveUser();
-      if (!u) { syncHeader(); return; }
-      var s = VegaCore.getState();
-      VegaCore.openSheet("Support Live Wallet", VegaCore.renderWalletHtml(s, ROLE, u.phone || u.id, "Support Wallet"));
-    }
-    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", syncHeader);
-    else syncHeader();
-    window.addEventListener("vega:state", function () {
-      var bd = document.getElementById("vd-sheet-backdrop");
-      if (bd && bd.classList.contains("open") && document.getElementById("vd-sheet-title").textContent.indexOf("Wallet") !== -1) openWallet();
+      return s;
     });
-    return { login: login, logout: logout, openMenu: openMenu, openWallet: openWallet, getActiveUser: getActiveUser };
-  })();
-</script>
-  <header class="vd-topbar">
-    <div class="vd-topbar-row">
-      <a href="index.html" class="vd-brand">🎧 Vega Drop Support <span class="vd-brand-badge">Made in India</span></a>
-      <div id="vd-sync-badge" class="vd-sync-pill"><span class="vd-dot"></span> Live Sync</div>
-    </div>
-  </header>
+    document.getElementById('tkt-msg').value = '';
+    alert('Support ticket submitted!');
+  }
 
-  <main class="vd-container">
-    <div class="vd-tabs">
-      <button class="vd-tab active" onclick="setTab('lookup',this)">Ticket Lookup (CMP-...)</button>
-      <button class="vd-tab" onclick="setTab('queue',this)">Live Open Queue</button>
-      <button class="vd-tab" onclick="setTab('verifier',this)">Order &amp; OTP Verifier</button>
-    </div>
-
-    <section id="tab-lookup" class="vd-card">
-      <h2 style="margin-top:0;font-size:1.1rem">Ticket Lookup</h2>
-      <div style="display:flex;gap:8px;margin-bottom:12px">
-        <input id="cmp-input" class="vd-input" placeholder="Enter Ticket ID (e.g. CMP-123456)" />
-        <button class="vd-btn vd-btn-navy" onclick="renderLookup()">Search</button>
-      </div>
-      <div id="lookup-result"></div>
-    </section>
-
-    <section id="tab-queue" style="display:none">
-      <div id="queue-list"></div>
-    </section>
-
-    <section id="tab-verifier" class="vd-card" style="display:none">
-      <h2 style="margin-top:0;font-size:1.1rem">Order &amp; OTP Verifier</h2>
-      <div style="display:flex;gap:8px;margin-bottom:12px">
-        <input id="ord-input" class="vd-input" placeholder="Enter Order ID (e.g. ORD-...)" />
-        <button class="vd-btn vd-btn-primary" onclick="renderOrderVerify()">Verify</button>
-      </div>
-      <div id="verify-result"></div>
-    </section>
-  </main>
-
-  <nav class="vd-bottom-nav">
-    <button class="vd-nav-item active" onclick="setTab('lookup')"><span>🔍</span>Lookup</button>
-    <button class="vd-nav-item" onclick="setTab('queue')"><span>📋</span>Queue</button>
-    <button class="vd-nav-item" onclick="setTab('verifier')"><span>🔐</span>OTP Verify</button>
-    <a class="vd-nav-item" href="index.html"><span>🏠</span>Home</a>
-  </nav>
-
-  <script>
-    function setTab(t, btn) {
-      ["lookup", "queue", "verifier"].forEach(x => {
-        document.getElementById("tab-" + x).style.display = x === t ? "block" : "none";
-      });
-      document.querySelectorAll(".vd-tab").forEach(b => b.classList.remove("active"));
-      if (btn) btn.classList.add("active");
-      render(VegaCore.getState());
-    }
-
-    function renderLookup() {
-      const id = document.getElementById("cmp-input").value.trim().toUpperCase();
-      const box = document.getElementById("lookup-result");
-      const tickets = VegaCore.getState().tickets || {};
-      if (!id) { box.innerHTML = '<div class="vd-empty">Enter a CMP-... ticket ID to inspect live status.</div>'; return; }
-      const t = tickets[id];
-      if (!t) { box.innerHTML = '<div class="vd-empty">No ticket found for ' + VegaCore.esc(id) + '</div>'; return; }
-      box.innerHTML = '<div class="vd-card"><strong>' + VegaCore.esc(t.id) + '</strong> <span class="vd-badge ' + (t.status === 'Resolved' ? 'vd-badge-green' : 'vd-badge-amber') + '">' + VegaCore.esc(t.status) + '</span><p style="margin:6px 0">Order: ' + VegaCore.esc(t.orderId) + ' • ' + VegaCore.esc(t.summary) + '</p><p style="margin:0;color:var(--vd-muted);font-size:.86rem">Note: ' + VegaCore.esc(t.agentNote || "Awaiting agent review") + '</p></div>';
-    }
-
-    async function resolveTicket(id) {
-      const note = prompt("Enter resolution note for " + id + ":", "Resolved by Vega Drop Support");
-      if (note === null) return;
-      await VegaCore.patchPath("tickets/" + id, { status: "Resolved", agentNote: note, resolvedAt: Date.now() });
-      VegaCore.toast("Ticket " + id + " resolved");
-    }
-
-    function renderOrderVerify() {
-      const id = document.getElementById("ord-input").value.trim().toUpperCase();
-      const box = document.getElementById("verify-result");
-      const orders = VegaCore.getState().orders || {};
-      if (!id) { box.innerHTML = '<div class="vd-empty">Enter an ORD-... ID to verify OTP and status.</div>'; return; }
-      const o = orders[id];
-      if (!o) { box.innerHTML = '<div class="vd-empty">Order not found: ' + VegaCore.esc(id) + '</div>'; return; }
-      box.innerHTML = '<div class="vd-card"><strong>' + VegaCore.esc(o.id) + '</strong> <span class="vd-badge vd-badge-blue">' + VegaCore.esc(o.status) + '</span><p style="margin:8px 0">Customer: ' + VegaCore.esc(o.customerName || "Guest") + ' • Total: ' + VegaCore.fmtINR(o.total) + '</p><div>Delivery OTP: <span class="vd-otp-box">' + VegaCore.esc(o.otp) + '</span></div></div>';
-    }
-
-    function render(state) {
-      const tickets = Object.values(state.tickets || {}).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-      const qBox = document.getElementById("queue-list");
-      if (!tickets.length) {
-        qBox.innerHTML = '<div class="vd-empty">No support tickets in queue yet.</div>';
-      } else {
-        qBox.innerHTML = '<div class="vd-grid">' + tickets.map(t => `
-          <div class="vd-card">
-            <div style="display:flex;justify-content:space-between;align-items:center">
-              <strong>${VegaCore.esc(t.id)}</strong>
-              <span class="vd-badge ${t.status === 'Resolved' ? 'vd-badge-green' : 'vd-badge-amber'}">${VegaCore.esc(t.status)}</span>
-            </div>
-            <p style="margin:6px 0;font-size:.9rem">Order: <strong>${VegaCore.esc(t.orderId)}</strong> (${VegaCore.esc(t.role)})</p>
-            <p style="margin:0 0 10px;color:var(--vd-muted);font-size:.85rem">${VegaCore.esc(t.summary)} ${t.detail ? '— ' + VegaCore.esc(t.detail) : ''}</p>
-            ${t.status !== 'Resolved' ? '<button class="vd-btn vd-btn-emerald vd-btn-sm" onclick="resolveTicket(\'' + VegaCore.esc(t.id) + '\')">Mark Resolved</button>' : '<small style="color:var(--vd-emerald)">✓ ' + VegaCore.esc(t.agentNote || 'Resolved') + '</small>'}
-          </div>`).join("") + '</div>';
+  function resolveTicket(tid) {
+    const note = prompt('Enter resolution note for user:', 'Issue verified and resolved by VegaDrop Support.');
+    if (note === null) return;
+    VegaCore.updateState((s) => {
+      const idx = s.tickets.findIndex((t) => t.id === tid);
+      if (idx !== -1) {
+        s.tickets[idx].status = 'RESOLVED';
+        s.tickets[idx].reply = note;
+        s.tickets[idx].resolvedAt = new Date().toISOString();
       }
-      if (document.getElementById("cmp-input").value.trim()) renderLookup();
-      if (document.getElementById("ord-input").value.trim()) renderOrderVerify();
-    }
+      return s;
+    });
+  }
 
-    const qTicket = new URLSearchParams(location.search).get("ticket");
-    if (qTicket) document.getElementById("cmp-input").value = qTicket;
-    VegaBridge.init("support", render);
-  </script>
+  function renderTickets() {
+    const s = VegaCore.getState();
+    const box = document.getElementById('tickets-list');
+    const list = s.tickets || [];
+    if (!list.length) {
+      box.innerHTML = '<div class="vd-card vd-empty">No active support tickets.</div>';
+      return;
+    }
+    box.innerHTML = list.map((t) =>
+      '<div class="vd-card">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+          '<div><strong>#' + VegaCore.esc(t.id) + '</strong> <span class="vd-pill">' + VegaCore.esc(t.role) + '</span></div>' +
+          '<span class="vd-pill ' + (t.status === 'RESOLVED' ? 'vd-pill-green' : 'vd-pill-amber') + '">' + VegaCore.esc(t.status) + '</span>' +
+        '</div>' +
+        '<div style="font-size:12px;color:#64748b;margin-top:4px;">Mobile: ' + VegaCore.esc(t.phone) + (t.orderId ? ' • Order: #' + VegaCore.esc(t.orderId) : '') + '</div>' +
+        '<div style="font-size:14px;margin-top:8px;">' + VegaCore.esc(t.message) + '</div>' +
+        (t.reply ? '<div style="margin-top:8px;padding:8px 10px;background:#dcfce7;color:#166534;border-radius:10px;font-size:12px;"><strong>✓ Resolution:</strong> ' + VegaCore.esc(t.reply) + '</div>' : '') +
+        (t.status === 'OPEN' ? '<div style="margin-top:10px;"><button type="button" class="vd-btn vd-btn-green" style="min-height:36px;padding:6px 12px;font-size:12px;" onclick="resolveTicket(\'' + t.id + '\')">Mark Resolved ✓</button></div>' : '') +
+      '</div>'
+    ).join('');
+  }
+
+  init();
+</script>
 </body>
 </html>
