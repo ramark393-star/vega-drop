@@ -1,0 +1,32 @@
+name: Unify and Sync Repo
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Mode (inspect, dry_run, commit)'
+        required: true
+        default: 'inspect'
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inspect files
+        if: inputs.mode == 'inspect'
+        run: |
+          python3 - << 'EOF'
+          import os
+          files = ['vega-sync-bridge.js','vega-core.js','index.html','admin.html','shop.html','customer.html','rider.html','support.html']
+          keys = ['firebase','vega-location','vega-core','admin.html','vega-sync-bridge','</body>']
+          for f in files:
+              if not os.path.exists(f):
+                  print(f"MISSING: {f}")
+                  continue
+              lines = open(f, encoding='utf-8').splitlines()
+              print(f"=== {f} ({len(lines)} lines) ===")
+              for i, l in enumerate(lines, 1):
+                  if any(k in l.lower() for k in keys):
+                      print(f"  {i}: {l.strip()[:200]}")
+          EOF
