@@ -6,8 +6,95 @@
   <title>Vega Drop — Restaurant &amp; Store Partner</title>
   <script src="vega-core.js"></script>
   <script src="vega-sync-bridge.js"></script>
+  <!-- VEGA_PWA_META -->
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <meta name="theme-color" content="#ff5722" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 </head>
 <body>
+<!-- VEGA_V2_PORTAL_ENHANCED -->
+<div id="vd-v2-toolbar" style="position:sticky;top:0;z-index:92;backdrop-filter:blur(16px);background:rgba(15,23,42,0.92);color:#fff;padding:8px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+  <div style="display:flex;align-items:center;gap:8px;">
+    <span style="font-weight:800;font-size:14px;">🇮🇳 Vega Drop • Partner Shop</span>
+    <span id="vd-v2-user-pill" class="vd-pill" style="background:rgba(255,255,255,0.16);color:#fff;">Session</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:6px;">
+    <button type="button" class="vd-btn vd-btn-ghost" style="min-height:36px;padding:6px 10px;font-size:12px;" onclick="VegaPortalV2.openWallet()">💰 Wallet</button>
+    <button type="button" class="vd-btn vd-btn-ghost" style="min-height:36px;padding:6px 10px;font-size:12px;" onclick="VegaPortalV2.openMenu()">🪪 Digital ID</button>
+    <button type="button" class="vd-btn vd-btn-red" style="min-height:36px;padding:6px 10px;font-size:12px;" onclick="VegaPortalV2.logout()">Logout</button>
+  </div>
+</div>
+<div id="vd-v2-auth-gate" style="display:none;position:fixed;inset:0;z-index:9500;background:rgba(15,23,42,0.92);backdrop-filter:blur(10px);align-items:center;justify-content:center;padding:20px;">
+  <div class="vd-card" style="width:100%;max-width:420px;padding:22px;">
+    <div style="font-size:11px;font-weight:800;color:#ff5722;letter-spacing:.08em;">VEGA DROP • MADE IN INDIA</div>
+    <h2 style="margin:6px 0 4px;">Partner Shop Sign In</h2>
+    <p style="margin:0 0 14px;font-size:13px;color:#64748b;">Your session stays logged in across reloads &amp; app switches until you explicitly click Logout.</p>
+    <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">Full Name</label>
+    <input id="vd-v2-name" type="text" placeholder="Enter your full name" style="width:100%;padding:10px 12px;border-radius:12px;border:1px solid #cbd5e1;margin-bottom:10px;" />
+    <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">Mobile Number</label>
+    <input id="vd-v2-phone" type="tel" placeholder="10-digit mobile number" style="width:100%;padding:10px 12px;border-radius:12px;border:1px solid #cbd5e1;margin-bottom:14px;" />
+    <button type="button" class="vd-btn" style="width:100%;" onclick="VegaPortalV2.login()">Continue to Partner Shop</button>
+  </div>
+</div>
+<script>
+  window.VegaPortalV2 = (function () {
+    var ROLE = "shop";
+    function getActiveUser() { return VegaCore.getSession(ROLE); }
+    function syncHeader() {
+      var u = getActiveUser();
+      var pill = document.getElementById("vd-v2-user-pill");
+      var gate = document.getElementById("vd-v2-auth-gate");
+      if (u && u.phone) {
+        if (pill) pill.textContent = (u.name || u.phone) + " • " + (u.vegaId || "");
+        if (gate) gate.style.display = "none";
+      } else {
+        if (pill) pill.textContent = "Not Signed In";
+        if (gate) gate.style.display = "flex";
+      }
+    }
+    function login() {
+      var name = (document.getElementById("vd-v2-name").value || "").trim();
+      var phone = (document.getElementById("vd-v2-phone").value || "").trim();
+      if (!name || phone.length < 10) { alert("Please enter your full name and valid 10-digit mobile number."); return; }
+      var session = VegaCore.setSession(ROLE, { name: name, phone: phone, id: phone, kycStatus: "verified" });
+      VegaCore.updateState(function (s) {
+        var listKey = ROLE === "customer" ? "customers" : (ROLE === "shop" ? "shops" : (ROLE === "rider" ? "riders" : null));
+        if (listKey && Array.isArray(s[listKey])) {
+          var idx = s[listKey].findIndex(function (x) { return x && (x.phone === phone || x.id === phone); });
+          if (idx === -1) s[listKey].push({ id: phone, phone: phone, name: name, vegaId: session.vegaId, kycStatus: "verified" });
+        }
+        return s;
+      });
+      syncHeader();
+    }
+    function logout() {
+      if (!confirm("Log out of Vega Drop Partner Shop?")) return;
+      VegaCore.clearSession(ROLE);
+      syncHeader();
+    }
+    function openMenu() {
+      var u = getActiveUser();
+      if (!u) { syncHeader(); return; }
+      VegaCore.openDigitalIdSheet(u);
+    }
+    function openWallet() {
+      var u = getActiveUser();
+      if (!u) { syncHeader(); return; }
+      var s = VegaCore.getState();
+      VegaCore.openSheet("Partner Shop Live Wallet", VegaCore.renderWalletHtml(s, ROLE, u.phone || u.id, "Partner Shop Wallet"));
+    }
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", syncHeader);
+    else syncHeader();
+    window.addEventListener("vega:state", function () {
+      var bd = document.getElementById("vd-sheet-backdrop");
+      if (bd && bd.classList.contains("open") && document.getElementById("vd-sheet-title").textContent.indexOf("Wallet") !== -1) openWallet();
+    });
+    return { login: login, logout: logout, openMenu: openMenu, openWallet: openWallet, getActiveUser: getActiveUser };
+  })();
+</script>
   <header class="vd-topbar">
     <div class="vd-topbar-row">
       <a href="index.html" class="vd-brand">🏪 Vega Drop Partner <span class="vd-brand-badge">Made in India</span></a>

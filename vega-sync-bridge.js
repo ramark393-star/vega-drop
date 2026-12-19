@@ -1,36 +1,83 @@
-/* Vega Drop Real-Time Sync Bridge */
+/* Vega Drop Firebase RTDB Live Sync Bridge v2026.15 */
 (function (global) {
-  const ORDER_STEPS = ["Placed", "Accepted", "Rider Assigned", "Out for Delivery", "Delivered"];
-  const CHAIN_LINKS = {
-    home: "index.html", customer: "customer.html", shop: "shop.html",
-    rider: "rider.html", support: "support.html", admin: "admin.html"
-  };
+  'use strict';
 
-  function init(portalName, onUpdate) {
-    if (!global.VegaCore) return;
-    global.VegaCore.injectStyles();
-    global.VegaCore.subscribe((state, status) => {
-      const badge = document.getElementById("vd-sync-badge");
-      if (badge) {
-        badge.innerHTML = status === "live"
-          ? '<span class="vd-dot"></span> Live Sync'
-          : '<span class="vd-dot off"></span> Syncing...';
+  const RTDB_URL = 'https://vega-drop-e5448-default-rtdb.firebaseio.com/pilotState.json';
+  const RTDB_BASE = 'https://vega-drop-e5448-default-rtdb.firebaseio.com/pilotState';
+  let pushing = false;
+  let lastHash = '';
+
+  async function pull() {
+    try {
+      const res = await fetch(RTDB_URL + '?t=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) return null;
+      const data = await res.json();
+      if (!data || typeof data !== 'object') return null;
+      const str = JSON.stringify(data);
+      if (str !== lastHash && global.VegaCore) {
+        lastHash = str;
+        const norm = global.VegaCore.normalizeState(data);
+        localStorage.setItem(global.VegaCore.STORAGE_KEY, JSON.stringify(norm));
+        window.dispatchEvent(new CustomEvent('vega:state', { detail: norm }));
+        return norm;
       }
-      if (typeof onUpdate === "function") onUpdate(state, status);
-    });
-    global.VegaCore.startSync(2500);
+    } catch (_) {}
+    return null;
   }
 
-  async function reportIssue(orderId, role, summary, detail) {
-    const id = "CMP-" + Math.floor(100000 + Math.random() * 900000);
-    const ticket = {
-      id, orderId: orderId || "GENERAL", role: role || "customer",
-      summary: summary || "Order / Delivery Issue", detail: detail || "",
-      status: "Open", agentNote: "", createdAt: Date.now()
+  async function push(state) {
+    if (pushing) return;
+    pushing = true;
+    try {
+      const payload = global.VegaCore ? global.VegaCore.normalizeState(state) : state;
+      lastHash = JSON.stringify(payload);
+      await fetch(RTDB_URL, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: lastHash
+      });
+    } catch (_) {}
+    pushing = false;
+  }
+
+  function watchOrderPayment(orderId, onPaid) {
+    let active = true;
+    const check = async () => {
+      if (!active) return;
+      try {
+        const res = await fetch(RTDB_BASE + '/orders.json?t=' + Date.now(), { cache: 'no-store' });
+        if (res.ok) {
+          const orders = await res.json();
+          const list = Array.isArray(orders) ? orders : (orders && typeof orders === 'object' ? Object.values(orders) : []);
+          const found = list.find((o) => o && o.id === orderId);
+          if (found && String(found.paymentStatus || '').toUpperCase() === 'PAID') {
+            active = false;
+            onPaid(found);
+            return;
+          }
+        }
+        const direct = await fetch(RTDB_BASE + '/orders/' + encodeURIComponent(orderId) + '/paymentStatus.json?t=' + Date.now(), { cache: 'no-store' });
+        if (direct.ok) {
+          const st = await direct.json();
+          if (String(st || '').toUpperCase() === 'PAID') {
+            active = false;
+            onPaid({ id: orderId, paymentStatus: 'PAID' });
+            return;
+          }
+        }
+      } catch (_) {}
+      if (active) setTimeout(check, 2500);
     };
-    await global.VegaCore.patchPath("tickets/" + id, ticket);
-    return id;
+    check();
+    return () => { active = false; };
   }
 
-  global.VegaBridge = { init, ORDER_STEPS, CHAIN_LINKS, reportIssue };
+  setInterval(pull, 4000);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', pull);
+  } else {
+    pull();
+  }
+
+  global.VegaSyncBridge = { pull, push, watchOrderPayment };
 })(window);

@@ -6,6 +6,13 @@
   <title>Vega Drop — Made in India Super App</title>
   <script src="vega-core.js"></script>
   <script src="vega-sync-bridge.js"></script>
+  <!-- VEGA_PWA_META -->
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <meta name="theme-color" content="#ff5722" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 </head>
 <body>
   <header class="vd-topbar">
@@ -67,5 +74,36 @@
   <script>
     VegaBridge.init("index");
   </script>
+<div id="vd-install-wrap" style="max-width:960px;margin:12px auto;padding:0 16px;display:none;">
+  <div class="vd-card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;background:linear-gradient(135deg,#0f172a,#1e293b);color:#fff;">
+    <div>
+      <div style="font-weight:800;font-size:15px;">Install Vega Drop App</div>
+      <div style="font-size:12px;opacity:.8;">Standalone full-screen super-app experience • Made in India</div>
+    </div>
+    <button id="vd-install-btn" class="vd-btn" type="button">Install App</button>
+  </div>
+</div>
+<script>
+  (function () {
+    let deferredPrompt = null;
+    window.addEventListener("beforeinstallprompt", function (e) {
+      e.preventDefault();
+      deferredPrompt = e;
+      var w = document.getElementById("vd-install-wrap");
+      if (w) w.style.display = "block";
+    });
+    var btn = document.getElementById("vd-install-btn");
+    if (btn) {
+      btn.addEventListener("click", async function () {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        var w = document.getElementById("vd-install-wrap");
+        if (w) w.style.display = "none";
+      });
+    }
+  })();
+</script>
 </body>
 </html>
