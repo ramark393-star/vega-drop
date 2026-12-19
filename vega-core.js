@@ -1,4 +1,4 @@
-/* Vega Drop Core v2026.20 — Hyperlocal Logistics, Grocery, Wallet & Live RTDB Engine */
+/* Vega Drop Core v2026.21 — Made in India, Andhra Pradesh | Hyperlocal Logistics, Grocery, Wallet & Live RTDB Engine */
 (function (global) {
   'use strict';
 
@@ -6,7 +6,7 @@
   const RTDB_BASE = 'https://vega-drop-e5448-default-rtdb.firebaseio.com/pilotState';
   const STORAGE_KEY = 'vega_drop_pilot_state_v1';
   const SCHEMA_KEY = 'vega_drop_schema_ver';
-  const VEGA_SCHEMA_VERSION = '2026.20';
+  const VEGA_SCHEMA_VERSION = '2026.21';
   const SESSION_PREFIX = 'vega_active_session_';
 
   function purgeStaleStorage() {
@@ -733,7 +733,7 @@
 
     const html = '<div class="vd-id-card">' +
       '<div style="display:flex;justify-content:space-between;align-items:center;">' +
-        '<div><div style="font-size:11px;letter-spacing:.12em;opacity:.85;font-weight:700;">VEGADROP • MADE IN INDIA</div><div style="font-size:16px;font-weight:800;">OFFICIAL DIGITAL ID</div></div>' +
+        '<div><div style="font-size:11px;letter-spacing:.12em;opacity:.85;font-weight:700;">🇮🇳 MADE IN INDIA • ANDHRA PRADESH</div><div style="font-size:16px;font-weight:800;">VEGADROP OFFICIAL ID</div></div>' +
         '<span class="vd-pill ' + (kycOk ? 'vd-pill-green' : 'vd-pill-amber') + '">' + (kycOk ? '✓ KYC VERIFIED' : 'KYC ACTIVE') + '</span>' +
       '</div>' +
       '<div style="display:flex;gap:14px;align-items:center;margin:16px 0;">' +
@@ -811,11 +811,28 @@
     }
   }
 
+  function injectAndhraBranding() {
+    if (document.getElementById('vd-ap-branding')) return;
+    const tag = document.createElement('div');
+    tag.id = 'vd-ap-branding';
+    tag.style.cssText = 'text-align:center;padding:12px 16px 24px;font-size:12px;color:#64748b;font-weight:700;';
+    tag.innerHTML = '🇮🇳 Made in India, Andhra Pradesh • VegaDrop';
+    const host = document.querySelector('.vd-container') || document.body;
+    if (host && !host.textContent.includes('Made in India, Andhra Pradesh')) {
+      host.appendChild(tag);
+    }
+  }
+
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => { injectSuperAppCss(); registerVegaSW(); });
+    document.addEventListener('DOMContentLoaded', () => {
+      injectSuperAppCss();
+      registerVegaSW();
+      injectAndhraBranding();
+    });
   } else {
     injectSuperAppCss();
     registerVegaSW();
+    injectAndhraBranding();
   }
 
   global.VegaCore = {
