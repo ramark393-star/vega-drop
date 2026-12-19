@@ -9,7 +9,7 @@ export const VEGA_CONFIG = {
   otpDailyLimit: 3,
   otpCooldownSec: 60,
   firebase: {
-    databaseURL: "https://vegadrop-785f1-default-rtdb.asia-southeast1.firebasedatabase.app",
+    databaseURL: "https://vega-drop-e5448-default-rtdb.firebaseio.com",
     projectId: "vegadrop-785f1"
   },
   defaults: {

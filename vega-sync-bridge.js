@@ -2,7 +2,7 @@
   'use strict';
 
   var STORAGE_KEY = 'vegadrop_pilot_state_v1';
-  var FIREBASE_HOST = 'vegadrop-785f1-default-rtdb.asia-southeast1.firebasedatabase.app';
+  var FIREBASE_HOST = 'vega-drop-e5448-default-rtdb.firebaseio.com';
   var FIREBASE_URL = 'https://' + FIREBASE_HOST;
   var PORTALS = ['index.html', 'customer.html', 'shop.html', 'rider.html', 'admin.html', 'support.html'];
   var SYNC_KEYS = ['partnerRequests', 'riderRequests', 'users', 'catalog', 'complaints', 'commissionPct', 'markupPct'];
