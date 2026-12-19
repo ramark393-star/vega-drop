@@ -10,7 +10,7 @@ export const VEGA_CONFIG = {
   otpCooldownSec: 60,
   firebase: {
     databaseURL: "https://vega-drop-e5448-default-rtdb.firebaseio.com",
-    projectId: "vegadrop-785f1"
+    projectId: "vega-drop-e5448"
   },
   defaults: {
     commissionPct: 12,
