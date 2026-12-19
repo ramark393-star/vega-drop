@@ -1,4 +1,4 @@
-/* Vega Drop Core v2026.15 — Made in India Super App Engine */
+/* Vega Drop Core v2026.20 — Hyperlocal Logistics, Grocery, Wallet & Live RTDB Engine */
 (function (global) {
   'use strict';
 
@@ -6,7 +6,7 @@
   const RTDB_BASE = 'https://vega-drop-e5448-default-rtdb.firebaseio.com/pilotState';
   const STORAGE_KEY = 'vega_drop_pilot_state_v1';
   const SCHEMA_KEY = 'vega_drop_schema_ver';
-  const VEGA_SCHEMA_VERSION = '2026.15';
+  const VEGA_SCHEMA_VERSION = '2026.20';
   const SESSION_PREFIX = 'vega_active_session_';
 
   function purgeStaleStorage() {
@@ -27,34 +27,68 @@
   }
   purgeStaleStorage();
 
+  function defaultGroceryCatalog() {
+    return [
+      { id: 'GRC-101', name: 'Sona Masoori Rice (5kg)', category: 'Grocery', price: 295, mrp: 340, unit: '5 kg', stock: 50, shopId: 'VD-SHP-GROCERY', emoji: '🌾' },
+      { id: 'GRC-102', name: 'Sunflower Cooking Oil (1L)', category: 'Grocery', price: 138, mrp: 165, unit: '1 L', stock: 80, shopId: 'VD-SHP-GROCERY', emoji: '🌻' },
+      { id: 'GRC-103', name: 'Farm Fresh Tomatoes (1kg)', category: 'Vegetables', price: 36, mrp: 50, unit: '1 kg', stock: 100, shopId: 'VD-SHP-GROCERY', emoji: '🍅' },
+      { id: 'GRC-104', name: 'Red Onions (1kg)', category: 'Vegetables', price: 32, mrp: 45, unit: '1 kg', stock: 100, shopId: 'VD-SHP-GROCERY', emoji: '🧅' },
+      { id: 'GRC-105', name: 'Toor Dal Premium (1kg)', category: 'Grocery', price: 158, mrp: 185, unit: '1 kg', stock: 60, shopId: 'VD-SHP-GROCERY', emoji: '🍲' },
+      { id: 'GRC-106', name: 'Full Cream Fresh Milk (500ml)', category: 'Dairy', price: 32, mrp: 34, unit: '500 ml', stock: 90, shopId: 'VD-SHP-GROCERY', emoji: '🥛' },
+      { id: 'GRC-107', name: 'Farm Eggs Pack (12 pcs)', category: 'Dairy', price: 84, mrp: 96, unit: '12 pcs', stock: 45, shopId: 'VD-SHP-GROCERY', emoji: '🥚' },
+      { id: 'GRC-108', name: 'Chakki Fresh Atta (5kg)', category: 'Grocery', price: 225, mrp: 260, unit: '5 kg', stock: 40, shopId: 'VD-SHP-GROCERY', emoji: '🫓' }
+    ];
+  }
+
   function defaultState() {
     return {
       customers: [],
       shops: [],
       riders: [],
+      products: defaultGroceryCatalog(),
       orders: [],
       rides: [],
       tickets: [],
+      payoutRequests: [],
       wallets: {},
       companyLedger: { balance: 0, entries: [] },
-      settings: { companyUpiId: '' },
+      settings: {
+        companyUpiId: 'vegadrop@upi',
+        companyName: 'VegaDrop Logistics',
+        baseDeliveryFee: 25,
+        perKmRate: 8,
+        platformCommissionPct: 10,
+        riderSharePct: 85,
+        maxRiderCodLimit: 2500,
+        razorpayKeyId: '',
+        phonepeMerchantId: ''
+      },
       updatedAt: new Date().toISOString()
     };
+  }
+
+  function toArr(val) {
+    if (Array.isArray(val)) return val;
+    if (val && typeof val === 'object') return Object.values(val);
+    return [];
   }
 
   function normalizeState(raw) {
     const base = defaultState();
     const s = raw && typeof raw === 'object' ? raw : {};
+    const prods = toArr(s.products);
     return {
-      customers: Array.isArray(s.customers) ? s.customers : (s.customers && typeof s.customers === 'object' ? Object.values(s.customers) : []),
-      shops: Array.isArray(s.shops) ? s.shops : (s.shops && typeof s.shops === 'object' ? Object.values(s.shops) : []),
-      riders: Array.isArray(s.riders) ? s.riders : (s.riders && typeof s.riders === 'object' ? Object.values(s.riders) : []),
-      orders: Array.isArray(s.orders) ? s.orders : (s.orders && typeof s.orders === 'object' ? Object.values(s.orders) : []),
-      rides: Array.isArray(s.rides) ? s.rides : (s.rides && typeof s.rides === 'object' ? Object.values(s.rides) : []),
-      tickets: Array.isArray(s.tickets) ? s.tickets : (s.tickets && typeof s.tickets === 'object' ? Object.values(s.tickets) : []),
+      customers: toArr(s.customers),
+      shops: toArr(s.shops),
+      riders: toArr(s.riders),
+      products: prods.length ? prods : base.products,
+      orders: toArr(s.orders),
+      rides: toArr(s.rides),
+      tickets: toArr(s.tickets),
+      payoutRequests: toArr(s.payoutRequests),
       wallets: s.wallets && typeof s.wallets === 'object' ? s.wallets : base.wallets,
       companyLedger: s.companyLedger && typeof s.companyLedger === 'object'
-        ? { balance: Number(s.companyLedger.balance || 0), entries: Array.isArray(s.companyLedger.entries) ? s.companyLedger.entries : [] }
+        ? { balance: Number(s.companyLedger.balance || 0), entries: toArr(s.companyLedger.entries) }
         : base.companyLedger,
       settings: s.settings && typeof s.settings === 'object'
         ? Object.assign({}, base.settings, s.settings)
@@ -72,7 +106,47 @@
     }
   }
 
-  function saveState(nextState) {
+  let _pushTimer = null;
+  function pushToRtdb(normState) {
+    clearTimeout(_pushTimer);
+    _pushTimer = setTimeout(() => {
+      fetch(RTDB_URL, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(normState)
+      }).catch(() => {});
+    }, 250);
+  }
+
+  async function pullFromRtdb() {
+    try {
+      const res = await fetch(RTDB_URL + '?t=' + Date.now());
+      if (!res.ok) return getState();
+      const data = await res.json();
+      if (!data) {
+        const init = getState();
+        pushToRtdb(init);
+        return init;
+      }
+      const norm = normalizeState(data);
+      const local = getState();
+      if (!local.updatedAt || new Date(norm.updatedAt) >= new Date(local.updatedAt)) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(norm));
+        window.dispatchEvent(new CustomEvent('vega:state', { detail: norm }));
+        return norm;
+      }
+      return local;
+    } catch (_) {
+      return getState();
+    }
+  }
+
+  function startLiveSync(intervalMs) {
+    pullFromRtdb();
+    return setInterval(pullFromRtdb, intervalMs || 4000);
+  }
+
+  function saveState(nextState, skipRemote) {
     const norm = normalizeState(nextState);
     norm.updatedAt = new Date().toISOString();
     try {
@@ -81,8 +155,8 @@
     try {
       window.dispatchEvent(new CustomEvent('vega:state', { detail: norm }));
     } catch (_) {}
-    if (global.VegaSyncBridge && typeof global.VegaSyncBridge.push === 'function') {
-      global.VegaSyncBridge.push(norm);
+    if (!skipRemote) {
+      pushToRtdb(norm);
     }
     return norm;
   }
@@ -129,6 +203,19 @@
     return prefix + '-' + (clean || Math.random().toString(36).slice(2, 8).toUpperCase());
   }
 
+  function makeOtp4() {
+    return String(Math.floor(1000 + Math.random() * 9000));
+  }
+
+  function calcDeliveryFee(km, state) {
+    const s = normalizeState(state || getState());
+    const d = Math.max(1, Number(km || 2));
+    const base = Number(s.settings.baseDeliveryFee || 25);
+    const rate = Number(s.settings.perKmRate || 8);
+    if (d <= 2) return base;
+    return Math.round(base + (d - 2) * rate);
+  }
+
   function getWalletKey(role, id) {
     return String(role || 'user').toLowerCase().trim() + ':' + String(id || 'unknown').trim();
   }
@@ -138,7 +225,7 @@
     const key = getWalletKey(role, id);
     const w = s.wallets[key];
     if (!w || typeof w !== 'object') {
-      return { key, role: String(role || '').toLowerCase(), id: String(id || ''), name: '', balance: 0, ledger: [] };
+      return { key, role: String(role || '').toLowerCase(), id: String(id || ''), name: '', balance: 0, codHolding: 0, ledger: [] };
     }
     return {
       key,
@@ -146,6 +233,7 @@
       id: w.id || String(id || ''),
       name: w.name || '',
       balance: Number(Number(w.balance || 0).toFixed(2)),
+      codHolding: Number(Number(w.codHolding || 0).toFixed(2)),
       ledger: Array.isArray(w.ledger) ? w.ledger : []
     };
   }
@@ -158,23 +246,26 @@
     const key = getWalletKey(role, id);
     const existing = getWallet(s, role, id);
     const amt = Number(tx.amount || 0);
+    const codDelta = Number(tx.codDelta || 0);
     const nextBal = Number((existing.balance + amt).toFixed(2));
+    const nextCod = Math.max(0, Number((existing.codHolding + codDelta).toFixed(2)));
     const entry = {
       id: 'TX-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6).toUpperCase(),
       ts: new Date().toISOString(),
       type: tx.type || (amt >= 0 ? 'CREDIT' : 'DEBIT'),
       amount: Number(amt.toFixed(2)),
       balanceAfter: nextBal,
-      reason: String(tx.reason || 'Wallet Adjustment'),
+      reason: String(tx.reason || 'Wallet Transaction'),
       refId: String(tx.refId || ''),
       actor: String(tx.actor || 'System')
     };
-    const ledger = [entry].concat(existing.ledger).slice(0, 120);
+    const ledger = [entry].concat(existing.ledger).slice(0, 150);
     s.wallets[key] = {
       role,
       id,
       name: tx.name || existing.name || id,
       balance: nextBal,
+      codHolding: nextCod,
       ledger
     };
     return s;
@@ -189,12 +280,153 @@
       ts: new Date().toISOString(),
       amount: Number(amt.toFixed(2)),
       balanceAfter: s.companyLedger.balance,
-      source: String(entry.source || 'ORDER_PAYMENT'),
+      source: String(entry.source || 'ORDER_COMMISSION'),
       orderId: String(entry.orderId || ''),
       note: String(entry.note || '')
     };
     s.companyLedger.entries = [item].concat(s.companyLedger.entries || []).slice(0, 200);
     return s;
+  }
+
+  function settleCompletedOrder(state, orderId) {
+    const s = normalizeState(state || getState());
+    const idx = s.orders.findIndex((o) => o.id === orderId);
+    if (idx === -1) return s;
+    const ord = s.orders[idx];
+    if (ord.settled) return s;
+
+    const itemTotal = Number(ord.itemTotal || 0);
+    const deliveryFee = Number(ord.deliveryFee || 0);
+    const grandTotal = Number(ord.total || (itemTotal + deliveryFee));
+    const commPct = Number(s.settings.platformCommissionPct || 10) / 100;
+    const riderSharePct = Number(s.settings.riderSharePct || 85) / 100;
+
+    const shopCommission = Number((itemTotal * commPct).toFixed(2));
+    const shopNet = Number((itemTotal - shopCommission).toFixed(2));
+    const riderEarning = Number((deliveryFee * riderSharePct).toFixed(2));
+    const platformDeliveryShare = Number((deliveryFee - riderEarning).toFixed(2));
+
+    if (ord.shopId && shopNet > 0) {
+      applyWalletTx(s, {
+        role: 'shop',
+        id: ord.shopId,
+        name: ord.shopName || ord.shopId,
+        amount: shopNet,
+        type: 'ORDER_PAYOUT',
+        reason: 'Order #' + ord.id + ' Settlement (after ' + (commPct * 100) + '% fee)',
+        refId: ord.id,
+        actor: 'AutoSettlement'
+      });
+    }
+
+    if (ord.riderId) {
+      const isCod = String(ord.paymentMethod || '').toUpperCase() === 'COD';
+      applyWalletTx(s, {
+        role: 'rider',
+        id: ord.riderId,
+        name: ord.riderName || ord.riderId,
+        amount: riderEarning,
+        codDelta: isCod ? grandTotal : 0,
+        type: 'DELIVERY_EARNING',
+        reason: 'Delivery Payout #' + ord.id + (isCod ? ' (COD Collected: ' + fmtINR(grandTotal) + ')' : ' (Prepaid)'),
+        refId: ord.id,
+        actor: 'AutoSettlement'
+      });
+    }
+
+    const companyRevenue = Number((shopCommission + platformDeliveryShare).toFixed(2));
+    if (companyRevenue > 0) {
+      creditCompanyLedger(s, {
+        amount: companyRevenue,
+        source: 'ORDER_REVENUE',
+        orderId: ord.id,
+        note: 'Shop Comm: ' + fmtINR(shopCommission) + ' + Delivery Margin: ' + fmtINR(platformDeliveryShare)
+      });
+    }
+
+    s.orders[idx] = Object.assign({}, ord, {
+      settled: true,
+      settledAt: new Date().toISOString(),
+      payoutBreakdown: { shopNet, riderEarning, companyRevenue }
+    });
+    return s;
+  }
+
+  function buildUpiLink(state, amount, note) {
+    const s = normalizeState(state || getState());
+    const upi = (s.settings && s.settings.companyUpiId) || 'vegadrop@upi';
+    const name = encodeURIComponent((s.settings && s.settings.companyName) || 'VegaDrop');
+    const amt = Number(amount || 0).toFixed(2);
+    const tn = encodeURIComponent(note || 'VegaDrop Payment');
+    return 'upi://pay?pa=' + encodeURIComponent(upi) + '&pn=' + name + '&am=' + amt + '&cu=INR&tn=' + tn;
+  }
+
+  function openPaymentSheet(opts) {
+    const options = opts || {};
+    const amount = Number(options.amount || 0);
+    const title = options.title || 'VegaDrop Secure Checkout';
+    const note = options.note || 'VegaDrop Order';
+    const role = options.role || 'customer';
+    const userId = options.userId || '';
+    const s = getState();
+    const wallet = userId ? getWallet(s, role, userId) : { balance: 0 };
+    const upiUri = buildUpiLink(s, amount, note);
+    const qrSvg = makeQrSvg(upiUri, 190);
+    const canPayWallet = userId && wallet.balance >= amount && amount > 0 && options.allowWallet !== false;
+
+    const html = '<div style="display:flex;flex-direction:column;gap:12px;">' +
+      '<div class="vd-card" style="background:#0f172a;color:#fff;text-align:center;">' +
+        '<div style="font-size:12px;opacity:.8;">PAYABLE AMOUNT</div>' +
+        '<div class="vd-num" style="font-size:34px;font-weight:900;margin:4px 0;">' + fmtINR(amount) + '</div>' +
+        '<div style="font-size:12px;opacity:.85;">' + esc(note) + '</div>' +
+      '</div>' +
+      (options.allowWallet !== false && userId ? (
+        '<div class="vd-card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;">' +
+          '<div><div style="font-weight:800;font-size:14px;">VegaDrop Wallet</div><div style="font-size:12px;color:#64748b;">Available: <strong class="vd-num">' + fmtINR(wallet.balance) + '</strong></div></div>' +
+          (canPayWallet
+            ? '<button type="button" class="vd-btn vd-btn-green" id="vd-pay-wallet-btn">Pay via Wallet</button>'
+            : '<span class="vd-pill vd-pill-amber">Low Balance</span>') +
+        '</div>'
+      ) : '') +
+      '<div class="vd-card" style="text-align:center;">' +
+        '<div style="font-weight:800;font-size:14px;margin-bottom:8px;">Scan & Pay via Any UPI App</div>' +
+        '<div style="display:flex;justify-content:center;">' + qrSvg + '</div>' +
+        '<div style="font-size:11px;color:#64748b;margin-top:8px;">UPI ID: <strong>' + esc(s.settings.companyUpiId || 'vegadrop@upi') + '</strong></div>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">' +
+          '<a href="' + esc(upiUri) + '" class="vd-btn vd-btn-dark" style="text-decoration:none;">Open UPI App</a>' +
+          '<button type="button" class="vd-btn vd-btn-green" id="vd-pay-upi-confirm">Confirm Paid ✓</button>' +
+        '</div>' +
+        '<input id="vd-utr-input" placeholder="Enter 12-digit UPI UTR / Ref (Optional)" style="width:100%;margin-top:8px;padding:8px 12px;border:1px solid #cbd5e1;border-radius:10px;font-size:13px;">' +
+      '</div>' +
+      (options.allowCod ? '<button type="button" class="vd-btn vd-btn-ghost" id="vd-pay-cod-btn" style="width:100%;border:1px solid #cbd5e1;">💵 Cash on Delivery (COD)</button>' : '') +
+    '</div>';
+
+    openSheet(title, html);
+
+    setTimeout(() => {
+      const wBtn = document.getElementById('vd-pay-wallet-btn');
+      if (wBtn) {
+        wBtn.onclick = () => {
+          closeSheet();
+          if (typeof options.onSuccess === 'function') options.onSuccess({ method: 'WALLET', refId: 'WLT-' + Date.now() });
+        };
+      }
+      const uBtn = document.getElementById('vd-pay-upi-confirm');
+      if (uBtn) {
+        uBtn.onclick = () => {
+          const utr = (document.getElementById('vd-utr-input') || {}).value || ('UPI-' + Date.now());
+          closeSheet();
+          if (typeof options.onSuccess === 'function') options.onSuccess({ method: 'UPI_ONLINE', refId: utr.trim() });
+        };
+      }
+      const cBtn = document.getElementById('vd-pay-cod-btn');
+      if (cBtn) {
+        cBtn.onclick = () => {
+          closeSheet();
+          if (typeof options.onSuccess === 'function') options.onSuccess({ method: 'COD', refId: 'COD-' + Date.now() });
+        };
+      }
+    }, 30);
   }
 
   function esc(str) {
@@ -214,6 +446,7 @@
   function renderWalletHtml(state, role, id, heading) {
     const w = getWallet(state, role, id);
     const isNeg = w.balance < 0;
+    const isRider = String(role || '').toLowerCase() === 'rider';
     const rows = w.ledger.length
       ? w.ledger.map((e) => {
           const pos = Number(e.amount) >= 0;
@@ -224,7 +457,7 @@
                 '<span class="vd-pill ' + (pos ? 'vd-pill-green' : 'vd-pill-red') + '">' + esc(e.type) + '</span>' +
                 '<strong style="font-size:13px;">' + esc(e.reason) + '</strong>' +
               '</div>' +
-              '<div style="font-size:11px;color:#64748b;margin-top:3px;">' + esc(dt) + (e.refId ? ' • Ref: ' + esc(e.refId) : '') + (e.actor ? ' • By: ' + esc(e.actor) : '') + '</div>' +
+              '<div style="font-size:11px;color:#64748b;margin-top:3px;">' + esc(dt) + (e.refId ? ' • Ref: ' + esc(e.refId) : '') + '</div>' +
             '</div>' +
             '<div class="vd-num ' + (pos ? 'vd-amt-pos' : 'vd-amt-neg') + '">' + (pos ? '+' : '') + fmtINR(e.amount) +
               '<div style="font-size:10px;color:#64748b;font-weight:500;">Bal: ' + fmtINR(e.balanceAfter) + '</div>' +
@@ -236,14 +469,15 @@
     return '<div class="vd-card ' + (isNeg ? 'vd-wallet-neg' : 'vd-wallet-pos') + '">' +
       '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
         '<div>' +
-          '<div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;opacity:.8;">' + esc(heading || 'Vega Drop Live Wallet') + '</div>' +
+          '<div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;opacity:.8;">' + esc(heading || 'VegaDrop Live Wallet') + '</div>' +
           '<div class="vd-wallet-bal vd-num" style="font-size:32px;font-weight:800;margin-top:4px;' + (isNeg ? 'color:#dc2626;' : 'color:#0f172a;') + '">' + fmtINR(w.balance) + '</div>' +
         '</div>' +
         (isNeg
-          ? '<span class="vd-pill vd-pill-red">NEGATIVE / SETTLEMENT DUE</span>'
+          ? '<span class="vd-pill vd-pill-red">SETTLEMENT DUE</span>'
           : '<span class="vd-pill vd-pill-green">ACTIVE • SYNCED</span>') +
       '</div>' +
-      '<div style="font-size:12px;color:#64748b;margin-top:6px;">Account ID: <strong class="vd-num">' + esc(id || 'Not Signed In') + '</strong> • Made in India Live RTDB Ledger</div>' +
+      (isRider ? '<div style="margin-top:10px;padding:10px 12px;background:#fef3c7;border-radius:12px;display:flex;justify-content:space-between;align-items:center;font-size:13px;"><span>💵 Cash in Hand (COD Holding)</span><strong class="vd-num" style="color:#92400e;">' + fmtINR(w.codHolding) + '</strong></div>' : '') +
+      '<div style="font-size:12px;color:#64748b;margin-top:8px;">Account ID: <strong class="vd-num">' + esc(id || 'Not Signed In') + '</strong></div>' +
     '</div>' +
     '<div class="vd-card" style="margin-top:12px;">' +
       '<h3 style="margin:0 0 10px 0;font-size:15px;">Itemized Ledger History</h3>' +
@@ -475,7 +709,7 @@
 
   function openSheet(title, htmlContent) {
     const bd = ensureSheetHost();
-    document.getElementById('vd-sheet-title').textContent = title || 'Vega Drop';
+    document.getElementById('vd-sheet-title').textContent = title || 'VegaDrop';
     document.getElementById('vd-sheet-body').innerHTML = htmlContent || '';
     bd.classList.add('open');
   }
@@ -488,8 +722,8 @@
   function openDigitalIdSheet(userObj) {
     const u = userObj || {};
     const role = String(u.role || 'member').toUpperCase();
-    const roleLabel = { CUSTOMER: 'VERIFIED CUSTOMER', SHOP: 'PARTNER MERCHANT', RIDER: 'RIDE CAPTAIN', SUPPORT: 'SUPPORT SPECIALIST', ADMIN: 'SYSTEM ADMIN' }[role] || role;
-    const name = u.name || u.shopName || 'Vega Drop Member';
+    const roleLabel = { CUSTOMER: 'VERIFIED CUSTOMER', SHOP: 'PARTNER MERCHANT', RIDER: 'DELIVERY CAPTAIN', SUPPORT: 'SUPPORT SPECIALIST', ADMIN: 'SYSTEM ADMIN' }[role] || role;
+    const name = u.name || u.shopName || 'VegaDrop Member';
     const phone = u.phone || u.mobile || 'Not Set';
     const vegaId = u.vegaId || makeVegaId(role, phone || name);
     const kycOk = u.kycStatus === 'verified' || u.kycVerified === true || role === 'ADMIN';
@@ -499,13 +733,11 @@
 
     const html = '<div class="vd-id-card">' +
       '<div style="display:flex;justify-content:space-between;align-items:center;">' +
-        '<div><div style="font-size:11px;letter-spacing:.12em;opacity:.85;font-weight:700;">VEGA DROP • MADE IN INDIA</div><div style="font-size:16px;font-weight:800;">OFFICIAL DIGITAL ID</div></div>' +
+        '<div><div style="font-size:11px;letter-spacing:.12em;opacity:.85;font-weight:700;">VEGADROP • MADE IN INDIA</div><div style="font-size:16px;font-weight:800;">OFFICIAL DIGITAL ID</div></div>' +
         '<span class="vd-pill ' + (kycOk ? 'vd-pill-green' : 'vd-pill-amber') + '">' + (kycOk ? '✓ KYC VERIFIED' : 'KYC ACTIVE') + '</span>' +
       '</div>' +
       '<div style="display:flex;gap:14px;align-items:center;margin:16px 0;">' +
-        (u.avatarUrl
-          ? '<img src="' + esc(u.avatarUrl) + '" alt="Avatar" style="width:64px;height:64px;border-radius:16px;object-fit:cover;border:2px solid rgba(255,255,255,.35);">'
-          : '<div style="width:64px;height:64px;border-radius:16px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;border:2px solid rgba(255,255,255,.35);">' + esc(initials) + '</div>') +
+        '<div style="width:64px;height:64px;border-radius:16px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;border:2px solid rgba(255,255,255,.35);">' + esc(initials) + '</div>' +
         '<div style="min-width:0;flex:1;">' +
           '<div style="font-size:19px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(name) + '</div>' +
           '<div style="margin-top:4px;"><span class="vd-pill" style="background:rgba(255,87,34,.92);color:#fff;">' + esc(roleLabel) + '</span></div>' +
@@ -517,7 +749,7 @@
       '</div>' +
       '<div style="margin-top:14px;display:flex;flex-direction:column;align-items:center;gap:6px;background:#fff;padding:12px;border-radius:14px;">' +
         qrSvg +
-        '<div style="font-size:11px;color:#475569;font-weight:600;">Scan to Verify Official Vega Drop Identity</div>' +
+        '<div style="font-size:11px;color:#475569;font-weight:600;">Scan to Verify Official VegaDrop Identity</div>' +
       '</div>' +
     '</div>';
     openSheet('Official Digital ID Card', html);
@@ -532,42 +764,42 @@
       '* { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }',
       'body { margin:0; font-family:Inter,-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif; background:var(--vd-bg); color:var(--vd-navy); padding-bottom:84px; }',
       '.vd-num, .vd-wallet-bal, .vd-ledger-amt, .vd-price { font-variant-numeric:tabular-nums; }',
-      '.vd-topbar { position:sticky; top:0; z-index:90; backdrop-filter:blur(18px) saturate(180%); -webkit-backdrop-filter:blur(18px) saturate(180%); background:rgba(255,255,255,0.88); border-bottom:1px solid var(--vd-border); padding:10px 16px; }',
+      '.vd-topbar { position:sticky; top:0; z-index:90; backdrop-filter:blur(18px) saturate(180%); -webkit-backdrop-filter:blur(18px) saturate(180%); background:rgba(255,255,255,0.92); border-bottom:1px solid var(--vd-border); padding:10px 16px; }',
       '.vd-topbar-row { display:flex; align-items:center; justify-content:space-between; gap:10px; max-width:960px; margin:0 auto; }',
       '.vd-container { max-width:960px; margin:0 auto; padding:14px 16px 96px; }',
       '.vd-card { background:var(--vd-surface); border:1px solid var(--vd-border); border-radius:18px; padding:16px; box-shadow:0 4px 20px rgba(15,23,42,0.04); }',
       '.vd-btn, button, select, input, textarea { font-family:inherit; min-height:44px; }',
       '.vd-btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; border:none; border-radius:12px; padding:10px 16px; font-weight:700; font-size:14px; cursor:pointer; background:var(--vd-primary); color:#fff; }',
       '.vd-btn:active { transform:scale(0.97); }',
-      '.vd-btn-dark { background:var(--vd-navy); color:#fff; }',
-      '.vd-btn-green { background:#16a34a; color:#fff; }',
-      '.vd-btn-red { background:#dc2626; color:#fff; }',
-      '.vd-btn-ghost { background:#f1f5f9; color:#0f172a; }',
-      '.vd-pill { display:inline-flex; align-items:center; gap:4px; padding:4px 10px; border-radius:999px; font-size:11px; font-weight:700; background:#e2e8f0; color:#334155; letter-spacing:.02em; }',
-      '.vd-pill-green { background:#dcfce7; color:#166534; }',
-      '.vd-pill-red { background:#fee2e2; color:#b91c1c; }',
-      '.vd-pill-amber { background:#fef3c7; color:#92400e; }',
-      '.vd-pill-blue { background:#dbeafe; color:#1e40af; }',
-      '.vd-skeleton { background:linear-gradient(90deg,#e2e8f0 25%,#f1f5f9 50%,#e2e8f0 75%); background-size:200% 100%; animation:vdShimmer 1.4s infinite; border-radius:12px; }',
-      '@keyframes vdShimmer { 0%{background-position:200% 0;} 100%{background-position:-200% 0;} }',
-      '.vd-bottom-nav { position:fixed; bottom:0; left:0; right:0; z-index:95; backdrop-filter:blur(18px) saturate(180%); -webkit-backdrop-filter:blur(18px) saturate(180%); background:rgba(255,255,255,0.92); border-top:1px solid var(--vd-border); display:flex; justify-content:space-around; align-items:center; padding:6px 8px calc(6px + env(safe-area-inset-bottom)); }',
-      '.vd-nav-item { flex:1; min-height:46px; border:none; background:transparent; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; font-size:11px; font-weight:700; color:#64748b; cursor:pointer; border-radius:12px; }',
-      '.vd-nav-item.active { color:var(--vd-primary); background:rgba(255,87,34,0.08); }',
-      '.vd-sheet-backdrop { position:fixed; inset:0; z-index:9900; background:rgba(15,23,42,0.55); display:none; align-items:flex-end; justify-content:center; }',
-      '.vd-sheet-backdrop.open { display:flex; }',
-      '.vd-sheet { width:100%; max-width:540px; max-height:90vh; overflow-y:auto; background:#fff; border-radius:24px 24px 0 0; padding:12px 18px calc(22px + env(safe-area-inset-bottom)); box-shadow:0 -10px 40px rgba(0,0,0,0.22); }',
-      '.vd-sheet-handle { width:42px; height:5px; border-radius:99px; background:#cbd5e1; margin:0 auto 12px; }',
-      '.vd-sheet-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }',
-      '.vd-id-card { background:linear-gradient(145deg,#0f172a 0%,#1e293b 65%,#334155 100%); color:#fff; border-radius:20px; padding:18px; box-shadow:0 12px 32px rgba(15,23,42,0.28); }',
-      '.vd-wallet-neg { background:#fef2f2 !important; border:1.5px solid #fecaca !important; }',
-      '.vd-wallet-pos { background:linear-gradient(135deg,#ffffff 0%,#f8fafc 100%); }',
-      '.vd-ledger-row { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:10px 0; border-bottom:1px solid #f1f5f9; }',
-      '.vd-ledger-row:last-child { border-bottom:none; }',
-      '.vd-amt-pos { color:#16a34a; font-weight:800; text-align:right; white-space:nowrap; }',
-      '.vd-amt-neg { color:#dc2626; font-weight:800; text-align:right; white-space:nowrap; }',
-      '.vd-empty { text-align:center; padding:24px 12px; color:#64748b; font-size:13px; }',
-      '.vd-big-alert-overlay { position:fixed; inset:0; z-index:9999; background:linear-gradient(165deg,#0f172a 0%,#1e293b 100%); color:#fff; display:flex; flex-direction:column; justify-content:space-between; padding:20px 18px calc(20px + env(safe-area-inset-bottom)); overflow-y:auto; }',
-      '.vd-cash-banner { background:linear-gradient(135deg,#fef08a 0%,#fde047 100%); color:#713f12; border:2px solid #eab308; border-radius:16px; padding:14px 16px; text-align:center; font-weight:900; font-size:20px; }',
+      '.vd-btn-dark { background:var(--vd-navy); color:#fff; }' ,
+      '.vd-btn-green { background:#16a34a; color:#fff; }' ,
+      '.vd-btn-red { background:#dc2626; color:#fff; }' ,
+      '.vd-btn-ghost { background:#f1f5f9; color:#0f172a; }' ,
+      '.vd-pill { display:inline-flex; align-items:center; gap:4px; padding:4px 10px; border-radius:999px; font-size:11px; font-weight:700; background:#e2e8f0; color:#334155; letter-spacing:.02em; }' ,
+      '.vd-pill-green { background:#dcfce7; color:#166534; }' ,
+      '.vd-pill-red { background:#fee2e2; color:#b91c1c; }' ,
+      '.vd-pill-amber { background:#fef3c7; color:#92400e; }' ,
+      '.vd-pill-blue { background:#dbeafe; color:#1e40af; }' ,
+      '.vd-skeleton { background:linear-gradient(90deg,#e2e8f0 25%,#f1f5f9 50%,#e2e8f0 75%); background-size:200% 100%; animation:vdShimmer 1.4s infinite; border-radius:12px; }' ,
+      '@keyframes vdShimmer { 0%{background-position:200% 0;} 100%{background-position:-200% 0;} }' ,
+      '.vd-bottom-nav { position:fixed; bottom:0; left:0; right:0; z-index:95; backdrop-filter:blur(18px) saturate(180%); -webkit-backdrop-filter:blur(18px) saturate(180%); background:rgba(255,255,255,0.92); border-top:1px solid var(--vd-border); display:flex; justify-content:space-around; align-items:center; padding:6px 8px calc(6px + env(safe-area-inset-bottom)); }' ,
+      '.vd-nav-item { flex:1; min-height:46px; border:none; background:transparent; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; font-size:11px; font-weight:700; color:#64748b; cursor:pointer; border-radius:12px; }' ,
+      '.vd-nav-item.active { color:var(--vd-primary); background:rgba(255,87,34,0.08); }' ,
+      '.vd-sheet-backdrop { position:fixed; inset:0; z-index:9900; background:rgba(15,23,42,0.55); display:none; align-items:flex-end; justify-content:center; }' ,
+      '.vd-sheet-backdrop.open { display:flex; }' ,
+      '.vd-sheet { width:100%; max-width:540px; max-height:90vh; overflow-y:auto; background:#fff; border-radius:24px 24px 0 0; padding:12px 18px calc(22px + env(safe-area-inset-bottom)); box-shadow:0 -10px 40px rgba(0,0,0,0.22); }' ,
+      '.vd-sheet-handle { width:42px; height:5px; border-radius:99px; background:#cbd5e1; margin:0 auto 12px; }' ,
+      '.vd-sheet-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }' ,
+      '.vd-id-card { background:linear-gradient(145deg,#0f172a 0%,#1e293b 65%,#334155 100%); color:#fff; border-radius:20px; padding:18px; box-shadow:0 12px 32px rgba(15,23,42,0.28); }' ,
+      '.vd-wallet-neg { background:#fef2f2 !important; border:1.5px solid #fecaca !important; }' ,
+      '.vd-wallet-pos { background:linear-gradient(135deg,#ffffff 0%,#f8fafc 100%); }' ,
+      '.vd-ledger-row { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:10px 0; border-bottom:1px solid #f1f5f9; }' ,
+      '.vd-ledger-row:last-child { border-bottom:none; }' ,
+      '.vd-amt-pos { color:#16a34a; font-weight:800; text-align:right; white-space:nowrap; }' ,
+      '.vd-amt-neg { color:#dc2626; font-weight:800; text-align:right; white-space:nowrap; }' ,
+      '.vd-empty { text-align:center; padding:24px 12px; color:#64748b; font-size:13px; }' ,
+      '.vd-big-alert-overlay { position:fixed; inset:0; z-index:9999; background:linear-gradient(165deg,#0f172a 0%,#1e293b 100%); color:#fff; display:flex; flex-direction:column; justify-content:space-between; padding:20px 18px calc(20px + env(safe-area-inset-bottom)); overflow-y:auto; }' ,
+      '.vd-cash-banner { background:linear-gradient(135deg,#fef08a 0%,#fde047 100%); color:#713f12; border:2px solid #eab308; border-radius:16px; padding:14px 16px; text-align:center; font-weight:900; font-size:20px; }' ,
       '.vd-paid-flash { background:#dcfce7; color:#166534; border:2px solid #22c55e; border-radius:14px; padding:14px; font-weight:800; text-align:center; }'
     ].join('\n');
     document.head.appendChild(style);
@@ -594,14 +826,21 @@
     saveState,
     updateState,
     normalizeState,
+    pullFromRtdb,
+    startLiveSync,
     getSession,
     setSession,
     clearSession,
     makeVegaId,
+    makeOtp4,
+    calcDeliveryFee,
     getWalletKey,
     getWallet,
     applyWalletTx,
     creditCompanyLedger,
+    settleCompletedOrder,
+    buildUpiLink,
+    openPaymentSheet,
     renderWalletHtml,
     makeQrSvg,
     openSheet,
