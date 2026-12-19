@@ -27,6 +27,12 @@ function createInitialState() {
   return {
     policies: { ...VEGA_CONFIG.defaults },
     users: {}, // key: normalizedId -> { id, role, name, phone, status: 'ACTIVE'|'PENDING_VERIFY'|'WARNING'|'BLOCKED'|'BANNED', verified: true|false, kyc: {}, gps: {} }
+    partnerRequests: [],
+    riderRequests: [],
+    partners: {},
+    riders: {},
+    commissionPct: 10,
+    markupPct: 0,
     catalog: [],
     quarantineQueue: [],
     orders: [],

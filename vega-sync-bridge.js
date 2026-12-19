@@ -5,7 +5,7 @@
   var FIREBASE_HOST = 'vega-drop-e5448-default-rtdb.firebaseio.com';
   var FIREBASE_URL = 'https://' + FIREBASE_HOST;
   var PORTALS = ['index.html', 'customer.html', 'shop.html', 'rider.html', 'admin.html', 'support.html'];
-  var SYNC_KEYS = ['partnerRequests', 'riderRequests', 'users', 'catalog', 'complaints', 'commissionPct', 'markupPct'];
+  var SYNC_KEYS = ['partnerRequests', 'riderRequests', 'partners', 'riders', 'users', 'catalog', 'orders', 'complaints', 'commissionPct', 'markupPct', 'policies', 'bills', 'ledger', 'auditLog', 'quarantineQueue', 'deliveryPricing'];
   var isApplyingRemote = false;
   var eventSource = null;
   var pollTimer = null;
@@ -101,7 +101,7 @@
   function pushToFirebase(state) {
     var payload = normalizeState(state || getLocalState());
     payload._updatedAt = Date.now();
-    return fetch(FIREBASE_URL + '/' + STORAGE_KEY + '.json', {
+    return fetch(FIREBASE_URL + '/pilotState.json', {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
@@ -109,7 +109,7 @@
   }
 
   function pullFromFirebase() {
-    return fetch(FIREBASE_URL + '/' + STORAGE_KEY + '.json')
+    return fetch(FIREBASE_URL + '/pilotState.json')
       .then(function (res) { return res.ok ? res.json() : null; })
       .then(function (remote) {
         if (!remote || typeof remote !== 'object') return;
@@ -124,7 +124,7 @@
   function startRealtimeSync() {
     if (typeof EventSource !== 'undefined') {
       try {
-        eventSource = new EventSource(FIREBASE_URL + '/' + STORAGE_KEY + '.json');
+        eventSource = new EventSource(FIREBASE_URL + '/pilotState.json');
         var handleEvent = function (evt) {
           var parsed = safeParse(evt.data);
           var data = parsed && parsed.data !== undefined ? parsed.data : parsed;

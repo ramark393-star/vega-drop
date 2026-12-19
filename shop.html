@@ -526,7 +526,18 @@
           const pType = $("lPartnerType").value;
 
           const state = await syncFromCloud();
-          const rec = state.partners?.[phone];
+          let rec = state.partners?.[phone];
+      if (!rec) {
+        const approvedReq = (state.partnerRequests || []).find((r) => r.phone === phone && (r.status === "APPROVED" || r.status === "VERIFIED"));
+        if (approvedReq) {
+          state.partners = state.partners || {};
+          rec = { phone, shopName: approvedReq.shopName, city: approvedReq.city || "", gstin: approvedReq.gstin || "", fssai: approvedReq.fssai || "", category: approvedReq.category || "ALL", approved: true, status: "APPROVED", kyc: "APPROVED" };
+          state.partners[phone] = rec;
+          state.users = state.users || {};
+          state.users[phone] = { ...(state.users[phone] || {}), id: "PRT-" + phone, phone, role: "PARTNER", name: approvedReq.shopName, kyc: "APPROVED" };
+          await saveState(state);
+        }
+      }
           if (!rec) {
             const pending = (state.partnerRequests || []).find((r) => r.phone === phone && (r.status === "PENDING_VERIFY" || r.status === "PENDING_APPROVAL"));
             if (pending) return showAuthMsg(`Verification Pending: Request ${pending.id} is awaiting verification.`);

@@ -275,7 +275,8 @@
           <div id="ordersList"></div>
         </div>
       </section>
-    </main>
+    <div style="margin:12px 0;padding:12px;border:1px solid #fca5a5;border-radius:10px;background:#fef2f2;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;"><div><strong style="color:#991b1b;">Production Reset</strong><div style="font-size:0.85rem;color:#7f1d1d;">Clear localStorage and reset Firebase RTDB to a clean empty production state.</div></div><button id="resetAllDemoDataBtn" type="button" style="background:#dc2626;color:#fff;border:none;padding:10px 16px;border-radius:8px;font-weight:700;cursor:pointer;">Reset All Demo Data</button></div>
+  </main>
   </div>
 
   <nav class="bottom-nav hidden" id="bottomNav">
@@ -520,7 +521,7 @@
             bank: req.bank, kycFileName: req.kycFileName, kycStatus: "VERIFIED",
             accessStatus: "ACTIVE", lat: null, lng: null, createdAt: req.createdAt
           };
-          state.users[req.phone] = { id: "PRT-" + req.phone, phone: req.phone, role: "PARTNER", name: req.shopName };
+          state.users[req.phone] = { ...(state.users[req.phone] || {}), id: "PRT-" + req.phone, phone: req.phone, role: "PARTNER", name: req.shopName, kyc: "APPROVED" };
         }
         appendAudit(state, "ADMIN", `SHOP_REQ_${decision}`, reqId);
         saveState(state); render();
@@ -791,6 +792,25 @@
       syncFromCloud();
     })();
   </script>
-  <script src="vega-sync-bridge.js?v=1"></script>
+  <script src="vega-sync-bridge.js?v=1">const resetBtn = document.getElementById('resetAllDemoDataBtn');
+if (resetBtn) {
+  resetBtn.onclick = async () => {
+    if (typeof loadSession === 'function') { const s = loadSession(); if (!s || s.role !== 'ADMIN') { alert('Admin login required.'); return; } }
+    if (!confirm('Reset all demo/test data in localStorage and Firebase RTDB to a clean empty production state?')) return;
+    resetBtn.disabled = true; resetBtn.textContent = 'Resetting...';
+    try {
+      if (window.VegaSyncBridge && typeof window.VegaSyncBridge.resetAllDemoData === 'function') { await window.VegaSyncBridge.resetAllDemoData(); }
+      else {
+        Object.keys(localStorage).forEach(k => { if (k.startsWith('vegadrop_')) localStorage.removeItem(k); });
+        const clean = { users: {}, partners: {}, riders: {}, partnerRequests: [], riderRequests: [], catalog: [], quarantineQueue: [], orders: [], complaints: {}, ledger: [], auditLog: [], policies: {}, bills: [], commissionPct: 10, markupPct: 0 };
+        await fetch(FIREBASE_DB_URL, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(clean) });
+        await fetch(FIREBASE_DB_URL.replace('pilotState.json', 'vegadrop_pilot_state_v1.json'), { method: 'DELETE' }).catch(() => {});
+      }
+      alert('Production reset complete. All portals now have a clean empty state.');
+      location.reload();
+    } catch (err) { alert('Reset failed: ' + (err && err.message ? err.message : err)); resetBtn.disabled = false; resetBtn.textContent = 'Reset All Demo Data'; }
+  };
+}
+  </script>
 </body>
 </html>
