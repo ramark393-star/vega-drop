@@ -1,892 +1,196 @@
 <!DOCTYPE html>
-<html lang="te">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VegaDrop — Partner Portal (Restaurant &amp; Local Shops)</title>
-  <style>
-    :root {
-      --bg: #0b1120;
-      --surface: #131c31;
-      --card: #18243d;
-      --line: #2c3f63;
-      --ink: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --ok: #10b981;
-      --warn: #f59e0b;
-      --danger: #ef4444;
-    }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--ink); padding-bottom: 76px; }
-
-    .topbar { position: sticky; top: 0; z-index: 30; background: rgba(11,17,32,0.95); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); padding: 10px 14px; }
-    .bar-row { max-width: 1060px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .brand { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .brand h1 { margin: 0; font-size: 1.05rem; color: var(--accent); }
-    .mii { display: inline-flex; align-items: center; gap: 5px; background: #fff; color: #0f172a; padding: 3px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; }
-    .lang-sel { background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; font-size: 0.76rem; font-weight: 700; max-width: 145px; }
-
-    .marquee-wrap { max-width: 1060px; margin: 8px auto 0; overflow: hidden; white-space: nowrap; background: rgba(56,189,248,0.12); border: 1px solid rgba(56,189,248,0.35); border-radius: 8px; padding: 4px 0; }
-    .marquee-track { display: inline-block; padding-left: 100%; font-size: 0.78rem; font-weight: 800; color: #7dd3fc; animation: marquee 13s linear infinite; }
-    @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-100%); } }
-
-    .wrap { max-width: 1060px; margin: 0 auto; padding: 14px; }
-    .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 14px; }
-    .card h2, .card h3 { margin: 0 0 10px; font-size: 1rem; }
-    .sub-note { font-size: 0.78rem; color: var(--muted); margin: -4px 0 10px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
-    label { display: block; font-size: 0.76rem; color: var(--muted); margin: 8px 0 4px; font-weight: 600; }
-    input, select, textarea { width: 100%; padding: 9px 10px; border-radius: 9px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font-size: 0.9rem; }
-    button { padding: 9px 13px; border-radius: 9px; border: none; font-weight: 700; cursor: pointer; background: var(--accent); color: #062033; touch-action: manipulation; }
-    button.sec { background: #2c3f63; color: var(--ink); }
-    button.ok { background: var(--ok); color: #042416; }
-    button.warn { background: var(--warn); color: #2a1700; }
-    button.danger { background: var(--danger); color: #fff; }
-    .hidden { display: none !important; }
-
-    .seg-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
-    .seg-btn { background: var(--surface); color: var(--muted); border: 1px solid var(--line); }
-    .seg-btn.active { background: var(--accent); color: #062033; border-color: var(--accent); }
-
-    .msg { margin-top: 8px; padding: 8px 10px; border-radius: 8px; font-size: 0.84rem; font-weight: 700; background: rgba(245,158,11,0.18); color: #fde68a; }
-    .msg.ok { background: rgba(16,185,129,0.2); color: #6ee7b7; }
-
-    .cred-box { background: var(--bg); border: 1px solid var(--accent); border-radius: 12px; padding: 12px; margin-top: 10px; }
-    .cred-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 0.88rem; }
-    .cred-row:last-child { border-bottom: none; }
-
-    .id-card { background: linear-gradient(135deg, #0f172a, #1d4ed8); border: 1px solid #60a5fa; border-radius: 16px; padding: 16px; color: #fff; }
-    .id-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; margin-top: 10px; font-size: 0.84rem; }
-    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; }
-    .b-ok { background: rgba(16,185,129,0.22); color: #6ee7b7; }
-    .b-wait { background: rgba(245,158,11,0.22); color: #fcd34d; }
-
-    .item-card { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
-    .thumb { width: 100%; height: 120px; object-fit: cover; border-radius: 8px; background: #0f172a; border: 1px solid var(--line); }
-    .wallet-box { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
-    .wallet-val { font-size: 1.45rem; font-weight: 900; color: #34d399; }
-
-    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface); border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(5, 1fr); z-index: 40; }
-    .nav-btn { background: transparent; color: var(--muted); border-radius: 0; padding: 9px 4px; font-size: 0.74rem; }
-    .nav-btn.active { color: var(--accent); background: rgba(56,189,248,0.12); }
-  </style>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+  <title>Vega Drop — Restaurant &amp; Store Partner</title>
+  <script src="vega-core.js"></script>
+  <script src="vega-sync-bridge.js"></script>
 </head>
 <body>
-  <header class="topbar">
-    <div class="bar-row">
-      <div class="brand">
-        <h1>VegaDrop Partner</h1>
-        <span class="mii">
-          <svg width="16" height="11" viewBox="0 0 18 12"><rect width="18" height="4" fill="#FF9933"/><rect y="4" width="18" height="4" fill="#FFF"/><rect y="8" width="18" height="4" fill="#138808"/><circle cx="9" cy="6" r="1.5" fill="none" stroke="#000080" stroke-width="0.6"/></svg>
-          Made in India
-        </span>
+  <header class="vd-topbar">
+    <div class="vd-topbar-row">
+      <a href="index.html" class="vd-brand">🏪 Vega Drop Partner <span class="vd-brand-badge">Made in India</span></a>
+      <div style="display:flex;gap:8px;align-items:center">
+        <div id="vd-sync-badge" class="vd-sync-pill"><span class="vd-dot"></span> Live</div>
+        <button id="shop-logout" class="vd-btn vd-btn-outline vd-btn-sm" style="display:none" onclick="shopLogout()">Logout</button>
       </div>
-      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-        <select id="langSel" class="lang-sel" aria-label="Language"></select>
-        <span id="partnerBadge" style="font-size:0.8rem;color:var(--muted);">Not Logged In</span>
-        <button id="logoutBtn" class="sec hidden" type="button">Logout</button>
-      </div>
-    </div>
-    <div class="marquee-wrap">
-      <div class="marquee-track">Maddineni Technologies • మద్దినేని టెక్నాలజీస్ • Restaurant Partner &amp; Local Shops Partner • Partner Verification Portal</div>
     </div>
   </header>
 
-  <div class="wrap">
-    <!-- AUTH: LOGIN / FULL KYC / FORGOT USERNAME & PASSWORD -->
-    <section id="authView" class="card">
-      <div class="seg-tabs">
-        <button class="seg-btn active" data-auth="login" type="button">Partner Login</button>
-        <button class="seg-btn" data-auth="register" type="button">New Partner &amp; Full KYC</button>
-        <button class="seg-btn" data-auth="forgot" type="button">Forgot Username / Password</button>
+  <main class="vd-container">
+    <section id="shop-auth" class="vd-card" style="max-width:480px;margin:16px auto">
+      <div class="vd-tabs">
+        <button class="vd-tab active" onclick="setAuthTab('login',this)">Partner Login</button>
+        <button class="vd-tab" onclick="setAuthTab('kyc',this)">New Partner &amp; Full KYC</button>
       </div>
-
-      <!-- LOGIN -->
       <div id="auth-login">
-        <h3>Partner Login</h3>
-        <div class="grid">
-          <div>
-            <label>Partner Type</label>
-            <select id="lPartnerType">
-              <option value="RESTAURANT_PARTNER">Restaurant Partner</option>
-              <option value="LOCAL_SHOP_PARTNER">Local Shops Partner</option>
-            </select>
-          </div>
-          <div><label>Mobile Number (10-digit)</label><input id="lPhone" maxlength="10" placeholder="9XXXXXXXXX" /></div>
-          <div><label>Username</label><input id="lUser" placeholder="partner_username" /></div>
-          <div><label>Password</label><input id="lPass" type="password" placeholder="••••••••" /></div>
-        </div>
-        <button id="loginBtn" type="button" style="margin-top:10px;">Login to Partner Portal</button>
+        <label class="vd-label">Registered Phone or Partner ID</label>
+        <input id="sl-key" class="vd-input" placeholder="e.g. 9876543210 or SHOP-..." />
+        <button class="vd-btn vd-btn-navy" style="width:100%;margin-top:12px" onclick="loginShop()">Login to Partner Desk</button>
       </div>
-
-      <!-- REGISTER + FULL KYC -->
-      <div id="auth-register" class="hidden">
-        <h3>Full KYC Verification Request</h3>
-        <div class="sub-note">వివరాలు సబ్మిట్ చేసిన వెంటనే వెరిఫికేషన్ ప్రాసెస్ పూర్తవుతుంది.</div>
-        <div class="grid">
-          <div>
-            <label>Partner Type</label>
-            <select id="rPartnerType">
-              <option value="RESTAURANT_PARTNER">Restaurant Partner</option>
-              <option value="LOCAL_SHOP_PARTNER">Local Shops Partner</option>
-            </select>
-          </div>
-          <div><label>Full Name</label><input id="rFullName" placeholder="పూర్తి పేరు" /></div>
-          <div><label>Mobile Number (10-digit)</label><input id="rPhone" maxlength="10" placeholder="9XXXXXXXXX" /></div>
-          <div><label>Restaurant / Shop Name</label><input id="rShopName" placeholder="రెస్టారెంట్ / షాప్ పేరు" /></div>
-          <div><label>Username (Permanent)</label><input id="rUser" placeholder="unique_username" /></div>
-          <div><label>Password</label><input id="rPass" type="password" placeholder="••••••••" /></div>
-          <div><label>Re-enter Password</label><input id="rRePass" type="password" placeholder="••••••••" /></div>
-          <div><label>GST Number</label><input id="rGst" placeholder="GST Number / No" /></div>
-          <div><label>PAN / KYC Ref</label><input id="rKycId" placeholder="KYC Document Ref" /></div>
-          <div><label>FSSAI / Trade License No.</label><input id="rLicense" placeholder="License Number / No" /></div>
-          <div><label>KYC Document Upload</label><input id="rKycFile" type="file" accept="image/*,.pdf" /></div>
-          <div><label>Bank / UPI Settlement Ref</label><input id="rBank" placeholder="Account / UPI ID" /></div>
-        </div>
-        <button class="ok" id="regBtn" type="button" style="margin-top:10px;">Submit KYC &amp; Verify</button>
+      <div id="auth-kyc" style="display:none">
+        <label class="vd-label">Store / Restaurant Name</label>
+        <input id="sk-name" class="vd-input" placeholder="e.g. Sri Sai Tiffins" />
+        <label class="vd-label">Owner Full Name</label>
+        <input id="sk-owner" class="vd-input" placeholder="Owner name" />
+        <label class="vd-label">Phone Number</label>
+        <input id="sk-phone" class="vd-input" placeholder="10-digit mobile" />
+        <label class="vd-label">Category</label>
+        <select id="sk-cat" class="vd-select">
+          <option>Food &amp; Restaurants</option>
+          <option>Grocery &amp; Mart</option>
+          <option>Local Shops</option>
+        </select>
+        <label class="vd-label">Full Store Address &amp; PIN</label>
+        <input id="sk-addr" class="vd-input" placeholder="Shop address, City, PIN" />
+        <label class="vd-label">KYC Document (FSSAI / GST / PAN)</label>
+        <input id="sk-kyc" class="vd-input" placeholder="Document reference number" />
+        <label class="vd-label">Bank / UPI ID for Payouts</label>
+        <input id="sk-upi" class="vd-input" placeholder="merchant@upi" />
+        <button class="vd-btn vd-btn-primary" style="width:100%;margin-top:14px" onclick="registerShop()">Submit Partner KYC</button>
       </div>
-
-      <!-- FORGOT USERNAME & PASSWORD -->
-      <div id="auth-forgot" class="hidden">
-        <h3>Recover or Change Username &amp; Password</h3>
-        <div class="sub-note">మొబైల్ నంబర్ ఎంటర్ చేయగానే మీ యూజర్నేమ్ మరియు పాస్‌వర్డ్ వివరాలు వస్తాయి. కావాలంటే మార్చుకోవచ్చు.</div>
-
-        <div class="grid">
-          <div>
-            <label>Select Recovery Option (ఏది కావాలి?)</label>
-            <select id="recoverChoice">
-              <option value="BOTH">Username &amp; Password (రెండూ కావాలి)</option>
-              <option value="USERNAME">Forgot Username (యూజర్నేమ్ మాత్రమే)</option>
-              <option value="PASSWORD">Forgot Password (పాస్‌వర్డ్ మాత్రమే)</option>
-            </select>
-          </div>
-          <div>
-            <label>Registered Mobile Number (10-digit)</label>
-            <input id="fPhone" maxlength="10" placeholder="9XXXXXXXXX" inputmode="numeric" />
-          </div>
-        </div>
-
-        <div style="margin-top:10px;">
-          <button class="sec" id="lookupCredBtn" type="button">Show Username &amp; Password</button>
-        </div>
-
-        <!-- AUTO-DISPLAYED CREDENTIALS BOX -->
-        <div id="foundCredBox" class="cred-box hidden">
-          <div style="font-size:0.8rem;color:var(--accent);font-weight:800;margin-bottom:6px;">Registered Account Details:</div>
-          <div id="foundUserRow" class="cred-row">
-            <span>Username:</span>
-            <strong id="dispUsername" style="color:#6ee7b7;">-</strong>
-          </div>
-          <div id="foundPassRow" class="cred-row">
-            <span>Password:</span>
-            <strong id="dispPassword" style="color:#fde68a;">-</strong>
-          </div>
-
-          <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="sec" id="toggleChangeUserBtn" type="button">Change Username</button>
-            <button class="warn" id="toggleChangePassBtn" type="button">Change Password</button>
-          </div>
-
-          <!-- CHANGE USERNAME FORM -->
-          <div id="changeUserBox" class="hidden" style="margin-top:10px;border-top:1px solid var(--line);padding-top:10px;">
-            <label>New Username</label>
-            <input id="fNewUser" placeholder="కొత్త యూజర్నేమ్ ఎంటర్ చేయండి" />
-            <button class="ok" id="saveNewUserBtn" type="button" style="margin-top:8px;">Save New Username</button>
-          </div>
-
-          <!-- CHANGE PASSWORD FORM -->
-          <div id="changePassBox" class="hidden" style="margin-top:10px;border-top:1px solid var(--line);padding-top:10px;">
-            <div class="grid">
-              <div><label>New Password</label><input id="fNewPass" type="password" placeholder="కొత్త పాస్‌వర్డ్" /></div>
-              <div><label>Re-enter New Password</label><input id="fRePass" type="password" placeholder="మళ్లీ ఇవ్వండి" /></div>
-            </div>
-            <button class="ok" id="resetPassBtn" type="button" style="margin-top:8px;">Save New Password</button>
-          </div>
-        </div>
-      </div>
-
-      <div id="authMsg" class="msg hidden"></div>
     </section>
 
-    <!-- MAIN PARTNER PORTAL -->
-    <main id="portalMain" class="hidden">
-      <!-- TAB 1: DIGITAL ID & KYC -->
-      <section id="tab-id">
-        <div class="id-card" id="digitalIdCard"></div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
-          <button class="sec" id="printIdBtn" type="button">Print / Save Digital ID</button>
-        </div>
-        <div class="card" style="margin-top:12px;">
-          <h3>GPS Location (Food &amp; Grocery Proximity)</h3>
-          <div class="grid">
-            <div><label>Latitude</label><input id="pLat" placeholder="16.5062" /></div>
-            <div><label>Longitude</label><input id="pLng" placeholder="80.6480" /></div>
-          </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
-            <button class="sec" id="captureGpsBtn" type="button">Capture Live GPS</button>
-            <button class="ok" id="saveGpsBtn" type="button">Save GPS Coordinates</button>
-          </div>
-        </div>
-      </section>
+    <section id="shop-pending" class="vd-card" style="display:none;max-width:520px;margin:20px auto;text-align:center">
+      <h2>⏳ Pending Admin Approval</h2>
+      <p style="color:var(--vd-muted)">Your KYC has been submitted. Your dashboard will unlock automatically the instant Admin approves your store.</p>
+      <div id="pending-info" style="font-weight:700"></div>
+    </section>
 
-      <!-- TAB 2: CATALOG (ADD / PRICE / IMAGE / STOCK / REMOVE) -->
-      <section id="tab-catalog" class="hidden">
-        <div class="card">
-          <h3>Add / Publish Product (Set Price &amp; Image)</h3>
-          <div class="grid">
-            <div><label>Item Title</label><input id="cTitle" placeholder="ఐటమ్ / డిష్ / శారీ పేరు" /></div>
-            <div>
-              <label>Category</label>
-              <select id="cCat">
-                <option value="Food">Food (GPS Radius)</option>
-                <option value="Grocery">Grocery (GPS Radius)</option>
-                <option value="Fancy Sarees">Fancy Sarees (Published Delivery Date)</option>
-                <option value="Parcel">Parcel</option>
-              </select>
-            </div>
-            <div><label>Your Price (₹)</label><input id="cPrice" type="number" placeholder="250" /></div>
-            <div><label>Published Delivery Date (Sarees/Retail)</label><input id="cDelivDate" type="date" /></div>
-            <div><label>Product Image Upload</label><input id="cImgFile" type="file" accept="image/*" /></div>
-            <div><label>Or Image URL (Optional)</label><input id="cImgUrl" placeholder="https://..." /></div>
-          </div>
-          <button class="ok" id="addItemBtn" type="button" style="margin-top:10px;">Add &amp; Submit for Verify</button>
-        </div>
+    <section id="shop-dash" style="display:none">
+      <div class="vd-tabs">
+        <button class="vd-tab active" onclick="setDashTab('orders',this)">Live Orders</button>
+        <button class="vd-tab" onclick="setDashTab('catalog',this)">Catalog / Menu</button>
+        <button class="vd-tab" onclick="setDashTab('wallet',this)">Earnings &amp; Wallet</button>
+        <button class="vd-tab" onclick="setDashTab('profile',this)">KYC Profile</button>
+      </div>
+      <div id="shop-body"></div>
+    </section>
+  </main>
 
-        <div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-            <h3 style="margin:0;">Your Items (Edit Price, Change Image, Stock, Remove)</h3>
-            <input id="catSearch" placeholder="Filter items..." style="max-width:220px;padding:6px 10px;" />
-          </div>
-          <div id="catalogGrid" class="grid"></div>
-        </div>
-      </section>
-
-      <!-- TAB 3: PURCHASE & BILLING -->
-      <section id="tab-billing" class="hidden">
-        <div class="card">
-          <h3>Online Purchase &amp; Domain/Bill Entry</h3>
-          <div class="sub-note">ఆన్‌లైన్‌లో పర్చేస్ చేసేవారు లేదా డొమైన్/బిల్లులు పబ్లిష్ చేసేవారు ఇక్కడ రికార్డ్ చేయవచ్చు.</div>
-          <div class="grid">
-            <div><label>Bill / Invoice / Domain Ref</label><input id="bRef" placeholder="INV-2026-001 / domain.in" /></div>
-            <div><label>Vendor / Source</label><input id="bVendor" placeholder="Supplier / Domain Provider" /></div>
-            <div><label>Amount (₹)</label><input id="bAmt" type="number" placeholder="1500" /></div>
-            <div><label>Bill Attachment</label><input id="bFile" type="file" accept="image/*,.pdf" /></div>
-          </div>
-          <button id="addBillBtn" type="button" style="margin-top:10px;">Record Bill / Purchase</button>
-          <div id="billsList" style="margin-top:12px;"></div>
-        </div>
-      </section>
-
-      <!-- TAB 4: WALLET -->
-      <section id="tab-wallet" class="hidden">
-        <div class="card">
-          <h3>Partner Wallet &amp; Settlement Ledger</h3>
-          <div class="wallet-box">
-            <div>
-              <div style="font-size:0.78rem;color:var(--muted);">Settlement Balance</div>
-              <div class="wallet-val" id="walletTotal">₹0.00</div>
-            </div>
-            <span class="badge b-wait">Payout Verify: PENDING_VERIFY</span>
-          </div>
-          <div id="walletLedgerList" style="margin-top:12px;"></div>
-        </div>
-      </section>
-
-      <!-- TAB 5: ORDERS & CMP-... -->
-      <section id="tab-orders" class="hidden">
-        <div class="card">
-          <h3>Incoming Orders</h3>
-          <div id="ordersList"></div>
-        </div>
-        <div class="card">
-          <h3>Complaint Tracker (CMP-...)</h3>
-          <div class="grid">
-            <div><label>Existing CMP-... Serial</label><input id="pCmpSerial" placeholder="CMP-..." /></div>
-            <div><label>Response / Note</label><textarea id="pCmpNote" rows="2" placeholder="రెస్టారెంట్ / షాప్ స్పందన..."></textarea></div>
-          </div>
-          <button id="pCmpBtn" type="button" style="margin-top:10px;">Append to CMP-...</button>
-          <div id="pCmpList" style="margin-top:10px;"></div>
-        </div>
-      </section>
-    </main>
-  </div>
-
-  <nav class="bottom-nav hidden" id="bottomNav">
-    <button class="nav-btn active" data-tab="id" type="button">🪪<span>ID Card</span></button>
-    <button class="nav-btn" data-tab="catalog" type="button">🛍️<span>Catalog</span></button>
-    <button class="nav-btn" data-tab="billing" type="button">🧾<span>Bills</span></button>
-    <button class="nav-btn" data-tab="wallet" type="button">👛<span>Wallet</span></button>
-    <button class="nav-btn" data-tab="orders" type="button">📦<span>Orders</span></button>
+  <nav class="vd-bottom-nav" id="shop-bnav" style="display:none">
+    <button class="vd-nav-item active" onclick="setDashTab('orders')"><span>🔔</span>Orders</button>
+    <button class="vd-nav-item" onclick="setDashTab('catalog')"><span>📋</span>Catalog</button>
+    <button class="vd-nav-item" onclick="setDashTab('wallet')"><span>💰</span>Wallet</button>
+    <button class="vd-nav-item" onclick="setDashTab('profile')"><span>🏪</span>Profile</button>
   </nav>
 
   <script>
-    (function () {
-      const STORAGE_KEY = "vegadrop_pilot_state_v1";
-      const SESSION_KEY = "vegadrop_partner_session_v1";
-      const LANG_KEY = "vegadrop_app_lang_v1";
-      const FIREBASE_DB_URL = "https://vega-drop-e5448-default-rtdb.firebaseio.com/pilotState.json";
-      const $ = (id) => document.getElementById(id);
-
-      const INDIAN_LANGUAGES = [
-        { code: "te", label: "తెలుగు (Telugu)" },
-        { code: "en", label: "English" },
-        { code: "hi", label: "हिन्दी (Hindi)" },
-        { code: "ta", label: "தமிழ் (Tamil)" },
-        { code: "kn", label: "ಕನ್ನಡ (Kannada)" },
-        { code: "ml", label: "മലയാളം (Malayalam)" },
-        { code: "mr", label: "मराठी (Marathi)" },
-        { code: "bn", label: "বাংলা (Bengali)" },
-        { code: "gu", label: "ગુજરાતી (Gujarati)" },
-        { code: "pa", label: "ਪੰਜਾਬੀ (Punjabi)" },
-        { code: "or", label: "ଓଡ଼ିଆ (Odia)" },
-        { code: "as", label: "অসমীয়া (Assamese)" },
-        { code: "ur", label: "اردو (Urdu)" },
-        { code: "sa", label: "संस्कृतम् (Sanskrit)" },
-        { code: "ne", label: "नेपाली (Nepali)" },
-        { code: "kok", label: "कोंकणी (Konkani)" },
-        { code: "mai", label: "मैथिली (Maithili)" },
-        { code: "doi", label: "डोगरी (Dogri)" },
-        { code: "mni", label: "মৈতৈলোন্ (Manipuri)" },
-        { code: "brx", label: "बड़ो (Bodo)" },
-        { code: "sat", label: "संताली (Santali)" },
-        { code: "ks", label: "كٲشُر (Kashmiri)" }
-      ];
-
-      function initLang() {
-        const sel = $("langSel");
-        sel.innerHTML = INDIAN_LANGUAGES.map((l) => `<option value="${l.code}">${l.label}</option>`).join("");
-        const saved = localStorage.getItem(LANG_KEY) || "te";
-        sel.value = INDIAN_LANGUAGES.some((l) => l.code === saved) ? saved : "te";
-        document.documentElement.lang = sel.value;
-        sel.onchange = () => {
-          localStorage.setItem(LANG_KEY, sel.value);
-          document.documentElement.lang = sel.value;
-        };
+    const SHOP_KEY = "vd_shop_session";
+    let dashTab = "orders";
+    function getShopId() { return localStorage.getItem(SHOP_KEY) || ""; }
+    function setAuthTab(t, btn) {
+      document.getElementById("auth-login").style.display = t === "login" ? "block" : "none";
+      document.getElementById("auth-kyc").style.display = t === "kyc" ? "block" : "none";
+      btn.parentElement.querySelectorAll(".vd-tab").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+    }
+    function setDashTab(t, btn) {
+      dashTab = t;
+      document.querySelectorAll("#shop-dash .vd-tab").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      render(VegaCore.getState());
+    }
+    function loginShop() {
+      const k = document.getElementById("sl-key").value.trim();
+      const shops = Object.values(VegaCore.getState().shops || {});
+      const found = shops.find(s => s.id === k || s.phone === k);
+      if (!found) { VegaCore.toast("Partner not found. Please register via KYC tab.", true); return; }
+      localStorage.setItem(SHOP_KEY, found.id);
+      render(VegaCore.getState());
+    }
+    async function registerShop() {
+      const shopName = document.getElementById("sk-name").value.trim();
+      const owner = document.getElementById("sk-owner").value.trim();
+      const phone = document.getElementById("sk-phone").value.trim();
+      const category = document.getElementById("sk-cat").value;
+      const address = document.getElementById("sk-addr").value.trim();
+      const kycDoc = document.getElementById("sk-kyc").value.trim();
+      const upi = document.getElementById("sk-upi").value.trim();
+      if (!shopName || !phone || !kycDoc) { VegaCore.toast("Fill required store, phone, and KYC fields", true); return; }
+      const id = VegaCore.uid("SHOP");
+      await VegaCore.patchPath("shops/" + id, { id, shopName, owner, phone, category, address, kycDoc, upi, status: "pending", createdAt: Date.now() });
+      localStorage.setItem(SHOP_KEY, id);
+      VegaCore.toast("Partner KYC submitted! ID: " + id);
+      render(VegaCore.getState());
+    }
+    function shopLogout() {
+      localStorage.removeItem(SHOP_KEY);
+      render(VegaCore.getState());
+    }
+    async function updateOrderStatus(oid, status) {
+      await VegaCore.patchPath("orders/" + oid, { status, updatedAt: Date.now() });
+      VegaCore.toast("Order " + oid + " → " + status);
+    }
+    async function addMenuItem() {
+      const sid = getShopId();
+      const shop = (VegaCore.getState().shops || {})[sid];
+      const name = document.getElementById("it-name").value.trim();
+      const basePrice = Number(document.getElementById("it-price").value || 0);
+      const category = document.getElementById("it-cat").value.trim() || shop.category;
+      const imageUrl = document.getElementById("it-img").value.trim();
+      if (!name || basePrice <= 0) { VegaCore.toast("Enter item name and valid price", true); return; }
+      const id = VegaCore.uid("ITEM");
+      await VegaCore.patchPath("items/" + id, { id, shopId: sid, shopName: shop.shopName, name, basePrice, category, imageUrl, inStock: true, approved: false, createdAt: Date.now() });
+      VegaCore.toast("Item submitted for Admin approval");
+    }
+    async function toggleStock(id, cur) {
+      await VegaCore.patchPath("items/" + id, { inStock: !cur });
+    }
+    function render(state) {
+      const sid = getShopId();
+      const shop = sid ? (state.shops || {})[sid] : null;
+      document.getElementById("shop-auth").style.display = shop ? "none" : "block";
+      document.getElementById("shop-logout").style.display = shop ? "inline-flex" : "none";
+      document.getElementById("shop-pending").style.display = (shop && shop.status !== "approved") ? "block" : "none";
+      document.getElementById("shop-dash").style.display = (shop && shop.status === "approved") ? "block" : "none";
+      document.getElementById("shop-bnav").style.display = (shop && shop.status === "approved") ? "flex" : "none";
+      if (!shop) return;
+      if (shop.status !== "approved") {
+        document.getElementById("pending-info").textContent = shop.shopName + " (" + shop.id + ") • Status: " + (shop.status || "pending");
+        return;
       }
+      const box = document.getElementById("shop-body");
+      const orders = Object.values(state.orders || {}).filter(o => o.shopId === sid).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      const items = Object.values(state.items || {}).filter(it => it.shopId === sid);
 
-      function encodePass(v) {
-        try { return btoa(unescape(encodeURIComponent(String(v || "")))); }
-        catch { return String(v || ""); }
-      }
-
-      function decodePass(h) {
-        try { return decodeURIComponent(escape(atob(String(h || "")))); }
-        catch { return String(h || ""); }
-      }
-
-      function emptyState() {
-        return {
-          policies: { commissionPct: 12, payrollReservePct: 5, maintenanceReservePct: 3, promoCapPct: 5 },
-          users: {}, partners: {}, partnerRequests: [], catalog: [], bills: [], orders: [], complaints: {}, ledger: [], auditLog: []
-        };
-      }
-
-      function loadState() {
-        try { const raw = localStorage.getItem(STORAGE_KEY); return raw ? { ...emptyState(), ...JSON.parse(raw) } : emptyState(); }
-        catch { return emptyState(); }
-      }
-
-      async function syncFromCloud() {
-        try {
-          const res = await fetch(FIREBASE_DB_URL);
-          if (!res.ok) return loadState();
-          const cloudData = await res.json();
-          if (cloudData && typeof cloudData === "object") {
-            const local = loadState();
-            const merged = {
-              ...emptyState(),
-              ...cloudData,
-              partners: { ...(local.partners || {}), ...(cloudData.partners || {}) },
-              users: { ...(local.users || {}), ...(cloudData.users || {}) }
-            };
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
-            render();
-            return merged;
-          }
-        } catch (e) {
-          console.warn("Cloud sync fallback:", e);
-        }
-        return loadState();
-      }
-
-      function saveState(state) {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        window.dispatchEvent(new CustomEvent("vega:state-updated", { detail: state }));
-        fetch(FIREBASE_DB_URL, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(state)
-        }).catch((e) => console.warn("Cloud save error:", e));
-      }
-
-      function appendAudit(state, actorRole, actorId, action, refId = "") {
-        state.auditLog.unshift({ id: "AUD-" + Date.now() + "-" + Math.floor(Math.random() * 1000), actorRole, actorId, action, refId, at: new Date().toISOString() });
-      }
-
-      function getSession() {
-        try { return JSON.parse(localStorage.getItem(SESSION_KEY) || "null"); }
-        catch { return null; }
-      }
-
-      function showAuthMsg(txt, ok = false) {
-        const el = $("authMsg");
-        el.textContent = txt; el.classList.remove("hidden", "ok"); if (ok) el.classList.add("ok");
-      }
-
-      function hideAuthMsg() {
-        $("authMsg").classList.add("hidden");
-      }
-
-      function readFileDataUrl(file) {
-        return new Promise((resolve) => {
-          if (!file) return resolve("");
-          const reader = new FileReader();
-          reader.onload = () => resolve(String(reader.result || ""));
-          reader.onerror = () => resolve("");
-          reader.readAsDataURL(file);
-        });
-      }
-
-      document.querySelectorAll(".seg-btn").forEach((b) => {
-        b.onclick = () => {
-          document.querySelectorAll(".seg-btn").forEach((x) => x.classList.remove("active"));
-          b.classList.add("active");
-          const mode = b.dataset.auth;
-          ["login", "register", "forgot"].forEach((m) => $("auth-" + m).classList.toggle("hidden", m !== mode));
-          hideAuthMsg();
-        };
-      });
-
-      function switchTab(tab) {
-        ["id", "catalog", "billing", "wallet", "orders"].forEach((t) => $("tab-" + t).classList.toggle("hidden", t !== tab));
-        document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
-      }
-      document.querySelectorAll(".nav-btn").forEach((b) => (b.onclick = () => switchTab(b.dataset.tab)));
-
-      // Submit Full KYC Verification Request
-      $("regBtn").onclick = async () => {
-        const phone = ($("rPhone").value || "").replace(/\D/g, "").slice(-10);
-        const fullName = ($("rFullName").value || "").trim();
-        const shopName = ($("rShopName").value || "").trim();
-        const username = ($("rUser").value || "").trim().toLowerCase();
-        const pass = $("rPass").value;
-        const rePass = $("rRePass").value;
-        const gst = ($("rGst").value || "").trim();
-        const kycId = ($("rKycId").value || "").trim();
-        const license = ($("rLicense").value || "").trim();
-        const bank = ($("rBank").value || "").trim();
-        const partnerType = $("rPartnerType").value;
-
-        if (phone.length !== 10 || !shopName || !username || !pass) return showAuthMsg("Mobile, Shop Name, Username, Password are required.");
-        if (pass.length < 4 || pass !== rePass) return showAuthMsg("Password and Re-enter Password must match (min 4 chars).");
-
-        const state = await syncFromCloud();
-        state.partnerRequests = state.partnerRequests || [];
-        const existingUser = state.users?.[phone];
-        const kycFile = $("rKycFile").files[0];
-        const kycData = await readFileDataUrl(kycFile);
-
-        const reqId = "REQ-" + Date.now().toString().slice(-6);
-        const reqObj = {
-          id: reqId,
-          phone,
-          partnerType,
-          fullName: fullName || shopName,
-          shopName,
-          username,
-          passwordHash: encodePass(pass),
-          gst,
-          kycId,
-          license,
-          bank,
-          kycFileName: kycFile ? kycFile.name : "",
-          kycData,
-          existingRoleLock: existingUser?.role && existingUser.role !== "PARTNER" ? existingUser.role : null,
-          status: "PENDING_VERIFY",
-          createdAt: new Date().toISOString()
-        };
-
-        state.partnerRequests.unshift(reqObj);
-        appendAudit(state, "SHOP_REQUEST", reqId, "PARTNER_VERIFY_REQUESTED", phone);
-        saveState(state);
-
-        showAuthMsg(`Verification Request ${reqId} submitted (${reqObj.status}).`, true);
-      };
-
-      // Login with Cloud Sync check
-      $("loginBtn").onclick = async () => {
-        const btn = $("loginBtn");
-        btn.disabled = true;
-        btn.textContent = "Checking...";
-        try {
-          const phone = ($("lPhone").value || "").replace(/\D/g, "").slice(-10);
-          const username = ($("lUser").value || "").trim().toLowerCase();
-          const pass = $("lPass").value;
-          const pType = $("lPartnerType").value;
-
-          const state = await syncFromCloud();
-          let rec = state.partners?.[phone];
-      if (!rec) {
-        const approvedReq = (state.partnerRequests || []).find((r) => r.phone === phone && (r.status === "APPROVED" || r.status === "VERIFIED"));
-        if (approvedReq) {
-          state.partners = state.partners || {};
-          rec = { phone, shopName: approvedReq.shopName, city: approvedReq.city || "", gstin: approvedReq.gstin || "", fssai: approvedReq.fssai || "", category: approvedReq.category || "ALL", approved: true, status: "APPROVED", kyc: "APPROVED" };
-          state.partners[phone] = rec;
-          state.users = state.users || {};
-          state.users[phone] = { ...(state.users[phone] || {}), id: "PRT-" + phone, phone, role: "PARTNER", name: approvedReq.shopName, kyc: "APPROVED" };
-          await saveState(state);
-        }
-      }
-          if (!rec) {
-            const pending = (state.partnerRequests || []).find((r) => r.phone === phone && (r.status === "PENDING_VERIFY" || r.status === "PENDING_APPROVAL"));
-            if (pending) return showAuthMsg(`Verification Pending: Request ${pending.id} is awaiting verification.`);
-            return showAuthMsg("Partner ID not verified yet. Submit Full KYC Request first.");
-          }
-          if (rec.accessStatus === "SUSPENDED") return showAuthMsg("Partner access suspended.");
-          if (rec.partnerType !== pType) return showAuthMsg(`ID locked as ${rec.partnerType}. Select matching Partner Type.`);
-          if (rec.username.toLowerCase() !== username) return showAuthMsg("Username does not match permanent ID.");
-          if (encodePass(pass) !== rec.passwordHash) return showAuthMsg("Incorrect Password.");
-
-          const sess = { phone, partnerId: rec.id, partnerType: rec.partnerType, shopName: rec.shopName, username: rec.username };
-          localStorage.setItem(SESSION_KEY, JSON.stringify(sess));
-          appendAudit(state, "PARTNER", rec.id, "PARTNER_LOGIN", rec.id);
-          saveState(state);
-          render();
-        } finally {
-          btn.disabled = false;
-          btn.textContent = "Login to Partner Portal";
-        }
-      };
-
-      // FORGOT USERNAME & PASSWORD AUTO-LOOKUP
-      function findAccountRecord(state, phone) {
-        if (state.partners?.[phone]) return { source: "PARTNER", record: state.partners[phone] };
-        const req = (state.partnerRequests || []).find((r) => r.phone === phone);
-        if (req) return { source: "REQUEST", record: req };
-        if (state.users?.[phone]) return { source: "USER", record: state.users[phone] };
-        return null;
-      }
-
-      function applyRecoveryDisplayChoice() {
-        const choice = $("recoverChoice").value;
-        $("foundUserRow").classList.toggle("hidden", choice === "PASSWORD");
-        $("foundPassRow").classList.toggle("hidden", choice === "USERNAME");
-        $("toggleChangeUserBtn").classList.toggle("hidden", choice === "PASSWORD");
-        $("toggleChangePassBtn").classList.toggle("hidden", choice === "USERNAME");
-        if (choice === "PASSWORD") $("changeUserBox").classList.add("hidden");
-        if (choice === "USERNAME") $("changePassBox").classList.add("hidden");
-      }
-
-      async function lookupCredentials() {
-        const phone = ($("fPhone").value || "").replace(/\D/g, "").slice(-10);
-        if (phone.length !== 10) {
-          $("foundCredBox").classList.add("hidden");
-          return showAuthMsg("10 అంకెల రిజిస్టర్డ్ మొబైల్ నంబర్ ఎంటర్ చేయండి.");
-        }
-
-        const state = await syncFromCloud();
-        const found = findAccountRecord(state, phone);
-        if (!found) {
-          $("foundCredBox").classList.add("hidden");
-          return showAuthMsg("ఈ మొబైల్ నంబర్‌పై ఏ అకౌంట్ నమోదు కాలేదు.");
-        }
-
-        hideAuthMsg();
-        const rec = found.record;
-        $("dispUsername").textContent = rec.username || rec.id || "Not Set";
-        $("dispPassword").textContent = rec.passwordHash ? decodePass(rec.passwordHash) : "Not Set";
-        applyRecoveryDisplayChoice();
-        $("foundCredBox").classList.remove("hidden");
-      }
-
-      $("fPhone").addEventListener("input", () => {
-        const digits = ($("fPhone").value || "").replace(/\D/g, "");
-        if (digits.length === 10) lookupCredentials();
-        else $("foundCredBox").classList.add("hidden");
-      });
-
-      $("recoverChoice").addEventListener("change", () => {
-        applyRecoveryDisplayChoice();
-        const digits = ($("fPhone").value || "").replace(/\D/g, "");
-        if (digits.length === 10) lookupCredentials();
-      });
-
-      $("lookupCredBtn").onclick = lookupCredentials;
-
-      $("toggleChangeUserBtn").onclick = () => {
-        $("changeUserBox").classList.toggle("hidden");
-        $("changePassBox").classList.add("hidden");
-      };
-
-      $("toggleChangePassBtn").onclick = () => {
-        $("changePassBox").classList.toggle("hidden");
-        $("changeUserBox").classList.add("hidden");
-      };
-
-      // Save New Username
-      $("saveNewUserBtn").onclick = async () => {
-        const phone = ($("fPhone").value || "").replace(/\D/g, "").slice(-10);
-        const newUser = ($("fNewUser").value || "").trim().toLowerCase();
-        if (phone.length !== 10 || newUser.length < 3) return showAuthMsg("కనీసం 3 అక్షరాల కొత్త యూజర్నేమ్ ఎంటర్ చేయండి.");
-
-        const state = await syncFromCloud();
-        const found = findAccountRecord(state, phone);
-        if (!found) return showAuthMsg("ఈ మొబైల్ నంబర్‌పై అకౌంట్ దొరకలేదు.");
-
-        found.record.username = newUser;
-        if (state.partners?.[phone]) state.partners[phone].username = newUser;
-        if (state.users?.[phone]) state.users[phone].username = newUser;
-        (state.partnerRequests || []).forEach((r) => { if (r.phone === phone) r.username = newUser; });
-
-        appendAudit(state, "PARTNER", found.record.id || phone, "PARTNER_USERNAME_UPDATED", phone);
-        saveState(state);
-        $("dispUsername").textContent = newUser;
-        $("fNewUser").value = "";
-        $("changeUserBox").classList.add("hidden");
-        showAuthMsg("కొత్త Username విజయవంతంగా అప్‌డేట్ అయింది.", true);
-      };
-
-      // Save New Password
-      $("resetPassBtn").onclick = async () => {
-        const phone = ($("fPhone").value || "").replace(/\D/g, "").slice(-10);
-        const np = $("fNewPass").value;
-        const rp = $("fRePass").value;
-
-        if (phone.length !== 10) return showAuthMsg("10 అంకెల మొబైల్ నంబర్ ఎంటర్ చేయండి.");
-        if (!np || np.length < 4 || np !== rp) return showAuthMsg("కొత్త పాస్‌వర్డ్ మరియు రీ-ఎంటర్ పాస్‌వర్డ్ ఒకేలా ఉండాలి (కనీసం 4 అక్షరాలు).");
-
-        const state = await syncFromCloud();
-        const found = findAccountRecord(state, phone);
-        if (!found) return showAuthMsg("ఈ మొబైల్ నంబర్‌పై అకౌంట్ దొరకలేదు.");
-
-        const newHash = encodePass(np);
-        found.record.passwordHash = newHash;
-        if (state.partners?.[phone]) state.partners[phone].passwordHash = newHash;
-        if (state.users?.[phone]) state.users[phone].passwordHash = newHash;
-        (state.partnerRequests || []).forEach((r) => { if (r.phone === phone) r.passwordHash = newHash; });
-
-        appendAudit(state, "PARTNER", found.record.id || phone, "PARTNER_PASSWORD_RESET", phone);
-        saveState(state);
-        $("dispPassword").textContent = np;
-        $("fNewPass").value = "";
-        $("fRePass").value = "";
-        $("changePassBox").classList.add("hidden");
-        showAuthMsg("కొత్త Password విజయవంతంగా సేవ్ అయింది. ఇప్పుడు లాగిన్ అవ్వవచ్చు.", true);
-      };
-
-      $("logoutBtn").onclick = () => { localStorage.removeItem(SESSION_KEY); render(); };
-      $("printIdBtn").onclick = () => window.print();
-
-      $("captureGpsBtn").onclick = () => {
-        if (!navigator.geolocation) return alert("GPS unsupported.");
-        navigator.geolocation.getCurrentPosition(
-          (pos) => { $("pLat").value = pos.coords.latitude.toFixed(6); $("pLng").value = pos.coords.longitude.toFixed(6); },
-          () => alert("Allow GPS permission.")
-        );
-      };
-      $("saveGpsBtn").onclick = () => {
-        const s = getSession(); if (!s) return;
-        const state = loadState(); const rec = state.partners[s.phone]; if (!rec) return;
-        rec.lat = Number($("pLat").value) || null; rec.lng = Number($("pLng").value) || null;
-        appendAudit(state, "PARTNER", rec.id, "PARTNER_GPS_UPDATED", rec.id);
-        saveState(state); render();
-      };
-
-      $("addItemBtn").onclick = async () => {
-        const s = getSession(); if (!s) return;
-        const title = ($("cTitle").value || "").trim();
-        const price = Number($("cPrice").value);
-        if (!title || !price) return alert("Enter item title & price.");
-        const state = loadState(); const rec = state.partners[s.phone] || {};
-        const fileData = await readFileDataUrl($("cImgFile").files[0]);
-        const imgUrl = fileData || ($("cImgUrl").value || "").trim();
-
-        const item = {
-          id: "CAT-" + Date.now().toString().slice(-6),
-          shopId: s.partnerId, restaurantName: rec.shopName || "VegaDrop", partnerType: s.partnerType,
-          title, category: $("cCat").value, verifiedPrice: price,
-          expectedDeliveryDate: $("cDelivDate").value || "", imageUrl: imgUrl,
-          lat: rec.lat, lng: rec.lng, inStock: true, published: false, verifyStatus: "PENDING_VERIFY",
-          createdAt: new Date().toISOString()
-        };
-        state.catalog.unshift(item);
-        appendAudit(state, "PARTNER", s.partnerId, "CATALOG_ITEM_SUBMITTED", item.id);
-        saveState(state);
-        $("cTitle").value = ""; $("cPrice").value = ""; $("cImgUrl").value = ""; $("cImgFile").value = "";
-        render();
-      };
-
-      window.updateItemPrice = (id) => {
-        const s = getSession(); if (!s) return;
-        const val = Number($("price_" + id).value);
-        if (!val || val <= 0) return alert("Enter valid price.");
-        const state = loadState();
-        const item = state.catalog.find((c) => c.id === id && c.shopId === s.partnerId);
-        if (!item) return;
-        item.verifiedPrice = val; item.verifyStatus = "PENDING_VERIFY"; item.published = false;
-        appendAudit(state, "PARTNER", s.partnerId, "CATALOG_PRICE_UPDATED", id);
-        saveState(state); render();
-      };
-
-      window.toggleStock = (id) => {
-        const s = getSession(); if (!s) return;
-        const state = loadState();
-        const item = state.catalog.find((c) => c.id === id && c.shopId === s.partnerId);
-        if (!item) return;
-        item.inStock = item.inStock === false ? true : false;
-        appendAudit(state, "PARTNER", s.partnerId, "CATALOG_STOCK_TOGGLED", id);
-        saveState(state); render();
-      };
-
-      window.changeItemImage = (id) => {
-        const s = getSession(); if (!s) return;
-        const file = $("img_" + id)?.files?.[0];
-        if (!file) return alert("Select an image first.");
-        readFileDataUrl(file).then((dataUrl) => {
-          const state = loadState();
-          const item = state.catalog.find((c) => c.id === id && c.shopId === s.partnerId);
-          if (!item) return;
-          item.imageUrl = dataUrl; item.verifyStatus = "PENDING_VERIFY"; item.published = false;
-          appendAudit(state, "PARTNER", s.partnerId, "CATALOG_IMAGE_UPDATED", id);
-          saveState(state); render();
-        });
-      };
-
-      window.removeCatalogItem = (id) => {
-        const s = getSession(); if (!s) return;
-        const state = loadState();
-        state.catalog = state.catalog.filter((c) => !(c.id === id && c.shopId === s.partnerId));
-        appendAudit(state, "PARTNER", s.partnerId, "CATALOG_ITEM_REMOVED", id);
-        saveState(state); render();
-      };
-
-      $("addBillBtn").onclick = async () => {
-        const s = getSession(); if (!s) return;
-        const ref = ($("bRef").value || "").trim(); const amt = Number($("bAmt").value);
-        if (!ref || !amt) return alert("Enter bill/domain ref & amount.");
-        const file = $("bFile").files[0];
-        const state = loadState(); state.bills = state.bills || [];
-        state.bills.unshift({
-          id: "BILL-" + Date.now().toString().slice(-6), partnerId: s.partnerId, ref,
-          vendor: ($("bVendor").value || "Direct").trim(), amount: amt,
-          fileName: file ? file.name : "", verifyStatus: "PENDING_VERIFY", createdAt: new Date().toISOString()
-        });
-        appendAudit(state, "PARTNER", s.partnerId, "BILL_RECORDED", ref);
-        saveState(state);
-        $("bRef").value = ""; $("bVendor").value = ""; $("bAmt").value = ""; $("bFile").value = "";
-        render();
-      };
-
-      $("pCmpBtn").onclick = () => {
-        const s = getSession(); if (!s) return;
-        const serial = ($("pCmpSerial").value || "").trim(); const note = ($("pCmpNote").value || "").trim();
-        if (!serial || !note) return alert("Enter CMP serial & note.");
-        const state = loadState(); const cmp = state.complaints[serial]; if (!cmp) return alert("CMP serial not found.");
-        cmp.entries.push({ actorRole: "PARTNER", actorId: s.partnerId, note, at: new Date().toISOString() });
-        appendAudit(state, "PARTNER", s.partnerId, "COMPLAINT_REPLY", serial);
-        saveState(state); $("pCmpNote").value = ""; render();
-      };
-
-      function render() {
-        const s = getSession(); const state = loadState();
-        if (!s || !state.partners?.[s.phone]) {
-          $("authView").classList.remove("hidden"); $("portalMain").classList.add("hidden");
-          $("bottomNav").classList.add("hidden"); $("logoutBtn").classList.add("hidden");
-          $("partnerBadge").textContent = "Not Logged In"; return;
-        }
-
-        const rec = state.partners[s.phone];
-        $("authView").classList.add("hidden"); $("portalMain").classList.remove("hidden");
-        $("bottomNav").classList.remove("hidden"); $("logoutBtn").classList.remove("hidden");
-        $("partnerBadge").textContent = `${rec.shopName} (${rec.partnerType === "RESTAURANT_PARTNER" ? "Restaurant" : "Local Shop"})`;
-        $("pLat").value = rec.lat ?? ""; $("pLng").value = rec.lng ?? "";
-
-        $("digitalIdCard").innerHTML = `
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-            <div>
-              <div style="font-size:0.74rem;opacity:0.85;">VEGADROP DIGITAL PARTNER ID CARD</div>
-              <div style="font-size:1.25rem;font-weight:900;">${rec.shopName}</div>
-            </div>
-            <span class="badge b-ok">${rec.partnerType === "RESTAURANT_PARTNER" ? "RESTAURANT PARTNER" : "LOCAL SHOPS PARTNER"}</span>
+      if (dashTab === "orders") {
+        box.innerHTML = orders.length ? orders.map(o => `<div class="vd-card" style="margin-bottom:12px">
+          <div style="display:flex;justify-content:space-between"><strong>${VegaCore.esc(o.id)}</strong><span class="vd-badge vd-badge-blue">${VegaCore.esc(o.status)}</span></div>
+          <p style="margin:6px 0">${(o.items || []).map(x => VegaCore.esc(x.name) + ' × ' + x.qty).join(", ")}</p>
+          <p style="margin:0 0 10px;color:var(--vd-muted);font-size:.86rem">Your Payout: <strong>${VegaCore.fmtINR(o.shopPayout)}</strong> • Drop: ${VegaCore.esc(o.dropAddress)}</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            ${o.status === 'Placed' ? '<button class="vd-btn vd-btn-emerald vd-btn-sm" onclick="updateOrderStatus(\'' + o.id + '\',\'Accepted\')">Accept</button><button class="vd-btn vd-btn-danger vd-btn-sm" onclick="updateOrderStatus(\'' + o.id + '\',\'Rejected\')">Reject</button>' : ''}
+            ${o.status === 'Accepted' ? '<button class="vd-btn vd-btn-primary vd-btn-sm" onclick="updateOrderStatus(\'' + o.id + '\',\'Preparing\')">Mark Preparing</button>' : ''}
+            ${o.status === 'Preparing' ? '<button class="vd-btn vd-btn-navy vd-btn-sm" onclick="updateOrderStatus(\'' + o.id + '\',\'Ready for Pickup\')">Ready for Pickup</button>' : ''}
           </div>
-          <div class="id-grid">
-            <div><b>ID:</b> ${rec.id}</div>
-            <div><b>Owner:</b> ${rec.fullName}</div>
-            <div><b>Mobile:</b> ${rec.phone}</div>
-            <div><b>Username:</b> ${rec.username}</div>
-            <div><b>GST:</b> ${rec.gst || "Pending"}</div>
-            <div><b>License:</b> ${rec.license || "Pending"}</div>
-            <div><b>KYC Ref:</b> ${rec.kycId || "Pending"} (${rec.kycFileName || "No File"})</div>
-            <div><b>GPS:</b> ${rec.lat && rec.lng ? `${rec.lat}, ${rec.lng}` : "Not Set"}</div>
+        </div>`).join("") : '<div class="vd-empty">No incoming orders yet.</div>';
+      } else if (dashTab === "catalog") {
+        box.innerHTML = `<div class="vd-card" style="margin-bottom:14px">
+          <h3 style="margin-top:0">Add Catalog / Menu Item</h3>
+          <div class="vd-grid-2">
+            <div><label class="vd-label">Item Name</label><input id="it-name" class="vd-input" placeholder="e.g. Masala Dosa" /></div>
+            <div><label class="vd-label">Base Price (₹)</label><input id="it-price" type="number" class="vd-input" placeholder="80" /></div>
+            <div><label class="vd-label">Category</label><input id="it-cat" class="vd-input" value="${VegaCore.esc(shop.category)}" /></div>
+            <div><label class="vd-label">Image URL</label><input id="it-img" class="vd-input" placeholder="https://..." /></div>
           </div>
-        `;
-
-        const filterQ = ($("catSearch")?.value || "").trim().toLowerCase();
-        const myItems = (state.catalog || []).filter((c) => c.shopId === rec.id && (!filterQ || c.title.toLowerCase().includes(filterQ) || c.category.toLowerCase().includes(filterQ)));
-        $("catalogGrid").innerHTML = myItems.map((it) => `
-          <div class="item-card">
-            ${it.imageUrl ? `<img class="thumb" src="${it.imageUrl}" alt="${it.title}" />` : `<div class="thumb" style="display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:0.78rem;">No Image</div>`}
-            <div>
-              <b>${it.title}</b> <span class="badge ${it.verifyStatus === "VERIFIED" ? "b-ok" : "b-wait"}">${it.verifyStatus}</span>
-              <div style="font-size:0.78rem;color:var(--muted);">${it.category} • ${it.inStock === false ? "Out of Stock" : "In Stock"} ${it.expectedDeliveryDate ? `• Date: ${it.expectedDeliveryDate}` : ""}</div>
-            </div>
-            <div style="display:flex;gap:6px;">
-              <input id="price_${it.id}" type="number" value="${it.verifiedPrice}" style="padding:6px;" />
-              <button class="sec" type="button" onclick="window.updateItemPrice('${it.id}')">Set Price</button>
-            </div>
-            <div style="display:flex;gap:6px;align-items:center;">
-              <input id="img_${it.id}" type="file" accept="image/*" style="padding:4px;font-size:0.75rem;" />
-              <button class="sec" type="button" onclick="window.changeItemImage('${it.id}')">Change Img</button>
-            </div>
-            <div style="display:flex;gap:6px;">
-              <button class="sec" type="button" style="flex:1;" onclick="window.toggleStock('${it.id}')">${it.inStock === false ? "Mark In-Stock" : "Out of Stock"}</button>
-              <button class="danger" type="button" style="flex:1;" onclick="window.removeCatalogItem('${it.id}')">Remove</button>
-            </div>
-          </div>
-        `).join("") || `<div style="color:var(--muted);font-size:0.85rem;">No items added yet.</div>`;
-
-        const myBills = (state.bills || []).filter((b) => b.partnerId === rec.id);
-        $("billsList").innerHTML = myBills.map((b) => `
-          <div class="item-card" style="margin-bottom:8px;">
-            <div style="display:flex;justify-content:space-between;"><b>${b.ref}</b><span>₹${b.amount}</span></div>
-            <div style="font-size:0.8rem;color:var(--muted);">Vendor: ${b.vendor} ${b.fileName ? `• ${b.fileName}` : ""}</div>
-          </div>
-        `).join("") || `<div style="color:var(--muted);font-size:0.84rem;">No purchase/domain bills recorded.</div>`;
-
-        const myLedger = (state.ledger || []).filter((l) => l.shopId === rec.id || !l.shopId);
-        const totalNet = myLedger.reduce((sum, l) => sum + Number(l.netShop || 0), 0);
-        $("walletTotal").textContent = `₹${totalNet.toFixed(2)}`;
-        $("walletLedgerList").innerHTML = myLedger.map((l) => `
-          <div class="item-card" style="margin-bottom:8px;font-size:0.84rem;">
-            <div style="display:flex;justify-content:space-between;"><b>${l.orderId || l.id}</b><span>₹${Number(l.netShop || 0).toFixed(2)}</span></div>
-            <div style="color:var(--muted);">Status: ${l.payoutVerifyStatus || "PENDING_VERIFY"}</div>
-          </div>
-        `).join("") || `<div style="color:var(--muted);font-size:0.84rem;">No wallet settlements yet.</div>`;
-
-        const myOrders = (state.orders || []).filter((o) => !o.shopId || o.shopId === rec.id);
-        $("ordersList").innerHTML = myOrders.map((o) => `
-          <div class="item-card" style="margin-bottom:8px;">
-            <div style="display:flex;justify-content:space-between;"><b>${o.id} — ${o.itemTitle || o.service}</b><span>₹${o.amount}</span></div>
-            <div style="font-size:0.8rem;color:var(--muted);">Delivery: ${o.deliveryVerifyStatus} • PIN: <b>${o.otpPin}</b></div>
-          </div>
-        `).join("") || `<div style="color:var(--muted);font-size:0.84rem;">No orders yet.</div>`;
-
-        $("pCmpList").innerHTML = Object.values(state.complaints || {}).map((c) => `
-          <div class="item-card" style="margin-bottom:8px;font-size:0.83rem;">
-            <b>${c.serial}</b> (${c.verifyStatus})
-            ${(c.entries || []).map((e) => `<div style="color:var(--muted);">• [${e.actorRole}] ${e.note}</div>`).join("")}
-          </div>
-        `).join("") || `<div style="color:var(--muted);font-size:0.84rem;">No complaints.</div>`;
+          <button class="vd-btn vd-btn-primary" style="margin-top:12px" onclick="addMenuItem()">Add Item (Requires Admin Approval)</button>
+        </div>
+        <div class="vd-grid">${items.length ? items.map(it => `<div class="vd-card">
+          <strong>${VegaCore.esc(it.name)}</strong> — ${VegaCore.fmtINR(it.basePrice)}
+          <div style="margin:6px 0"><span class="vd-badge ${it.approved ? 'vd-badge-green' : 'vd-badge-amber'}">${it.approved ? 'Live on Customer App' : 'Pending Approval'}</span></div>
+          <button class="vd-btn vd-btn-outline vd-btn-sm" onclick="toggleStock('${it.id}',${!!it.inStock})">${it.inStock !== false ? '✓ In Stock (Toggle)' : '✕ Out of Stock'}</button>
+        </div>`).join("") : '<div class="vd-empty">No items in catalog yet.</div>'}</div>`;
+      } else if (dashTab === "wallet") {
+        const earned = orders.filter(o => o.status === "Delivered").reduce((s, o) => s + Number(o.shopPayout || 0), 0);
+        box.innerHTML = `<div class="vd-card"><h3>Total Delivered Earnings: <span style="color:var(--vd-emerald)">${VegaCore.fmtINR(earned)}</span></h3><p style="color:var(--vd-muted)">Settlement UPI: ${VegaCore.esc(shop.upi || 'N/A')}</p></div>`;
+      } else if (dashTab === "profile") {
+        box.innerHTML = `<div class="vd-card"><h3>${VegaCore.esc(shop.shopName)}</h3><p>ID: ${VegaCore.esc(shop.id)}<br>Owner: ${VegaCore.esc(shop.owner)}<br>Phone: ${VegaCore.esc(shop.phone)}<br>KYC: ${VegaCore.esc(shop.kycDoc)}</p></div>`;
       }
+    }
 
-      $("catSearch")?.addEventListener("input", render);
-      window.addEventListener("vega:state-updated", render);
-      initLang();
-      render();
-      syncFromCloud();
-    })();
+    VegaBridge.init("shop", render);
   </script>
-  <script src="vega-sync-bridge.js?v=1"></script>
 </body>
 </html>

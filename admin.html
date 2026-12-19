@@ -1,816 +1,207 @@
 <!DOCTYPE html>
-<html lang="te">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VegaDrop — 01 Admin Hub (Customer, Rider, Shop &amp; Support)</title>
-  <style>
-    :root {
-      --bg: #070d19;
-      --surface: #0f172a;
-      --card: #162238;
-      --line: #2a3d5e;
-      --ink: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --ok: #10b981;
-      --warn: #f59e0b;
-      --danger: #ef4444;
-    }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--ink); padding-bottom: 78px; }
-
-    .topbar { position: sticky; top: 0; z-index: 30; background: rgba(7,13,25,0.95); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); padding: 10px 14px; }
-    .bar-row { max-width: 1180px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .brand { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .brand h1 { margin: 0; font-size: 1.05rem; color: var(--accent); }
-    .mii { display: inline-flex; align-items: center; gap: 5px; background: #fff; color: #0f172a; padding: 3px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; }
-
-    .marquee-wrap { max-width: 1180px; margin: 8px auto 0; overflow: hidden; white-space: nowrap; background: rgba(56,189,248,0.12); border: 1px solid rgba(56,189,248,0.35); border-radius: 8px; padding: 4px 0; }
-    .marquee-track { display: inline-block; padding-left: 100%; font-size: 0.78rem; font-weight: 800; color: #7dd3fc; animation: marquee 14s linear infinite; }
-    @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-100%); } }
-
-    .wrap { max-width: 1180px; margin: 0 auto; padding: 14px; }
-    .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 14px; }
-    .card h2, .card h3 { margin: 0 0 10px; font-size: 1rem; }
-    .sub { font-size: 0.78rem; color: var(--muted); margin: -4px 0 10px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 10px; margin-bottom: 12px; }
-    .kpi { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
-    .kpi .lbl { font-size: 0.73rem; color: var(--muted); }
-    .kpi .val { font-size: 1.22rem; font-weight: 900; color: var(--accent); margin-top: 4px; }
-
-    label { display: block; font-size: 0.76rem; color: var(--muted); margin: 8px 0 4px; font-weight: 600; }
-    input, select, textarea { width: 100%; padding: 9px 10px; border-radius: 9px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font-size: 0.9rem; }
-    button { padding: 8px 12px; border-radius: 9px; border: none; font-weight: 700; cursor: pointer; background: var(--accent); color: #062033; touch-action: manipulation; }
-    button.sec { background: #2a3d5e; color: var(--ink); }
-    button.ok { background: var(--ok); color: #042416; }
-    button.warn { background: var(--warn); color: #2a1700; }
-    button.danger { background: var(--danger); color: #fff; }
-    .hidden { display: none !important; }
-
-    .msg { margin-top: 8px; padding: 8px 10px; border-radius: 8px; font-size: 0.84rem; font-weight: 700; background: rgba(245,158,11,0.18); color: #fde68a; }
-    .msg.ok { background: rgba(16,185,129,0.2); color: #6ee7b7; }
-    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.71rem; font-weight: 800; }
-    .b-ok { background: rgba(16,185,129,0.22); color: #6ee7b7; }
-    .b-wait { background: rgba(245,158,11,0.22); color: #fcd34d; }
-    .b-no { background: rgba(239,68,68,0.22); color: #fca5a5; }
-    .row-card { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 8px; }
-
-    .cred-box { background: var(--bg); border: 1px solid var(--accent); border-radius: 12px; padding: 12px; margin-top: 10px; }
-    .cred-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 0.9rem; }
-    .cred-row:last-child { border-bottom: none; }
-
-    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface); border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(6, 1fr); z-index: 40; }
-    .nav-btn { background: transparent; color: var(--muted); border-radius: 0; padding: 9px 2px; font-size: 0.7rem; }
-    .nav-btn.active { color: var(--accent); background: rgba(56,189,248,0.12); }
-  </style>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+  <title>Vega Drop — Admin Command Center</title>
+  <script src="vega-core.js"></script>
+  <script src="vega-sync-bridge.js"></script>
 </head>
 <body>
-  <header class="topbar">
-    <div class="bar-row">
-      <div class="brand">
-        <h1>VegaDrop Admin Hub</h1>
-        <span class="mii">
-          <svg width="16" height="11" viewBox="0 0 18 12"><rect width="18" height="4" fill="#FF9933"/><rect y="4" width="18" height="4" fill="#FFF"/><rect y="8" width="18" height="4" fill="#138808"/><circle cx="9" cy="6" r="1.5" fill="none" stroke="#000080" stroke-width="0.6"/></svg>
-          Made in India
-        </span>
+  <header class="vd-topbar">
+    <div class="vd-topbar-row">
+      <a href="index.html" class="vd-brand">🛡️ Vega Drop Admin <span class="vd-brand-badge">Command</span></a>
+      <div style="display:flex;gap:8px;align-items:center">
+        <div id="vd-sync-badge" class="vd-sync-pill"><span class="vd-dot"></span> Live Sync</div>
+        <button id="admin-logout-btn" class="vd-btn vd-btn-outline vd-btn-sm" style="display:none" onclick="adminLogout()">Logout</button>
       </div>
-      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-        <span id="adminBadge" style="font-size:0.8rem;color:var(--muted);">Locked</span>
-        <button id="logoutBtn" class="sec hidden" type="button">Logout</button>
-      </div>
-    </div>
-    <div class="marquee-wrap">
-      <div class="marquee-track">Maddineni Technologies • మద్దినేని టెక్నాలజీస్ • Customer + Rider + Shop + Support Linked • All Permissions Route to Admin</div>
     </div>
   </header>
 
-  <div class="wrap">
-    <!-- AUTH: ONE-TIME ADMIN CREATE, LOGIN & FORGOT USERNAME/PASSWORD -->
-    <section id="authSection" class="card">
-      <h2>Admin Login (Username + Password — No OTP)</h2>
-      <div class="grid">
-        <div><label>Admin Username</label><input id="lUser" placeholder="admin_username" /></div>
-        <div><label>Admin Password</label><input id="lPass" type="password" placeholder="••••••••" /></div>
-      </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
-        <button id="loginBtn" type="button">Login to Admin Hub</button>
-        <button id="toggleForgotAdminBtn" class="sec" type="button">Forgot Username / Password</button>
-      </div>
-
-      <!-- FORGOT ADMIN USERNAME & PASSWORD -->
-      <div id="forgotAdminBox" class="hidden" style="margin-top:14px;padding:12px;border-radius:12px;background:var(--surface);border:1px solid var(--line);">
-        <h3>Recover Admin Username &amp; Password</h3>
-        <div class="sub">రిజిస్టర్డ్ అడ్మిన్ మొబైల్ నంబర్ ఎంటర్ చేసి సబ్మిట్ చేయగానే అడ్మిన్ యూజర్నేమ్ మరియు పాస్‌వర్డ్ ఇక్కడే కనిపిస్తాయి.</div>
-        <div class="grid">
-          <div>
-            <label>Select Option (ఏది కావాలి?)</label>
-            <select id="admRecoverChoice">
-              <option value="BOTH">Username &amp; Password (రెండూ కావాలి)</option>
-              <option value="USERNAME">Forgot Username (యూజర్నేమ్ మాత్రమే)</option>
-              <option value="PASSWORD">Forgot Password (పాస్‌వర్డ్ మాత్రమే)</option>
-            </select>
-          </div>
-          <div>
-            <label>Admin Registered Mobile Number (10-digit)</label>
-            <input id="admRecoverPhone" maxlength="10" placeholder="9XXXXXXXXX" inputmode="numeric" />
-          </div>
-        </div>
-        <button id="admRecoverSubmitBtn" class="warn" type="button" style="margin-top:10px;">Submit &amp; Show Admin Details</button>
-
-        <div id="admFoundBox" class="cred-box hidden">
-          <div style="font-size:0.8rem;color:var(--accent);font-weight:800;margin-bottom:6px;">Admin Account Details:</div>
-          <div id="admUserRow" class="cred-row">
-            <span>Admin Username:</span>
-            <strong id="dispAdmUser" style="color:#6ee7b7;">-</strong>
-          </div>
-          <div id="admPassRow" class="cred-row">
-            <span>Admin Password:</span>
-            <strong id="dispAdmPass" style="color:#fde68a;">-</strong>
-          </div>
-          <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
-            <button id="fillLoginBtn" class="ok" type="button">Auto-Fill Login Box</button>
-            <button id="toggleAdmChangeBtn" class="sec" type="button">Change Username / Password</button>
-          </div>
-
-          <div id="admChangeForm" class="hidden" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line);">
-            <div class="grid">
-              <div><label>New Admin Username</label><input id="newAdmUser" placeholder="కొత్త యూజర్నేమ్" /></div>
-              <div><label>New Admin Password</label><input id="newAdmPass" type="password" placeholder="కొత్త పాస్‌వర్డ్" /></div>
-            </div>
-            <button id="saveAdmChangeBtn" class="ok" type="button" style="margin-top:8px;">Save Updated Admin Details</button>
-          </div>
-        </div>
-      </div>
-
-      <div id="createAdminBox" style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line);">
-        <h3>One-Time Admin Registration (Hard Locked After Creation)</h3>
-        <div class="sub">ఒకసారి మాత్రమే క్రియేట్ అవుతుంది. తర్వాత మరెవరూ కొత్త అడ్మిన్ క్రియేట్ చేయలేరు.</div>
-        <div class="grid">
-          <div><label>Admin Full Name</label><input id="rName" placeholder="పూర్తి పేరు" /></div>
-          <div><label>Admin Mobile Number</label><input id="rPhone" maxlength="10" placeholder="9XXXXXXXXX" /></div>
-          <div><label>Admin Username (Permanent)</label><input id="rUser" placeholder="admin_id" /></div>
-          <div><label>Password</label><input id="rPass" type="password" placeholder="••••••••" /></div>
-          <div><label>Re-enter Password</label><input id="rRePass" type="password" placeholder="••••••••" /></div>
-        </div>
-        <button class="ok" id="createAdminBtn" type="button" style="margin-top:10px;">Create &amp; Lock Admin Account</button>
-      </div>
-      <div id="adminLockedNotice" class="msg hidden" style="margin-top:12px;">
-        Admin Registration is permanently locked. Only the existing Admin can login.
-      </div>
-      <div id="authMsg" class="msg hidden"></div>
+  <main class="vd-container">
+    <section id="admin-login-view" class="vd-card" style="max-width:420px;margin:24px auto">
+      <h2 style="margin-top:0">Admin Protected Access</h2>
+      <p style="color:var(--vd-muted);font-size:.88rem">Sign in to manage partner approvals, commissions, fleet, and payouts.</p>
+      <label class="vd-label">Admin ID</label>
+      <input id="adm-id" class="vd-input" value="admin" />
+      <label class="vd-label">Passcode</label>
+      <input id="adm-pin" type="password" class="vd-input" placeholder="Enter admin passcode" />
+      <button class="vd-btn vd-btn-navy" style="width:100%;margin-top:14px" onclick="adminLogin()">Unlock Command Center</button>
     </section>
 
-    <!-- MAIN ADMIN HUB -->
-    <main id="adminMain" class="hidden">
-      <div class="kpi-grid" id="kpiGrid"></div>
-
-      <!-- TAB 1: CENTRAL PERMISSIONS (SHOP, RIDER, CATALOG, PAYOUTS) -->
-      <section id="tab-permissions">
-        <div class="card">
-          <h3>1. Shop / Restaurant Permission Requests</h3>
-          <div id="shopReqList"></div>
-        </div>
-        <div class="card">
-          <h3>2. Rider Permission &amp; KYC Requests</h3>
-          <div class="grid" style="margin-bottom:8px;">
-            <div><label>Queue Test / Intake: Rider Name</label><input id="qRiderName" placeholder="రైడర్ పేరు" /></div>
-            <div><label>Mobile</label><input id="qRiderPhone" maxlength="10" placeholder="9XXXXXXXXX" /></div>
-            <div><label>Vehicle / Doc Ref</label><input id="qRiderDoc" placeholder="RC / DL Ref" /></div>
-          </div>
-          <button class="sec" id="addRiderReqBtn" type="button" style="margin-bottom:10px;">Log Rider Permission Request</button>
-          <div id="riderReqList"></div>
-        </div>
-        <div class="card">
-          <h3>3. Catalog Publish Permissions</h3>
-          <div id="catalogReqList"></div>
-        </div>
-      </section>
-
-      <!-- TAB 2: PRICING & SETTLEMENT RULES -->
-      <section id="tab-pricing" class="hidden">
-        <div class="card">
-          <h3>Hidden Pricing, Markup &amp; Rider Split Engine</h3>
-          <div class="sub">Customer / Rider / Shop పోర్టల్స్‌కు కనిపించవు. Admin Publish చేసిన తర్వాతే అమలవుతాయి.</div>
-          <div class="grid">
-            <div><label>Restaurant Item Markup (%)</label><input id="pMarkupPct" type="number" step="0.5" value="15" /></div>
-            <div><label>Rider Base Pay (₹)</label><input id="pRiderBase" type="number" value="20" /></div>
-            <div><label>Customer Base Charge (₹)</label><input id="pCustBase" type="number" value="40" /></div>
-            <div><label>Free / Base Distance (km)</label><input id="pBaseKm" type="number" step="0.5" value="2" /></div>
-            <div><label>Customer Per-Km After Base (₹)</label><input id="pCustKm" type="number" value="12" /></div>
-            <div><label>Rider Per-Km Payout (₹)</label><input id="pRiderKm" type="number" value="7" /></div>
-            <div>
-              <label>Settlement Cycle</label>
-              <select id="pCycle">
-                <option value="24_HOURS">24 Hours</option>
-                <option value="1_WEEK">1 Week</option>
-                <option value="15_DAYS">15 Days</option>
-              </select>
-            </div>
-          </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
-            <button class="ok" id="savePolicyBtn" type="button">Save Policies</button>
-            <button class="warn" id="publishPoliciesBtn" type="button">Publish &amp; Sync Rules</button>
-          </div>
-          <div id="policyMsg" class="msg hidden"></div>
-        </div>
-      </section>
-
-      <!-- TAB 3: SUPPORT TEAM BRIDGE & CMP-... -->
-      <section id="tab-support" class="hidden">
-        <div class="card">
-          <h3>Support Team Link &amp; Complaint Escalations (CMP-...)</h3>
-          <div class="grid">
-            <div>
-              <label>CMP-... Serial (New or Existing)</label>
-              <input id="sCmpSerial" placeholder="CMP-20261219-XXXX" />
-              <label>Linked Portal</label>
-              <select id="sPortal">
-                <option value="SUPPORT_TEAM">Support Team</option>
-                <option value="CUSTOMER">Customer</option>
-                <option value="RIDER">Rider</option>
-                <option value="PARTNER">Shop / Restaurant</option>
-              </select>
-            </div>
-            <div>
-              <label>Permission / Action Required</label>
-              <select id="sPermType">
-                <option value="NONE">General Update</option>
-                <option value="REFUND_APPROVAL">Refund Approval</option>
-                <option value="REUPLOAD_DOC">Document Re-upload Permission</option>
-                <option value="ACCOUNT_UNLOCK">ID / Lock Release Permission</option>
-              </select>
-              <label>Note / Instruction</label>
-              <textarea id="sCmpNote" rows="2" placeholder="అడ్మిన్ ఆదేశం లేదా సపోర్ట్ నోట్..."></textarea>
-            </div>
-          </div>
-          <button class="ok" id="sCmpBtn" type="button" style="margin-top:10px;">Send / Append Support Chain</button>
-          <div id="cmpList" style="margin-top:12px;"></div>
-        </div>
-      </section>
-
-      <!-- TAB 4: BUDGET & PAYOUT PERMISSIONS -->
-      <section id="tab-budget" class="hidden">
-        <div class="card">
-          <h3>Budget &amp; Settlement Approvals</h3>
-          <div class="sub" id="budgetCycleInfo"></div>
-          <button class="ok" id="runSettlementBtn" type="button" style="margin-bottom:10px;">Approve &amp; Settle Pending Payouts</button>
-          <div id="ledgerList"></div>
-        </div>
-      </section>
-
-      <!-- TAB 5: ACTIVE PARTNERS & LOCK CONTROL -->
-      <section id="tab-partners" class="hidden">
-        <div class="card">
-          <h3>Approved Shops &amp; 1-ID Lock Controls</h3>
-          <div id="partnersList"></div>
-        </div>
-      </section>
-
-      <!-- TAB 6: ORDERS & DISPATCH -->
-      <section id="tab-orders" class="hidden">
-        <div class="card">
-          <h3>Live Orders (Customer • Shop • Rider)</h3>
-          <div id="ordersList"></div>
-        </div>
-      </section>
-    <div style="margin:12px 0;padding:12px;border:1px solid #fca5a5;border-radius:10px;background:#fef2f2;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;"><div><strong style="color:#991b1b;">Production Reset</strong><div style="font-size:0.85rem;color:#7f1d1d;">Clear localStorage and reset Firebase RTDB to a clean empty production state.</div></div><button id="resetAllDemoDataBtn" type="button" style="background:#dc2626;color:#fff;border:none;padding:10px 16px;border-radius:8px;font-weight:700;cursor:pointer;">Reset All Demo Data</button></div>
+    <section id="admin-dash-view" style="display:none">
+      <div class="vd-tabs">
+        <button class="vd-tab active" onclick="setAdmTab('approvals',this)">Approvals</button>
+        <button class="vd-tab" onclick="setAdmTab('pricing',this)">Pricing &amp; Commissions</button>
+        <button class="vd-tab" onclick="setAdmTab('orders',this)">Live Orders &amp; Fleet</button>
+        <button class="vd-tab" onclick="setAdmTab('support',this)">Support &amp; Escalations</button>
+        <button class="vd-tab" onclick="setAdmTab('ledger',this)">Ledger &amp; Payouts</button>
+      </div>
+      <div id="adm-content"></div>
+    </section>
   </main>
-  </div>
 
-  <nav class="bottom-nav hidden" id="bottomNav">
-    <button class="nav-btn active" data-tab="permissions" type="button">🛡️<span>Perms</span></button>
-    <button class="nav-btn" data-tab="pricing" type="button">⚙️<span>Pricing</span></button>
-    <button class="nav-btn" data-tab="support" type="button">🎧<span>Support</span></button>
-    <button class="nav-btn" data-tab="budget" type="button">💰<span>Budget</span></button>
-    <button class="nav-btn" data-tab="partners" type="button">🏪<span>Shops</span></button>
-    <button class="nav-btn" data-tab="orders" type="button">📦<span>Orders</span></button>
+  <nav class="vd-bottom-nav" id="adm-bnav" style="display:none">
+    <button class="vd-nav-item active" onclick="setAdmTab('approvals')"><span>✅</span>Approvals</button>
+    <button class="vd-nav-item" onclick="setAdmTab('pricing')"><span>💰</span>Pricing</button>
+    <button class="vd-nav-item" onclick="setAdmTab('orders')"><span>📦</span>Orders</button>
+    <button class="vd-nav-item" onclick="setAdmTab('support')"><span>🎧</span>Support</button>
+    <button class="vd-nav-item" onclick="setAdmTab('ledger')"><span>📊</span>Ledger</button>
   </nav>
 
   <script>
-    (function () {
-      const STORAGE_KEY = "vegadrop_pilot_state_v1";
-      const ADMIN_SESSION_KEY = "vegadrop_admin_session_v1";
-      const FIREBASE_DB_URL = "https://vega-drop-e5448-default-rtdb.firebaseio.com/pilotState.json";
-      const $ = (id) => document.getElementById(id);
+    const ADM_SESSION_KEY = "vd_admin_authed";
+    let admTab = "approvals";
 
-      function encodePass(v) {
-        try { return btoa(unescape(encodeURIComponent(String(v || "")))); }
-        catch { return String(v || ""); }
+    function isAuthed() { return localStorage.getItem(ADM_SESSION_KEY) === "1"; }
+    function adminLogin() {
+      const id = document.getElementById("adm-id").value.trim();
+      const pin = document.getElementById("adm-pin").value.trim();
+      const expected = (VegaCore.getConfig().adminPin || "vega2026");
+      if (id === "admin" && pin === expected) {
+        localStorage.setItem(ADM_SESSION_KEY, "1");
+        VegaCore.toast("Admin unlocked");
+        render(VegaCore.getState());
+      } else {
+        VegaCore.toast("Invalid Admin credentials", true);
       }
+    }
+    function adminLogout() {
+      localStorage.removeItem(ADM_SESSION_KEY);
+      render(VegaCore.getState());
+    }
+    function setAdmTab(t, btn) {
+      admTab = t;
+      document.querySelectorAll(".vd-tab").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      render(VegaCore.getState());
+    }
 
-      function decodePass(h) {
-        try { return decodeURIComponent(escape(atob(String(h || "")))); }
-        catch { return String(h || ""); }
-      }
+    async function setApproval(col, id, status) {
+      await VegaCore.patchPath(col + "/" + id, { status, approved: status === "approved", updatedAt: Date.now() });
+      VegaCore.toast("Updated " + id + " → " + status);
+    }
 
-      function emptyState() {
-        return {
-          adminAccount: null,
-          policies: { markupPct: 15, riderBase: 20, custBase: 40, baseKm: 2, custKm: 12, riderKm: 7, settlementCycle: "24_HOURS", publishedAt: null },
-          users: {},
-          partners: {},
-          partnerRequests: [],
-          riderRequests: [],
-          catalog: [],
-          bills: [],
-          orders: [],
-          complaints: {},
-          ledger: [],
-          auditLog: []
-        };
-      }
+    async function savePricing() {
+      const hiddenMarkupPct = Math.min(20, Math.max(10, Number(document.getElementById("cfg-markup").value || 15)));
+      const baseDeliveryFee = Math.max(0, Number(document.getElementById("cfg-base").value || 40));
+      const riderBasePay = Math.max(0, Number(document.getElementById("cfg-rider-base").value || 30));
+      const platformFee = Math.max(0, baseDeliveryFee - riderBasePay);
+      const perKmRate = Math.max(1, Number(document.getElementById("cfg-km").value || 12));
+      await VegaCore.patchPath("config", { hiddenMarkupPct, baseDeliveryFee, riderBasePay, platformFee, perKmRate });
+      VegaCore.toast("Live pricing & commissions updated!");
+    }
 
-      function loadState() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return emptyState();
-          const parsed = JSON.parse(raw);
-          return { ...emptyState(), ...parsed, policies: { ...emptyState().policies, ...(parsed.policies || {}) } };
-        } catch { return emptyState(); }
-      }
+    async function handleResetDemo() {
+      if (!confirm("Reset ALL Vega Drop data across Firebase & all portals? This cannot be undone.")) return;
+      await VegaCore.resetAllData();
+      VegaCore.toast("All data reset to clean empty state");
+    }
 
-      async function syncFromCloud() {
-        try {
-          const res = await fetch(FIREBASE_DB_URL);
-          if (!res.ok) return loadState();
-          const cloudData = await res.json();
-          if (cloudData && typeof cloudData === "object") {
-            const local = loadState();
-            const merged = {
-              ...emptyState(),
-              ...cloudData,
-              adminAccount: cloudData.adminAccount || local.adminAccount || null,
-              partners: { ...(local.partners || {}), ...(cloudData.partners || {}) },
-              users: { ...(local.users || {}), ...(cloudData.users || {}) },
-              policies: { ...emptyState().policies, ...(local.policies || {}), ...(cloudData.policies || {}) }
-            };
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
-            render();
-            return merged;
-          }
-        } catch (e) {
-          console.warn("Cloud sync fallback:", e);
-        }
-        return loadState();
-      }
+    function render(state) {
+      const authed = isAuthed();
+      document.getElementById("admin-login-view").style.display = authed ? "none" : "block";
+      document.getElementById("admin-dash-view").style.display = authed ? "block" : "none";
+      document.getElementById("adm-bnav").style.display = authed ? "flex" : "none";
+      document.getElementById("admin-logout-btn").style.display = authed ? "inline-flex" : "none";
+      if (!authed) return;
 
-      function saveState(state) {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        window.dispatchEvent(new CustomEvent("vega:state-updated", { detail: state }));
-        fetch(FIREBASE_DB_URL, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(state)
-        }).catch((e) => console.warn("Cloud save error:", e));
-      }
+      const box = document.getElementById("adm-content");
+      const shops = Object.values(state.shops || {});
+      const items = Object.values(state.items || {});
+      const riders = Object.values(state.riders || {});
+      const orders = Object.values(state.orders || {}).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      const tickets = Object.values(state.tickets || {}).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      const cfg = VegaCore.getConfig();
 
-      function appendAudit(state, actorId, action, refId = "") {
-        state.auditLog.unshift({ id: "AUD-" + Date.now() + "-" + Math.floor(Math.random() * 1000), actorRole: "ADMIN", actorId, action, refId, at: new Date().toISOString() });
-      }
-
-      function getAdminSession() {
-        try { return JSON.parse(localStorage.getItem(ADMIN_SESSION_KEY) || "null"); }
-        catch { return null; }
-      }
-
-      function showAuthMsg(txt, ok = false) {
-        const el = $("authMsg");
-        el.textContent = txt; el.classList.remove("hidden", "ok"); if (ok) el.classList.add("ok");
-      }
-
-      function hideAuthMsg() {
-        $("authMsg").classList.add("hidden");
-      }
-
-      function switchTab(tab) {
-        ["permissions", "pricing", "support", "budget", "partners", "orders"].forEach((t) => $("tab-" + t).classList.toggle("hidden", t !== tab));
-        document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
-      }
-      document.querySelectorAll(".nav-btn").forEach((b) => (b.onclick = () => switchTab(b.dataset.tab)));
-
-      // Toggle Forgot Admin Username/Password Box
-      $("toggleForgotAdminBtn").onclick = () => {
-        $("forgotAdminBox").classList.toggle("hidden");
-        hideAuthMsg();
-      };
-
-      function applyAdminRecoveryChoice() {
-        const c = $("admRecoverChoice").value;
-        $("admUserRow").classList.toggle("hidden", c === "PASSWORD");
-        $("admPassRow").classList.toggle("hidden", c === "USERNAME");
-      }
-
-      async function lookupAdminDetails() {
-        const phone = ($("admRecoverPhone").value || "").replace(/\D/g, "").slice(-10);
-        if (phone.length !== 10) {
-          $("admFoundBox").classList.add("hidden");
-          return showAuthMsg("10 అంకెల అడ్మిన్ మొబైల్ నంబర్ ఎంటర్ చేయండి.");
-        }
-        const state = await syncFromCloud();
-        const adm = state.adminAccount;
-        if (!adm) {
-          $("admFoundBox").classList.add("hidden");
-          return showAuthMsg("ఇంకా అడ్మిన్ అకౌంట్ క్రియేట్ కాలేదు.");
-        }
-        if (adm.phone !== phone) {
-          $("admFoundBox").classList.add("hidden");
-          return showAuthMsg("ఈ మొబైల్ నంబర్ అడ్మిన్ అకౌంట్‌తో మ్యాచ్ అవ్వలేదు.");
-        }
-        hideAuthMsg();
-        $("dispAdmUser").textContent = adm.username;
-        $("dispAdmPass").textContent = decodePass(adm.passwordHash);
-        applyAdminRecoveryChoice();
-        $("admFoundBox").classList.remove("hidden");
-      }
-
-      $("admRecoverSubmitBtn").onclick = lookupAdminDetails;
-      $("admRecoverPhone").addEventListener("input", () => {
-        const d = ($("admRecoverPhone").value || "").replace(/\D/g, "");
-        if (d.length === 10) lookupAdminDetails();
-        else $("admFoundBox").classList.add("hidden");
-      });
-      $("admRecoverChoice").addEventListener("change", () => {
-        applyAdminRecoveryChoice();
-        const d = ($("admRecoverPhone").value || "").replace(/\D/g, "");
-        if (d.length === 10) lookupAdminDetails();
-      });
-
-      $("fillLoginBtn").onclick = () => {
-        const state = loadState();
-        if (!state.adminAccount) return;
-        $("lUser").value = state.adminAccount.username;
-        $("lPass").value = decodePass(state.adminAccount.passwordHash);
-        showAuthMsg("లాగిన్ బాక్స్‌లో Username మరియు Password నింపబడ్డాయి. Login నొక్కండి.", true);
-      };
-
-      $("toggleAdmChangeBtn").onclick = () => {
-        $("admChangeForm").classList.toggle("hidden");
-      };
-
-      $("saveAdmChangeBtn").onclick = async () => {
-        const phone = ($("admRecoverPhone").value || "").replace(/\D/g, "").slice(-10);
-        const nu = ($("newAdmUser").value || "").trim().toLowerCase();
-        const np = $("newAdmPass").value;
-        const state = await syncFromCloud();
-        if (!state.adminAccount || state.adminAccount.phone !== phone) {
-          return showAuthMsg("సరైన అడ్మిన్ మొబైల్ నంబర్ ఎంటర్ చేయండి.");
-        }
-        if (nu && nu.length >= 3) state.adminAccount.username = nu;
-        if (np && np.length >= 4) state.adminAccount.passwordHash = encodePass(np);
-        appendAudit(state, "ADM-LOCKED", "ADMIN_CREDENTIALS_UPDATED", phone);
-        saveState(state);
-        $("dispAdmUser").textContent = state.adminAccount.username;
-        $("dispAdmPass").textContent = decodePass(state.adminAccount.passwordHash);
-        $("newAdmUser").value = "";
-        $("newAdmPass").value = "";
-        $("admChangeForm").classList.add("hidden");
-        showAuthMsg("Admin Username / Password విజయవంతంగా అప్‌డేట్ అయ్యాయి.", true);
-      };
-
-      // One-time Admin Create
-      $("createAdminBtn").onclick = async () => {
-        const state = await syncFromCloud();
-        if (state.adminAccount) return showAuthMsg("Admin already exists. Registration is permanently locked.");
-        const name = ($("rName").value || "").trim();
-        const phone = ($("rPhone").value || "").replace(/\D/g, "").slice(-10);
-        const username = ($("rUser").value || "").trim().toLowerCase();
-        const pass = $("rPass").value;
-        const rePass = $("rRePass").value;
-        if (phone.length !== 10 || !username || !pass) return showAuthMsg("Mobile, Username, and Password are required.");
-        if (pass.length < 4 || pass !== rePass) return showAuthMsg("Password and Re-enter Password must match.");
-
-        state.adminAccount = { id: "ADM-LOCKED", name: name || "Admin", phone, username, passwordHash: encodePass(pass), createdAt: new Date().toISOString() };
-        appendAudit(state, "ADM-LOCKED", "ADMIN_ONE_TIME_LOCKED", phone);
-        saveState(state);
-        showAuthMsg("Admin created & permanently locked. Now Login.", true);
-        render();
-      };
-
-      // Admin Login (No OTP)
-      $("loginBtn").onclick = async () => {
-        const state = await syncFromCloud();
-        const adm = state.adminAccount;
-        if (!adm) return showAuthMsg("Create Admin account first.");
-        const u = ($("lUser").value || "").trim().toLowerCase();
-        const p = $("lPass").value;
-        if (u !== adm.username.toLowerCase() || encodePass(p) !== adm.passwordHash) return showAuthMsg("Invalid Admin Username or Password.");
-
-        localStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify({ id: adm.id, username: adm.username, phone: adm.phone }));
-        appendAudit(state, adm.id, "ADMIN_LOGIN", adm.username);
-        saveState(state); render();
-      };
-
-      $("logoutBtn").onclick = () => { localStorage.removeItem(ADMIN_SESSION_KEY); render(); };
-
-      // Shop Permission Approve / Reject
-      window.decideShopReq = (reqId, decision) => {
-        const state = loadState();
-        const req = (state.partnerRequests || []).find((r) => r.id === reqId);
-        if (!req) return;
-        req.status = decision;
-        req.decidedAt = new Date().toISOString();
-
-        if (decision === "APPROVED") {
-          state.partners = state.partners || {};
-          state.partners[req.phone] = {
-            id: "PRT-" + req.phone, phone: req.phone, partnerType: req.partnerType,
-            fullName: req.fullName, shopName: req.shopName, username: req.username,
-            passwordHash: req.passwordHash, gst: req.gst, kycId: req.kycId, license: req.license,
-            bank: req.bank, kycFileName: req.kycFileName, kycStatus: "VERIFIED",
-            accessStatus: "ACTIVE", lat: null, lng: null, createdAt: req.createdAt
-          };
-          state.users[req.phone] = { ...(state.users[req.phone] || {}), id: "PRT-" + req.phone, phone: req.phone, role: "PARTNER", name: req.shopName, kyc: "APPROVED" };
-        }
-        appendAudit(state, "ADMIN", `SHOP_REQ_${decision}`, reqId);
-        saveState(state); render();
-      };
-
-      // Rider Permission Intake & Decision
-      $("addRiderReqBtn").onclick = () => {
-        const name = ($("qRiderName").value || "").trim();
-        const phone = ($("qRiderPhone").value || "").replace(/\D/g, "").slice(-10);
-        if (!name || phone.length !== 10) return alert("Enter rider name & 10-digit mobile.");
-        const state = loadState();
-        state.riderRequests = state.riderRequests || [];
-        state.riderRequests.unshift({
-          id: "RDR-REQ-" + Date.now().toString().slice(-6),
-          name, phone, docRef: ($("qRiderDoc").value || "Pending").trim(),
-          status: "PENDING_APPROVAL", createdAt: new Date().toISOString()
-        });
-        appendAudit(state, "ADMIN", "RIDER_REQ_LOGGED", phone);
-        saveState(state);
-        $("qRiderName").value = ""; $("qRiderPhone").value = ""; $("qRiderDoc").value = "";
-        render();
-      };
-
-      window.decideRiderReq = (reqId, decision) => {
-        const state = loadState();
-        const req = (state.riderRequests || []).find((r) => r.id === reqId);
-        if (!req) return;
-        req.status = decision;
-        if (decision === "APPROVED") {
-          state.users[req.phone] = { id: "RDR-" + req.phone, phone: req.phone, role: "RIDER", name: req.name, status: "ACTIVE" };
-        }
-        appendAudit(state, "ADMIN", `RIDER_REQ_${decision}`, reqId);
-        saveState(state); render();
-      };
-
-      // Catalog Publish Permission
-      window.verifyPublishCatalog = (id) => {
-        const state = loadState();
-        const item = state.catalog.find((c) => c.id === id);
-        if (!item) return;
-        const base = Number(item.shopBasePrice || item.verifiedPrice) || 0;
-        const markup = Number(state.policies.markupPct) || 0;
-        item.shopBasePrice = base;
-        item.verifiedPrice = +(base * (1 + markup / 100)).toFixed(2);
-        item.verifyStatus = "VERIFIED";
-        item.published = true;
-        appendAudit(state, "ADMIN", "CATALOG_VERIFIED_PUBLISHED", id);
-        saveState(state); render();
-      };
-
-      window.rejectCatalog = (id) => {
-        const state = loadState();
-        const item = state.catalog.find((c) => c.id === id);
-        if (!item) return;
-        item.verifyStatus = "REJECTED"; item.published = false;
-        appendAudit(state, "ADMIN", "CATALOG_REJECTED", id);
-        saveState(state); render();
-      };
-
-      // Policies
-      function readPoliciesFromForm() {
-        return {
-          markupPct: Number($("pMarkupPct").value) || 0,
-          riderBase: Number($("pRiderBase").value) || 0,
-          custBase: Number($("pCustBase").value) || 0,
-          baseKm: Number($("pBaseKm").value) || 0,
-          custKm: Number($("pCustKm").value) || 0,
-          riderKm: Number($("pRiderKm").value) || 0,
-          settlementCycle: $("pCycle").value
-        };
-      }
-      $("savePolicyBtn").onclick = () => {
-        const state = loadState();
-        state.policies = { ...state.policies, ...readPoliciesFromForm() };
-        appendAudit(state, "ADMIN", "POLICIES_SAVED", state.policies.settlementCycle);
-        saveState(state);
-        $("policyMsg").textContent = "Policies saved."; $("policyMsg").classList.remove("hidden"); $("policyMsg").classList.add("ok");
-        render();
-      };
-      $("publishPoliciesBtn").onclick = () => {
-        const state = loadState();
-        state.policies = { ...state.policies, ...readPoliciesFromForm(), publishedAt: new Date().toISOString() };
-        appendAudit(state, "ADMIN", "POLICIES_PUBLISHED", state.policies.settlementCycle);
-        saveState(state);
-        $("policyMsg").textContent = "Policies published & synced (hidden from customer/rider).";
-        $("policyMsg").classList.remove("hidden"); $("policyMsg").classList.add("ok");
-        render();
-      };
-
-      // Support Bridge & CMP-...
-      $("sCmpBtn").onclick = () => {
-        const note = ($("sCmpNote").value || "").trim();
-        if (!note) return alert("Enter note.");
-        const state = loadState();
-        const d = new Date().toISOString().slice(0, 10).replace(/-/g, "");
-        const serial = ($("sCmpSerial").value || "").trim() || `CMP-${d}-${Math.floor(1000 + Math.random() * 9000)}`;
-        if (!state.complaints[serial]) {
-          state.complaints[serial] = { serial, zone: "Admin Hub", orderId: "", verifyStatus: "PENDING_VERIFY", entries: [] };
-        }
-        const perm = $("sPermType").value;
-        state.complaints[serial].entries.push({
-          actorRole: "ADMIN→" + $("sPortal").value,
-          actorId: "ADM-LOCKED",
-          note: perm !== "NONE" ? `[PERM:${perm}] ${note}` : note,
-          at: new Date().toISOString()
-        });
-        appendAudit(state, "ADMIN", "SUPPORT_BRIDGE_APPEND", serial);
-        saveState(state);
-        $("sCmpSerial").value = serial; $("sCmpNote").value = "";
-        render();
-      };
-
-      window.resolveCmp = (serial) => {
-        const state = loadState();
-        if (!state.complaints[serial]) return;
-        state.complaints[serial].verifyStatus = "VERIFIED";
-        appendAudit(state, "ADMIN", "CMP_VERIFIED", serial);
-        saveState(state); render();
-      };
-
-      // Payouts & Lock Controls
-      $("runSettlementBtn").onclick = () => {
-        const state = loadState();
-        (state.ledger || []).forEach((l) => {
-          l.payoutVerifyStatus = "SETTLED";
-          l.settlementCycle = state.policies.settlementCycle;
-          l.settledAt = new Date().toISOString();
-        });
-        appendAudit(state, "ADMIN", "PAYOUTS_SETTLED", state.policies.settlementCycle);
-        saveState(state); render();
-      };
-
-      window.releaseMobileLock = (phone) => {
-        const state = loadState();
-        delete state.users[phone];
-        appendAudit(state, "ADMIN", "MOBILE_LOCK_RELEASED", phone);
-        saveState(state); render();
-      };
-
-      window.togglePartnerAccess = (phone) => {
-        const state = loadState();
-        const rec = state.partners?.[phone];
-        if (!rec) return;
-        rec.accessStatus = rec.accessStatus === "SUSPENDED" ? "ACTIVE" : "SUSPENDED";
-        appendAudit(state, "ADMIN", "PARTNER_ACCESS_TOGGLED", phone);
-        saveState(state); render();
-      };
-
-      function render() {
-        const state = loadState();
-        const sess = getAdminSession();
-        const hasAdmin = Boolean(state.adminAccount);
-
-        $("createAdminBox").classList.toggle("hidden", hasAdmin);
-        $("adminLockedNotice").classList.toggle("hidden", !hasAdmin);
-
-        if (!sess || !hasAdmin) {
-          $("authSection").classList.remove("hidden"); $("adminMain").classList.add("hidden");
-          $("bottomNav").classList.add("hidden"); $("logoutBtn").classList.add("hidden");
-          $("adminBadge").textContent = hasAdmin ? "Locked" : "Setup Needed";
-          return;
-        }
-
-        $("authSection").classList.add("hidden"); $("adminMain").classList.remove("hidden");
-        $("bottomNav").classList.remove("hidden"); $("logoutBtn").classList.remove("hidden");
-        $("adminBadge").textContent = `Admin: ${sess.username}`;
-
-        const p = state.policies;
-        $("pMarkupPct").value = p.markupPct; $("pRiderBase").value = p.riderBase; $("pCustBase").value = p.custBase;
-        $("pBaseKm").value = p.baseKm; $("pCustKm").value = p.custKm; $("pRiderKm").value = p.riderKm; $("pCycle").value = p.settlementCycle;
-
-        const isPendingShop = (r) => r.status === "PENDING_APPROVAL" || r.status === "PENDING_VERIFY";
-        const pendingShops = (state.partnerRequests || []).filter(isPendingShop).length;
-        const pendingRiders = (state.riderRequests || []).filter((r) => r.status === "PENDING_APPROVAL" || r.status === "PENDING_VERIFY").length;
-        const pendingCat = (state.catalog || []).filter((c) => c.verifyStatus !== "VERIFIED").length;
-        const openCmp = Object.values(state.complaints || {}).filter((c) => c.verifyStatus !== "VERIFIED").length;
-        const grossTotal = (state.ledger || []).reduce((s, l) => s + Number(l.gross || 0), 0);
-
-        $("kpiGrid").innerHTML = `
-          <div class="kpi"><div class="lbl">Shop Perms</div><div class="val">${pendingShops}</div></div>
-          <div class="kpi"><div class="lbl">Rider Perms</div><div class="val">${pendingRiders}</div></div>
-          <div class="kpi"><div class="lbl">Catalog Queue</div><div class="val">${pendingCat}</div></div>
-          <div class="kpi"><div class="lbl">Support Open</div><div class="val">${openCmp}</div></div>
-          <div class="kpi"><div class="lbl">Gross Ledger</div><div class="val">₹${grossTotal.toFixed(0)}</div></div>
-        `;
-
-        $("budgetCycleInfo").textContent = `Cycle: ${p.settlementCycle} • Rider Base ₹${p.riderBase} / Cust Base ₹${p.custBase} • After ${p.baseKm}km: Cust ₹${p.custKm}, Rider ₹${p.riderKm}`;
-
-        // Shop Requests
-        $("shopReqList").innerHTML = (state.partnerRequests || []).map((r) => `
-          <div class="row-card">
-            <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">
-              <b>${r.shopName} (${r.partnerType})</b>
-              <span class="badge ${r.status === "APPROVED" ? "b-ok" : r.status === "REJECTED" ? "b-no" : "b-wait"}">${r.status}</span>
-            </div>
-            <div style="font-size:0.82rem;color:var(--muted);">Mobile: ${r.phone} • User: ${r.username} • GST: ${r.gst || "No"} ${r.existingRoleLock ? `• <b style="color:#fcd34d;">Locked as ${r.existingRoleLock}</b>` : ""}</div>
-            ${isPendingShop(r) ? `<div style="display:flex;gap:8px;margin-top:8px;"><button class="ok" type="button" onclick="window.decideShopReq('${r.id}','APPROVED')">Approve &amp; Activate</button><button class="danger" type="button" onclick="window.decideShopReq('${r.id}','REJECTED')">Reject</button></div>` : ""}
+      if (admTab === "approvals") {
+        box.innerHTML = `
+          <div class="vd-card" style="margin-bottom:14px">
+            <h3 style="margin-top:0">Shops &amp; Restaurants (${shops.length})</h3>
+            ${shops.length ? shops.map(s => `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--vd-border)">
+              <div><strong>${VegaCore.esc(s.shopName)}</strong> <span class="vd-badge ${s.status === 'approved' ? 'vd-badge-green' : 'vd-badge-amber'}">${VegaCore.esc(s.status || 'pending')}</span><br><small style="color:var(--vd-muted)">${VegaCore.esc(s.category)} • ${VegaCore.esc(s.phone)} • KYC: ${VegaCore.esc(s.kycDoc || 'N/A')}</small></div>
+              <div style="display:flex;gap:6px">
+                <button class="vd-btn vd-btn-emerald vd-btn-sm" onclick="setApproval('shops','${VegaCore.esc(s.id)}','approved')">Approve</button>
+                <button class="vd-btn vd-btn-danger vd-btn-sm" onclick="setApproval('shops','${VegaCore.esc(s.id)}','rejected')">Reject</button>
+              </div>
+            </div>`).join("") : '<div class="vd-empty">No shop registrations yet.</div>'}
           </div>
-        `).join("") || `<div style="color:var(--muted);font-size:0.84rem;">No shop permission requests.</div>`;
-
-        // Rider Requests
-        $("riderReqList").innerHTML = (state.riderRequests || []).map((r) => `
-          <div class="row-card">
-            <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">
-              <b>${r.name} (${r.phone})</b>
-              <span class="badge ${r.status === "APPROVED" ? "b-ok" : r.status === "REJECTED" ? "b-no" : "b-wait"}">${r.status}</span>
-            </div>
-            <div style="font-size:0.82rem;color:var(--muted);">Doc: ${r.docRef}</div>
-            ${(r.status === "PENDING_APPROVAL" || r.status === "PENDING_VERIFY") ? `<div style="display:flex;gap:8px;margin-top:8px;"><button class="ok" type="button" onclick="window.decideRiderReq('${r.id}','APPROVED')">Approve Rider</button><button class="danger" type="button" onclick="window.decideRiderReq('${r.id}','REJECTED')">Reject</button></div>` : ""}
+          <div class="vd-card" style="margin-bottom:14px">
+            <h3 style="margin-top:0">Catalog / Menu Items (${items.length})</h3>
+            ${items.length ? items.map(it => `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--vd-border)">
+              <div><strong>${VegaCore.esc(it.name)}</strong> (${VegaCore.fmtINR(it.basePrice)}) <span class="vd-badge ${it.approved ? 'vd-badge-green' : 'vd-badge-amber'}">${it.approved ? 'approved' : 'pending'}</span><br><small style="color:var(--vd-muted)">${VegaCore.esc(it.shopName || it.shopId)} • ${VegaCore.esc(it.category)}</small></div>
+              <div style="display:flex;gap:6px">
+                <button class="vd-btn vd-btn-emerald vd-btn-sm" onclick="setApproval('items','${VegaCore.esc(it.id)}','approved')">Approve</button>
+                <button class="vd-btn vd-btn-danger vd-btn-sm" onclick="setApproval('items','${VegaCore.esc(it.id)}','rejected')">Reject</button>
+              </div>
+            </div>`).join("") : '<div class="vd-empty">No catalog items submitted yet.</div>'}
           </div>
-        `).join("") || `<div style="color:var(--muted);font-size:0.84rem;">No rider permission requests.</div>`;
-
-        // Catalog Queue
-        $("catalogReqList").innerHTML = (state.catalog || []).map((c) => `
-          <div class="row-card">
-            <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">
-              <b>${c.title}</b> <span class="badge ${c.verifyStatus === "VERIFIED" ? "b-ok" : "b-wait"}">${c.verifyStatus}</span>
-            </div>
-            <div style="font-size:0.82rem;color:var(--muted);">Shop: ${c.restaurantName || c.shopId} • Cat: ${c.category} • Base ₹${c.shopBasePrice || c.verifiedPrice} • Cust ₹${c.verifiedPrice}</div>
-            <div style="display:flex;gap:8px;margin-top:8px;">
-              <button class="ok" type="button" onclick="window.verifyPublishCatalog('${c.id}')">Verify &amp; Publish</button>
-              <button class="danger" type="button" onclick="window.rejectCatalog('${c.id}')">Reject</button>
-            </div>
+          <div class="vd-card">
+            <h3 style="margin-top:0">Delivery &amp; Ride Captains (${riders.length})</h3>
+            ${riders.length ? riders.map(r => `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--vd-border)">
+              <div><strong>${VegaCore.esc(r.name)}</strong> (${VegaCore.esc(r.vehicleType)}) <span class="vd-badge ${r.status === 'approved' ? 'vd-badge-green' : 'vd-badge-amber'}">${VegaCore.esc(r.status || 'pending')}</span><br><small style="color:var(--vd-muted)">${VegaCore.esc(r.phone)} • ${VegaCore.esc(r.vehicleNo)} • KYC: ${VegaCore.esc(r.kycDoc || 'N/A')}</small></div>
+              <div style="display:flex;gap:6px">
+                <button class="vd-btn vd-btn-emerald vd-btn-sm" onclick="setApproval('riders','${VegaCore.esc(r.id)}','approved')">Approve</button>
+                <button class="vd-btn vd-btn-danger vd-btn-sm" onclick="setApproval('riders','${VegaCore.esc(r.id)}','rejected')">Reject</button>
+              </div>
+            </div>`).join("") : '<div class="vd-empty">No rider registrations yet.</div>'}
+          </div>`;
+      } else if (admTab === "pricing") {
+        box.innerHTML = `<div class="vd-card" style="max-width:520px">
+          <h3 style="margin-top:0">Live Pricing &amp; Commission Controls</h3>
+          <label class="vd-label">Hidden Item Commission (10–20%)</label>
+          <input id="cfg-markup" type="number" min="10" max="20" class="vd-input" value="${cfg.hiddenMarkupPct}" />
+          <label class="vd-label">Base Delivery Fee (₹)</label>
+          <input id="cfg-base" type="number" class="vd-input" value="${cfg.baseDeliveryFee}" />
+          <label class="vd-label">Rider Base Pay Split (₹)</label>
+          <input id="cfg-rider-base" type="number" class="vd-input" value="${cfg.riderBasePay}" />
+          <label class="vd-label">Per-KM Rate (₹/km)</label>
+          <input id="cfg-km" type="number" class="vd-input" value="${cfg.perKmRate}" />
+          <p style="font-size:.82rem;color:var(--vd-muted);margin:10px 0">Platform delivery split: <strong>${VegaCore.fmtINR(cfg.baseDeliveryFee - cfg.riderBasePay)}</strong> per order + ${cfg.hiddenMarkupPct}% hidden item markup.</p>
+          <button class="vd-btn vd-btn-primary" onclick="savePricing()">Save Live Pricing</button>
+        </div>`;
+      } else if (admTab === "orders") {
+        const onDuty = riders.filter(r => r.isOnDuty);
+        box.innerHTML = `
+          <div class="vd-card" style="margin-bottom:14px">
+            <h3 style="margin-top:0">Active Fleet On-Duty (${onDuty.length} / ${riders.length})</h3>
+            ${onDuty.length ? onDuty.map(r => '<span class="vd-badge vd-badge-green" style="margin-right:6px">' + VegaCore.esc(r.name) + ' (' + VegaCore.esc(r.vehicleType) + ')</span>').join("") : '<span style="color:var(--vd-muted)">No captains currently On-Duty.</span>'}
           </div>
-        `).join("") || `<div style="color:var(--muted);font-size:0.84rem;">No catalog items pending.</div>`;
-
-        // Complaints
-        $("cmpList").innerHTML = Object.values(state.complaints || {}).map((c) => `
-          <div class="row-card" style="font-size:0.83rem;">
-            <div style="display:flex;justify-content:space-between;"><b>${c.serial}</b><span class="badge ${c.verifyStatus === "VERIFIED" ? "b-ok" : "b-wait"}">${c.verifyStatus}</span></div>
-            ${(c.entries || []).map((e) => `<div style="color:var(--muted);">• [${e.actorRole}] ${e.note}</div>`).join("")}
-            ${c.verifyStatus !== "VERIFIED" ? `<button class="ok" type="button" style="margin-top:6px;" onclick="window.resolveCmp('${c.serial}')">Approve &amp; Close</button>` : ""}
+          <div class="vd-card">
+            <h3 style="margin-top:0">Live Orders &amp; Rides (${orders.length})</h3>
+            ${orders.length ? orders.map(o => `<div style="padding:10px 0;border-bottom:1px solid var(--vd-border)">
+              <strong>${VegaCore.esc(o.id)}</strong> <span class="vd-badge vd-badge-blue">${VegaCore.esc(o.status)}</span> • ${VegaCore.fmtINR(o.total)} • OTP: <strong>${VegaCore.esc(o.otp)}</strong><br>
+              <small style="color:var(--vd-muted)">${VegaCore.esc(o.serviceType)} • ${VegaCore.esc(o.dropAddress || '')}</small>
+            </div>`).join("") : '<div class="vd-empty">No orders placed yet.</div>'}
+          </div>`;
+      } else if (admTab === "support") {
+        box.innerHTML = `<div class="vd-card">
+          <h3 style="margin-top:0">Support &amp; Escalations (${tickets.length})</h3>
+          ${tickets.length ? tickets.map(t => `<div style="padding:10px 0;border-bottom:1px solid var(--vd-border)">
+            <strong>${VegaCore.esc(t.id)}</strong> <span class="vd-badge ${t.status === 'Resolved' ? 'vd-badge-green' : 'vd-badge-amber'}">${VegaCore.esc(t.status)}</span> — Order ${VegaCore.esc(t.orderId)}<br>
+            <small>${VegaCore.esc(t.summary)}</small>
+          </div>`).join("") : '<div class="vd-empty">No support tickets raised yet.</div>'}
+        </div>`;
+      } else if (admTab === "ledger") {
+        const delivered = orders.filter(o => o.status === "Delivered");
+        const gmv = delivered.reduce((s, o) => s + Number(o.total || 0), 0);
+        const riderPay = delivered.reduce((s, o) => s + Number(o.riderPayout || 0), 0);
+        const platRev = delivered.reduce((s, o) => s + Number(o.platformCommission || 0) + Number(o.platformDeliveryShare || 0), 0);
+        box.innerHTML = `
+          <div class="vd-grid" style="margin-bottom:16px">
+            <div class="vd-card"><small style="color:var(--vd-muted)">Delivered GMV</small><h2 style="margin:6px 0 0">${VegaCore.fmtINR(gmv)}</h2></div>
+            <div class="vd-card"><small style="color:var(--vd-muted)">Captain Payouts</small><h2 style="margin:6px 0 0;color:var(--vd-emerald)">${VegaCore.fmtINR(riderPay)}</h2></div>
+            <div class="vd-card"><small style="color:var(--vd-muted)">Platform Revenue</small><h2 style="margin:6px 0 0;color:var(--vd-blue)">${VegaCore.fmtINR(platRev)}</h2></div>
           </div>
-        `).join("") || `<div style="color:var(--muted);font-size:0.84rem;">No support tickets.</div>`;
-
-        // Ledger
-        $("ledgerList").innerHTML = (state.ledger || []).map((l) => `
-          <div class="row-card" style="font-size:0.84rem;">
-            <div style="display:flex;justify-content:space-between;"><b>${l.orderId || l.id}</b><span class="badge ${l.payoutVerifyStatus === "SETTLED" ? "b-ok" : "b-wait"}">${l.payoutVerifyStatus || "PENDING_VERIFY"}</span></div>
-            <div style="color:var(--muted);">Gross ₹${l.gross} • Margin ₹${l.commission} • Net Shop ₹${l.netShop} • Cycle: ${l.settlementCycle || p.settlementCycle}</div>
-          </div>
-        `).join("") || `<div style="color:var(--muted);font-size:0.84rem;">No ledger entries.</div>`;
-
-        // Approved Partners & Lock Controls
-        $("partnersList").innerHTML = Object.values(state.partners || {}).map((pt) => `
-          <div class="row-card">
-            <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">
-              <b>${pt.shopName} (${pt.phone})</b><span class="badge ${pt.accessStatus === "SUSPENDED" ? "b-no" : "b-ok"}">${pt.accessStatus || "ACTIVE"}</span>
-            </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
-              <button class="sec" type="button" onclick="window.togglePartnerAccess('${pt.phone}')">${pt.accessStatus === "SUSPENDED" ? "Activate" : "Suspend"}</button>
-              <button class="warn" type="button" onclick="window.releaseMobileLock('${pt.phone}')">Release 1-ID Lock</button>
-            </div>
-          </div>
-        `).join("") || `<div style="color:var(--muted);font-size:0.84rem;">No active partners yet.</div>`;
-
-        // Orders
-        $("ordersList").innerHTML = (state.orders || []).map((o) => `
-          <div class="row-card" style="font-size:0.84rem;">
-            <b>${o.id} — ${o.itemTitle || o.service}</b> • ₹${o.amount} • PIN: <b>${o.otpPin}</b> • ${o.deliveryVerifyStatus}
-          </div>
-        `).join("") || `<div style="color:var(--muted);font-size:0.84rem;">No orders yet.</div>`;
+          <div class="vd-card" style="border-color:#fecaca;background:#fff5f5">
+            <h3 style="margin-top:0;color:#991b1b">Danger Zone</h3>
+            <p style="font-size:.86rem;color:#7f1d1d">Purge all Firebase pilotState records and reset to clean empty state.</p>
+            <button class="vd-btn vd-btn-danger" onclick="handleResetDemo()">Reset All Demo Data</button>
+          </div>`;
       }
+    }
 
-      window.addEventListener("vega:state-updated", render);
-      window.addEventListener("storage", (e) => { if (e.key === STORAGE_KEY) render(); });
-      render();
-      syncFromCloud();
-    })();
-  </script>
-  <script src="vega-sync-bridge.js?v=1">const resetBtn = document.getElementById('resetAllDemoDataBtn');
-if (resetBtn) {
-  resetBtn.onclick = async () => {
-    if (typeof loadSession === 'function') { const s = loadSession(); if (!s || s.role !== 'ADMIN') { alert('Admin login required.'); return; } }
-    if (!confirm('Reset all demo/test data in localStorage and Firebase RTDB to a clean empty production state?')) return;
-    resetBtn.disabled = true; resetBtn.textContent = 'Resetting...';
-    try {
-      if (window.VegaSyncBridge && typeof window.VegaSyncBridge.resetAllDemoData === 'function') { await window.VegaSyncBridge.resetAllDemoData(); }
-      else {
-        Object.keys(localStorage).forEach(k => { if (k.startsWith('vegadrop_')) localStorage.removeItem(k); });
-        const clean = { users: {}, partners: {}, riders: {}, partnerRequests: [], riderRequests: [], catalog: [], quarantineQueue: [], orders: [], complaints: {}, ledger: [], auditLog: [], policies: {}, bills: [], commissionPct: 10, markupPct: 0 };
-        await fetch(FIREBASE_DB_URL, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(clean) });
-        await fetch(FIREBASE_DB_URL.replace('pilotState.json', 'vegadrop_pilot_state_v1.json'), { method: 'DELETE' }).catch(() => {});
-      }
-      alert('Production reset complete. All portals now have a clean empty state.');
-      location.reload();
-    } catch (err) { alert('Reset failed: ' + (err && err.message ? err.message : err)); resetBtn.disabled = false; resetBtn.textContent = 'Reset All Demo Data'; }
-  };
-}
+    VegaBridge.init("admin", render);
   </script>
 </body>
 </html>

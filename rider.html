@@ -1,334 +1,213 @@
 <!DOCTYPE html>
-<html lang="te">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VegaDrop — 03 Rider Partner App (rider.vegadrop.in)</title>
-  <style>
-    :root {
-      --bg: #0a0f1c;
-      --card: #151e31;
-      --line: #293652;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #f97316;
-      --ok: #10b981;
-      --warn: #f59e0b;
-      --danger: #ef4444;
-    }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 14px; }
-    .wrap { max-width: 960px; margin: 0 auto; }
-    header { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; border-bottom: 1px solid var(--line); padding-bottom: 12px; margin-bottom: 14px; }
-    h1 { font-size: 1.15rem; margin: 0; }
-    .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-bottom: 14px; }
-    .card h2 { font-size: 1rem; margin: 0 0 10px; color: #e2e8f0; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
-    label { display: block; font-size: 0.8rem; color: var(--muted); margin: 8px 0 4px; }
-    input, select, textarea { width: 100%; padding: 9px; border-radius: 8px; border: 1px solid var(--line); background: #0a0f1c; color: var(--text); font-size: 0.9rem; }
-    button { margin-top: 10px; padding: 9px 14px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; background: var(--accent); color: #fff; }
-    button.ok { background: var(--ok); color: #052e16; }
-    button.warn { background: var(--warn); color: #1c1917; }
-    button.sec { background: #293652; color: var(--text); }
-    .badge { padding: 3px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; }
-    .b-ok { background: rgba(16,185,129,0.2); color: #34d399; }
-    .b-wait { background: rgba(245,158,11,0.2); color: #fbbf24; }
-    .hidden { display: none; }
-    .msg { font-size: 0.82rem; color: #fbbf24; margin-top: 6px; }
-    .box { border: 1px solid var(--line); border-radius: 10px; padding: 10px; background: #0a0f1c; margin-bottom: 8px; }
-    .kpi { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
-    .kpi div { background: #0a0f1c; border: 1px solid var(--line); padding: 10px; border-radius: 8px; flex: 1; min-width: 130px; }
-    .kpi strong { display: block; font-size: 1.05rem; margin-top: 4px; color: #fb923c; }
-  </style>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+  <title>Vega Drop — Delivery &amp; Ride Captain</title>
+  <script src="vega-core.js"></script>
+  <script src="vega-sync-bridge.js"></script>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <div>
-      <h1>03 Rider Partner App — <span style="color:#fb923c;">rider.vegadrop.in</span></h1>
-      <div style="font-size:0.78rem;color:var(--muted);">Vijayawada • Kanuru • Gudavalli Pilot | Verify-Only Workflow</div>
-    </div>
-    <div id="rHeaderControls" class="hidden" style="display:flex;gap:8px;align-items:center;">
-      <button id="rDutyBtn" class="warn" style="margin:0;">Duty: OFF</button>
-      <button id="rLogoutBtn" class="sec" style="margin:0;">Logout</button>
+  <header class="vd-topbar">
+    <div class="vd-topbar-row">
+      <a href="index.html" class="vd-brand">🛵 Vega Drop Captain <span class="vd-brand-badge">Made in India</span></a>
+      <div style="display:flex;gap:8px;align-items:center">
+        <div id="vd-sync-badge" class="vd-sync-pill"><span class="vd-dot"></span> Live</div>
+        <button id="rider-logout" class="vd-btn vd-btn-outline vd-btn-sm" style="display:none" onclick="riderLogout()">Logout</button>
+      </div>
     </div>
   </header>
 
-  <!-- AUTH CARD -->
-  <section id="rAuthSection" class="card">
-    <h2>Rider Login / 1-ID Hard Lock Registration</h2>
-    <div class="grid">
-      <div>
-        <label>Rider Full Name</label>
-        <input id="rName" placeholder="రైడర్ పేరు" />
-        <label>10-Digit Mobile Number (1-ID Hard Lock)</label>
-        <input id="rPhone" maxlength="10" placeholder="9XXXXXXXXX" />
-        <label>Password (Fallback Login)</label>
-        <input id="rPass" type="password" placeholder="••••••••" />
-        <button id="rRegBtn" class="sec">Register / Lock Rider ID</button>
+  <main class="vd-container">
+    <section id="rider-auth" class="vd-card" style="max-width:480px;margin:16px auto">
+      <div class="vd-tabs">
+        <button class="vd-tab active" onclick="setRAuth('login',this)">Captain Login</button>
+        <button class="vd-tab" onclick="setRAuth('kyc',this)">New Rider KYC</button>
       </div>
-      <div>
-        <label>WhatsApp OTP (Max 3/day + 60s Cooldown)</label>
-        <input id="rOtp" maxlength="6" placeholder="6-digit OTP" />
-        <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <button id="rOtpBtn" class="sec">Request WhatsApp OTP</button>
-          <button id="rLoginBtn">Login to Rider App</button>
-        </div>
-        <div id="rAuthMsg" class="msg"></div>
+      <div id="ra-login">
+        <label class="vd-label">Phone or Captain ID</label>
+        <input id="rl-key" class="vd-input" placeholder="e.g. 9876543210 or RDR-..." />
+        <button class="vd-btn vd-btn-emerald" style="width:100%;margin-top:12px" onclick="loginRider()">Login</button>
       </div>
-    </div>
-  </section>
-
-  <!-- MAIN RIDER DASHBOARD -->
-  <main id="rMain" class="hidden">
-    <!-- 1. RIDER KYC & VEHICLE VERIFY -->
-    <section class="card">
-      <h2>1. Rider KYC & Vehicle Documents (Verify-Only)</h2>
-      <div class="grid">
-        <div>
-          <label>Vehicle Type & Number</label>
-          <input id="rVehicle" placeholder="Bike / Auto — AP16 XX 1234" />
-          <label>Driving License (DL) File</label>
-          <input id="rDlFile" type="file" />
-        </div>
-        <div>
-          <label>RC & Insurance File</label>
-          <input id="rRcFile" type="file" />
-          <label>Aadhaar / PAN ID File</label>
-          <input id="rIdFile" type="file" />
-        </div>
-      </div>
-      <button id="rSaveKycBtn">Submit KYC for Admin Verify</button>
-      <div id="rKycStatusBox" style="margin-top:8px;font-size:0.84rem;"></div>
-    </section>
-
-    <!-- 2. LIVE ORDER RADAR & PICKUP/DELIVERY -->
-    <section class="card">
-      <h2>2. Live Order Radar (Vijayawada • Kanuru • Gudavalli)</h2>
-      <div id="rOrdersRadar"></div>
-    </section>
-
-    <!-- 3. RIDER EARNINGS & PAYOUT BRIDGE STATUS -->
-    <section class="card">
-      <h2>3. Rider Earnings & Payout Verify</h2>
-      <div class="kpi" id="rEarningsKpi"></div>
-      <div style="font-size:0.8rem;color:var(--muted);">
-        Payout Bridge: Admin 2FA PIN Verify పూర్తయిన తర్వాత సెటిల్ అవుతుంది (Gateway: COMING_SOON).
+      <div id="ra-kyc" style="display:none">
+        <label class="vd-label">Captain Full Name</label>
+        <input id="rk-name" class="vd-input" placeholder="Full name" />
+        <label class="vd-label">Phone Number</label>
+        <input id="rk-phone" class="vd-input" placeholder="10-digit mobile" />
+        <label class="vd-label">Vehicle Type</label>
+        <select id="rk-vtype" class="vd-select"><option>Bike</option><option>Auto</option><option>Cab</option><option>Mini Truck</option></select>
+        <label class="vd-label">Vehicle Number</label>
+        <input id="rk-vno" class="vd-input" placeholder="AP16..." />
+        <label class="vd-label">DL / Aadhaar KYC Ref</label>
+        <input id="rk-kyc" class="vd-input" placeholder="DL / Aadhaar number" />
+        <label class="vd-label">UPI ID for Payouts</label>
+        <input id="rk-upi" class="vd-input" placeholder="captain@upi" />
+        <button class="vd-btn vd-btn-primary" style="width:100%;margin-top:14px" onclick="registerRider()">Submit Rider KYC</button>
       </div>
     </section>
 
-    <!-- 4. CMP-... COMPLAINT EVIDENCE CHAIN -->
-    <section class="card">
-      <h2>4. Complaint Evidence Chain (CMP-... Serial)</h2>
-      <div class="grid">
+    <section id="rider-dash" style="display:none">
+      <div class="vd-card" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
         <div>
-          <label>Existing CMP-... Serial (కొత్తదైతే ఖాళీగా వదలండి)</label>
-          <input id="rCmpSerial" placeholder="CMP-20261218-XXXX" />
-          <label>Order ID (Optional)</label>
-          <input id="rCmpOrder" placeholder="ORD-..." />
+          <strong id="rd-name">Captain</strong> <span id="rd-status-badge" class="vd-badge vd-badge-amber">Pending</span><br>
+          <small id="rd-duty-label" style="color:var(--vd-muted)">Off-Duty (Toggle to receive radar trips)</small>
         </div>
-        <div>
-          <label>Rider Evidence Note</label>
-          <textarea id="rCmpNote" rows="2" placeholder="డెలివరీ / లొకేషన్ / ప్యాకేజీ వివరాలు..."></textarea>
-          <label>Attach Photo</label>
-          <input id="rCmpPhoto" type="file" accept="image/*" />
-        </div>
+        <label class="vd-switch">
+          <input id="duty-toggle" type="checkbox" onchange="toggleDuty(this.checked)" />
+          <span class="vd-slider"></span>
+        </label>
       </div>
-      <button id="rCmpBtn">Append to CMP-... Chain</button>
-      <div id="rCmpList" style="margin-top:10px;"></div>
+
+      <div class="vd-tabs">
+        <button class="vd-tab active" onclick="setRTab('radar',this)">Live Radar</button>
+        <button class="vd-tab" onclick="setRTab('active',this)">Active Trip</button>
+        <button class="vd-tab" onclick="setRTab('earnings',this)">Wallet &amp; Earnings</button>
+        <button class="vd-tab" onclick="setRTab('profile',this)">Profile</button>
+      </div>
+      <div id="rider-body"></div>
     </section>
   </main>
-</div>
 
-<script type="module">
-  import {
-    loadState,
-    saveState,
-    appendAudit,
-    registerHardLockUser,
-    requestOtp,
-    loginSession,
-    getSession,
-    logoutSession,
-    createOrAppendComplaint
-  } from "./vega-core.js";
+  <nav class="vd-bottom-nav" id="rider-bnav" style="display:none">
+    <button class="vd-nav-item active" onclick="setRTab('radar')"><span>📡</span>Radar</button>
+    <button class="vd-nav-item" onclick="setRTab('active')"><span>🧭</span>Active</button>
+    <button class="vd-nav-item" onclick="setRTab('earnings')"><span>💰</span>Earnings</button>
+    <button class="vd-nav-item" onclick="setRTab('profile')"><span>👤</span>Profile</button>
+  </nav>
 
-  let riderDutyOn = false;
-  const $ = (id) => document.getElementById(id);
+  <script>
+    const RIDER_KEY = "vd_rider_session";
+    let rTab = "radar";
+    let sessionDuty = false;
 
-  function render() {
-    const session = getSession();
-    const state = loadState();
-    if (!session || session.role !== "RIDER") {
-      $("rAuthSection").classList.remove("hidden");
-      $("rMain").classList.add("hidden");
-      $("rHeaderControls").classList.add("hidden");
-      return;
+    function getRiderId() { return localStorage.getItem(RIDER_KEY) || ""; }
+    function setRAuth(t, btn) {
+      document.getElementById("ra-login").style.display = t === "login" ? "block" : "none";
+      document.getElementById("ra-kyc").style.display = t === "kyc" ? "block" : "none";
+      btn.parentElement.querySelectorAll(".vd-tab").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+    }
+    function setRTab(t, btn) {
+      rTab = t;
+      document.querySelectorAll("#rider-dash .vd-tab").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      render(VegaCore.getState());
+    }
+    async function loginRider() {
+      const k = document.getElementById("rl-key").value.trim();
+      const found = Object.values(VegaCore.getState().riders || {}).find(r => r.id === k || r.phone === k);
+      if (!found) { VegaCore.toast("Captain not found", true); return; }
+      localStorage.setItem(RIDER_KEY, found.id);
+      sessionDuty = false;
+      await VegaCore.patchPath("riders/" + found.id, { isOnDuty: false });
+      render(VegaCore.getState());
+    }
+    async function registerRider() {
+      const name = document.getElementById("rk-name").value.trim();
+      const phone = document.getElementById("rk-phone").value.trim();
+      const vehicleType = document.getElementById("rk-vtype").value;
+      const vehicleNo = document.getElementById("rk-vno").value.trim();
+      const kycDoc = document.getElementById("rk-kyc").value.trim();
+      const upi = document.getElementById("rk-upi").value.trim();
+      if (!name || !phone || !kycDoc) { VegaCore.toast("Fill name, phone, and KYC", true); return; }
+      const id = VegaCore.uid("RDR");
+      await VegaCore.patchPath("riders/" + id, { id, name, phone, vehicleType, vehicleNo, kycDoc, upi, status: "pending", isOnDuty: false, createdAt: Date.now() });
+      localStorage.setItem(RIDER_KEY, id);
+      sessionDuty = false;
+      VegaCore.toast("Captain KYC submitted! ID: " + id);
+      render(VegaCore.getState());
+    }
+    async function riderLogout() {
+      const rid = getRiderId();
+      if (rid) await VegaCore.patchPath("riders/" + rid, { isOnDuty: false });
+      localStorage.removeItem(RIDER_KEY);
+      render(VegaCore.getState());
+    }
+    async function toggleDuty(on) {
+      const rid = getRiderId();
+      const r = (VegaCore.getState().riders || {})[rid];
+      if (on && (!r || r.status !== "approved")) {
+        document.getElementById("duty-toggle").checked = false;
+        VegaCore.toast("Admin approval required before going On-Duty", true);
+        return;
+      }
+      sessionDuty = on;
+      await VegaCore.patchPath("riders/" + rid, { isOnDuty: on });
+      VegaCore.toast(on ? "You are now ON-DUTY" : "You are OFF-DUTY");
+    }
+    async function acceptTrip(oid) {
+      const rid = getRiderId();
+      const r = (VegaCore.getState().riders || {})[rid];
+      await VegaCore.patchPath("orders/" + oid, { riderId: rid, riderName: r.name, status: "Rider Assigned", updatedAt: Date.now() });
+      rTab = "active";
+      VegaCore.toast("Trip " + oid + " accepted!");
+    }
+    async function markOutForDelivery(oid) {
+      await VegaCore.patchPath("orders/" + oid, { status: "Out for Delivery", updatedAt: Date.now() });
+      VegaCore.toast("Marked Out for Delivery");
+    }
+    async function verifyOtpComplete(oid, expectedOtp) {
+      const entered = (document.getElementById("otp-in-" + oid).value || "").trim();
+      if (entered !== String(expectedOtp)) { VegaCore.toast("Invalid 4-digit Customer OTP!", true); return; }
+      await VegaCore.patchPath("orders/" + oid, { status: "Delivered", deliveredAt: Date.now() });
+      VegaCore.toast("Delivery Completed! Payout credited.");
     }
 
-    $("rAuthSection").classList.add("hidden");
-    $("rMain").classList.remove("hidden");
-    $("rHeaderControls").classList.remove("hidden");
-    $("rHeaderControls").style.display = "flex";
+    function render(state) {
+      const rid = getRiderId();
+      const rider = rid ? (state.riders || {})[rid] : null;
+      document.getElementById("rider-auth").style.display = rider ? "none" : "block";
+      document.getElementById("rider-dash").style.display = rider ? "block" : "none";
+      document.getElementById("rider-bnav").style.display = rider ? "flex" : "none";
+      document.getElementById("rider-logout").style.display = rider ? "inline-flex" : "none";
+      if (!rider) return;
 
-    const userRec = state.users[session.phone] || {};
-    const kyc = userRec.kyc || { verifyStatus: "PENDING_VERIFY", vehicle: "Not set" };
-    $("rKycStatusBox").innerHTML = `
-      Vehicle: <b>${kyc.vehicle}</b> | Status:
-      <span class="badge ${kyc.verifyStatus === "VERIFIED" ? "b-ok" : "b-wait"}">${kyc.verifyStatus}</span>
-    `;
+      document.getElementById("rd-name").textContent = rider.name + " (" + rider.vehicleType + ")";
+      const sb = document.getElementById("rd-status-badge");
+      sb.textContent = rider.status || "pending";
+      sb.className = "vd-badge " + (rider.status === "approved" ? "vd-badge-green" : "vd-badge-amber");
+      document.getElementById("duty-toggle").checked = sessionDuty;
+      document.getElementById("rd-duty-label").textContent = sessionDuty ? "🟢 ON-DUTY • Receiving live trips" : "⚪ OFF-DUTY (Toggle On-Duty to accept trips)";
 
-    // Available & Assigned Orders
-    const orders = state.orders.filter((o) => !o.riderId || o.riderId === session.userId);
-    $("rOrdersRadar").innerHTML = orders.map((o) => {
-      const assignedToMe = o.riderId === session.userId;
-      return `
-        <div class="box">
-          <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">
-            <b>${o.id} — ${o.service} (${o.zone})</b>
-            <span class="badge ${o.deliveryVerifyStatus === "VERIFIED" ? "b-ok" : "b-wait"}">
-              ${o.deliveryVerifyStatus === "VERIFIED" ? "DELIVERY VERIFIED" : assignedToMe ? "ASSIGNED" : "OPEN RADAR"}
-            </span>
+      const box = document.getElementById("rider-body");
+      const allOrders = Object.values(state.orders || {}).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+      if (rTab === "radar") {
+        if (rider.status !== "approved") { box.innerHTML = '<div class="vd-empty">Awaiting Admin approval before accessing Live Radar.</div>'; return; }
+        if (!sessionDuty) { box.innerHTML = '<div class="vd-empty">You are currently <strong>Off-Duty</strong>. Toggle On-Duty above to view live radar trips.</div>'; return; }
+        const open = allOrders.filter(o => !o.riderId && ["Placed", "Accepted", "Preparing", "Ready for Pickup"].includes(o.status));
+        box.innerHTML = open.length ? open.map(o => {
+          const pay = VegaCore.calcDeliveryBreakdown(o.distanceKm || 3);
+          return `<div class="vd-card" style="margin-bottom:12px">
+            <div style="display:flex;justify-content:space-between"><strong>${VegaCore.esc(o.id)} • ${VegaCore.esc(o.serviceType)}</strong><span class="vd-badge vd-badge-green">Earn ${VegaCore.fmtINR(o.riderPayout || pay.riderPayout)}</span></div>
+            <p style="margin:6px 0;font-size:.88rem">Pickup: ${VegaCore.esc(o.pickupAddress)}<br>Drop: ${VegaCore.esc(o.dropAddress)} (${o.distanceKm || 3} km)</p>
+            <button class="vd-btn vd-btn-emerald" onclick="acceptTrip('${o.id}')">1-Tap Accept Trip</button>
+          </div>`;
+        }).join("") : '<div class="vd-empty">No open trips on radar right now.</div>';
+      } else if (rTab === "active") {
+        const active = allOrders.filter(o => o.riderId === rid && o.status !== "Delivered" && o.status !== "Rejected");
+        box.innerHTML = active.length ? active.map(o => `<div class="vd-card" style="margin-bottom:12px">
+          <div style="display:flex;justify-content:space-between"><strong>${VegaCore.esc(o.id)}</strong><span class="vd-badge vd-badge-blue">${VegaCore.esc(o.status)}</span></div>
+          <p style="margin:6px 0">Pickup: ${VegaCore.esc(o.pickupAddress)}<br>Drop: ${VegaCore.esc(o.dropAddress)}</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+            <a class="vd-btn vd-btn-navy vd-btn-sm" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(o.dropAddress || '')}">🗺️ Google Maps Nav</a>
+            ${o.status !== 'Out for Delivery' ? '<button class="vd-btn vd-btn-primary vd-btn-sm" onclick="markOutForDelivery(\'' + o.id + '\')">Start / Out for Delivery</button>' : ''}
           </div>
-          <div style="font-size:0.83rem;color:var(--muted);margin-top:4px;">
-            Order Value: ₹${o.amount} | Shop Seal: <b>${o.sealPhoto || "Pending"}</b>
+          <div style="display:flex;gap:8px;align-items:center">
+            <input id="otp-in-${o.id}" class="vd-input" style="max-width:160px" placeholder="4-Digit OTP" maxlength="4" />
+            <button class="vd-btn vd-btn-emerald vd-btn-sm" onclick="verifyOtpComplete('${o.id}','${o.otp}')">Verify OTP &amp; Complete</button>
           </div>
-          ${!assignedToMe && o.deliveryVerifyStatus !== "VERIFIED" ? `
-            <button class="ok" onclick="window.acceptRiderOrder('${o.id}')">Accept Order</button>
-          ` : ""}
-          ${assignedToMe && o.deliveryVerifyStatus !== "VERIFIED" ? `
-            <div style="display:flex;gap:6px;margin-top:8px;max-width:300px;">
-              <input id="rPin_${o.id}" placeholder="Customer 4-digit PIN" style="margin:0;padding:6px;" />
-              <button class="ok" style="margin:0;padding:6px 10px;" onclick="window.completeRiderDelivery('${o.id}')">Verify Delivery</button>
-            </div>
-          ` : ""}
-        </div>
-      `;
-    }).join("") || `<div style="color:var(--muted);font-size:0.85rem;">No active orders in radar.</div>`;
+        </div>`).join("") : '<div class="vd-empty">No active trip assigned.</div>';
+      } else if (rTab === "earnings") {
+        const done = allOrders.filter(o => o.riderId === rid && o.status === "Delivered");
+        const total = done.reduce((s, o) => s + Number(o.riderPayout || 0), 0);
+        box.innerHTML = `<div class="vd-card" style="margin-bottom:12px"><h3 style="margin:0">Wallet Balance: <span style="color:var(--vd-emerald)">${VegaCore.fmtINR(total)}</span></h3><small style="color:var(--vd-muted)">Completed Trips: ${done.length} • UPI: ${VegaCore.esc(rider.upi || 'N/A')}</small></div>` + done.map(o => `<div class="vd-card" style="margin-bottom:8px">${VegaCore.esc(o.id)} — +${VegaCore.fmtINR(o.riderPayout)}</div>`).join("");
+      } else if (rTab === "profile") {
+        box.innerHTML = `<div class="vd-card"><h3>${VegaCore.esc(rider.name)}</h3><p>ID: ${VegaCore.esc(rider.id)}<br>Vehicle: ${VegaCore.esc(rider.vehicleType)} (${VegaCore.esc(rider.vehicleNo)})<br>Phone: ${VegaCore.esc(rider.phone)}<br>KYC: ${VegaCore.esc(rider.kycDoc)}</p></div>`;
+      }
+    }
 
-    // Earnings KPIs
-    const myCompleted = state.orders.filter((o) => o.riderId === session.userId && o.deliveryVerifyStatus === "VERIFIED");
-    const totalGross = myCompleted.reduce((sum, o) => sum + (Number(o.amount) || 0), 0);
-    const riderShare = +(totalGross * ((state.policies.payrollReservePct || 5) / 100)).toFixed(2);
-    $("rEarningsKpi").innerHTML = `
-      <div><span>Completed Trips</span><strong>${myCompleted.length}</strong></div>
-      <div><span>Payroll Pool Share (${state.policies.payrollReservePct}%)</span><strong>₹${riderShare}</strong></div>
-      <div><span>Duty Status</span><strong>${riderDutyOn ? "ON" : "OFF"}</strong></div>
-    `;
-
-    // CMP Chains
-    const chains = Object.values(state.complaints);
-    $("rCmpList").innerHTML = chains.map((c) => `
-      <div class="box" style="font-size:0.82rem;">
-        <b>${c.serial}</b> (${c.zone}) — <span class="badge ${c.verifyStatus === "VERIFIED" ? "b-ok" : "b-wait"}">${c.verifyStatus}</span>
-        ${c.entries.map((e) => `<div style="color:var(--muted);margin-top:3px;">• [${e.actorRole}] ${e.note} ${e.photoName ? `(${e.photoName})` : ""}</div>`).join("")}
-      </div>
-    `).join("");
-  }
-
-  $("rRegBtn").onclick = () => {
-    const res = registerHardLockUser({
-      phone: $("rPhone").value,
-      role: "RIDER",
-      name: $("rName").value,
-      password: $("rPass").value
-    });
-    $("rAuthMsg").textContent = res.ok ? `Rider ID Locked (${res.user.id}). Now Login.` : res.error;
-  };
-
-  $("rOtpBtn").onclick = () => {
-    const res = requestOtp($("rPhone").value);
-    $("rAuthMsg").textContent = res.ok ? `Pilot OTP: ${res.demoOtp} (Left: ${res.remainingToday})` : res.error;
-  };
-
-  $("rLoginBtn").onclick = () => {
-    const res = loginSession({
-      phone: $("rPhone").value,
-      password: $("rPass").value,
-      otpCode: $("rOtp").value,
-      role: "RIDER"
-    });
-    $("rAuthMsg").textContent = res.ok ? "" : res.error;
-    render();
-  };
-
-  $("rLogoutBtn").onclick = () => { logoutSession(); render(); };
-
-  $("rDutyBtn").onclick = () => {
-    riderDutyOn = !riderDutyOn;
-    $("rDutyBtn").textContent = riderDutyOn ? "Duty: ON (Online)" : "Duty: OFF";
-    $("rDutyBtn").className = riderDutyOn ? "ok" : "warn";
-    const s = getSession();
-    const state = loadState();
-    appendAudit(state, "RIDER", s.userId, riderDutyOn ? "RIDER_DUTY_ON" : "RIDER_DUTY_OFF");
-    saveState(state);
-    render();
-  };
-
-  $("rSaveKycBtn").onclick = () => {
-    const s = getSession();
-    const state = loadState();
-    const u = state.users[s.phone];
-    if (!u) return;
-    u.kyc = {
-      vehicle: $("rVehicle").value.trim() || "Two-Wheeler",
-      dl: $("rDlFile").files[0]?.name || "DL-Uploaded",
-      rc: $("rRcFile").files[0]?.name || "RC-Uploaded",
-      idDoc: $("rIdFile").files[0]?.name || "ID-Uploaded",
-      verifyStatus: "PENDING_VERIFY"
-    };
-    appendAudit(state, "RIDER", s.userId, "RIDER_KYC_SUBMIT_VERIFY", s.userId);
-    saveState(state);
-    render();
-  };
-
-  window.acceptRiderOrder = (orderId) => {
-    if (!riderDutyOn) return alert("Turn Duty ON first.");
-    const s = getSession();
-    const state = loadState();
-    const ord = state.orders.find((o) => o.id === orderId);
-    if (!ord || ord.riderId) return;
-    ord.riderId = s.userId;
-    appendAudit(state, "RIDER", s.userId, "RIDER_ORDER_ACCEPT", orderId);
-    saveState(state);
-    render();
-  };
-
-  window.completeRiderDelivery = (orderId) => {
-    const s = getSession();
-    const pin = $("rPin_" + orderId).value.trim();
-    const state = loadState();
-    const ord = state.orders.find((o) => o.id === orderId);
-    if (!ord) return;
-    if (pin !== ord.otpPin) return alert("Customer Delivery OTP/PIN mismatch.");
-    ord.deliveryVerifyStatus = "VERIFIED";
-    appendAudit(state, "RIDER", s.userId, "RIDER_DELIVERY_PIN_VERIFY", orderId);
-    saveState(state);
-    render();
-  };
-
-  $("rCmpBtn").onclick = () => {
-    const s = getSession();
-    const note = $("rCmpNote").value.trim();
-    if (!note) return alert("Enter evidence note.");
-    const photo = $("rCmpPhoto").files[0];
-    const cmp = createOrAppendComplaint({
-      serial: $("rCmpSerial").value.trim(),
-      actorRole: "RIDER",
-      actorId: s.userId,
-      zone: "Vijayawada",
-      orderId: $("rCmpOrder").value.trim(),
-      note,
-      photoName: photo ? photo.name : ""
-    });
-    $("rCmpSerial").value = cmp.serial;
-    $("rCmpNote").value = "";
-    render();
-  };
-
-  window.addEventListener("vega:state-updated", render);
-  render();
-</script>
-  <script src="vega-sync-bridge.js?v=1"></script>
+    VegaBridge.init("rider", render);
+  </script>
 </body>
 </html>
