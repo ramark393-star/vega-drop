@@ -1,5 +1,5 @@
-/* VegaDrop Service Worker v2026.21 — Made in India, Andhra Pradesh */
-const CACHE_NAME = 'vegadrop-shell-v2026-21';
+/* VegaDrop Service Worker v3-20261220 — Made in India, Andhra Pradesh */
+const CACHE_NAME = 'vega-drop-v3-20261220';
 const CORE_ASSETS = [
   '/',
   '/index.html',
@@ -8,6 +8,10 @@ const CORE_ASSETS = [
   '/shop.html',
   '/admin.html',
   '/support.html',
+  '/support-admin.html',
+  '/fleet.html',
+  '/assets/vega-theme.css',
+  '/assets/vega-core.js',
   '/vega-core.js',
   '/offline.html',
   '/manifest-customer.webmanifest',
@@ -45,7 +49,12 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  if (req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('.js')) {
+  if (
+    req.mode === 'navigate' ||
+    url.pathname.endsWith('.html') ||
+    url.pathname.endsWith('.js') ||
+    url.pathname.endsWith('.css')
+  ) {
     event.respondWith(
       fetch(req)
         .then((res) => {
