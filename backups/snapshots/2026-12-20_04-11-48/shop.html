@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>VegaDrop — Partner Merchant & Grocery Store Portal</title>
+  <script src="./vega-core.js"></script>
+  <style>
+    .vd-shop-hero { background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); color: #fff; border-radius: 20px; padding: 18px; margin-bottom: 14px; }
+    .vd-input { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 12px; font-size: 14px; background: #fff; }
+    .vd-otp-badge { background: #fef3c7; border: 1.5px dashed #f59e0b; color: #92400e; border-radius: 12px; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+  </style>
+</head>
+<body>
+
+<header class="vd-topbar">
+  <div class="vd-topbar-row">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div style="width:38px;height:38px;border-radius:12px;background:#1d4ed8;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;">S</div>
+      <div>
+        <div style="font-weight:900;font-size:16px;line-height:1.1;">VegaDrop Merchant</div>
+        <div style="font-size:11px;color:#64748b;">Grocery & Store Partner Hub</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <button type="button" class="vd-btn vd-btn-ghost" onclick="switchTab('wallet')" style="min-height:38px;padding:6px 12px;font-size:13px;">
+        🏦 <span id="top-shop-bal" class="vd-num">₹0.00</span>
+      </button>
+      <button type="button" class="vd-btn vd-btn-dark" id="id-card-btn" onclick="openMyId()" style="min-height:38px;padding:6px 12px;font-size:12px;display:none;">ID</button>
+    </div>
+  </div>
+</header>
+
+<main class="vd-container">
+  <!-- AUTH VIEW -->
+  <section id="auth-section" style="display:none;">
+    <div class="vd-shop-hero">
+      <div style="font-size:11px;font-weight:700;opacity:.85;">VEGADROP PARTNER NETWORK</div>
+      <h1 style="margin:6px 0;font-size:22px;">Store & Grocery Merchant App</h1>
+      <p style="margin:0;font-size:13px;opacity:.9;">Manage live grocery inventory, pack incoming customer orders, verify rider pickup OTP, and receive instant settlements.</p>
+    </div>
+    <div class="vd-card" style="display:flex;flex-direction:column;gap:12px;">
+      <h3 style="margin:0;">Merchant Quick Sign In</h3>
+      <input id="shp-name" class="vd-input" placeholder="Store / Bakery / Mart Name (e.g., VegaDrop Express Mart)">
+      <input id="shp-phone" class="vd-input" type="tel" maxlength="10" placeholder="Owner 10-Digit Mobile Number">
+      <input id="shp-addr" class="vd-input" placeholder="Store Pickup Address, Area, City">
+      <button type="button" class="vd-btn" onclick="handleLogin()">Open Store Dashboard →</button>
+    </div>
+  </section>
+
+  <!-- TAB 1: LIVE ORDERS -->
+  <section id="tab-orders" class="vd-tab" style="display:none;">
+    <div class="vd-shop-hero" style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+      <div>
+        <div style="font-size:11px;opacity:.85;font-weight:700;">STORE ONLINE • ACCEPTING ORDERS</div>
+        <div id="hero-shop-name" style="font-size:19px;font-weight:900;margin-top:2px;">Merchant Store</div>
+      </div>
+      <button type="button" class="vd-btn" style="background:#fff;color:#0f172a;min-height:38px;padding:6px 12px;font-size:12px;" onclick="VegaCore.pullFromRtdb()">↻ Sync</button>
+    </div>
+    <div id="shop-orders-list" style="display:flex;flex-direction:column;gap:12px;"></div>
+  </section>
+
+  <!-- TAB 2: GROCERY & PRODUCT CATALOG -->
+  <section id="tab-catalog" class="vd-tab" style="display:none;">
+    <div class="vd-card" style="margin-bottom:14px;display:flex;flex-direction:column;gap:10px;">
+      <h3 style="margin:0;font-size:16px;">+ Add Grocery / Store Item</h3>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <input id="new-item-name" class="vd-input" placeholder="Item Name (e.g., Basmati Rice)">
+        <select id="new-item-cat" class="vd-input">
+          <option value="Grocery">Grocery</option>
+          <option value="Vegetables">Vegetables</option>
+          <option value="Dairy">Dairy</option>
+          <option value="Bakery">Bakery & Snacks</option>
+          <option value="Beverages">Beverages</option>
+        </select>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+        <input id="new-item-price" type="number" class="vd-input" placeholder="Selling ₹">
+        <input id="new-item-mrp" type="number" class="vd-input" placeholder="MRP ₹">
+        <input id="new-item-unit" class="vd-input" placeholder="Unit (1 kg)">
+      </div>
+      <button type="button" class="vd-btn vd-btn-green" onclick="addCatalogItem()">Publish to Customer App ✓</button>
+    </div>
+
+    <h3 style="margin:0 0 10px 0;font-size:16px;">Live Store Catalog</h3>
+    <div id="catalog-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+  </section>
+
+  <!-- TAB 3: MERCHANT WALLET & PAYOUT -->
+  <section id="tab-wallet" class="vd-tab" style="display:none;">
+    <div class="vd-card" style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+      <div>
+        <div style="font-weight:800;font-size:16px;" id="prof-name">Merchant</div>
+        <div style="font-size:12px;color:#64748b;" id="prof-meta">ID • Phone</div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="vd-btn vd-btn-green" onclick="openWithdrawSheet()">Request Settlement</button>
+        <button type="button" class="vd-btn vd-btn-ghost" onclick="handleLogout()">Logout</button>
+      </div>
+    </div>
+    <div id="wallet-container"></div>
+  </section>
+</main>
+
+<nav class="vd-bottom-nav" id="bottom-nav" style="display:none;">
+  <button type="button" class="vd-nav-item active" data-tab="orders" onclick="switchTab('orders')">📦<span>Orders</span></button>
+  <button type="button" class="vd-nav-item" data-tab="catalog" onclick="switchTab('catalog')">🛒<span>Catalog</span></button>
+  <button type="button" class="vd-nav-item" data-tab="wallet" onclick="switchTab('wallet')">🏦<span>Payouts</span></button>
+</nav>
+
+<script>
+  let currentShop = null;
+  let activeTab = 'orders';
+
+  function init() {
+    VegaCore.startLiveSync(4000);
+    currentShop = VegaCore.getSession('shop');
+    window.addEventListener('vega:state', renderAll);
+    if (!currentShop) {
+      document.getElementById('auth-section').style.display = 'block';
+    } else {
+      showAppShell();
+    }
+  }
+
+  function handleLogin() {
+    const name = document.getElementById('shp-name').value.trim();
+    const phone = document.getElementById('shp-phone').value.trim().replace(/\D/g, '');
+    const address = document.getElementById('shp-addr').value.trim() || 'Vijayawada, AP';
+    if (!name || phone.length < 10) {
+      alert('Please enter store name and 10-digit mobile number.');
+      return;
+    }
+    const vegaId = VegaCore.makeVegaId('shop', phone);
+    const shopObj = { id: phone, phone, name, shopName: name, address, vegaId, role: 'shop' };
+    currentShop = VegaCore.setSession('shop', shopObj);
+
+    VegaCore.updateState((s) => {
+      const idx = s.shops.findIndex((x) => x.phone === phone);
+      if (idx === -1) s.shops.push(shopObj);
+      else s.shops[idx] = Object.assign({}, s.shops[idx], shopObj);
+      return s;
+    });
+
+    document.getElementById('auth-section').style.display = 'none';
+    showAppShell();
+  }
+
+  function handleLogout() {
+    VegaCore.clearSession('shop');
+    location.reload();
+  }
+
+  function showAppShell() {
+    document.getElementById('bottom-nav').style.display = 'flex';
+    document.getElementById('id-card-btn').style.display = 'inline-flex';
+    document.getElementById('hero-shop-name').textContent = currentShop.name;
+    switchTab('orders');
+    renderAll();
+  }
+
+  function switchTab(tab) {
+    activeTab = tab;
+    document.querySelectorAll('.vd-tab').forEach((el) => el.style.display = 'none');
+    const target = document.getElementById('tab-' + tab);
+    if (target) target.style.display = 'block';
+    document.querySelectorAll('.vd-nav-item').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.tab === tab);
+    });
+    renderAll();
+  }
+
+  function renderAll() {
+    if (!currentShop) return;
+    const s = VegaCore.getState();
+    const w = VegaCore.getWallet(s, 'shop', currentShop.phone);
+    document.getElementById('top-shop-bal').textContent = VegaCore.fmtINR(w.balance);
+    document.getElementById('prof-name').textContent = currentShop.name;
+    document.getElementById('prof-meta').textContent = currentShop.vegaId + ' • ' + currentShop.phone;
+
+    if (activeTab === 'orders') renderShopOrders(s);
+    if (activeTab === 'catalog') renderCatalog(s);
+    if (activeTab === 'wallet') {
+      document.getElementById('wallet-container').innerHTML = VegaCore.renderWalletHtml(s, 'shop', currentShop.phone, 'Merchant Settlement Wallet');
+    }
+  }
+
+  function renderShopOrders(s) {
+    const orders = (s.orders || []).filter((o) => o.orderType === 'GROCERY' || o.shopId === currentShop.phone || o.shopId === 'VD-SHP-GROCERY');
+    const box = document.getElementById('shop-orders-list');
+    if (!orders.length) {
+      box.innerHTML = '<div class="vd-card vd-empty">No incoming grocery orders right now.</div>';
+      return;
+    }
+    box.innerHTML = orders.map((o) => {
+      const itemsStr = (o.items || []).map((i) => i.name + ' ×' + i.qty).join(', ');
+      const isPlaced = o.status === 'PLACED';
+      const isDone = o.status === 'DELIVERED';
+      return '<div class="vd-card">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+          '<strong>#' + VegaCore.esc(o.id) + '</strong>' +
+          '<span class="vd-pill ' + (isDone ? 'vd-pill-green' : 'vd-pill-amber') + '">' + VegaCore.esc(o.status) + '</span>' +
+        '</div>' +
+        '<div style="font-size:14px;font-weight:700;margin-top:8px;">' + VegaCore.esc(itemsStr) + '</div>' +
+        '<div style="font-size:12px;color:#64748b;margin-top:4px;">Customer: ' + VegaCore.esc(o.customerName) + ' • ' + VegaCore.esc(o.dropAddress) + '</div>' +
+        (!isDone ? '<div class="vd-otp-badge"><span style="font-size:12px;font-weight:700;">🔑 Rider Pickup OTP:</span><strong class="vd-num" style="font-size:20px;letter-spacing:2px;">' + VegaCore.esc(o.pickupOtp) + '</strong></div>' : '') +
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:8px;border-top:1px solid #f1f5f9;">' +
+          '<span class="vd-num" style="font-weight:900;">Bill: ' + VegaCore.fmtINR(o.itemTotal) + '</span>' +
+          (isPlaced
+            ? '<button type="button" class="vd-btn vd-btn-green" onclick="markReadyForPickup(\'' + o.id + '\')">Mark Packed & Call Rider ✓</button>'
+            : (o.riderName ? '<span style="font-size:12px;font-weight:700;color:#16a34a;">🛵 Rider: ' + VegaCore.esc(o.riderName) + '</span>' : '<span style="font-size:12px;color:#64748b;">Waiting for Rider...</span>')) +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  function markReadyForPickup(orderId) {
+    VegaCore.updateState((s) => {
+      const idx = s.orders.findIndex((o) => o.id === orderId);
+      if (idx !== -1) {
+        s.orders[idx].status = 'READY_FOR_PICKUP';
+        s.orders[idx].shopId = currentShop.phone;
+        s.orders[idx].shopName = currentShop.name;
+        s.orders[idx].pickupAddress = currentShop.address + ' (' + currentShop.name + ')';
+      }
+      return s;
+    });
+  }
+
+  function addCatalogItem() {
+    const name = document.getElementById('new-item-name').value.trim();
+    const category = document.getElementById('new-item-cat').value;
+    const price = Number(document.getElementById('new-item-price').value || 0);
+    const mrp = Number(document.getElementById('new-item-mrp').value || price);
+    const unit = document.getElementById('new-item-unit').value.trim() || '1 unit';
+    if (!name || price <= 0) {
+      alert('Please enter item name and valid selling price.');
+      return;
+    }
+    const emojis = { Grocery: '🌾', Vegetables: '🥬', Dairy: '🥛', Bakery: '🍰', Beverages: '🧃' };
+    VegaCore.updateState((s) => {
+      s.products.unshift({
+        id: 'PRD-' + String(Date.now()).slice(-6),
+        name,
+        category,
+        price,
+        mrp: mrp >= price ? mrp : price,
+        unit,
+        stock: 50,
+        shopId: currentShop.phone,
+        emoji: emojis[category] || '🛒'
+      });
+      return s;
+    });
+    document.getElementById('new-item-name').value = '';
+    document.getElementById('new-item-price').value = '';
+    document.getElementById('new-item-mrp').value = '';
+    alert('Item added to live Customer Grocery Store!');
+  }
+
+  function renderCatalog(s) {
+    const box = document.getElementById('catalog-list');
+    box.innerHTML = (s.products || []).map((p) =>
+      '<div class="vd-card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;">' +
+        '<div>' +
+          '<strong>' + VegaCore.esc((p.emoji || '🛒') + ' ' + p.name) + '</strong>' +
+          '<div style="font-size:12px;color:#64748b;">' + VegaCore.esc(p.category) + ' • ' + VegaCore.esc(p.unit) + ' • Selling: <strong>' + VegaCore.fmtINR(p.price) + '</strong></div>' +
+        '</div>' +
+        '<button type="button" class="vd-btn vd-btn-red" style="min-height:36px;padding:6px 12px;font-size:12px;" onclick="deleteProduct(\'' + p.id + '\')">Remove</button>' +
+      '</div>'
+    ).join('');
+  }
+
+  function deleteProduct(pid) {
+    VegaCore.updateState((s) => {
+      s.products = (s.products || []).filter((p) => p.id !== pid);
+      return s;
+    });
+  }
+
+  function openWithdrawSheet() {
+    const s = VegaCore.getState();
+    const w = VegaCore.getWallet(s, 'shop', currentShop.phone);
+    const html = '<div style="display:flex;flex-direction:column;gap:12px;">' +
+      '<div class="vd-card">Available Store Balance: <strong class="vd-num">' + VegaCore.fmtINR(w.balance) + '</strong></div>' +
+      '<input id="wd-amt" type="number" class="vd-input" placeholder="Amount to Withdraw (₹)" max="' + w.balance + '">' +
+      '<input id="wd-upi" class="vd-input" placeholder="Store UPI ID (e.g., store@okicici)">' +
+      '<button type="button" class="vd-btn vd-btn-green" onclick="submitWithdraw()">Request Settlement Payout →</button>' +
+    '</div>';
+    VegaCore.openSheet('Merchant Payout Request', html);
+  }
+
+  function submitWithdraw() {
+    const amt = Number((document.getElementById('wd-amt') || {}).value || 0);
+    const upi = ((document.getElementById('wd-upi') || {}).value || '').trim();
+    const s = VegaCore.getState();
+    const w = VegaCore.getWallet(s, 'shop', currentShop.phone);
+    if (amt < 100 || amt > w.balance || !upi) {
+      alert('Minimum payout is ₹100 (within available balance) and valid UPI ID is required.');
+      return;
+    }
+    VegaCore.updateState((st) => {
+      const reqId = 'SHP-PAY-' + String(Date.now()).slice(-5);
+      VegaCore.applyWalletTx(st, {
+        role: 'shop',
+        id: currentShop.phone,
+        name: currentShop.name,
+        amount: -amt,
+        type: 'PAYOUT_WITHDRAW',
+        reason: 'Merchant Settlement to ' + upi,
+        refId: reqId,
+        actor: 'Merchant'
+      });
+      st.payoutRequests.unshift({
+        id: reqId,
+        role: 'shop',
+        userId: currentShop.phone,
+        userName: currentShop.name,
+        upiId: upi,
+        amount: amt,
+        status: 'PENDING',
+        createdAt: new Date().toISOString()
+      });
+      return st;
+    });
+    VegaCore.closeSheet();
+    alert('Settlement request sent to Admin!');
+  }
+
+  function openMyId() {
+    if (currentShop) VegaCore.openDigitalIdSheet(currentShop);
+  }
+
+  init();
+</script>
+</body>
+</html>
