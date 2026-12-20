@@ -1,97 +1,52 @@
-/* VegaDrop Service Worker v3-20261220 — Made in India, Andhra Pradesh */
-const CACHE_NAME = 'vega-drop-v3-20261220';
+/* VegaDrop Service Worker v4-superapp-20261220 */
+const CACHE_NAME = 'vega-drop-v4-superapp-20261220';
 const CORE_ASSETS = [
   '/',
   '/index.html',
   '/customer.html',
   '/rider.html',
   '/shop.html',
-  '/admin.html',
-  '/support.html',
-  '/support-admin.html',
   '/fleet.html',
+  '/support.html',
   '/assets/vega-theme.css',
   '/assets/vega-core.js',
-  '/vega-core.js',
-  '/offline.html',
-  '/manifest-customer.webmanifest',
-  '/manifest-rider.webmanifest',
-  '/manifest-shop.webmanifest',
-  '/manifest-admin.webmanifest',
-  '/manifest-support.webmanifest'
+  '/assets/vega-shell.js',
+  '/manifest.json'
 ];
 
 self.addEventListener('install', (event) => {
+  self.skipWaiting();
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS)).then(() => self.skipWaiting())
+    caches.open(CACHE_NAME).then((cache) => {
+      return Promise.allSettled(CORE_ASSETS.map((url) => cache.add(url)));
+    })
   );
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+      Promise.all(
+        keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
+      )
     ).then(() => self.clients.claim())
   );
 });
 
 self.addEventListener('fetch', (event) => {
-  const req = event.request;
-  if (req.method !== 'GET') return;
-
-  const url = new URL(req.url);
-
-  if (
-    url.hostname.includes('firebaseio.com') ||
-    url.pathname.startsWith('/.well-known/') ||
-    req.destination === 'audio'
-  ) {
-    return;
-  }
-
-  if (
-    req.mode === 'navigate' ||
-    url.pathname.endsWith('.html') ||
-    url.pathname.endsWith('.js') ||
-    url.pathname.endsWith('.css')
-  ) {
-    event.respondWith(
-      fetch(req)
-        .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((c) => c.put(req, copy));
-          return res;
-        })
-        .catch(() =>
-          caches.match(req).then((cached) => cached || caches.match('/offline.html'))
-        )
-    );
-    return;
-  }
+  if (event.request.method !== 'GET') return;
+  const url = new URL(event.request.url);
+  if (url.origin !== self.location.origin) return;
 
   event.respondWith(
-    caches.match(req).then((cached) => {
-      if (cached) return cached;
-      return fetch(req).then((res) => {
-        const copy = res.clone();
-        caches.open(CACHE_NAME).then((c) => c.put(req, copy));
-        return res;
-      });
-    })
-  );
-});
-
-self.addEventListener('notificationclick', (event) => {
-  event.notification.close();
-  const targetUrl = (event.notification.data && event.notification.data.url) || '/rider.html';
-  event.waitUntil(
-    clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windowClients) => {
-      for (const client of windowClients) {
-        if (client.url.includes(targetUrl) && 'focus' in client) {
-          return client.focus();
+    fetch(event.request)
+      .then((res) => {
+        if (res && res.status === 200) {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
         }
-      }
-      if (clients.openWindow) return clients.openWindow(targetUrl);
-    })
+        return res;
+      })
+      .catch(() => caches.match(event.request))
   );
 });
