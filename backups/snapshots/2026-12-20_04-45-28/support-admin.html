@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>వేగా డ్రాప్ · Vega Drop — Support Admin Portal</title>
+  <link rel="stylesheet" href="./assets/vega-theme.css" />
+  <style>
+    .vd-wrap { max-width: 1120px; margin: 0 auto; padding: 18px 16px 56px; }
+    .vd-card {
+      background: var(--vd-surface, #161a20); border: 1px solid var(--vd-border, #2a303a);
+      border-radius: 12px; padding: 16px; margin-bottom: 14px;
+    }
+    .vd-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .vd-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+    .vd-field label { font-size: 12px; font-weight: 600; opacity: .85; }
+    .vd-input {
+      width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 8px;
+      border: 1px solid var(--vd-border, #2a303a); background: var(--vd-bg, #0f1216); color: inherit;
+    }
+    .vd-btn {
+      padding: 8px 14px; border-radius: 10px; border: 1px solid var(--vd-border, #2a303a);
+      background: var(--vd-bg, #0f1216); color: inherit; font-weight: 700; cursor: pointer;
+    }
+    .vd-btn.active { border-color: var(--vd-accent, #10b981); color: var(--vd-accent, #10b981); }
+    .vd-num { font-variant-numeric: tabular-nums; }
+    .vd-hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div id="vd-chrome-header"></div>
+  <main class="vd-wrap">
+    <section id="vd-auth-root"></section>
+    <section id="vd-kyc-root" class="vd-hidden"></section>
+
+    <section id="vd-app-root" class="vd-hidden">
+      <div class="vd-card" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
+        <div>
+          <h1 style="margin:0 0 4px;font-size:19px;">Support Admin Supervisor Portal</h1>
+          <div id="vd-sa-meta" style="font-size:12px;opacity:.82;"></div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <button type="button" class="vd-btn" id="btn-refresh">Refresh</button>
+          <button type="button" class="vd-btn" id="btn-digital-id">Digital ID</button>
+          <button type="button" class="vd-btn" id="btn-logout">Logout</button>
+        </div>
+      </div>
+
+      <div class="vd-card">
+        <h2 style="margin:0 0 10px;font-size:16px;">Escalated Supervisor Queue (TKT-... / LGN-...)</h2>
+        <div id="sa-tickets">Loading escalated tickets...</div>
+      </div>
+
+      <div class="vd-card">
+        <h2 style="margin:0 0 10px;font-size:16px;">Support Agent KYC &amp; Strike Audit</h2>
+        <div id="sa-agents">Loading support agents...</div>
+      </div>
+    </section>
+  </main>
+  <div id="vd-chrome-footer"></div>
+
+  <script src="./assets/vega-core.js"></script>
+  <script>
+    (function () {
+      var V = window.VegaCore;
+      if (!V) return;
+      if (typeof V.mountChrome === "function") {
+        V.mountChrome({ role: "support-admin", title: "Vega Drop — Support Admin Portal" });
+      }
+
+      var state = { session: null, user: null };
+      function esc(s) { return typeof V.esc === "function" ? V.esc(s) : String(s || ""); }
+
+      async function loadQueue() {
+        var box = document.getElementById("sa-tickets");
+        var all = (await V.rtdbGet("tickets")) || {};
+        var list = Object.keys(all).map(function (k) { return Object.assign({ id: k }, all[k]); })
+          .filter(function (t) { return t.tier === "support-admin" && t.status !== "RESOLVED"; })
+          .sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+        if (!list.length) { box.innerHTML = '<div class="vd-empty">No escalated tickets in Support Admin queue.</div>'; return; }
+
+        box.innerHTML = list.map(function (t) {
+          return '<div class="vd-card">' +
+            '<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">' +
+              '<strong>' + esc(t.id) + ' &bull; ' + esc(t.role || "user") + ' (' + esc(t.userId || "-") + ')</strong>' +
+              '<span class="vd-badge">' + esc(t.status || "ESCALATED") + '</span>' +
+            '</div>' +
+            '<div style="font-size:13px;margin:6px 0;">' + esc(t.subject || t.message || "") + '</div>' +
+            '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">' +
+              '<button type="button" class="vd-btn active" data-resolve="' + esc(t.id) + '">Resolve</button>' +
+              '<button type="button" class="vd-btn" data-esc-admin="' + esc(t.id) + '">Escalate to Admin</button>' +
+            '</div>' +
+          '</div>';
+        }).join("");
+
+        box.querySelectorAll("[data-resolve]").forEach(function (b) {
+          b.addEventListener("click", async function () {
+            var id = b.getAttribute("data-resolve");
+            if (typeof V.advanceTicketChain === "function") {
+              await V.advanceTicketChain(id, { action: "RESOLVE", by: state.session.mobile, role: "support-admin" });
+            } else {
+              await V.rtdbPatch("tickets/" + id, { status: "RESOLVED", resolvedBy: state.session.mobile, resolvedAt: Date.now() });
+            }
+            loadQueue();
+          });
+        });
+
+        box.querySelectorAll("[data-esc-admin]").forEach(function (b) {
+          b.addEventListener("click", async function () {
+            var id = b.getAttribute("data-esc-admin");
+            if (typeof V.advanceTicketChain === "function") {
+              await V.advanceTicketChain(id, { action: "ESCALATE", nextTier: "admin", by: state.session.mobile, role: "support-admin" });
+            } else {
+              await V.rtdbPatch("tickets/" + id, { tier: "admin", status: "ESCALATED_ADMIN", escalatedBy: state.session.mobile, escalatedAt: Date.now() });
+            }
+            loadQueue();
+          });
+        });
+      }
+
+      async function loadAgentAudit() {
+        var box = document.getElementById("sa-agents");
+        var agents = (await V.rtdbGet("users/support")) || {};
+        var keys = Object.keys(agents);
+        if (!keys.length) { box.innerHTML = '<div class="vd-empty">No Support agents registered.</div>'; return; }
+        box.innerHTML = keys.map(function (m) {
+          var a = agents[m] || {};
+          var strikes = Number(a.strikes || 0);
+          return '<div class="vd-card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">' +
+            '<div><strong>' + esc(a.name || m) + '</strong> (' + esc(m) + ')' +
+            '<div class="vd-num" style="font-size:12px;opacity:.8;">KYC: ' + esc(a.kycStatus || "new") + ' &bull; Strikes: ' + strikes + '</div></div>' +
+            '<button type="button" class="vd-btn" data-strike="' + esc(m) + '">Record Strike (+1)</button>' +
+          '</div>';
+        }).join("");
+        box.querySelectorAll("[data-strike]").forEach(function (b) {
+          b.addEventListener("click", async function () {
+            var m = b.getAttribute("data-strike");
+            var curr = Number((agents[m] && agents[m].strikes) || 0);
+            await V.rtdbPatch("users/support/" + m, { strikes: curr + 1, lastStrikeBy: state.session.mobile, lastStrikeAt: Date.now() });
+            loadAgentAudit();
+          });
+        });
+      }
+
+      function renderKycForm(user) {
+        var kycRoot = document.getElementById("vd-kyc-root");
+        kycRoot.classList.remove("vd-hidden");
+        document.getElementById("vd-app-root").classList.add("vd-hidden");
+        var status = (user && user.kycStatus) || "new";
+        var reason = (user && user.kycRejectionReason) || "";
+        kycRoot.innerHTML =
+          '<div class="vd-card">' +
+            '<h2 style="margin:0 0 8px;">Support Admin KYC Verification</h2>' +
+            '<p style="font-size:13px;opacity:.85;">Status: <strong>' + esc(status.toUpperCase()) + '</strong>' + (reason ? ' — Reason: ' + esc(reason) : '') + '</p>' +
+            (status === "pending"
+              ? '<p style="font-size:13px;">Your Support Admin KYC is pending Admin approval.</p>'
+              : '<div class="vd-grid-2">' +
+                  '<div class="vd-field"><label>Full Name</label><input id="kyc-name" class="vd-input" value="' + esc((user && user.name) || state.session.name || "") + '"></div>' +
+                  '<div class="vd-field"><label>Government ID Number</label><input id="kyc-gov" class="vd-input"></div>' +
+                  '<div class="vd-field"><label>Bank Account Number</label><input id="kyc-bank" class="vd-input"></div>' +
+                  '<div class="vd-field"><label>IFSC Code</label><input id="kyc-ifsc" class="vd-input"></div>' +
+                  '<div class="vd-field"><label>UPI ID</label><input id="kyc-upi" class="vd-input"></div>' +
+                '</div>' +
+                '<button type="button" class="vd-btn active" id="btn-submit-kyc">Submit Support Admin KYC</button>' +
+                '<div id="kyc-msg" style="margin-top:8px;font-size:13px;"></div>') +
+          '</div>';
+        var btn = document.getElementById("btn-submit-kyc");
+        if (btn) {
+          btn.addEventListener("click", async function () {
+            var payload = {
+              role: "support-admin",
+              mobile: state.session.mobile,
+              name: document.getElementById("kyc-name").value.trim(),
+              govId: document.getElementById("kyc-gov").value.trim(),
+              bankAccount: document.getElementById("kyc-bank").value.trim(),
+              ifsc: document.getElementById("kyc-ifsc").value.trim().toUpperCase(),
+              upiId: document.getElementById("kyc-upi").value.trim()
+            };
+            if (!payload.name || !payload.govId || !payload.bankAccount || !payload.ifsc || !payload.upiId) {
+              document.getElementById("kyc-msg").textContent = "All KYC & Bank/UPI fields are required.";
+              return;
+            }
+            if (typeof V.submitRoleKyc === "function") {
+              var res = await V.submitRoleKyc(payload);
+              if (res && res.error) { document.getElementById("kyc-msg").textContent = res.error; return; }
+            } else {
+              await V.rtdbPatch("users/support-admin/" + state.session.mobile, Object.assign({}, payload, { kycStatus: "pending" }));
+            }
+            renderKycForm(Object.assign({}, user, payload, { kycStatus: "pending" }));
+          });
+        }
+      }
+
+      async function onAuth(session) {
+        state.session = session;
+        if (typeof V.initChatWidget === "function") V.initChatWidget({ role: "support-admin", session: session });
+        var user = (await V.rtdbGet("users/support-admin/" + session.mobile)) || {};
+        state.user = user;
+        if (user.kycStatus !== "approved") { renderKycForm(user); return; }
+        document.getElementById("vd-kyc-root").classList.add("vd-hidden");
+        document.getElementById("vd-app-root").classList.remove("vd-hidden");
+        document.getElementById("vd-sa-meta").textContent = (user.name || session.mobile) + " (" + session.mobile + ")";
+        loadQueue();
+        loadAgentAudit();
+      }
+
+      document.getElementById("btn-refresh").addEventListener("click", function () { loadQueue(); loadAgentAudit(); });
+      document.getElementById("btn-digital-id").addEventListener("click", function () {
+        if (typeof V.openDigitalIdSheet === "function" && state.session) V.openDigitalIdSheet({ role: "support-admin", session: state.session, user: state.user });
+      });
+      document.getElementById("btn-logout").addEventListener("click", function () {
+        if (typeof V.logoutSession === "function") V.logoutSession("support-admin");
+        location.reload();
+      });
+
+      if (typeof V.initAuthGate === "function") {
+        V.initAuthGate({ role: "support-admin", containerId: "vd-auth-root", onAuthenticated: onAuth });
+      }
+    })();
+  </script>
+</body>
+</html>
