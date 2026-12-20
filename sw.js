@@ -1,5 +1,5 @@
-/* VegaDrop Service Worker v4-superapp-20261220 */
-const CACHE_NAME = 'vega-drop-v4-superapp-20261220';
+/* VegaDrop Service Worker v5-fix-20261220 */
+const CACHE_NAME = 'vega-drop-v5-fix-20261220';
 const CORE_ASSETS = [
   '/',
   '/index.html',
