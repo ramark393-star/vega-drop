@@ -585,9 +585,22 @@
   }
 
   function initAuthGate(role, opts) {
+    if (role && typeof role === "object") {
+      opts = role;
+      role = opts.role || "customer";
+    }
+    role = String(role || "customer");
     var o = opts || {};
-    var dashboardEl = o.dashboardEl || document.getElementById("vegaDashboard");
-    var gateHost = o.gateEl || document.getElementById("vegaAuthGateHost");
+    var dashboardEl = o.dashboardEl
+      || document.getElementById("vd-portal-shell")
+      || document.getElementById(role + "-portal-shell")
+      || document.getElementById("vegaDashboard");
+    var gateHost = o.gateEl
+      || (o.containerId && document.getElementById(o.containerId))
+      || document.getElementById("vd-auth-gate")
+      || document.getElementById("vd-auth-root")
+      || document.getElementById(role + "-auth-gate")
+      || document.getElementById("vegaAuthGateHost");
     if (!gateHost) {
       gateHost = document.createElement("div");
       gateHost.id = "vegaAuthGateHost";
@@ -600,14 +613,17 @@
 
     var status = isPortalUnlocked(role);
     if (status.unlocked) {
-      gateHost.classList.add("vega-hidden");
-      if (dashboardEl) dashboardEl.classList.remove("vega-hidden");
+      if (!o.optional) {
+        gateHost.classList.add("vd-hidden", "vega-hidden");
+      }
+      if (dashboardEl) dashboardEl.classList.remove("vd-hidden", "vega-hidden");
+      if (typeof o.onAuthenticated === "function") o.onAuthenticated(status.user, status.session);
       if (typeof o.onReady === "function") o.onReady(status.user, status.session);
       return status;
     }
 
-    if (dashboardEl) dashboardEl.classList.add("vega-hidden");
-    gateHost.classList.remove("vega-hidden");
+    if (dashboardEl && !o.optional) dashboardEl.classList.add("vd-hidden", "vega-hidden");
+    gateHost.classList.remove("vd-hidden", "vega-hidden");
 
     if (status.reason === "kyc_under_review") {
       gateHost.innerHTML = [
@@ -1500,4 +1516,45 @@
     esc: esc,
     fmtINR: fmtINR
   };
+
+  (function ensureCoreFallbackAuthGate() {
+    function mountFallback() {
+      var gate = document.getElementById("vd-auth-gate")
+        || document.getElementById("vd-auth-root")
+        || document.querySelector('[id$="-auth-gate"]');
+      var shell = document.getElementById("vd-portal-shell")
+        || document.querySelector('[id$="-portal-shell"]');
+      if (!gate || (shell && !shell.classList.contains("vd-hidden") && !shell.classList.contains("vega-hidden"))) return;
+      if (gate.children.length > 0) return;
+
+      gate.classList.remove("vd-hidden", "vega-hidden");
+      gate.innerHTML = [
+        '<section class="vega-card" style="padding:16px;margin:12px 0;">',
+        '  <h2 style="margin:0 0 6px;">Sign in to Vega Drop</h2>',
+        '  <p class="vega-muted" style="margin:0 0 12px;">Mobile lookup &middot; 24h OTP (max 2/day) or password fallback</p>',
+        '  <label style="display:block;margin-bottom:10px;">Mobile Number ',
+        '    <input id="vd-core-fb-mobile" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit mobile" style="width:100%;margin-top:4px;">',
+        "  </label>",
+        '  <div style="display:flex;gap:8px;flex-wrap:wrap;">',
+        '    <button type="button" id="vd-core-fb-otp" class="vega-btn">Send / Reuse OTP</button>',
+        '    <button type="button" id="vd-core-fb-pass" class="vega-btn vega-btn-secondary">Password Login</button>',
+        "  </div>",
+        '  <div id="vd-core-fb-diag" style="margin-top:10px;font-size:12px;opacity:.85;"></div>',
+        "</section>"
+      ].join("\n");
+
+      var diag = document.getElementById("vd-core-fb-diag");
+      if (diag) {
+        diag.textContent = "Diagnostic: VegaCore loaded=" + Boolean(global.VegaCore)
+          + " · online=" + navigator.onLine + " · path=" + location.pathname;
+      }
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", mountFallback, { once: true });
+    } else {
+      mountFallback();
+    }
+    setTimeout(mountFallback, 900);
+  })();
 })(window);
