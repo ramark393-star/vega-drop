@@ -1,128 +1,237 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>VegaDrop — Support & Resolution Desk</title>
-  <script src="./vega-core.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>వేగా డ్రాప్ · Vega Drop — Support Portal</title>
+  <link rel="stylesheet" href="./assets/vega-theme.css" />
   <style>
-    .vd-sup-hero { background: linear-gradient(135deg, #0f172a 0%, #0d9488 100%); color: #fff; border-radius: 20px; padding: 18px; margin-bottom: 14px; }
-    .vd-input { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 12px; font-size: 14px; background: #fff; }
+    .vd-wrap { max-width: 1120px; margin: 0 auto; padding: 18px 16px 56px; }
+    .vd-card {
+      background: var(--vd-surface, #161a20); border: 1px solid var(--vd-border, #2a303a);
+      border-radius: 12px; padding: 16px; margin-bottom: 14px;
+    }
+    .vd-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .vd-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+    .vd-field label { font-size: 12px; font-weight: 600; opacity: .85; }
+    .vd-input, .vd-select {
+      width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 8px;
+      border: 1px solid var(--vd-border, #2a303a); background: var(--vd-bg, #0f1216); color: inherit;
+    }
+    .vd-btn {
+      padding: 8px 14px; border-radius: 10px; border: 1px solid var(--vd-border, #2a303a);
+      background: var(--vd-bg, #0f1216); color: inherit; font-weight: 700; cursor: pointer;
+    }
+    .vd-btn.active { border-color: var(--vd-accent, #10b981); color: var(--vd-accent, #10b981); }
+    .vd-num { font-variant-numeric: tabular-nums; }
+    .vd-hidden { display: none !important; }
   </style>
 </head>
 <body>
+  <div id="vd-chrome-header"></div>
+  <main class="vd-wrap">
+    <section id="vd-auth-root"></section>
+    <section id="vd-kyc-root" class="vd-hidden"></section>
 
-<header class="vd-topbar">
-  <div class="vd-topbar-row">
-    <div style="display:flex;align-items:center;gap:10px;">
-      <div style="width:38px;height:38px;border-radius:12px;background:#0d9488;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;">?</div>
-      <div>
-        <div style="font-weight:900;font-size:16px;line-height:1.1;">VegaDrop Support</div>
-        <div style="font-size:11px;color:#64748b;">24×7 Live Helpdesk & Order Resolution</div>
+    <section id="vd-app-root" class="vd-hidden">
+      <div class="vd-card" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
+        <div>
+          <h1 style="margin:0 0 4px;font-size:19px;">Support Agent Portal (TKT &amp; LGN Queue)</h1>
+          <div id="vd-sup-meta" style="font-size:12px;opacity:.82;"></div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <button type="button" class="vd-btn" id="btn-refresh">Refresh</button>
+          <button type="button" class="vd-btn" id="btn-digital-id">Digital ID</button>
+          <button type="button" class="vd-btn" id="btn-logout">Logout</button>
+        </div>
       </div>
-    </div>
-    <button type="button" class="vd-btn vd-btn-ghost" onclick="VegaCore.pullFromRtdb()" style="min-height:38px;padding:6px 12px;font-size:12px;">↻ Sync</button>
-  </div>
-</header>
 
-<main class="vd-container">
-  <div class="vd-sup-hero">
-    <div style="font-size:11px;font-weight:700;opacity:.85;">VEGADROP CARE DESK</div>
-    <h1 style="margin:4px 0;font-size:21px;">Raise or Resolve Support Tickets</h1>
-    <p style="margin:0;font-size:13px;opacity:.9;">Instant assistance for Customers, Delivery Captains, and Merchant Stores.</p>
-  </div>
+      <div class="vd-card">
+        <h2 style="margin:0 0 10px;font-size:16px;">Support-Agreed Order Cancellation (Pre-PACKED Only)</h2>
+        <div class="vd-grid-2">
+          <div class="vd-field"><label>Order ID</label><input id="cancel-oid" class="vd-input" placeholder="ORD-..." /></div>
+          <div class="vd-field"><label>Cancellation Reason (No-Refund Agreed)</label><input id="cancel-reason" class="vd-input" placeholder="Customer &amp; Support agreed before PACKED" /></div>
+        </div>
+        <button type="button" class="vd-btn active" id="btn-log-cancel">Approve &amp; Log Cancellation to Admin Report</button>
+        <div id="cancel-msg" style="margin-top:8px;font-size:13px;"></div>
+      </div>
 
-  <!-- RAISE TICKET CARD -->
-  <div class="vd-card" style="display:flex;flex-direction:column;gap:10px;margin-bottom:14px;">
-    <h3 style="margin:0;font-size:16px;">+ Raise New Support Ticket</h3>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-      <select id="tkt-role" class="vd-input">
-        <option value="Customer">Customer</option>
-        <option value="Rider">Delivery Captain</option>
-        <option value="Merchant">Merchant Store</option>
-      </select>
-      <input id="tkt-phone" class="vd-input" type="tel" maxlength="10" placeholder="10-Digit Mobile">
-    </div>
-    <input id="tkt-order" class="vd-input" placeholder="Order ID (e.g., VDG-123456) — Optional">
-    <textarea id="tkt-msg" class="vd-input" rows="3" placeholder="Describe your issue (delay, wallet, OTP, payment)..."></textarea>
-    <button type="button" class="vd-btn" onclick="submitTicket()">Submit Ticket →</button>
-  </div>
+      <div class="vd-card">
+        <h2 style="margin:0 0 10px;font-size:16px;">Active Support Queue (TKT-... / LGN-...)</h2>
+        <div id="tkt-queue">Loading tickets...</div>
+      </div>
+    </section>
+  </main>
+  <div id="vd-chrome-footer"></div>
 
-  <!-- LIVE TICKETS LIST -->
-  <h3 style="margin:0 0 10px 0;font-size:16px;">Live Support Queue</h3>
-  <div id="tickets-list" style="display:flex;flex-direction:column;gap:10px;"></div>
-</main>
-
-<script>
-  function init() {
-    VegaCore.startLiveSync(4000);
-    window.addEventListener('vega:state', renderTickets);
-    renderTickets();
-  }
-
-  function submitTicket() {
-    const role = document.getElementById('tkt-role').value;
-    const phone = document.getElementById('tkt-phone').value.trim();
-    const orderId = document.getElementById('tkt-order').value.trim().toUpperCase();
-    const msg = document.getElementById('tkt-msg').value.trim();
-    if (!phone || !msg) {
-      alert('Please enter your mobile number and issue details.');
-      return;
-    }
-    VegaCore.updateState((s) => {
-      s.tickets.unshift({
-        id: 'TKT-' + String(Date.now()).slice(-5),
-        role,
-        phone,
-        orderId,
-        message: msg,
-        status: 'OPEN',
-        reply: '',
-        createdAt: new Date().toISOString()
-      });
-      return s;
-    });
-    document.getElementById('tkt-msg').value = '';
-    alert('Support ticket submitted!');
-  }
-
-  function resolveTicket(tid) {
-    const note = prompt('Enter resolution note for user:', 'Issue verified and resolved by VegaDrop Support.');
-    if (note === null) return;
-    VegaCore.updateState((s) => {
-      const idx = s.tickets.findIndex((t) => t.id === tid);
-      if (idx !== -1) {
-        s.tickets[idx].status = 'RESOLVED';
-        s.tickets[idx].reply = note;
-        s.tickets[idx].resolvedAt = new Date().toISOString();
+  <script src="./assets/vega-core.js"></script>
+  <script>
+    (function () {
+      var V = window.VegaCore;
+      if (!V) return;
+      if (typeof V.mountChrome === "function") {
+        V.mountChrome({ role: "support", title: "Vega Drop — Support Portal" });
       }
-      return s;
-    });
-  }
 
-  function renderTickets() {
-    const s = VegaCore.getState();
-    const box = document.getElementById('tickets-list');
-    const list = s.tickets || [];
-    if (!list.length) {
-      box.innerHTML = '<div class="vd-card vd-empty">No active support tickets.</div>';
-      return;
-    }
-    box.innerHTML = list.map((t) =>
-      '<div class="vd-card">' +
-        '<div style="display:flex;justify-content:space-between;align-items:center;">' +
-          '<div><strong>#' + VegaCore.esc(t.id) + '</strong> <span class="vd-pill">' + VegaCore.esc(t.role) + '</span></div>' +
-          '<span class="vd-pill ' + (t.status === 'RESOLVED' ? 'vd-pill-green' : 'vd-pill-amber') + '">' + VegaCore.esc(t.status) + '</span>' +
-        '</div>' +
-        '<div style="font-size:12px;color:#64748b;margin-top:4px;">Mobile: ' + VegaCore.esc(t.phone) + (t.orderId ? ' • Order: #' + VegaCore.esc(t.orderId) : '') + '</div>' +
-        '<div style="font-size:14px;margin-top:8px;">' + VegaCore.esc(t.message) + '</div>' +
-        (t.reply ? '<div style="margin-top:8px;padding:8px 10px;background:#dcfce7;color:#166534;border-radius:10px;font-size:12px;"><strong>✓ Resolution:</strong> ' + VegaCore.esc(t.reply) + '</div>' : '') +
-        (t.status === 'OPEN' ? '<div style="margin-top:10px;"><button type="button" class="vd-btn vd-btn-green" style="min-height:36px;padding:6px 12px;font-size:12px;" onclick="resolveTicket(\'' + t.id + '\')">Mark Resolved ✓</button></div>' : '') +
-      '</div>'
-    ).join('');
-  }
+      var state = { session: null, agent: null };
+      function esc(s) { return typeof V.esc === "function" ? V.esc(s) : String(s || ""); }
 
-  init();
-</script>
+      async function loadTickets() {
+        var box = document.getElementById("tkt-queue");
+        var all = (await V.rtdbGet("tickets")) || {};
+        var list = Object.keys(all).map(function (k) { return Object.assign({ id: k }, all[k]); })
+          .filter(function (t) { return (t.tier || "support") === "support" && t.status !== "RESOLVED"; })
+          .sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+        if (!list.length) { box.innerHTML = '<div class="vd-empty">No open Support tickets.</div>'; return; }
+
+        box.innerHTML = list.map(function (t) {
+          return '<div class="vd-card">' +
+            '<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">' +
+              '<strong>' + esc(t.id) + ' &bull; ' + esc(t.role || "user") + ' (' + esc(t.userId || "-") + ')</strong>' +
+              '<span class="vd-badge">' + esc(t.status || "OPEN") + '</span>' +
+            '</div>' +
+            '<div style="font-size:13px;margin:6px 0;">' + esc(t.subject || t.message || "") + '</div>' +
+            (t.orderId ? '<div class="vd-num" style="font-size:12px;opacity:.8;">Order: ' + esc(t.orderId) + '</div>' : '') +
+            '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">' +
+              '<button type="button" class="vd-btn active" data-resolve="' + esc(t.id) + '">Resolve</button>' +
+              '<button type="button" class="vd-btn" data-escalate="' + esc(t.id) + '">Escalate to Support Admin</button>' +
+            '</div>' +
+          '</div>';
+        }).join("");
+
+        box.querySelectorAll("[data-resolve]").forEach(function (b) {
+          b.addEventListener("click", async function () {
+            var id = b.getAttribute("data-resolve");
+            if (typeof V.advanceTicketChain === "function") {
+              await V.advanceTicketChain(id, { action: "RESOLVE", by: state.session.mobile, role: "support" });
+            } else {
+              await V.rtdbPatch("tickets/" + id, { status: "RESOLVED", resolvedBy: state.session.mobile, resolvedAt: Date.now() });
+            }
+            loadTickets();
+          });
+        });
+
+        box.querySelectorAll("[data-escalate]").forEach(function (b) {
+          b.addEventListener("click", async function () {
+            var id = b.getAttribute("data-escalate");
+            if (typeof V.advanceTicketChain === "function") {
+              await V.advanceTicketChain(id, { action: "ESCALATE", nextTier: "support-admin", by: state.session.mobile, role: "support" });
+            } else {
+              await V.rtdbPatch("tickets/" + id, { tier: "support-admin", status: "ESCALATED", escalatedBy: state.session.mobile, escalatedAt: Date.now() });
+            }
+            loadTickets();
+          });
+        });
+      }
+
+      document.getElementById("btn-log-cancel").addEventListener("click", async function () {
+        var msg = document.getElementById("cancel-msg");
+        var oid = document.getElementById("cancel-oid").value.trim();
+        var reason = document.getElementById("cancel-reason").value.trim();
+        msg.textContent = "";
+        if (!oid || !reason) { msg.textContent = "Order ID and cancellation reason are required."; return; }
+        var order = await V.rtdbGet("orders/" + oid);
+        if (!order) { msg.textContent = "Order not found."; return; }
+        var locked = typeof V.isOrderCancelLocked === "function"
+          ? V.isOrderCancelLocked(order)
+          : (order.stage === "PACKED" || order.cancelLocked === true || order.stage === "DROPPING" || order.stage === "DELIVERED");
+        if (locked) {
+          msg.textContent = "Blocked: Order is already PACKED (or later). Cancellation is strictly locked.";
+          return;
+        }
+        await V.rtdbPatch("orders/" + oid, {
+          status: "CANCELLED",
+          stage: "CANCELLED_BY_SUPPORT",
+          refundAmount: 0,
+          cancelReason: reason,
+          cancelledBySupport: state.session.mobile
+        });
+        var day = new Date().toISOString().slice(0, 10);
+        await V.rtdbPush("dailyReports/" + day + "/cancellations", {
+          orderId: oid,
+          customerId: order.customerId || "",
+          supportAgent: state.session.mobile,
+          reason: reason,
+          noRefund: true,
+          loggedAt: Date.now()
+        });
+        msg.textContent = "Order " + oid + " cancelled (No-Refund) and logged to Admin daily report.";
+      });
+
+      function renderKycForm(agent) {
+        var kycRoot = document.getElementById("vd-kyc-root");
+        kycRoot.classList.remove("vd-hidden");
+        document.getElementById("vd-app-root").classList.add("vd-hidden");
+        var status = (agent && agent.kycStatus) || "new";
+        var reason = (agent && agent.kycRejectionReason) || "";
+        kycRoot.innerHTML =
+          '<div class="vd-card">' +
+            '<h2 style="margin:0 0 8px;">Support Agent KYC Verification</h2>' +
+            '<p style="font-size:13px;opacity:.85;">Status: <strong>' + esc(status.toUpperCase()) + '</strong>' + (reason ? ' — Reason: ' + esc(reason) : '') + '</p>' +
+            (status === "pending"
+              ? '<p style="font-size:13px;">Your Support KYC is pending Admin approval.</p>'
+              : '<div class="vd-grid-2">' +
+                  '<div class="vd-field"><label>Full Name</label><input id="kyc-name" class="vd-input" value="' + esc((agent && agent.name) || state.session.name || "") + '"></div>' +
+                  '<div class="vd-field"><label>Government ID Number</label><input id="kyc-gov" class="vd-input"></div>' +
+                  '<div class="vd-field"><label>Bank Account Number</label><input id="kyc-bank" class="vd-input"></div>' +
+                  '<div class="vd-field"><label>IFSC Code</label><input id="kyc-ifsc" class="vd-input"></div>' +
+                  '<div class="vd-field"><label>UPI ID</label><input id="kyc-upi" class="vd-input"></div>' +
+                '</div>' +
+                '<button type="button" class="vd-btn active" id="btn-submit-kyc">Submit Support KYC</button>' +
+                '<div id="kyc-msg" style="margin-top:8px;font-size:13px;"></div>') +
+          '</div>';
+        var btn = document.getElementById("btn-submit-kyc");
+        if (btn) {
+          btn.addEventListener("click", async function () {
+            var payload = {
+              role: "support",
+              mobile: state.session.mobile,
+              name: document.getElementById("kyc-name").value.trim(),
+              govId: document.getElementById("kyc-gov").value.trim(),
+              bankAccount: document.getElementById("kyc-bank").value.trim(),
+              ifsc: document.getElementById("kyc-ifsc").value.trim().toUpperCase(),
+              upiId: document.getElementById("kyc-upi").value.trim()
+            };
+            if (!payload.name || !payload.govId || !payload.bankAccount || !payload.ifsc || !payload.upiId) {
+              document.getElementById("kyc-msg").textContent = "All KYC & Bank/UPI fields are required.";
+              return;
+            }
+            if (typeof V.submitRoleKyc === "function") {
+              var res = await V.submitRoleKyc(payload);
+              if (res && res.error) { document.getElementById("kyc-msg").textContent = res.error; return; }
+            } else {
+              await V.rtdbPatch("users/support/" + state.session.mobile, Object.assign({}, payload, { kycStatus: "pending" }));
+            }
+            renderKycForm(Object.assign({}, agent, payload, { kycStatus: "pending" }));
+          });
+        }
+      }
+
+      async function onAuth(session) {
+        state.session = session;
+        if (typeof V.initChatWidget === "function") V.initChatWidget({ role: "support", session: session });
+        var agent = (await V.rtdbGet("users/support/" + session.mobile)) || {};
+        state.agent = agent;
+        if (agent.kycStatus !== "approved") { renderKycForm(agent); return; }
+        document.getElementById("vd-kyc-root").classList.add("vd-hidden");
+        document.getElementById("vd-app-root").classList.remove("vd-hidden");
+        document.getElementById("vd-sup-meta").textContent = (agent.name || session.mobile) + " (" + session.mobile + ")";
+        loadTickets();
+      }
+
+      document.getElementById("btn-refresh").addEventListener("click", loadTickets);
+      document.getElementById("btn-digital-id").addEventListener("click", function () {
+        if (typeof V.openDigitalIdSheet === "function" && state.session) V.openDigitalIdSheet({ role: "support", session: state.session, user: state.agent });
+      });
+      document.getElementById("btn-logout").addEventListener("click", function () {
+        if (typeof V.logoutSession === "function") V.logoutSession("support");
+        location.reload();
+      });
+
+      if (typeof V.initAuthGate === "function") {
+        V.initAuthGate({ role: "support", containerId: "vd-auth-root", onAuthenticated: onAuth });
+      }
+    })();
+  </script>
 </body>
 </html>
