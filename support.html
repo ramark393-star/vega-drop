@@ -3,234 +3,493 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>వేగా డ్రాప్ · Vega Drop — Support Portal</title>
+  <title>వేగా డ్రాప్ · Vega Drop — Support Executive Portal</title>
   <link rel="stylesheet" href="./assets/vega-theme.css" />
   <style>
-    .vd-wrap { max-width: 1120px; margin: 0 auto; padding: 18px 16px 56px; }
+    .vd-wrap { max-width: 1120px; margin: 20px auto; padding: 0 16px 64px; }
+    .vd-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; margin-top: 16px; }
     .vd-card {
-      background: var(--vd-surface, #161a20); border: 1px solid var(--vd-border, #2a303a);
-      border-radius: 12px; padding: 16px; margin-bottom: 14px;
+      background: var(--vd-surface, #161b26);
+      border: 1px solid var(--vd-border, #2a3347);
+      border-radius: 12px;
+      padding: 16px;
     }
-    .vd-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
-    .vd-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
-    .vd-field label { font-size: 12px; font-weight: 600; opacity: .85; }
-    .vd-input, .vd-select {
-      width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 8px;
-      border: 1px solid var(--vd-border, #2a303a); background: var(--vd-bg, #0f1216); color: inherit;
+    .vd-card h2, .vd-card h3 { margin: 0 0 10px; font-size: 1.05rem; }
+    .vd-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+    .vd-field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
+    .vd-field label { font-size: 0.82rem; opacity: 0.85; }
+    .vd-input, .vd-select, .vd-textarea {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--vd-border, #2a3347);
+      background: var(--vd-bg, #0d1119);
+      color: inherit;
+      font: inherit;
     }
     .vd-btn {
-      padding: 8px 14px; border-radius: 10px; border: 1px solid var(--vd-border, #2a303a);
-      background: var(--vd-bg, #0f1216); color: inherit; font-weight: 700; cursor: pointer;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--vd-border, #2a3347);
+      background: var(--vd-accent, #22c55e);
+      color: #07120c;
+      font-weight: 600;
+      cursor: pointer;
     }
-    .vd-btn.active { border-color: var(--vd-accent, #10b981); color: var(--vd-accent, #10b981); }
-    .vd-num { font-variant-numeric: tabular-nums; }
+    .vd-btn.secondary { background: transparent; color: inherit; }
+    .vd-btn.warn { background: #f59e0b; color: #161003; border-color: #f59e0b; }
+    .vd-btn.danger { background: #ef4444; color: #fff; border-color: #ef4444; }
+    .vd-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .vd-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border: 1px solid var(--vd-border, #2a3347);
+    }
+    .vd-badge.ok { background: rgba(34,197,94,0.16); color: #4ade80; border-color: rgba(34,197,94,0.4); }
+    .vd-badge.warn { background: rgba(245,158,11,0.16); color: #fbbf24; border-color: rgba(245,158,11,0.4); }
+    .vd-badge.err { background: rgba(239,68,68,0.16); color: #f87171; border-color: rgba(239,68,68,0.4); }
+    .vd-list { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+    .vd-item {
+      border: 1px solid var(--vd-border, #2a3347);
+      border-radius: 10px;
+      padding: 12px;
+      background: rgba(255,255,255,0.02);
+    }
+    .vd-muted { font-size: 0.85rem; opacity: 0.78; }
     .vd-hidden { display: none !important; }
+    .vd-banner {
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      font-size: 0.88rem;
+      border: 1px solid var(--vd-border, #2a3347);
+    }
+    .vd-banner.err { background: rgba(239,68,68,0.12); border-color: rgba(239,68,68,0.45); color: #fca5a5; }
+    .vd-banner.ok { background: rgba(34,197,94,0.12); border-color: rgba(34,197,94,0.45); color: #86efac; }
+    .vd-banner.warn { background: rgba(245,158,11,0.12); border-color: rgba(245,158,11,0.45); color: #fde68a; }
   </style>
 </head>
 <body>
-  <div id="vd-chrome-header"></div>
+  <div id="vega-chrome-header"></div>
+
   <main class="vd-wrap">
-    <section id="vd-auth-root"></section>
-    <section id="vd-kyc-root" class="vd-hidden"></section>
-
-    <section id="vd-app-root" class="vd-hidden">
-      <div class="vd-card" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
+    <section class="vd-card">
+      <div class="vd-row">
         <div>
-          <h1 style="margin:0 0 4px;font-size:19px;">Support Agent Portal (TKT &amp; LGN Queue)</h1>
-          <div id="vd-sup-meta" style="font-size:12px;opacity:.82;"></div>
+          <h1 style="margin:0;font-size:1.3rem;">Support Executive Portal</h1>
+          <div id="sessionMeta" class="vd-muted">Authenticate to access Support Executive workspace.</div>
         </div>
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-          <button type="button" class="vd-btn" id="btn-refresh">Refresh</button>
-          <button type="button" class="vd-btn" id="btn-digital-id">Digital ID</button>
-          <button type="button" class="vd-btn" id="btn-logout">Logout</button>
+        <div class="vd-row">
+          <span id="kycBadge" class="vd-badge warn">KYC: Checking</span>
+          <button id="digitalIdBtn" class="vd-btn secondary vd-hidden" type="button">Digital ID</button>
+          <button id="refreshBtn" class="vd-btn secondary vd-hidden" type="button">Refresh Live Data</button>
+          <button id="logoutBtn" class="vd-btn secondary vd-hidden" type="button">Sign Out</button>
         </div>
-      </div>
-
-      <div class="vd-card">
-        <h2 style="margin:0 0 10px;font-size:16px;">Support-Agreed Order Cancellation (Pre-PACKED Only)</h2>
-        <div class="vd-grid-2">
-          <div class="vd-field"><label>Order ID</label><input id="cancel-oid" class="vd-input" placeholder="ORD-..." /></div>
-          <div class="vd-field"><label>Cancellation Reason (No-Refund Agreed)</label><input id="cancel-reason" class="vd-input" placeholder="Customer &amp; Support agreed before PACKED" /></div>
-        </div>
-        <button type="button" class="vd-btn active" id="btn-log-cancel">Approve &amp; Log Cancellation to Admin Report</button>
-        <div id="cancel-msg" style="margin-top:8px;font-size:13px;"></div>
-      </div>
-
-      <div class="vd-card">
-        <h2 style="margin:0 0 10px;font-size:16px;">Active Support Queue (TKT-... / LGN-...)</h2>
-        <div id="tkt-queue">Loading tickets...</div>
       </div>
     </section>
+
+    <section id="kycLockPanel" class="vd-card vd-hidden" style="margin-top:16px;">
+      <h2>Support KYC Verification Required</h2>
+      <p class="vd-muted">Workspace remains locked until your Support KYC is approved (<code>kycStatus === "approved"</code>).</p>
+      <div id="kycStatusBanner" class="vd-banner warn"></div>
+      <form id="kycForm">
+        <div class="vd-grid">
+          <div class="vd-field">
+            <label for="kycFullName">Full Name (as per Gov ID)</label>
+            <input id="kycFullName" class="vd-input" type="text" required />
+          </div>
+          <div class="vd-field">
+            <label for="kycGovId">Government ID Number (Aadhaar / PAN / DL)</label>
+            <input id="kycGovId" class="vd-input" type="text" required />
+          </div>
+          <div class="vd-field">
+            <label for="kycBankAcc">Bank Account Number</label>
+            <input id="kycBankAcc" class="vd-input" type="text" required />
+          </div>
+          <div class="vd-field">
+            <label for="kycIfsc">IFSC Code</label>
+            <input id="kycIfsc" class="vd-input" type="text" required />
+          </div>
+          <div class="vd-field">
+            <label for="kycUpi">UPI ID</label>
+            <input id="kycUpi" class="vd-input" type="text" required />
+          </div>
+        </div>
+        <div id="kycFormMsg" class="vd-banner vd-hidden"></div>
+        <button id="kycSubmitBtn" class="vd-btn" type="submit">Submit / Re-upload Support KYC</button>
+      </form>
+    </section>
+
+    <div id="workspacePanel" class="vd-hidden">
+      <div class="vd-grid">
+        <section class="vd-card">
+          <div class="vd-row">
+            <h2>Ticket Queue (TKT-... &amp; LGN-...)</h2>
+            <select id="ticketFilter" class="vd-select" style="width:auto;">
+              <option value="open">Open &amp; Support Queue</option>
+              <option value="login">Login Help (LGN-...)</option>
+              <option value="all">All Tickets</option>
+            </select>
+          </div>
+          <div id="ticketActionMsg" class="vd-banner vd-hidden" style="margin-top:10px;"></div>
+          <div id="ticketList" class="vd-list">
+            <div class="vd-muted">Loading live tickets from RTDB...</div>
+          </div>
+        </section>
+
+        <section class="vd-card">
+          <h2>Support-Agreed Order Cancellation</h2>
+          <p class="vd-muted">Strict Policy: Blocked immediately if order is already <strong>PACKED</strong>. Pre-packed cancellations enforce <strong>No-Refund</strong>, log to the Admin Daily Support Cancel Report, and update customer COD eligibility.</p>
+          <div id="cancelActionMsg" class="vd-banner vd-hidden"></div>
+
+          <form id="manualCancelForm" style="margin-bottom:14px;">
+            <div class="vd-field">
+              <label for="cancelOrderId">Order ID</label>
+              <input id="cancelOrderId" class="vd-input" type="text" placeholder="Enter Order ID" required />
+            </div>
+            <div class="vd-field">
+              <label for="cancelReason">Support Cancellation Reason</label>
+              <input id="cancelReason" class="vd-input" type="text" placeholder="Verified reason for pre-packed cancellation" required />
+            </div>
+            <button class="vd-btn warn" type="submit">Verify PACKED Lock &amp; Cancel (No-Refund)</button>
+          </form>
+
+          <h3>Live Order Cancellation Requests</h3>
+          <div id="cancelOrderList" class="vd-list">
+            <div class="vd-muted">Loading live orders from RTDB...</div>
+          </div>
+        </section>
+      </div>
+    </div>
   </main>
-  <div id="vd-chrome-footer"></div>
+
+  <div id="vega-chrome-footer"></div>
 
   <script src="./assets/vega-core.js"></script>
   <script>
     (function () {
-      var V = window.VegaCore;
+      const V = window.VegaCore;
       if (!V) return;
-      if (typeof V.mountChrome === "function") {
-        V.mountChrome({ role: "support", title: "Vega Drop — Support Portal" });
+
+      V.mountChrome({ role: "support" });
+      V.initChatWidget({ role: "support", title: "Chat / Vega Assist" });
+
+      let activeSession = null;
+      let ticketsCache = {};
+      let ordersCache = {};
+
+      const el = (id) => document.getElementById(id);
+
+      function showBanner(id, type, text) {
+        const node = el(id);
+        if (!node) return;
+        node.className = "vd-banner " + type;
+        node.textContent = text;
+        node.classList.remove("vd-hidden");
       }
 
-      var state = { session: null, agent: null };
-      function esc(s) { return typeof V.esc === "function" ? V.esc(s) : String(s || ""); }
-
-      async function loadTickets() {
-        var box = document.getElementById("tkt-queue");
-        var all = (await V.rtdbGet("tickets")) || {};
-        var list = Object.keys(all).map(function (k) { return Object.assign({ id: k }, all[k]); })
-          .filter(function (t) { return (t.tier || "support") === "support" && t.status !== "RESOLVED"; })
-          .sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
-        if (!list.length) { box.innerHTML = '<div class="vd-empty">No open Support tickets.</div>'; return; }
-
-        box.innerHTML = list.map(function (t) {
-          return '<div class="vd-card">' +
-            '<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">' +
-              '<strong>' + esc(t.id) + ' &bull; ' + esc(t.role || "user") + ' (' + esc(t.userId || "-") + ')</strong>' +
-              '<span class="vd-badge">' + esc(t.status || "OPEN") + '</span>' +
-            '</div>' +
-            '<div style="font-size:13px;margin:6px 0;">' + esc(t.subject || t.message || "") + '</div>' +
-            (t.orderId ? '<div class="vd-num" style="font-size:12px;opacity:.8;">Order: ' + esc(t.orderId) + '</div>' : '') +
-            '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">' +
-              '<button type="button" class="vd-btn active" data-resolve="' + esc(t.id) + '">Resolve</button>' +
-              '<button type="button" class="vd-btn" data-escalate="' + esc(t.id) + '">Escalate to Support Admin</button>' +
-            '</div>' +
-          '</div>';
-        }).join("");
-
-        box.querySelectorAll("[data-resolve]").forEach(function (b) {
-          b.addEventListener("click", async function () {
-            var id = b.getAttribute("data-resolve");
-            if (typeof V.advanceTicketChain === "function") {
-              await V.advanceTicketChain(id, { action: "RESOLVE", by: state.session.mobile, role: "support" });
-            } else {
-              await V.rtdbPatch("tickets/" + id, { status: "RESOLVED", resolvedBy: state.session.mobile, resolvedAt: Date.now() });
-            }
-            loadTickets();
-          });
-        });
-
-        box.querySelectorAll("[data-escalate]").forEach(function (b) {
-          b.addEventListener("click", async function () {
-            var id = b.getAttribute("data-escalate");
-            if (typeof V.advanceTicketChain === "function") {
-              await V.advanceTicketChain(id, { action: "ESCALATE", nextTier: "support-admin", by: state.session.mobile, role: "support" });
-            } else {
-              await V.rtdbPatch("tickets/" + id, { tier: "support-admin", status: "ESCALATED", escalatedBy: state.session.mobile, escalatedAt: Date.now() });
-            }
-            loadTickets();
-          });
-        });
+      function hideBanner(id) {
+        const node = el(id);
+        if (node) node.classList.add("vd-hidden");
       }
 
-      document.getElementById("btn-log-cancel").addEventListener("click", async function () {
-        var msg = document.getElementById("cancel-msg");
-        var oid = document.getElementById("cancel-oid").value.trim();
-        var reason = document.getElementById("cancel-reason").value.trim();
-        msg.textContent = "";
-        if (!oid || !reason) { msg.textContent = "Order ID and cancellation reason are required."; return; }
-        var order = await V.rtdbGet("orders/" + oid);
-        if (!order) { msg.textContent = "Order not found."; return; }
-        var locked = typeof V.isOrderCancelLocked === "function"
-          ? V.isOrderCancelLocked(order)
-          : (order.stage === "PACKED" || order.cancelLocked === true || order.stage === "DROPPING" || order.stage === "DELIVERED");
-        if (locked) {
-          msg.textContent = "Blocked: Order is already PACKED (or later). Cancellation is strictly locked.";
+      function escapeHtml(str) {
+        return String(str == null ? "" : str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      async function checkAndApplyKyc(session) {
+        const userId = session.userId || session.uid || session.id || session.email || "support-user";
+        let kycRecord = null;
+        try {
+          kycRecord = await V.rtdbGet("kyc/support/" + encodeURIComponent(userId));
+        } catch (_) {}
+        const status = (kycRecord && kycRecord.kycStatus) || session.kycStatus || "pending";
+        const badge = el("kycBadge");
+        const lockPanel = el("kycLockPanel");
+        const workspace = el("workspacePanel");
+
+        if (status === "approved") {
+          badge.className = "vd-badge ok";
+          badge.textContent = "KYC: Approved";
+          lockPanel.classList.add("vd-hidden");
+          workspace.classList.remove("vd-hidden");
+          return true;
+        }
+
+        workspace.classList.add("vd-hidden");
+        lockPanel.classList.remove("vd-hidden");
+
+        if (status === "rejected") {
+          badge.className = "vd-badge err";
+          badge.textContent = "KYC: Rejected";
+          const reason = (kycRecord && (kycRecord.rejectionReason || kycRecord.reason)) || "Please verify your details and re-upload.";
+          showBanner("kycStatusBanner", "err", "KYC Rejected: " + reason);
+        } else {
+          badge.className = "vd-badge warn";
+          badge.textContent = "KYC: " + status;
+          showBanner("kycStatusBanner", "warn", "Current KYC Status: " + status + ". Submit or update your KYC below for approval.");
+        }
+        return false;
+      }
+
+      async function refreshLiveData() {
+        if (!activeSession) return;
+        const approved = await checkAndApplyKyc(activeSession);
+        if (!approved) return;
+
+        try {
+          ticketsCache = (await V.rtdbGet("tickets")) || {};
+        } catch (_) {
+          ticketsCache = {};
+        }
+        try {
+          ordersCache = (await V.rtdbGet("orders")) || {};
+        } catch (_) {
+          ordersCache = {};
+        }
+        renderTickets();
+        renderOrders();
+      }
+
+      function renderTickets() {
+        const list = el("ticketList");
+        const filter = el("ticketFilter").value;
+        const entries = Object.entries(ticketsCache || {}).filter(([id, t]) => {
+          if (!t || typeof t !== "object") return false;
+          const tid = String(t.ticketId || id);
+          const stage = String(t.stage || t.assignedRole || "support").toLowerCase();
+          const status = String(t.status || "open").toLowerCase();
+          if (filter === "login") return tid.startsWith("LGN-");
+          if (filter === "open") return status !== "resolved" && status !== "closed" && (stage === "support" || tid.startsWith("LGN-") || tid.startsWith("TKT-"));
+          return true;
+        });
+
+        if (!entries.length) {
+          list.innerHTML = '<div class="vd-muted">No matching live tickets found in RTDB.</div>';
           return;
         }
-        await V.rtdbPatch("orders/" + oid, {
-          status: "CANCELLED",
-          stage: "CANCELLED_BY_SUPPORT",
-          refundAmount: 0,
-          cancelReason: reason,
-          cancelledBySupport: state.session.mobile
-        });
-        var day = new Date().toISOString().slice(0, 10);
-        await V.rtdbPush("dailyReports/" + day + "/cancellations", {
-          orderId: oid,
-          customerId: order.customerId || "",
-          supportAgent: state.session.mobile,
-          reason: reason,
-          noRefund: true,
-          loggedAt: Date.now()
-        });
-        msg.textContent = "Order " + oid + " cancelled (No-Refund) and logged to Admin daily report.";
-      });
 
-      function renderKycForm(agent) {
-        var kycRoot = document.getElementById("vd-kyc-root");
-        kycRoot.classList.remove("vd-hidden");
-        document.getElementById("vd-app-root").classList.add("vd-hidden");
-        var status = (agent && agent.kycStatus) || "new";
-        var reason = (agent && agent.kycRejectionReason) || "";
-        kycRoot.innerHTML =
-          '<div class="vd-card">' +
-            '<h2 style="margin:0 0 8px;">Support Agent KYC Verification</h2>' +
-            '<p style="font-size:13px;opacity:.85;">Status: <strong>' + esc(status.toUpperCase()) + '</strong>' + (reason ? ' — Reason: ' + esc(reason) : '') + '</p>' +
-            (status === "pending"
-              ? '<p style="font-size:13px;">Your Support KYC is pending Admin approval.</p>'
-              : '<div class="vd-grid-2">' +
-                  '<div class="vd-field"><label>Full Name</label><input id="kyc-name" class="vd-input" value="' + esc((agent && agent.name) || state.session.name || "") + '"></div>' +
-                  '<div class="vd-field"><label>Government ID Number</label><input id="kyc-gov" class="vd-input"></div>' +
-                  '<div class="vd-field"><label>Bank Account Number</label><input id="kyc-bank" class="vd-input"></div>' +
-                  '<div class="vd-field"><label>IFSC Code</label><input id="kyc-ifsc" class="vd-input"></div>' +
-                  '<div class="vd-field"><label>UPI ID</label><input id="kyc-upi" class="vd-input"></div>' +
-                '</div>' +
-                '<button type="button" class="vd-btn active" id="btn-submit-kyc">Submit Support KYC</button>' +
-                '<div id="kyc-msg" style="margin-top:8px;font-size:13px;"></div>') +
-          '</div>';
-        var btn = document.getElementById("btn-submit-kyc");
-        if (btn) {
-          btn.addEventListener("click", async function () {
-            var payload = {
-              role: "support",
-              mobile: state.session.mobile,
-              name: document.getElementById("kyc-name").value.trim(),
-              govId: document.getElementById("kyc-gov").value.trim(),
-              bankAccount: document.getElementById("kyc-bank").value.trim(),
-              ifsc: document.getElementById("kyc-ifsc").value.trim().toUpperCase(),
-              upiId: document.getElementById("kyc-upi").value.trim()
-            };
-            if (!payload.name || !payload.govId || !payload.bankAccount || !payload.ifsc || !payload.upiId) {
-              document.getElementById("kyc-msg").textContent = "All KYC & Bank/UPI fields are required.";
-              return;
-            }
-            if (typeof V.submitRoleKyc === "function") {
-              var res = await V.submitRoleKyc(payload);
-              if (res && res.error) { document.getElementById("kyc-msg").textContent = res.error; return; }
-            } else {
-              await V.rtdbPatch("users/support/" + state.session.mobile, Object.assign({}, payload, { kycStatus: "pending" }));
-            }
-            renderKycForm(Object.assign({}, agent, payload, { kycStatus: "pending" }));
+        list.innerHTML = entries.map(([id, t]) => {
+          const tid = t.ticketId || id;
+          const status = t.status || "open";
+          const stage = t.stage || "support";
+          const isLogin = String(tid).startsWith("LGN-");
+          return `
+            <div class="vd-item">
+              <div class="vd-row">
+                <strong>${escapeHtml(tid)}</strong>
+                <span class="vd-badge ${status === "resolved" ? "ok" : (isLogin ? "warn" : "")}">${escapeHtml(stage)} · ${escapeHtml(status)}</span>
+              </div>
+              <div class="vd-muted" style="margin:6px 0;">${escapeHtml(t.summary || t.subject || t.issue || "No summary")}</div>
+              <div class="vd-muted">User: ${escapeHtml(t.userId || t.customerId || t.email || "N/A")}</div>
+              <div class="vd-row" style="margin-top:8px;justify-content:flex-start;">
+                <button class="vd-btn" type="button" data-resolve-ticket="${escapeHtml(id)}">Resolve Ticket</button>
+                <button class="vd-btn warn" type="button" data-escalate-ticket="${escapeHtml(id)}">Escalate to Support Admin</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      function isOrderPacked(order) {
+        if (!order) return false;
+        if (order.packed === true || String(order.stage || "").toUpperCase() === "PACKED") return true;
+        if (typeof V.isOrderCancelLocked === "function" && V.isOrderCancelLocked(order)) return true;
+        return false;
+      }
+
+      function renderOrders() {
+        const list = el("cancelOrderList");
+        const entries = Object.entries(ordersCache || {}).filter(([_, o]) => {
+          if (!o || typeof o !== "object") return false;
+          const status = String(o.status || "").toLowerCase();
+          return o.cancelRequested === true || status === "cancel_requested" || status === "placed" || status === "confirmed" || status === "packed";
+        });
+
+        if (!entries.length) {
+          list.innerHTML = '<div class="vd-muted">No active orders or cancellation requests in RTDB.</div>';
+          return;
+        }
+
+        list.innerHTML = entries.map(([id, o]) => {
+          const oid = o.orderId || id;
+          const packed = isOrderPacked(o);
+          const stage = o.stage || o.status || "PLACED";
+          const custId = o.customerId || o.userId || "unknown";
+          return `
+            <div class="vd-item">
+              <div class="vd-row">
+                <strong>Order ${escapeHtml(oid)}</strong>
+                <span class="vd-badge ${packed ? "err" : "ok"}">${packed ? "PACKED · CANCEL LOCKED" : escapeHtml(stage)}</span>
+              </div>
+              <div class="vd-muted" style="margin:6px 0;">Customer: ${escapeHtml(custId)} · Reason: ${escapeHtml(o.cancelReason || "Support-agreed review")}</div>
+              <div class="vd-row" style="margin-top:8px;justify-content:flex-start;">
+                <button class="vd-btn ${packed ? "danger" : "warn"}" type="button" data-cancel-order="${escapeHtml(id)}" ${packed ? "disabled" : ""}>
+                  ${packed ? "Blocked (PACKED)" : "Approve Cancel (No-Refund)"}
+                </button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      async function executeSupportCancel(orderId, reason) {
+        hideBanner("cancelActionMsg");
+        let order = ordersCache[orderId];
+        if (!order) {
+          try {
+            order = await V.rtdbGet("orders/" + encodeURIComponent(orderId));
+          } catch (_) {}
+        }
+        if (!order) {
+          showBanner("cancelActionMsg", "err", "Order not found in RTDB: " + orderId);
+          return;
+        }
+        if (isOrderPacked(order)) {
+          showBanner("cancelActionMsg", "err", "Cancellation Blocked: Order " + orderId + " is already PACKED (packed === true or stage === PACKED).");
+          return;
+        }
+
+        const customerId = order.customerId || order.userId || "";
+        const supportApprovedBy = (activeSession && (activeSession.userId || activeSession.email || activeSession.name)) || "support";
+        const cancelReason = reason || order.cancelReason || "Support-agreed pre-packed cancellation";
+
+        if (typeof V.requestCustomerCancel === "function") {
+          await V.requestCustomerCancel(orderId, customerId, supportApprovedBy, cancelReason);
+        }
+
+        await V.rtdbPatch("orders/" + encodeURIComponent(orderId), {
+          status: "cancelled",
+          cancelledBySupport: supportApprovedBy,
+          cancelReason: cancelReason,
+          refundAllowed: false,
+          refundAmount: 0,
+          noRefundPolicy: true,
+          cancelledAt: new Date().toISOString()
+        });
+
+        const dayKey = new Date().toISOString().slice(0, 10);
+        await V.rtdbPush("dailyReports/supportCancellations/" + dayKey, {
+          orderId: orderId,
+          customerId: customerId,
+          approvedBy: supportApprovedBy,
+          reason: cancelReason,
+          stageAtCancel: order.stage || order.status || "PRE_PACKED",
+          packed: false,
+          refundAllowed: false,
+          refundAmount: 0,
+          noRefundEnforced: true,
+          timestamp: new Date().toISOString()
+        });
+
+        if (customerId && typeof V.recordCustomerRefusalOrCancel === "function") {
+          await V.recordCustomerRefusalOrCancel(customerId, {
+            orderId: orderId,
+            type: "support_agreed_cancel",
+            reason: cancelReason,
+            noRefund: true
           });
         }
+
+        showBanner("cancelActionMsg", "ok", "Order " + orderId + " cancelled (Strict No-Refund enforced), logged to Admin Daily Support Cancel Report, and customer COD eligibility updated.");
+        await refreshLiveData();
       }
 
-      async function onAuth(session) {
-        state.session = session;
-        if (typeof V.initChatWidget === "function") V.initChatWidget({ role: "support", session: session });
-        var agent = (await V.rtdbGet("users/support/" + session.mobile)) || {};
-        state.agent = agent;
-        if (agent.kycStatus !== "approved") { renderKycForm(agent); return; }
-        document.getElementById("vd-kyc-root").classList.add("vd-hidden");
-        document.getElementById("vd-app-root").classList.remove("vd-hidden");
-        document.getElementById("vd-sup-meta").textContent = (agent.name || session.mobile) + " (" + session.mobile + ")";
-        loadTickets();
-      }
-
-      document.getElementById("btn-refresh").addEventListener("click", loadTickets);
-      document.getElementById("btn-digital-id").addEventListener("click", function () {
-        if (typeof V.openDigitalIdSheet === "function" && state.session) V.openDigitalIdSheet({ role: "support", session: state.session, user: state.agent });
+      el("kycForm").addEventListener("submit", async (ev) => {
+        ev.preventDefault();
+        hideBanner("kycFormMsg");
+        if (!activeSession) return;
+        const userId = activeSession.userId || activeSession.uid || activeSession.id || activeSession.email || "support-user";
+        const payload = {
+          fullName: el("kycFullName").value.trim(),
+          idNumber: el("kycGovId").value.trim(),
+          govId: el("kycGovId").value.trim(),
+          bankAccount: el("kycBankAcc").value.trim(),
+          ifsc: el("kycIfsc").value.trim().toUpperCase(),
+          upiId: el("kycUpi").value.trim()
+        };
+        try {
+          const res = await V.submitRoleKyc("support", userId, payload);
+          if (res && res.ok === false) {
+            showBanner("kycFormMsg", "err", res.error || res.message || "KYC submission rejected (check duplicate hash or fields).");
+          } else {
+            showBanner("kycFormMsg", "ok", "Support KYC submitted for approval.");
+            await checkAndApplyKyc(activeSession);
+          }
+        } catch (err) {
+          showBanner("kycFormMsg", "err", (err && err.message) || "Failed to submit KYC.");
+        }
       });
-      document.getElementById("btn-logout").addEventListener("click", function () {
+
+      el("ticketFilter").addEventListener("change", renderTickets);
+
+      el("ticketList").addEventListener("click", async (ev) => {
+        const resolveId = ev.target.getAttribute("data-resolve-ticket");
+        const escalateId = ev.target.getAttribute("data-escalate-ticket");
+        if (resolveId) {
+          hideBanner("ticketActionMsg");
+          const actor = (activeSession && (activeSession.userId || activeSession.email)) || "support";
+          await V.rtdbPatch("tickets/" + encodeURIComponent(resolveId), {
+            status: "resolved",
+            resolvedBy: actor,
+            resolvedAt: new Date().toISOString()
+          });
+          showBanner("ticketActionMsg", "ok", "Ticket " + resolveId + " marked resolved.");
+          await refreshLiveData();
+        } else if (escalateId) {
+          hideBanner("ticketActionMsg");
+          const note = window.prompt("Enter escalation note for Support Admin:", "Escalated from Support Executive queue") || "Escalated to support-admin";
+          await V.advanceTicketChain(escalateId, "support-admin", note);
+          showBanner("ticketActionMsg", "ok", "Ticket " + escalateId + " escalated to Support Admin.");
+          await refreshLiveData();
+        }
+      });
+
+      el("cancelOrderList").addEventListener("click", async (ev) => {
+        const orderId = ev.target.getAttribute("data-cancel-order");
+        if (!orderId) return;
+        const reason = window.prompt("Enter verified Support cancellation reason:", "Customer requested pre-packed cancellation") || "Support-agreed cancellation";
+        await executeSupportCancel(orderId, reason);
+      });
+
+      el("manualCancelForm").addEventListener("submit", async (ev) => {
+        ev.preventDefault();
+        const orderId = el("cancelOrderId").value.trim();
+        const reason = el("cancelReason").value.trim();
+        if (!orderId) return;
+        await executeSupportCancel(orderId, reason);
+      });
+
+      el("refreshBtn").addEventListener("click", refreshLiveData);
+      el("digitalIdBtn").addEventListener("click", () => {
+        if (typeof V.openDigitalIdSheet === "function") V.openDigitalIdSheet("support");
+      });
+      el("logoutBtn").addEventListener("click", () => {
         if (typeof V.logoutSession === "function") V.logoutSession("support");
-        location.reload();
+        window.location.reload();
       });
 
-      if (typeof V.initAuthGate === "function") {
-        V.initAuthGate({ role: "support", containerId: "vd-auth-root", onAuthenticated: onAuth });
+      function onAuthReady(session) {
+        activeSession = session;
+        el("sessionMeta").textContent = "Signed in as " + (session.name || session.email || session.userId || "Support Executive");
+        el("digitalIdBtn").classList.remove("vd-hidden");
+        el("refreshBtn").classList.remove("vd-hidden");
+        el("logoutBtn").classList.remove("vd-hidden");
+        refreshLiveData();
       }
+
+      V.initAuthGate({
+        role: "support",
+        onAuthenticated: onAuthReady
+      });
     })();
   </script>
 </body>
