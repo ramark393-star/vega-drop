@@ -1,119 +1,169 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>VegaDrop — Made in India, Andhra Pradesh | Hyperlocal Grocery & Delivery Super App</title>
-  <script src="./vega-core.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>వేగా డ్రాప్ · Vega Drop — Portal Selector</title>
+  <link rel="stylesheet" href="./assets/vega-theme.css" />
   <style>
-    .vd-main-hero { background: linear-gradient(145deg, #0f172a 0%, #1e293b 55%, #ff5722 150%); color: #fff; border-radius: 24px; padding: 22px 18px; margin-bottom: 16px; }
-    .vd-portal-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
-    .vd-portal-card { background: #fff; border: 1px solid rgba(15,23,42,0.08); border-radius: 18px; padding: 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; text-decoration: none; color: #0f172a; box-shadow: 0 4px 16px rgba(15,23,42,0.04); transition: transform 0.15s; }
-    .vd-portal-card:active { transform: scale(0.98); }
-    .vd-icon-box { width: 48px; height: 48px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0; }
+    .vd-hub-wrap { max-width: 1120px; margin: 0 auto; padding: 20px 16px 48px; }
+    .vd-hub-hero {
+      background: var(--vd-surface, #161a20);
+      border: 1px solid var(--vd-border, #2a303a);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .vd-hub-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 14px;
+    }
+    .vd-hub-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: var(--vd-surface, #161a20);
+      border: 1px solid var(--vd-border, #2a303a);
+      border-radius: 12px;
+      padding: 16px;
+      text-decoration: none;
+      color: inherit;
+      transition: border-color .15s ease, transform .15s ease;
+    }
+    .vd-hub-card:hover { border-color: var(--vd-accent, #10b981); transform: translateY(-2px); }
+    .vd-hub-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--vd-border, #2a303a);
+      margin-bottom: 8px;
+      width: fit-content;
+    }
+    .vd-hub-title { font-size: 16px; font-weight: 700; margin: 0 0 6px; }
+    .vd-hub-desc { font-size: 13px; opacity: .82; margin: 0 0 12px; line-height: 1.45; }
+    .vd-hub-cta { font-size: 12px; font-weight: 700; color: var(--vd-accent, #10b981); }
   </style>
 </head>
 <body>
-
-<header class="vd-topbar">
-  <div class="vd-topbar-row">
-    <div style="display:flex;align-items:center;gap:10px;">
-      <div style="width:38px;height:38px;border-radius:12px;background:#ff5722;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;">V</div>
+  <div id="vd-chrome-header"></div>
+  <main class="vd-hub-wrap">
+    <section class="vd-hub-hero">
       <div>
-        <div style="font-weight:900;font-size:16px;line-height:1.1;">VegaDrop</div>
-        <div style="font-size:11px;color:#64748b;font-weight:700;">🇮🇳 Made in India, Andhra Pradesh</div>
+        <h1 style="margin:0 0 6px;font-size:20px;">Select Your Operational Portal</h1>
+        <p style="margin:0;font-size:13px;opacity:.82;">Unified sign-in, live GPS &amp; activity compliance, and role-based KYC access.</p>
       </div>
-    </div>
-    <span class="vd-pill vd-pill-green">● LIVE NETWORK</span>
-  </div>
-</header>
+      <div id="vd-session-pill" class="vd-badge">Session: Checking...</div>
+    </section>
 
-<main class="vd-container">
-  <div class="vd-main-hero">
-    <div style="font-size:11px;font-weight:800;letter-spacing:.08em;opacity:.9;">🇮🇳 MADE IN INDIA • ANDHRA PRADESH</div>
-    <h1 style="margin:6px 0;font-size:24px;line-height:1.2;">Fast Grocery, Parcel & Fleet Operations</h1>
-    <p style="margin:0;font-size:13px;opacity:.9;">Select your portal below. All wallets, UPI payments, and live orders sync automatically across every app.</p>
-    <div style="display:flex;gap:16px;margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.15);font-size:12px;">
-      <div><strong id="live-riders-cnt" class="vd-num" style="font-size:16px;">0</strong> Online Captains</div>
-      <div><strong id="live-orders-cnt" class="vd-num" style="font-size:16px;">0</strong> Total Orders</div>
-      <div><strong id="live-items-cnt" class="vd-num" style="font-size:16px;">8</strong> Grocery Items</div>
-    </div>
-  </div>
+    <section id="vd-auth-root"></section>
 
-  <div class="vd-portal-grid">
-    <a href="./customer.html" class="vd-portal-card">
-      <div style="display:flex;align-items:center;gap:12px;">
-        <div class="vd-icon-box" style="background:#fff7ed;color:#ff5722;">🛒</div>
+    <section class="vd-hub-grid" aria-label="Vega Drop Portals">
+      <a class="vd-hub-card" href="./customer.html">
         <div>
-          <div style="font-weight:900;font-size:16px;">Customer App</div>
-          <div style="font-size:12px;color:#64748b;margin-top:2px;">Order Groceries, Send Parcels, Wallet & UPI</div>
+          <span class="vd-hub-tag">Consumer</span>
+          <h2 class="vd-hub-title">Customer Portal</h2>
+          <p class="vd-hub-desc">Book Bike, Ride, Parcel (photo + declaration), Food, Grocery, Delivery &amp; Shop orders with live telemetry.</p>
         </div>
-      </div>
-      <span style="font-weight:900;color:#ff5722;font-size:18px;">→</span>
-    </a>
+        <span class="vd-hub-cta">Open Customer Portal &rarr;</span>
+      </a>
 
-    <a href="./rider.html" class="vd-portal-card">
-      <div style="display:flex;align-items:center;gap:12px;">
-        <div class="vd-icon-box" style="background:#f0fdf4;color:#16a34a;">🛵</div>
+      <a class="vd-hub-card" href="./rider.html">
         <div>
-          <div style="font-weight:900;font-size:16px;">Delivery Captain App</div>
-          <div style="font-size:12px;color:#64748b;margin-top:2px;">On-Duty Shift, Live Tasks, OTP & COD Wallet</div>
+          <span class="vd-hub-tag">Operations</span>
+          <h2 class="vd-hub-title">Rider Portal</h2>
+          <p class="vd-hub-desc">Pan-India open orders, inline service chips, Duty ON/OFF, COD guard, Owned/Rented KYC &amp; live telemetry.</p>
         </div>
-      </div>
-      <span style="font-weight:900;color:#16a34a;font-size:18px;">→</span>
-    </a>
+        <span class="vd-hub-cta">Open Rider Portal &rarr;</span>
+      </a>
 
-    <a href="./shop.html" class="vd-portal-card">
-      <div style="display:flex;align-items:center;gap:12px;">
-        <div class="vd-icon-box" style="background:#eff6ff;color:#1d4ed8;">🏪</div>
+      <a class="vd-hub-card" href="./shop.html">
         <div>
-          <div style="font-weight:900;font-size:16px;">Merchant & Store Portal</div>
-          <div style="font-size:12px;color:#64748b;margin-top:2px;">Grocery Catalog, Order Dispatch & Settlements</div>
+          <span class="vd-hub-tag">Merchant</span>
+          <h2 class="vd-hub-title">Shop &amp; Merchant Portal</h2>
+          <p class="vd-hub-desc">Live incoming orders, rider ETA &amp; waiting timer, PACKED cancel-lock action, catalog &amp; settlements.</p>
         </div>
-      </div>
-      <span style="font-weight:900;color:#1d4ed8;font-size:18px;">→</span>
-    </a>
+        <span class="vd-hub-cta">Open Shop Portal &rarr;</span>
+      </a>
 
-    <a href="./admin.html" class="vd-portal-card">
-      <div style="display:flex;align-items:center;gap:12px;">
-        <div class="vd-icon-box" style="background:#eef2ff;color:#312e81;">📊</div>
+      <a class="vd-hub-card" href="./support.html">
         <div>
-          <div style="font-weight:900;font-size:16px;">Admin Control Tower</div>
-          <div style="font-size:12px;color:#64748b;margin-top:2px;">UPI ID Setup, Pricing, Commissions & Payouts</div>
+          <span class="vd-hub-tag">Resolution</span>
+          <h2 class="vd-hub-title">Support Agent Portal</h2>
+          <p class="vd-hub-desc">Handle TKT &amp; LGN queues, log Support-agreed cancellations before PACKED lock, and escalate to Support Admin.</p>
         </div>
-      </div>
-      <span style="font-weight:900;color:#312e81;font-size:18px;">→</span>
-    </a>
+        <span class="vd-hub-cta">Open Support Portal &rarr;</span>
+      </a>
 
-    <a href="./support.html" class="vd-portal-card">
-      <div style="display:flex;align-items:center;gap:12px;">
-        <div class="vd-icon-box" style="background:#f0fdfa;color:#0d9488;">🎧</div>
+      <a class="vd-hub-card" href="./support-admin.html">
         <div>
-          <div style="font-weight:900;font-size:16px;">24×7 Support Desk</div>
-          <div style="font-size:12px;color:#64748b;margin-top:2px;">Raise Tickets & Live Issue Resolution</div>
+          <span class="vd-hub-tag">Supervisor</span>
+          <h2 class="vd-hub-title">Support Admin Portal</h2>
+          <p class="vd-hub-desc">Supervise escalated TKT &amp; LGN tickets, audit Support agent KYC/strikes, and escalate to Admin.</p>
         </div>
-      </div>
-      <span style="font-weight:900;color:#0d9488;font-size:18px;">→</span>
-    </a>
-  </div>
+        <span class="vd-hub-cta">Open Support Admin &rarr;</span>
+      </a>
 
-  <div style="text-align:center;margin-top:20px;font-size:12px;color:#64748b;line-height:1.6;">
-    🇮🇳 <strong>Made in India, Andhra Pradesh</strong><br>
-    Powered by <strong>Maddineni Technologies</strong> • Real-Time Sync Active
-  </div>
-</main>
+      <a class="vd-hub-card" href="./fleet.html">
+        <div>
+          <span class="vd-hub-tag">Onboarding</span>
+          <h2 class="vd-hub-title">Fleet &amp; Hiring Portal</h2>
+          <p class="vd-hub-desc">Register drivers, riders &amp; vehicle partners, Owned/Rented compliance, bank/UPI setup &amp; active roster.</p>
+        </div>
+        <span class="vd-hub-cta">Open Fleet Portal &rarr;</span>
+      </a>
 
-<script>
-  VegaCore.startLiveSync(4000);
-  function updateHeroStats() {
-    const s = VegaCore.getState();
-    const online = (s.riders || []).filter((r) => r.onDuty).length;
-    document.getElementById('live-riders-cnt').textContent = String(online);
-    document.getElementById('live-orders-cnt').textContent = String((s.orders || []).length);
-    document.getElementById('live-items-cnt').textContent = String((s.products || []).length);
-  }
-  window.addEventListener('vega:state', updateHeroStats);
-  updateHeroStats();
-</script>
+      <a class="vd-hub-card" href="./admin.html">
+        <div>
+          <span class="vd-hub-tag">Governance</span>
+          <h2 class="vd-hub-title">Admin Control Portal</h2>
+          <p class="vd-hub-desc">Platform governance, KYC approvals, payout settlements, selfie/COD controls &amp; daily cancellation audit.</p>
+        </div>
+        <span class="vd-hub-cta">Open Admin Portal &rarr;</span>
+      </a>
+    </section>
+  </main>
+  <div id="vd-chrome-footer"></div>
+
+  <script src="./assets/vega-core.js"></script>
+  <script>
+    (function () {
+      var V = window.VegaCore;
+      if (!V) return;
+      if (typeof V.mountChrome === "function") {
+        V.mountChrome({ role: "hub", title: "Vega Drop — Portal Selector" });
+      }
+      function bootSession(session) {
+        var pill = document.getElementById("vd-session-pill");
+        if (pill) {
+          pill.textContent = session && session.mobile
+            ? "Signed in: " + (session.name || session.mobile)
+            : "Guest — Sign in above";
+        }
+        if (typeof V.initChatWidget === "function") {
+          V.initChatWidget({ role: "hub", session: session || null });
+        }
+      }
+      if (typeof V.initAuthGate === "function") {
+        V.initAuthGate({
+          role: "hub",
+          containerId: "vd-auth-root",
+          optional: true,
+          onAuthenticated: bootSession
+        });
+      } else {
+        bootSession(null);
+      }
+    })();
+  </script>
 </body>
 </html>
