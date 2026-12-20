@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>వేగా డ్రాప్ · Vega Drop — Admin Control Tower</title>
+  <link rel="stylesheet" href="./assets/vega-theme.css" />
+  <style>
+    :root {
+      --bg-base: #0d1014;
+      --bg-panel: #151920;
+      --bg-elevated: #1c222b;
+      --border-subtle: #2a323f;
+      --text-main: #e6ebf2;
+      --text-muted: #939eab;
+      --accent-amber: #f59e0b;
+      --accent-emerald: #10b981;
+      --accent-rose: #f43f5e;
+      --accent-slate: #64748b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg-base);
+      color: var(--text-main);
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+      font-variant-numeric: tabular-nums;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .vd-header {
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .vd-brand-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--text-main);
+    }
+    .vd-marquee-wrap {
+      background: #10141a;
+      border-bottom: 1px solid var(--border-subtle);
+      overflow: hidden;
+      white-space: nowrap;
+      padding: 6px 0;
+    }
+    .vd-marquee-track {
+      display: inline-block;
+      padding-left: 100%;
+      animation: vd-scroll 24s linear infinite;
+      font-size: 0.85rem;
+      color: var(--accent-amber);
+      letter-spacing: 0.04em;
+    }
+    @keyframes vd-scroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+    .vd-shell {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 270px 1fr;
+      min-height: 0;
+    }
+    @media (max-width: 900px) {
+      .vd-shell { grid-template-columns: 1fr; }
+      .vd-sidebar { border-right: none; border-bottom: 1px solid var(--border-subtle); }
+    }
+    .vd-sidebar {
+      background: var(--bg-panel);
+      border-right: 1px solid var(--border-subtle);
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .vd-nav-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      padding: 10px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 500;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .vd-nav-btn:hover { background: var(--bg-elevated); color: var(--text-main); }
+    .vd-nav-btn.active {
+      background: var(--bg-elevated);
+      color: var(--accent-amber);
+      border-color: var(--accent-amber);
+    }
+    .vd-main {
+      padding: 20px;
+      overflow-y: auto;
+    }
+    .vd-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .vd-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .vd-stat {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 12px;
+    }
+    .vd-stat-label { font-size: 0.78rem; color: var(--text-muted); text-transform: uppercase; }
+    .vd-stat-val { font-size: 1.35rem; font-weight: 700; margin-top: 4px; }
+    .vd-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .vd-input, .vd-select, .vd-textarea {
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 0.88rem;
+      font-family: inherit;
+    }
+    .vd-btn {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .vd-btn-primary { background: var(--accent-amber); color: #111; border-color: var(--accent-amber); }
+    .vd-btn-success { background: var(--accent-emerald); color: #09130f; border-color: var(--accent-emerald); }
+    .vd-btn-danger { background: var(--accent-rose); color: #fff; border-color: var(--accent-rose); }
+    .vd-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+    }
+    .vd-badge-ok { color: var(--accent-emerald); border-color: var(--accent-emerald); }
+    .vd-badge-warn { color: var(--accent-amber); border-color: var(--accent-amber); }
+    .vd-badge-err { color: var(--accent-rose); border-color: var(--accent-rose); }
+    .vd-table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid var(--border-subtle); text-align: left; }
+    th { color: var(--text-muted); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; }
+    .vd-empty { color: var(--text-muted); font-size: 0.88rem; padding: 16px 0; }
+    .vd-hidden { display: none !important; }
+    .vd-login-wrap {
+      max-width: 420px;
+      margin: 48px auto;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 24px;
+    }
+    .vd-footer {
+      background: var(--bg-panel);
+      border-top: 1px solid var(--border-subtle);
+      padding: 14px 20px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+    .vd-iframe {
+      width: 100%;
+      height: 540px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      background: var(--bg-base);
+    }
+    .vd-split {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 1024px) {
+      .vd-split { grid-template-columns: 1fr; }
+    }
+    .vd-code {
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 12px;
+      font-family: ui-monospace, monospace;
+      font-size: 0.78rem;
+      max-height: 540px;
+      overflow: auto;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+  <div id="vega-chrome-top">
+    <header class="vd-header">
+      <div class="vd-brand-title">వేగా డ్రాప్ · Vega Drop</div>
+      <div class="vd-row">
+        <span id="admin-session-badge" class="vd-badge">Signed Out</span>
+        <button id="admin-logout-btn" class="vd-btn vd-btn-danger vd-hidden" type="button">Logout</button>
+      </div>
+    </header>
+    <div class="vd-marquee-wrap">
+      <div class="vd-marquee-track">మద్దినేని టెక్నాలజీస్ · Maddineni Technologies &nbsp; • &nbsp; వేగా డ్రాప్ · Vega Drop Control Tower &nbsp; • &nbsp; మద్దినేని టెక్నాలజీస్ · Maddineni Technologies</div>
+    </div>
+  </div>
+
+  <!-- Direct Admin Mobile Login (No Registration, No OTP, No KYC) -->
+  <section id="admin-login-screen" class="vd-login-wrap">
+    <h2 style="margin-top:0;">Admin Control Tower Login</h2>
+    <p style="color:var(--text-muted);font-size:0.86rem;">Direct Admin Mobile verification via allowlist. No registration, OTP, or KYC required.</p>
+    <form id="admin-login-form" style="display:flex;flex-direction:column;gap:12px;">
+      <label style="font-size:0.84rem;">Admin Mobile Number
+        <input id="login-mobile" class="vd-input" style="width:100%;margin-top:4px;" type="tel" placeholder="10-digit allowlisted mobile" required />
+      </label>
+      <label style="font-size:0.84rem;">Admin Username (Optional)
+        <input id="login-username" class="vd-input" style="width:100%;margin-top:4px;" type="text" placeholder="Optional admin username" />
+      </label>
+      <label style="font-size:0.84rem;">Admin Password (Optional)
+        <input id="login-password" class="vd-input" style="width:100%;margin-top:4px;" type="password" placeholder="Optional admin password" />
+      </label>
+      <button class="vd-btn vd-btn-primary" type="submit">Verify &amp; Enter Control Tower</button>
+      <div id="login-error" style="color:var(--accent-rose);font-size:0.84rem;"></div>
+    </form>
+  </section>
+
+  <!-- 8-Page Control Tower Shell -->
+  <div id="admin-app-shell" class="vd-shell vd-hidden">
+    <nav class="vd-sidebar" aria-label="Admin Control Tower Navigation">
+      <button class="vd-nav-btn active" data-view="view-previewer" type="button">1. Live 6-App Portal Previewer</button>
+      <button class="vd-nav-btn" data-view="view-shops" type="button">2. Dukaans / Shops 360°</button>
+      <button class="vd-nav-btn" data-view="view-riders" type="button">3. Riders 360° Directory</button>
+      <button class="vd-nav-btn" data-view="view-ondc" type="button">4. ONDC &amp; Shop API Syndication</button>
+      <button class="vd-nav-btn" data-view="view-kyc" type="button">5. KYC Review Vault</button>
+      <button class="vd-nav-btn" data-view="view-finance" type="button">6. Finance, Ledger &amp; Batch Payout</button>
+      <button class="vd-nav-btn" data-view="view-selfie" type="button">7. Selfie, Cancel Report &amp; Order-Flow</button>
+      <button class="vd-nav-btn" data-view="view-strikes" type="button">8. 1→0 Strikes, Banners, Mail &amp; Backup</button>
+    </nav>
+
+    <main class="vd-main">
+      <!-- VIEW 1: Live 6-App Portal Previewer -->
+      <section id="view-previewer" class="vd-view">
+        <div class="vd-card">
+          <div class="vd-row" style="justify-content:space-between;">
+            <h2 style="margin:0;">1. Live 6-App Portal Previewer</h2>
+            <div class="vd-row">
+              <button class="vd-btn preview-role-btn" data-role="customer" type="button">customer</button>
+              <button class="vd-btn preview-role-btn" data-role="rider" type="button">rider</button>
+              <button class="vd-btn preview-role-btn" data-role="shop" type="button">shop</button>
+              <button class="vd-btn preview-role-btn" data-role="support" type="button">support</button>
+              <button class="vd-btn preview-role-btn" data-role="support-admin" type="button">support-admin</button>
+              <button class="vd-btn preview-role-btn" data-role="fleet" type="button">fleet</button>
+            </div>
+          </div>
+          <p id="preview-status" style="color:var(--text-muted);font-size:0.84rem;margin:10px 0 0;">Active preview role: customer</p>
+        </div>
+        <div class="vd-split">
+          <div class="vd-card">
+            <h3 style="margin-top:0;">Embedded Portal Frame</h3>
+            <iframe id="preview-iframe" class="vd-iframe" src="./index.html" title="Portal Preview"></iframe>
+          </div>
+          <div class="vd-card">
+            <div class="vd-row" style="justify-content:space-between;margin-bottom:8px;">
+              <h3 style="margin:0;">Live State Inspector</h3>
+              <button id="refresh-inspector-btn" class="vd-btn" type="button">Refresh State</button>
+            </div>
+            <pre id="preview-inspector" class="vd-code">{}</pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: All Dukaans / Shops & Restaurants 360° -->
+      <section id="view-shops" class="vd-view vd-hidden">
+        <div class="vd-card">
+          <h2 style="margin-top:0;">2. All Dukaans / Shops &amp; Restaurants 360°</h2>
+          <div class="vd-table-wrap">
+            <table>
+              <thead>
+                <tr><th>Shop ID</th><th>Name / Category</th><th>KYC</th><th>Bank / UPI</th><th>Menu &amp; Stock</th><th>Live Orders</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="shops-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div id="shop-detail-card" class="vd-card vd-hidden"></div>
+      </section>
+
+      <!-- VIEW 3: Riders 360° Directory -->
+      <section id="view-riders" class="vd-view vd-hidden">
+        <div class="vd-card">
+          <h2 style="margin-top:0;">3. Riders 360° Directory</h2>
+          <div class="vd-table-wrap">
+            <table>
+              <thead>
+                <tr><th>Rider</th><th>Vehicle (Owned/Rented)</th><th>Duty</th><th>Pan-India Services</th><th>COD Limit &amp; Eligibility</th><th>Cancel Deductions</th><th>Mistakes</th></tr>
+              </thead>
+              <tbody id="riders-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div id="rider-detail-card" class="vd-card vd-hidden"></div>
+      </section>
+
+      <!-- VIEW 4: ONDC & External Shop API Syndication -->
+      <section id="view-ondc" class="vd-view vd-hidden">
+        <div class="vd-card">
+          <h2 style="margin-top:0;">4. ONDC &amp; External Shop API Syndication</h2>
+          <form id="ondc-form" class="vd-grid">
+            <input id="ondc-name" class="vd-input" type="text" placeholder="Provider / Store Name" required />
+            <input id="ondc-endpoint" class="vd-input" type="url" placeholder="https://external-shop.example/api" required />
+            <select id="ondc-type" class="vd-select">
+              <option value="ONDC">ONDC Feed</option>
+              <option value="EXTERNAL_API">External Shop API</option>
+            </select>
+            <input id="ondc-markup" class="vd-input" type="number" step="0.1" min="0" placeholder="Vega Drop Commission / Markup %" required />
+            <input id="ondc-catalog-item" class="vd-input" type="text" placeholder="Catalog Item Title (Optional)" />
+            <button class="vd-btn vd-btn-primary" type="submit">Add Feed &amp; Publish to Catalog</button>
+          </form>
+        </div>
+        <div class="vd-card">
+          <h3 style="margin-top:0;">Configured ONDC Feeds &amp; Syndicated Catalog</h3>
+          <div id="ondc-list" class="vd-empty">No ONDC or external feeds configured yet.</div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: KYC Review Vault -->
+      <section id="view-kyc" class="vd-view vd-hidden">
+        <div class="vd-card">
+          <h2 style="margin-top:0;">5. KYC Review Vault (Rider, Shop, Support, Hiring)</h2>
+          <div class="vd-table-wrap">
+            <table>
+              <thead>
+                <tr><th>Entity ID</th><th>Role</th><th>Name</th><th>Uploaded Docs</th><th>Status</th><th>Decision</th></tr>
+              </thead>
+              <tbody id="kyc-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 6: Finance, Ledger & Batch Payout -->
+      <section id="view-finance" class="vd-view vd-hidden">
+        <div class="vd-card">
+          <h2 style="margin-top:0;">6. Finance, Ledger &amp; Batch Payout</h2>
+          <div id="finance-summary-grid" class="vd-grid"></div>
+        </div>
+        <div class="vd-card">
+          <h3 style="margin-top:0;">Daily Comparison Chart</h3>
+          <div id="finance-chart-wrap" class="vd-empty">No ledger transactions recorded yet.</div>
+        </div>
+        <div class="vd-card">
+          <h3 style="margin-top:0;">Batch Payouts &amp; UTR Recording</h3>
+          <div class="vd-table-wrap">
+            <table>
+              <thead>
+                <tr><th>Batch / Entry</th><th>Gross</th><th>Deductions</th><th>Holds</th><th>Extra</th><th>Net Transfer</th><th>Remaining Wallet</th><th>Stage</th><th>UTR / Transition</th></tr>
+              </thead>
+              <tbody id="finance-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 7: Selfie Toggle, Cancel Report & Order-Flow -->
+      <section id="view-selfie" class="vd-view vd-hidden">
+        <div class="vd-card">
+          <h2 style="margin-top:0;">7. Rider Selfie Toggle &amp; Timer Config</h2>
+          <form id="selfie-config-form" class="vd-row">
+            <label class="vd-row"><input id="selfie-enabled" type="checkbox" /> Require Rider Selfie (Default OFF)</label>
+            <select id="selfie-trigger" class="vd-select">
+              <option value="duty_on">Trigger: duty_on</option>
+              <option value="timer">Trigger: timer</option>
+            </select>
+            <input id="selfie-hours" class="vd-input" type="number" min="1" max="24" placeholder="Timer Hours" value="4" />
+            <button class="vd-btn vd-btn-primary" type="submit">Save Selfie Config</button>
+          </form>
+        </div>
+        <div class="vd-split">
+          <div class="vd-card">
+            <h3 style="margin-top:0;">Daily Support-Approved Cancellations (Strict No-Refund)</h3>
+            <div id="cancel-report-list" class="vd-empty">No cancellations recorded.</div>
+          </div>
+          <div class="vd-card">
+            <h3 style="margin-top:0;">Rider Order-Flow Approvals</h3>
+            <div id="orderflow-list" class="vd-empty">No pending order-flow approvals.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 8: 1 -> 0 Strikes, Banners, Legal Mail & Backup -->
+      <section id="view-strikes" class="vd-view vd-hidden">
+        <div class="vd-card">
+          <h2 style="margin-top:0;">8. 1 → 0 Chained Strikes, Banners, Legal Mail &amp; Backup</h2>
+          <div id="strikes-list" class="vd-empty">No active 1 → 0 strike tickets.</div>
+        </div>
+        <div class="vd-split">
+          <div class="vd-card">
+            <h3 style="margin-top:0;">Offer Banners &amp; Manual Promos</h3>
+            <form id="banner-form" class="vd-row" style="margin-bottom:10px;">
+              <input id="banner-title" class="vd-input" type="text" placeholder="Banner / Promo Title" required />
+              <input id="banner-code" class="vd-input" type="text" placeholder="Promo Code" required />
+              <button class="vd-btn vd-btn-primary" type="submit">Publish</button>
+            </form>
+            <div id="banners-list" class="vd-empty">No banners published.</div>
+          </div>
+          <div class="vd-card">
+            <h3 style="margin-top:0;">Support Email Generator &amp; Legal Footer Mail</h3>
+            <form id="support-email-form" class="vd-row" style="margin-bottom:10px;">
+              <input id="support-alias" class="vd-input" type="text" placeholder="Support desk alias (e.g. desk-ap)" required />
+              <button class="vd-btn" type="submit">Generate Support Email</button>
+            </form>
+            <div id="support-emails-list" style="margin-bottom:14px;"></div>
+            <form id="legal-email-form" class="vd-row">
+              <input id="legal-email-input" class="vd-input" type="email" placeholder="Official Legal Support Email" required />
+              <button class="vd-btn vd-btn-primary" type="submit">Update Legal Email</button>
+            </form>
+          </div>
+        </div>
+        <div class="vd-card">
+          <h3 style="margin-top:0;">Daily JSON Backup</h3>
+          <button id="export-backup-btn" class="vd-btn vd-btn-success" type="button">Export Daily JSON Snapshot</button>
+          <span id="backup-status" style="margin-left:10px;font-size:0.84rem;color:var(--text-muted);"></span>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer class="vd-footer" id="vega-legal-footer">
+    <div><strong>Maddineni Technologies</strong> · Prasadampadu, Andhra Pradesh, India · UDYAM-AP-20-0124693 · Jurisdiction: Courts of Andhra Pradesh, India.</div>
+    <div>By accessing this platform, you consent to live GPS &amp; activity tracking during active operations and agree to strict violation terms including full-value recovery and account termination.</div>
+    <div>Official Legal &amp; Support Mail: <span id="footer-legal-email">Not configured</span></div>
+  </footer>
+
+  <script src="./assets/vega-core.js"></script>
+  <script>
+    (function () {
+      const RTDB_URL = 'https://vega-drop-e5448-default-rtdb.firebaseio.com';
+      const SESSION_KEY = 'vega_admin_session_v1';
+      let rtdbState = {};
+
+      async function rtdbGet(path) {
+        const res = await fetch(RTDB_URL + '/' + path + '.json');
+        return res.ok ? res.json() : null;
+      }
+      async function rtdbPatch(path, data) {
+        await fetch(RTDB_URL + '/' + path + '.json', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+      }
+      async function rtdbPost(path, data) {
+        await fetch(RTDB_URL + '/' + path + '.json', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+      }
+
+      if (window.VegaCore && typeof VegaCore.mountChrome === 'function') {
+        try { VegaCore.mountChrome({ role: 'admin', disableChat: true }); } catch (e) {}
+      }
+
+      function getSavedSession() {
+        try {
+          if (window.VegaCore && typeof VegaCore.getSession === 'function') {
+            const s = VegaCore.getSession('admin');
+            if (s && s.authorized) return s;
+          }
+          const raw = localStorage.getItem(SESSION_KEY);
+          return raw ? JSON.parse(raw) : null;
+        } catch (e) { return null; }
+      }
+
+      function saveSession(session) {
+        localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+        if (window.VegaCore && typeof VegaCore.setSession === 'function') {
+          try { VegaCore.setSession('admin', session); } catch (e) {}
+        }
+      }
+
+      function clearAdminSession() {
+        localStorage.removeItem(SESSION_KEY);
+        if (window.VegaCore && typeof VegaCore.clearSession === 'function') {
+          try { VegaCore.clearSession('admin'); } catch (e) {}
+        }
+      }
+
+      function showShell(session) {
+        document.getElementById('admin-login-screen').classList.add('vd-hidden');
+        document.getElementById('admin-app-shell').classList.remove('vd-hidden');
+        document.getElementById('admin-logout-btn').classList.remove('vd-hidden');
+        const badge = document.getElementById('admin-session-badge');
+        badge.textContent = 'Admin: ' + (session.mobile || 'Active');
+        badge.classList.add('vd-badge-ok');
+        loadAllData();
+      }
+
+      function showLogin() {
+        document.getElementById('admin-login-screen').classList.remove('vd-hidden');
+        document.getElementById('admin-app-shell').classList.add('vd-hidden');
+        document.getElementById('admin-logout-btn').classList.add('vd-hidden');
+        const badge = document.getElementById('admin-session-badge');
+        badge.textContent = 'Signed Out';
+        badge.classList.remove('vd-badge-ok');
+      }
+
+      document.getElementById('admin-logout-btn').addEventListener('click', function () {
+        clearAdminSession();
+        showLogin();
+      });
+
+      document.getElementById('admin-login-form').addEventListener('submit', async function (ev) {
+        ev.preventDefault();
+        const mobile = document.getElementById('login-mobile').value.trim();
+        const username = document.getElementById('login-username').value.trim();
+        const password = document.getElementById('login-password').value;
+        const errEl = document.getElementById('login-error');
+        errEl.textContent = '';
+        try {
+          let ok = false;
+          if (window.VegaCore && typeof VegaCore.verifyAdminEntry === 'function') {
+            const res = await VegaCore.verifyAdminEntry({ mobile, username, password });
+            ok = Boolean(res && (res === true || res.ok || res.authorized));
+          } else {
+            const allowlist = await rtdbGet('adminAllowlist');
+            ok = Boolean(allowlist && (allowlist[mobile] || (Array.isArray(allowlist) && allowlist.includes(mobile))));
+          }
+          if (!ok) {
+            errEl.textContent = 'Mobile number is not in adminAllowlist or credentials invalid.';
+            return;
+          }
+          const session = { authorized: true, mobile, username, ts: Date.now() };
+          saveSession(session);
+          showShell(session);
+        } catch (err) {
+          errEl.textContent = 'Verification failed: ' + (err.message || err);
+        }
+      });
+
+      // Left navigation switching without reload
+      document.querySelectorAll('.vd-nav-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('.vd-nav-btn').forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          const target = btn.getAttribute('data-view');
+          document.querySelectorAll('.vd-view').forEach(function (v) { v.classList.add('vd-hidden'); });
+          document.getElementById(target).classList.remove('vd-hidden');
+        });
+      });
+
+      // 1. Portal Previewer
+      const rolePages = {
+        customer: './index.html',
+        rider: './rider.html',
+        shop: './shop.html',
+        support: './support.html',
+        'support-admin': './support-admin.html',
+        fleet: './fleet.html'
+      };
+      document.querySelectorAll('.preview-role-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const role = btn.getAttribute('data-role');
+          if (window.VegaCore && typeof VegaCore.setAdminPreviewRole === 'function') {
+            try { VegaCore.setAdminPreviewRole(role); } catch (e) {}
+          }
+          document.getElementById('preview-status').textContent = 'Active preview role: ' + role;
+          document.getElementById('preview-iframe').src = rolePages[role] || './index.html';
+          renderInspector();
+        });
+      });
+      document.getElementById('refresh-inspector-btn').addEventListener('click', loadAllData);
+
+      function renderInspector() {
+        document.getElementById('preview-inspector').textContent = JSON.stringify({
+          previewRole: document.getElementById('preview-status').textContent,
+          shopsCount: Object.keys(rtdbState.shops || {}).length,
+          ridersCount: Object.keys(rtdbState.riders || {}).length,
+          ordersCount: Object.keys(rtdbState.orders || {}).length,
+          kycCount: Object.keys(rtdbState.kycSubmissions || rtdbState.kyc || {}).length,
+          selfieConfig: rtdbState.config && rtdbState.config.riderSelfie ? rtdbState.config.riderSelfie : { enabled: false }
+        }, null, 2);
+      }
+
+      // 2. Shops 360
+      function renderShops() {
+        const tbody = document.getElementById('shops-tbody');
+        const shops = rtdbState.shops || {};
+        const keys = Object.keys(shops);
+        if (!keys.length) {
+          tbody.innerHTML = '<tr><td colspan="7" class="vd-empty">No shops registered in RTDB yet.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = keys.map(function (id) {
+          const s = shops[id] || {};
+          return '<tr><td>' + id + '</td><td>' + (s.name || '-') + ' (' + (s.category || '-') + ')</td><td>' + (s.kycStatus || 'PENDING') + '</td><td>' + (s.upi || s.bankAccount || '-') + '</td><td>' + (s.menuApproved ? 'Approved' : 'Pending') + '</td><td>' + (s.liveOrdersCount || 0) + '</td><td><button class="vd-btn" onclick="window.__viewShop(\'' + id + '\')">Inspect</button> <button class="vd-btn vd-btn-success" onclick="window.__approveShopMenu(\'' + id + '\')">Approve Menu</button></td></tr>';
+        }).join('');
+      }
+      window.__viewShop = function (id) {
+        const s = (rtdbState.shops || {})[id] || {};
+        const card = document.getElementById('shop-detail-card');
+        card.classList.remove('vd-hidden');
+        card.innerHTML = '<h3 style="margin-top:0;">Shop 360°: ' + (s.name || id) + '</h3><pre class="vd-code">' + JSON.stringify(s, null, 2) + '</pre>';
+      };
+      window.__approveShopMenu = async function (id) {
+        await rtdbPatch('shops/' + id, { menuApproved: true, priceApprovedAt: Date.now() });
+        loadAllData();
+      };
+
+      // 3. Riders 360
+      function renderRiders() {
+        const tbody = document.getElementById('riders-tbody');
+        const riders = rtdbState.riders || {};
+        const keys = Object.keys(riders);
+        if (!keys.length) {
+          tbody.innerHTML = '<tr><td colspan="7" class="vd-empty">No riders registered in RTDB yet.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = keys.map(function (id) {
+          const r = riders[id] || {};
+          const veh = r.vehicleOwnership === 'RENTED' ? 'Rented (RC Skipped)' : 'Owned' + (r.rcNumber ? ' (' + r.rcNumber + ')' : '');
+          const svcs = Array.isArray(r.services) ? r.services.join(', ') : (r.services || '-');
+          const codLimit = Number(r.codLimit || 0);
+          const codStatus = codLimit > 0 ? 'Prepaid Orders: Eligible / COD Orders: Eligible' : 'Prepaid Orders: Eligible / COD Orders: Not Eligible';
+          const mistakes = (r.monthlyMistakes || 0) + '/2';
+          return '<tr style="cursor:pointer;" onclick="window.__viewRider(\'' + id + '\')"><td>' + (r.name || id) + '</td><td>' + veh + '</td><td>' + (r.dutyOn ? 'ON' : 'OFF') + '</td><td>' + svcs + '</td><td>₹' + codLimit + ' · ' + codStatus + '</td><td>₹' + (r.cancelDeductions || 0) + '</td><td>' + mistakes + '</td></tr>';
+        }).join('');
+      }
+      window.__viewRider = function (id) {
+        const r = (rtdbState.riders || {})[id] || {};
+        const card = document.getElementById('rider-detail-card');
+        card.classList.remove('vd-hidden');
+        const vehText = r.vehicleOwnership === 'RENTED' ? 'Rented Vehicle (RC Upload Skipped)' : 'Owned Vehicle';
+        const codStatus = Number(r.codLimit || 0) > 0 ? 'Prepaid Orders: Eligible / COD Orders: Eligible' : 'Prepaid Orders: Eligible / COD Orders: Not Eligible';
+        card.innerHTML = '<h3 style="margin-top:0;">Rider 360°: ' + (r.name || id) + '</h3>' +
+          '<p><strong>Vehicle:</strong> ' + vehText + ' | <strong>Duty:</strong> ' + (r.dutyOn ? 'ON' : 'OFF') + '</p>' +
+          '<p><strong>Pan-India Services:</strong> ' + (Array.isArray(r.services) ? r.services.join(', ') : (r.services || 'None')) + '</p>' +
+          '<p><strong>COD Status:</strong> ' + codStatus + ' (Limit: ₹' + (r.codLimit || 0) + ')</p>' +
+          '<p><strong>Full-Value Cancel Deductions:</strong> ₹' + (r.cancelDeductions || 0) + ' | <strong>Monthly Mistakes:</strong> ' + (r.monthlyMistakes || 0) + '/2</p>';
+      };
+
+      // 4. ONDC & External Shop API
+      document.getElementById('ondc-form').addEventListener('submit', async function (ev) {
+        ev.preventDefault();
+        const feed = {
+          name: document.getElementById('ondc-name').value.trim(),
+          endpoint: document.getElementById('ondc-endpoint').value.trim(),
+          type: document.getElementById('ondc-type').value,
+          commissionPct: Number(document.getElementById('ondc-markup').value || 0),
+          publishedAt: Date.now()
+        };
+        await rtdbPost('ondcFeeds', feed);
+        const itemTitle = document.getElementById('ondc-catalog-item').value.trim();
+        if (itemTitle) {
+          await rtdbPost('catalog', { title: itemTitle, source: feed.name, markupPct: feed.commissionPct, createdAt: Date.now() });
+        }
+        ev.target.reset();
+        loadAllData();
+      });
+
+      function renderOndc() {
+        const el = document.getElementById('ondc-list');
+        const feeds = rtdbState.ondcFeeds || {};
+        const keys = Object.keys(feeds);
+        if (!keys.length) { el.innerHTML = '<div class="vd-empty">No ONDC or external feeds configured yet.</div>'; return; }
+        el.innerHTML = keys.map(function (k) {
+          const f = feeds[k];
+          return '<div class="vd-stat" style="margin-bottom:8px;"><strong>' + f.name + '</strong> (' + f.type + ') · Markup: ' + f.commissionPct + '%<div style="font-size:0.8rem;color:var(--text-muted);">' + f.endpoint + '</div></div>';
+        }).join('');
+      }
+
+      // 5. KYC Review Vault
+      function renderKyc() {
+        const tbody = document.getElementById('kyc-tbody');
+        const kyc = rtdbState.kycSubmissions || rtdbState.kyc || {};
+        const keys = Object.keys(kyc);
+        if (!keys.length) {
+          tbody.innerHTML = '<tr><td colspan="6" class="vd-empty">No KYC uploads pending review.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = keys.map(function (id) {
+          const k = kyc[id] || {};
+          return '<tr><td>' + id + '</td><td>' + (k.role || '-') + '</td><td>' + (k.name || '-') + '</td><td>' + (k.docType || 'Uploaded') + '</td><td>' + (k.status || 'PENDING') + '</td><td><button class="vd-btn vd-btn-success" onclick="window.__kycDecision(\'' + id + '\', true)">Approve</button> <button class="vd-btn vd-btn-danger" onclick="window.__kycDecision(\'' + id + '\', false)">Reject</button></td></tr>';
+        }).join('');
+      }
+      window.__kycDecision = async function (id, approved) {
+        let reason = '';
+        if (!approved) {
+          reason = prompt('Mandatory rejection reason:');
+          if (!reason || !reason.trim()) return;
+        }
+        if (window.VegaCore && typeof VegaCore.approveKyc === 'function') {
+          await VegaCore.approveKyc({ id, approved, reason, notification: approved ? 'Congratulations! Your KYC is approved.' : ('KYC Rejected: ' + reason) });
+        } else {
+          await rtdbPatch('kycSubmissions/' + id, { status: approved ? 'APPROVED' : 'REJECTED', reason: reason || '', updatedAt: Date.now() });
+          await rtdbPost('notifications', { targetId: id, message: approved ? 'Congratulations! Your KYC is approved.' : ('KYC Rejected: ' + reason), createdAt: Date.now() });
+        }
+        loadAllData();
+      };
+
+      // 6. Finance, Ledger & Batch Payout
+      function renderFinance() {
+        const ledgers = rtdbState.ledgerBatches || rtdbState.ledgers || {};
+        const keys = Object.keys(ledgers);
+        let totGross = 0, totDed = 0, totHold = 0, totExtra = 0, totNet = 0, totWallet = 0;
+        const tbody = document.getElementById('finance-tbody');
+        if (!keys.length) {
+          tbody.innerHTML = '<tr><td colspan="9" class="vd-empty">No ledger entries recorded yet.</td></tr>';
+          document.getElementById('finance-chart-wrap').innerHTML = '<div class="vd-empty">No ledger transactions recorded yet.</div>';
+        } else {
+          tbody.innerHTML = keys.map(function (id) {
+            const row = ledgers[id] || {};
+            const calc = (window.VegaCore && typeof VegaCore.computeSettlementLedger === 'function')
+              ? VegaCore.computeSettlementLedger(row)
+              : {
+                  gross: Number(row.gross || 0),
+                  deductions: Number(row.deductions || 0),
+                  complaintHolds: Number(row.complaintHolds || 0),
+                  extraCharges: Number(row.extraCharges || 0),
+                  netTransfer: Number(row.gross || 0) - Number(row.deductions || 0) - Number(row.complaintHolds || 0) - Number(row.extraCharges || 0),
+                  remainingWallet: Number(row.remainingWallet || 0)
+                };
+            totGross += calc.gross; totDed += calc.deductions; totHold += calc.complaintHolds;
+            totExtra += calc.extraCharges; totNet += calc.netTransfer; totWallet += calc.remainingWallet;
+            return '<tr><td>' + id + '</td><td>₹' + calc.gross + '</td><td>₹' + calc.deductions + '</td><td>₹' + calc.complaintHolds + '</td><td>₹' + calc.extraCharges + '</td><td>₹' + calc.netTransfer + '</td><td>₹' + calc.remainingWallet + '</td><td>' + (row.stage || 'PENDING') + '</td><td><input id="utr-' + id + '" class="vd-input" style="width:110px;" placeholder="UTR" value="' + (row.utr || '') + '" /> <button class="vd-btn" onclick="window.__nextBatchStage(\'' + id + '\',\'' + (row.stage || 'PENDING') + '\')">Advance</button></td></tr>';
+          }).join('');
+          const maxVal = Math.max(totGross, totNet, 1);
+          const gW = Math.round((totGross / maxVal) * 260);
+          const nW = Math.round((totNet / maxVal) * 260);
+          document.getElementById('finance-chart-wrap').innerHTML =
+            '<svg width="100%" height="90" viewBox="0 0 420 90">' +
+            '<text x="0" y="25" fill="#939eab" font-size="12">Gross</text><rect x="80" y="12" width="' + gW + '" height="18" fill="#f59e0b" rx="4"/>' +
+            '<text x="0" y="65" fill="#939eab" font-size="12">Net Transfer</text><rect x="80" y="52" width="' + nW + '" height="18" fill="#10b981" rx="4"/>' +
+            '</svg>';
+        }
+        document.getElementById('finance-summary-grid').innerHTML =
+          '<div class="vd-stat"><div class="vd-stat-label">Gross</div><div class="vd-stat-val">₹' + totGross + '</div></div>' +
+          '<div class="vd-stat"><div class="vd-stat-label">Deductions + Holds + Extra</div><div class="vd-stat-val">₹' + (totDed + totHold + totExtra) + '</div></div>' +
+          '<div class="vd-stat"><div class="vd-stat-label">Net Transfer</div><div class="vd-stat-val">₹' + totNet + '</div></div>' +
+          '<div class="vd-stat"><div class="vd-stat-label">Remaining Wallet</div><div class="vd-stat-val">₹' + totWallet + '</div></div>';
+      }
+      window.__nextBatchStage = async function (id, currentStage) {
+        const nextMap = { PENDING: 'VERIFIED', VERIFIED: 'FINALIZED', FINALIZED: 'TRANSFERRED' };
+        const nextStage = nextMap[currentStage] || 'VERIFIED';
+        const utr = document.getElementById('utr-' + id).value.trim();
+        if (window.VegaCore && typeof VegaCore.transitionLedgerBatch === 'function') {
+          await VegaCore.transitionLedgerBatch({ id, nextStage, utr });
+        } else {
+          await rtdbPatch('ledgerBatches/' + id, { stage: nextStage, utr: utr, updatedAt: Date.now() });
+        }
+        loadAllData();
+      };
+
+      // 7. Selfie, Cancel Report & Order-Flow
+      document.getElementById('selfie-config-form').addEventListener('submit', async function (ev) {
+        ev.preventDefault();
+        const cfg = {
+          enabled: document.getElementById('selfie-enabled').checked,
+          trigger: document.getElementById('selfie-trigger').value,
+          timerHours: Number(document.getElementById('selfie-hours').value || 4)
+        };
+        if (window.VegaCore && typeof VegaCore.updateRiderSelfieConfig === 'function') {
+          await VegaCore.updateRiderSelfieConfig(cfg);
+        } else {
+          await rtdbPatch('config/riderSelfie', cfg);
+        }
+        loadAllData();
+      });
+
+      function renderSelfieAndCancellations() {
+        const cfg = (rtdbState.config && rtdbState.config.riderSelfie) || { enabled: false, trigger: 'duty_on', timerHours: 4 };
+        document.getElementById('selfie-enabled').checked = Boolean(cfg.enabled);
+        document.getElementById('selfie-trigger').value = cfg.trigger || 'duty_on';
+        document.getElementById('selfie-hours').value = cfg.timerHours || 4;
+
+        const cancels = rtdbState.cancellations || {};
+        const cKeys = Object.keys(cancels);
+        document.getElementById('cancel-report-list').innerHTML = cKeys.length
+          ? cKeys.map(function (k) {
+              const c = cancels[k];
+              return '<div class="vd-stat" style="margin-bottom:8px;">Order ' + (c.orderId || k) + ' · <span class="vd-badge vd-badge-err">Strict No-Refund</span></div>';
+            }).join('')
+          : '<div class="vd-empty">No cancellations recorded.</div>';
+
+        const flows = rtdbState.orderFlows || {};
+        const fKeys = Object.keys(flows);
+        document.getElementById('orderflow-list').innerHTML = fKeys.length
+          ? fKeys.map(function (k) {
+              const f = flows[k];
+              return '<div class="vd-stat" style="margin-bottom:8px;">' + (f.riderId || k) + ' · ' + (f.status || 'PENDING') + ' <button class="vd-btn vd-btn-success" onclick="window.__approveOrderFlow(\'' + k + '\')">Approve</button></div>';
+            }).join('')
+          : '<div class="vd-empty">No pending order-flow approvals.</div>';
+      }
+      window.__approveOrderFlow = async function (k) {
+        await rtdbPatch('orderFlows/' + k, { status: 'APPROVED', approvedAt: Date.now() });
+        loadAllData();
+      };
+
+      // 8. 1 -> 0 Strikes, Banners, Legal Mail & Backup
+      function renderStrikesAndSettings() {
+        const tickets = rtdbState.tickets || {};
+        const tKeys = Object.keys(tickets);
+        document.getElementById('strikes-list').innerHTML = tKeys.length
+          ? tKeys.map(function (k) {
+              const t = tickets[k];
+              return '<div class="vd-stat" style="margin-bottom:8px;">Ticket ' + k + ' · Stage: ' + (t.chainStage || '1') + ' <button class="vd-btn vd-btn-primary" onclick="window.__advanceTicket(\'' + k + '\')">Advance 1 → 0</button></div>';
+            }).join('')
+          : '<div class="vd-empty">No active 1 → 0 strike tickets.</div>';
+
+        const banners = rtdbState.banners || {};
+        const bKeys = Object.keys(banners);
+        document.getElementById('banners-list').innerHTML = bKeys.length
+          ? bKeys.map(function (k) { return '<div class="vd-stat" style="margin-bottom:6px;">' + banners[k].title + ' · Code: <strong>' + banners[k].code + '</strong></div>'; }).join('')
+          : '<div class="vd-empty">No banners published.</div>';
+
+        const emails = rtdbState.supportEmails || {};
+        const eKeys = Object.keys(emails);
+        document.getElementById('support-emails-list').innerHTML = eKeys.map(function (k) {
+          return '<span class="vd-badge" style="margin-right:6px;">' + emails[k].email + '</span>';
+        }).join('');
+
+        const legalEmail = (rtdbState.config && rtdbState.config.legalEmail) || 'Not configured';
+        document.getElementById('footer-legal-email').textContent = legalEmail;
+        if (legalEmail !== 'Not configured') document.getElementById('legal-email-input').value = legalEmail;
+      }
+
+      window.__advanceTicket = async function (k) {
+        if (window.VegaCore && typeof VegaCore.advanceTicketChain === 'function') {
+          await VegaCore.advanceTicketChain(k);
+        } else {
+          await rtdbPatch('tickets/' + k, { chainStage: '0', resolvedAt: Date.now() });
+        }
+        loadAllData();
+      };
+
+      document.getElementById('banner-form').addEventListener('submit', async function (ev) {
+        ev.preventDefault();
+        await rtdbPost('banners', {
+          title: document.getElementById('banner-title').value.trim(),
+          code: document.getElementById('banner-code').value.trim().toUpperCase(),
+          createdAt: Date.now()
+        });
+        ev.target.reset();
+        loadAllData();
+      });
+
+      document.getElementById('support-email-form').addEventListener('submit', async function (ev) {
+        ev.preventDefault();
+        const alias = document.getElementById('support-alias').value.trim().toLowerCase().replace(/[^a-z0-9-]/g, '');
+        if (!alias) return;
+        await rtdbPost('supportEmails', { email: alias + '@vegadrop.in', createdAt: Date.now() });
+        ev.target.reset();
+        loadAllData();
+      });
+
+      document.getElementById('legal-email-form').addEventListener('submit', async function (ev) {
+        ev.preventDefault();
+        const email = document.getElementById('legal-email-input').value.trim();
+        await rtdbPatch('config', { legalEmail: email });
+        loadAllData();
+      });
+
+      document.getElementById('export-backup-btn').addEventListener('click', async function () {
+        const statusEl = document.getElementById('backup-status');
+        let snap = rtdbState;
+        if (window.VegaCore && typeof VegaCore.exportDailyJsonSnapshot === 'function') {
+          snap = await VegaCore.exportDailyJsonSnapshot();
+        }
+        const blob = new Blob([JSON.stringify(snap, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'vega-drop-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+        a.click();
+        statusEl.textContent = 'Snapshot exported.';
+      });
+
+      async function loadAllData() {
+        try {
+          const data = await rtdbGet('');
+          rtdbState = data || {};
+        } catch (e) {
+          rtdbState = {};
+        }
+        renderInspector();
+        renderShops();
+        renderRiders();
+        renderOndc();
+        renderKyc();
+        renderFinance();
+        renderSelfieAndCancellations();
+        renderStrikesAndSettings();
+      }
+
+      const saved = getSavedSession();
+      if (saved) showShell(saved);
+      else showLogin();
+    })();
+  </script>
+</body>
+</html>
