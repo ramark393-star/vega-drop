@@ -12,7 +12,26 @@ permissions:
   contents: write
 
 jobs:
+  js-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Syntax check all JS files
+        run: |
+          for f in *.js assets/*.js; do
+            if [ -f "$f" ]; then
+              echo "Checking $f"
+              node --check "$f"
+            fi
+          done
+
   auto-backup:
+    needs: js-check
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository with full history
@@ -32,7 +51,7 @@ jobs:
           rsync -a --exclude='.git' --exclude='backups' ./ "$SNAP_DIR/"
           rsync -a --delete --exclude='.git' --exclude='backups' ./ "$LATEST_DIR/"
 
-          tar -czf "backups/archives/vegadrop-full-$TS.tar.gz" --exclude='backups/archives' .
+          tar -czf "backups/archives/vegadrop-full-$TS.tar.gz" --exclude='.git' --exclude='backups' .
 
           cat <<EOF > "$SNAP_DIR/backup-manifest.json"
           {
@@ -57,15 +76,15 @@ jobs:
         with:
           tag_name: backup-${{ steps.snapshot.outputs.ts }}
           name: "VegaDrop 100% Backup (${{ steps.snapshot.outputs.ts }})"
-          body: "Automated 100% full repository & file-history backup for commit ${{ github.sha }}."
+          body: "Automated 100% full repository & file-history backup for commit ${{ github.sha }}"
           files: backups/archives/vegadrop-full-${{ steps.snapshot.outputs.ts }}.tar.gz
 
       - name: Commit & Push Backup Snapshot
         run: |
           git config user.name "VegaDrop Auto-Backup Bot"
           git config user.email "backup-bot@users.noreply.github.com"
-          git add backups/
-          git diff --staged --quiet || git commit -m "chore(backup): 100% auto-backup snapshot ${{ steps.snapshot.outputs.ts }} [skip ci]"
+          git add backups/latest backups/snapshots
+          git diff --staged --quiet || git commit -m "chore(backup): 100% auto-backup snapshot [skip ci]"
           git push
 
   sync-subdomains:
@@ -102,5 +121,5 @@ jobs:
           git config user.name "VegaDrop Sync Bot"
           git config user.email "sync-bot@users.noreply.github.com"
           git add index.html
-          git diff --staged --quiet || git commit -m "chore(sync): sync ${{ matrix.src }} from vega-drop"
+          git diff --staged --quiet || git commit -m "chore(sync): sync ${{ matrix.src }}"
           git push
