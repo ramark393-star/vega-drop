@@ -1,4 +1,4 @@
-/* Vega Drop — Dark Slate / Graphite Technology Theme */
+/* Vega Drop — Dark Slate / Graphite Technology Mobile Super-App Shell */
 :root {
   --vega-bg: #0b0f14;
   --vega-surface: #11161d;
@@ -10,22 +10,22 @@
   --vega-ink-soft: #cbd5e1;
   --vega-muted: #94a3b8;
   --vega-primary: #10b981;
-  --vega-primary-dark: #059669;
+  --vega-primary-strong: #059669;
   --vega-primary-soft: rgba(16, 185, 129, 0.14);
-  --vega-accent: #f59e0b;
-  --vega-accent-soft: rgba(245, 158, 11, 0.14);
+  --vega-accent: #34d399;
+  --vega-amber: #f59e0b;
+  --vega-amber-soft: rgba(245, 158, 11, 0.14);
   --vega-danger: #ef4444;
   --vega-danger-soft: rgba(239, 68, 68, 0.14);
-  --vega-success: #22c55e;
-  --vega-radius: 12px;
-  --vega-radius-sm: 8px;
-  --vega-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
-  --vega-font: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Telugu", sans-serif;
-  --vega-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --vega-radius: 14px;
+  --vega-radius-lg: 18px;
+  --vega-nav-h: 64px;
+  --vega-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
 }
 
 *, *::before, *::after {
   box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
 }
 
 html, body {
@@ -33,326 +33,575 @@ html, body {
   padding: 0;
   background: var(--vega-bg);
   color: var(--vega-ink);
-  font-family: var(--vega-font);
-  font-variant-numeric: tabular-nums;
-  font-feature-settings: "tnum" 1;
-  line-height: 1.5;
+  font-family: 'Inter', 'Noto Sans Telugu', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.45;
+  min-height: 100dvh;
+  overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
 }
 
-.vega-num, .vega-kpi, .vega-price, table, th, td, .vega-badge {
+body.vega-app-shell {
+  padding-bottom: calc(var(--vega-nav-h) + env(safe-area-inset-bottom, 0px) + 18px);
+}
+
+/* Tabular Numerals for ₹, km, timers */
+.vega-num, .vd-num, .tabular-nums,
+[data-tabular], .vd-pill, .vega-timer {
   font-variant-numeric: tabular-nums;
-  font-feature-settings: "tnum" 1;
 }
 
-.vega-container {
-  width: 100%;
-  max-width: 1120px;
-  margin: 0 auto;
-  padding: 16px;
-}
-
-/* Unified Header: వేగా డ్రాప్ · Vega Drop */
-.vega-header {
+/* Compact Sticky Super-App Top Bar */
+.vega-topbar,
+.vega-chrome-header,
+#vd-chrome-header > header {
   position: sticky;
   top: 0;
-  z-index: 40;
+  z-index: 800;
   background: rgba(11, 15, 20, 0.92);
-  backdrop-filter: blur(10px);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   border-bottom: 1px solid var(--vega-border);
+  padding: 10px 14px;
 }
 
-.vega-topbar {
+.vega-topbar-inner {
+  max-width: 640px;
+  margin: 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 12px 16px;
-  max-width: 1120px;
-  margin: 0 auto;
+  gap: 10px;
 }
 
-.vega-brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  text-decoration: none;
-  color: var(--vega-ink);
-  font-weight: 700;
-  letter-spacing: -0.01em;
+.vega-brand-wrap {
+  min-width: 0;
+  flex: 1;
 }
 
 .vega-brand-title {
-  font-size: 1.05rem;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
   color: var(--vega-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.vega-nav {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.vega-nav-link {
-  color: var(--vega-ink-soft);
-  text-decoration: none;
-  font-size: 0.875rem;
-  padding: 6px 10px;
-  border-radius: var(--vega-radius-sm);
-  border: 1px solid transparent;
-}
-
-.vega-nav-link:hover, .vega-nav-link.active {
-  color: var(--vega-ink);
-  background: var(--vega-surface-alt);
-  border-color: var(--vega-border);
-}
-
-/* Scrolling Marquee: మద్దినేని టెక్నాలజీస్ · Maddineni Technologies */
-.vega-marquee {
+.vega-marquee-wrap {
+  width: 100%;
   overflow: hidden;
   white-space: nowrap;
-  background: var(--vega-surface);
-  border-top: 1px solid var(--vega-border);
-  border-bottom: 1px solid var(--vega-border);
-  color: var(--vega-muted);
-  font-size: 0.8rem;
-  padding: 6px 0;
+  margin-top: 1px;
 }
 
 .vega-marquee-track {
   display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--vega-accent);
   padding-left: 100%;
-  animation: vega-marquee-scroll 22s linear infinite;
+  animation: vega-marquee 14s linear infinite;
 }
 
-@keyframes vega-marquee-scroll {
+@keyframes vega-marquee {
   0% { transform: translateX(0); }
   100% { transform: translateX(-100%); }
 }
 
-/* Cards & Grids */
-.vega-grid {
-  display: grid;
-  gap: 16px;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+.vega-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
 }
 
-.vega-card {
-  background: var(--vega-surface);
-  border: 1px solid var(--vega-border);
-  border-radius: var(--vega-radius);
-  padding: 18px;
-  box-shadow: var(--vega-shadow);
-}
-
-.vega-card-alt {
-  background: var(--vega-surface-alt);
-  border: 1px solid var(--vega-border);
-  border-radius: var(--vega-radius);
-  padding: 16px;
-}
-
-/* Buttons & Inputs */
-.vega-btn {
+.vega-status-pill {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 10px 16px;
-  border-radius: var(--vega-radius-sm);
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--vega-primary-soft);
+  color: var(--vega-accent);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+}
+
+.vega-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--vega-primary);
+  box-shadow: 0 0 8px var(--vega-primary);
+}
+
+.vega-help-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border-radius: 10px;
   border: 1px solid var(--vega-border-strong);
-  background: var(--vega-surface-elevated);
+  background: var(--vega-surface-alt);
   color: var(--vega-ink);
-  font-weight: 600;
-  font-size: 0.9rem;
+  font-size: 11px;
+  font-weight: 700;
   cursor: pointer;
   text-decoration: none;
 }
 
-.vega-btn:hover {
-  border-color: var(--vega-primary);
+/* Main Viewport Container */
+.vega-container, .vd-wrap, .gw-wrap {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 12px 14px 20px;
 }
 
-.vega-btn-primary {
-  background: var(--vega-primary);
-  border-color: var(--vega-primary-dark);
-  color: #06110d;
-}
-
-.vega-btn-primary:hover {
-  background: var(--vega-primary-dark);
-  color: #f1f5f9;
-}
-
-.vega-btn-danger {
-  background: var(--vega-danger-soft);
-  border-color: var(--vega-danger);
-  color: #fecaca;
-}
-
-.vega-input, .vega-select, .vega-textarea {
-  width: 100%;
-  padding: 10px 12px;
-  border-radius: var(--vega-radius-sm);
-  border: 1px solid var(--vega-border);
-  background: var(--vega-bg);
-  color: var(--vega-ink);
-  font-family: inherit;
-  font-size: 0.95rem;
-}
-
-.vega-input:focus, .vega-select:focus, .vega-textarea:focus {
-  outline: none;
-  border-color: var(--vega-primary);
-}
-
-/* Badges & Tables */
-.vega-badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 3px 9px;
-  border-radius: 999px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  background: var(--vega-surface-elevated);
-  border: 1px solid var(--vega-border);
-  color: var(--vega-ink-soft);
-}
-
-.vega-badge-ok {
-  background: var(--vega-primary-soft);
-  border-color: var(--vega-primary);
-  color: #6ee7b7;
-}
-
-.vega-badge-warn {
-  background: var(--vega-accent-soft);
-  border-color: var(--vega-accent);
-  color: #fde68a;
-}
-
-.vega-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.9rem;
-}
-
-.vega-table th, .vega-table td {
-  padding: 10px 12px;
-  border-bottom: 1px solid var(--vega-border);
-  text-align: left;
-}
-
-.vega-table th {
-  color: var(--vega-muted);
-  font-weight: 600;
-  font-size: 0.8rem;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
-/* Auth & KYC Gate Styles */
-.vega-auth-gate, .vega-kyc-gate {
+/* Cards & Surfaces */
+.vega-card, .vd-card, .gw-card {
   background: var(--vega-surface);
+  border: 1px solid var(--vega-border);
+  border-radius: var(--vega-radius-lg);
+  padding: 14px;
+  margin-bottom: 12px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+}
+
+.vega-card-elevated {
+  background: var(--vega-surface-elevated);
   border: 1px solid var(--vega-border-strong);
   border-radius: var(--vega-radius);
-  padding: 24px;
-  max-width: 480px;
-  margin: 24px auto;
-  box-shadow: var(--vega-shadow);
+  padding: 12px;
 }
 
-.vega-gate-overlay {
+/* Single-Screen App Tab Panels */
+.vega-tab-panel {
+  display: none;
+  animation: vega-fade-in 0.18s ease-out;
+}
+
+.vega-tab-panel.is-active {
+  display: block;
+}
+
+@keyframes vega-fade-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Fixed Bottom App Tab Bar */
+.vega-bottom-nav {
   position: fixed;
-  inset: 0;
-  z-index: 60;
-  background: rgba(11, 15, 20, 0.88);
-  backdrop-filter: blur(6px);
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 900;
+  height: calc(var(--vega-nav-h) + env(safe-area-inset-bottom, 0px));
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+  background: rgba(17, 22, 29, 0.96);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-top: 1px solid var(--vega-border);
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  align-items: center;
+  gap: 4px;
+  box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.45);
+}
+
+.vega-nav-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  height: 100%;
+  border: none;
+  background: transparent;
+  color: var(--vega-muted);
+  font-size: 11px;
+  font-weight: 700;
+  border-radius: 12px;
+  cursor: pointer;
+  padding: 4px 2px;
+  transition: color 0.15s ease, background 0.15s ease, transform 0.1s ease;
+}
+
+.vega-nav-btn svg {
+  width: 21px;
+  height: 21px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.vega-nav-btn.is-active {
+  color: var(--vega-accent);
+  background: var(--vega-primary-soft);
+}
+
+.vega-nav-btn:active {
+  transform: scale(0.95);
+}
+
+/* App-Style 2x3 Service Icon Grid */
+.vega-service-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 10px 0 14px;
+}
+
+.vega-service-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 14px 8px;
+  border-radius: 16px;
+  background: var(--vega-surface-alt);
+  border: 1px solid var(--vega-border);
+  color: var(--vega-ink);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: center;
+  transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.vega-service-tile:active {
+  transform: scale(0.96);
+}
+
+.vega-service-tile.is-selected {
+  background: var(--vega-primary-soft);
+  border-color: var(--vega-primary);
+  color: var(--vega-accent);
+}
+
+.vega-service-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: var(--vega-surface-elevated);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 16px;
+  color: var(--vega-accent);
 }
 
-.vega-gate-card {
-  width: 100%;
-  max-width: 440px;
+.vega-service-icon svg {
+  width: 22px;
+  height: 22px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Slide-Up Bottom Sheet Drawer */
+.vega-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 950;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(4px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease;
+}
+
+.vega-sheet-backdrop.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.vega-bottom-sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 960;
+  max-width: 640px;
+  margin: 0 auto;
+  max-height: 86dvh;
+  overflow-y: auto;
   background: var(--vega-surface);
-  border: 1px solid var(--vega-border-strong);
-  border-radius: var(--vega-radius);
-  padding: 24px;
+  border-top: 1px solid var(--vega-border-strong);
+  border-radius: 22px 22px 0 0;
+  padding: 10px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 -14px 40px rgba(0, 0, 0, 0.6);
+  transform: translateY(105%);
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.vega-kyc-badge {
+.vega-bottom-sheet.is-open {
+  transform: translateY(0);
+}
+
+.vega-sheet-handle {
+  width: 42px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--vega-border-strong);
+  margin: 2px auto 12px;
+}
+
+.vega-sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+/* Live Animated Stepper Bar (Pickup -> Waiting -> Dropping -> Delivered) */
+.vega-stepper, .vd-tracker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin: 12px 0;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--vega-surface-alt);
+  border: 1px solid var(--vega-border);
+}
+
+.vega-step, .vd-step {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--vega-muted);
+  position: relative;
+  text-align: center;
+}
+
+.vega-step-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--vega-border-strong);
+  border: 2px solid var(--vega-surface-alt);
+}
+
+.vega-step.is-done, .vd-step.done {
+  color: var(--vega-accent);
+}
+
+.vega-step.is-done .vega-step-dot {
+  background: var(--vega-primary);
+}
+
+.vega-step.is-active, .vd-step.active {
+  color: var(--vega-ink);
+}
+
+.vega-step.is-active .vega-step-dot {
+  background: var(--vega-primary);
+  box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.25);
+  animation: vega-pulse 1.6s infinite;
+}
+
+@keyframes vega-pulse {
+  0%, 100% { box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.28); }
+  50% { box-shadow: 0 0 0 7px rgba(16, 185, 129, 0.08); }
+}
+
+/* Form Inputs, Buttons, Pills, Banners */
+.vd-field, .vega-field {
+  margin-bottom: 10px;
+}
+
+.vd-field label, .vega-field label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--vega-ink-soft);
+  margin-bottom: 4px;
+}
+
+input, select, textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--vega-border-strong);
+  background: var(--vega-surface-alt);
+  color: var(--vega-ink);
+  font-size: 14px;
+  font-family: inherit;
+  outline: none;
+}
+
+input:focus, select:focus, textarea:focus {
+  border-color: var(--vega-primary);
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
+}
+
+.vd-btn, .vega-btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
+  padding: 11px 16px;
+  border-radius: 12px;
+  border: none;
+  background: var(--vega-primary);
+  color: #04130d;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform 0.1s ease, background 0.15s ease;
+}
+
+.vd-btn:active, .vega-btn:active { transform: scale(0.97); }
+.vd-btn:disabled, .vega-btn:disabled { opacity: 0.48; cursor: not-allowed; }
+
+.vd-btn-sec, .vega-btn-sec {
+  background: var(--vega-surface-elevated);
+  color: var(--vega-ink);
+  border: 1px solid var(--vega-border-strong);
+}
+
+.vd-btn-danger, .vega-btn-danger {
+  background: var(--vega-danger-soft);
+  color: #fca5a5;
+  border: 1px solid rgba(239, 68, 68, 0.45);
+}
+
+.vd-pill, .vega-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   padding: 4px 10px;
   border-radius: 999px;
-  font-size: 0.78rem;
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--vega-surface-elevated);
+  color: var(--vega-ink-soft);
+  border: 1px solid var(--vega-border);
+}
+
+.vd-banner, .vega-banner {
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  background: var(--vega-primary-soft);
+  color: var(--vega-ink);
+  font-size: 12px;
   font-weight: 600;
-  background: var(--vega-accent-soft);
-  border: 1px solid var(--vega-accent);
+  margin-bottom: 10px;
+}
+
+.vd-banner-warn {
+  border-color: rgba(245, 158, 11, 0.45);
+  background: var(--vega-amber-soft);
   color: #fde68a;
 }
 
-.vega-kyc-status {
-  font-size: 0.85rem;
-  color: var(--vega-ink-soft);
-  margin-top: 8px;
-}
-
-/* Toast & Modal */
-.vega-toast {
-  position: fixed;
-  bottom: 20px;
-  right: 20px;
-  z-index: 70;
-  background: var(--vega-surface-elevated);
-  border: 1px solid var(--vega-primary);
-  color: var(--vega-ink);
-  padding: 12px 16px;
-  border-radius: var(--vega-radius-sm);
-  box-shadow: var(--vega-shadow);
-}
-
-/* Indian-Law Mail-Only Footer */
-.vega-footer {
-  margin-top: 48px;
-  border-top: 1px solid var(--vega-border);
-  background: var(--vega-surface);
-  color: var(--vega-muted);
-  font-size: 0.82rem;
-  padding: 24px 16px;
-}
-
-.vega-footer-inner {
-  max-width: 1120px;
-  margin: 0 auto;
+.vd-tabs {
   display: flex;
-  flex-direction: column;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
 }
 
-.vega-footer-legal {
+.vd-tab-btn {
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--vega-border-strong);
+  background: var(--vega-surface-alt);
   color: var(--vega-ink-soft);
-  line-height: 1.5;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
 }
 
-.vega-footer-mail {
-  color: var(--vega-primary);
+.vd-tab-btn.active, .vd-tab-btn.is-active {
+  background: var(--vega-primary);
+  color: #04130d;
+  border-color: var(--vega-primary);
+}
+
+.vd-tip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.vd-tip-chip {
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--vega-border-strong);
+  background: var(--vega-surface-alt);
+  color: var(--vega-ink);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.vd-item-card {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--vega-surface-alt);
+  border: 1px solid var(--vega-border);
+  margin-bottom: 8px;
+}
+
+.vd-hidden, .vega-hidden {
+  display: none !important;
+}
+
+/* Legal Mail-Only Footer */
+.vega-legal-footer {
+  margin-top: 14px;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--vega-surface);
+  border: 1px solid var(--vega-border);
+  font-size: 11px;
+  color: var(--vega-muted);
+  text-align: center;
+  line-height: 1.55;
+}
+
+.vega-legal-footer a {
+  color: var(--vega-accent);
   text-decoration: none;
   font-weight: 600;
 }
 
-.vega-footer-mail:hover {
-  text-decoration: underline;
+/* Launcher Role Grid (index.html) */
+.vega-launcher-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-top: 10px;
 }
 
-.vega-footer-links {
+.vega-role-card {
   display: flex;
-  flex-wrap: wrap;
-  gap: 14px;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 12px;
+  border-radius: 16px;
+  background: var(--vega-surface-alt);
+  border: 1px solid var(--vega-border);
+  color: var(--vega-ink);
+  text-decoration: none;
+  transition: transform 0.12s ease, border-color 0.15s ease;
 }
+
+.vega-role-card:active { transform: scale(0.97); }
+.vega-role-card:hover { border-color: var(--vega-primary); }
