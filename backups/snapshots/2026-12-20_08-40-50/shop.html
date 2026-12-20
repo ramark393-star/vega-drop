@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>వేగా డ్రాప్ · Vega Drop — Shop Portal</title>
+  <link rel="stylesheet" href="./assets/vega-theme.css" />
+  <style>
+    .vd-wrap { max-width: 1120px; margin: 0 auto; padding: 18px 16px 56px; }
+    .vd-card {
+      background: var(--vd-surface, #161a20); border: 1px solid var(--vd-border, #2a303a);
+      border-radius: 12px; padding: 16px; margin-bottom: 14px;
+    }
+    .vd-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .vd-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+    .vd-field label { font-size: 12px; font-weight: 600; opacity: .85; }
+    .vd-input, .vd-select {
+      width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 8px;
+      border: 1px solid var(--vd-border, #2a303a); background: var(--vd-bg, #0f1216); color: inherit;
+    }
+    .vd-btn {
+      padding: 8px 14px; border-radius: 10px; border: 1px solid var(--vd-border, #2a303a);
+      background: var(--vd-bg, #0f1216); color: inherit; font-weight: 700; cursor: pointer;
+    }
+    .vd-btn.active { border-color: var(--vd-accent, #10b981); color: var(--vd-accent, #10b981); }
+    .vd-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .vd-num { font-variant-numeric: tabular-nums; }
+    .vd-hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div id="vd-chrome-header"></div>
+  <main class="vd-wrap">
+    <section id="vd-auth-root"></section>
+    <section id="vd-kyc-root" class="vd-hidden"></section>
+
+    <section id="vd-app-root" class="vd-hidden">
+      <div class="vd-card" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
+        <div>
+          <h1 style="margin:0 0 4px;font-size:19px;">Shop &amp; Merchant Portal</h1>
+          <div id="vd-shop-meta" class="vd-num" style="font-size:12px;opacity:.82;"></div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <button type="button" class="vd-btn" id="btn-digital-id">Digital ID</button>
+          <button type="button" class="vd-btn" id="btn-logout">Logout</button>
+        </div>
+      </div>
+
+      <div class="vd-tabs">
+        <button type="button" class="vd-btn active" data-tab="orders">Live Incoming Orders</button>
+        <button type="button" class="vd-btn" data-tab="catalog">Catalog &amp; Stock</button>
+        <button type="button" class="vd-btn" data-tab="wallet">Settlement Wallet</button>
+      </div>
+
+      <section id="tab-orders">
+        <div class="vd-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <h2 style="margin:0;font-size:16px;">Incoming Orders &amp; Rider Telemetry</h2>
+            <button type="button" class="vd-btn" id="btn-refresh">Refresh</button>
+          </div>
+          <div id="shop-orders-list">Loading orders...</div>
+        </div>
+      </section>
+
+      <section id="tab-catalog" class="vd-hidden">
+        <div class="vd-card">
+          <h2 style="margin:0 0 10px;font-size:16px;">Add Catalog Item</h2>
+          <div class="vd-grid-2">
+            <div class="vd-field"><label>Item Name</label><input id="cat-name" class="vd-input" placeholder="e.g. Organic Rice 5kg" /></div>
+            <div class="vd-field"><label>Category</label>
+              <select id="cat-type" class="vd-select">
+                <option value="GROCERY">GROCERY</option>
+                <option value="FOOD">FOOD</option>
+                <option value="DELIVERY">DELIVERY</option>
+              </select>
+            </div>
+            <div class="vd-field"><label>Price (INR)</label><input id="cat-price" class="vd-input vd-num" type="number" min="1" /></div>
+            <div class="vd-field"><label>Stock Qty</label><input id="cat-qty" class="vd-input vd-num" type="number" min="0" value="10" /></div>
+          </div>
+          <button type="button" class="vd-btn active" id="btn-add-item">Add Item</button>
+        </div>
+        <div class="vd-card">
+          <h2 style="margin:0 0 10px;font-size:16px;">Current Catalog</h2>
+          <div id="catalog-list">Loading catalog...</div>
+        </div>
+      </section>
+
+      <section id="tab-wallet" class="vd-hidden">
+        <div class="vd-card">
+          <h2 style="margin:0 0 10px;font-size:16px;">Settlement Wallet</h2>
+          <div id="wallet-box" class="vd-num">Loading settlement details...</div>
+        </div>
+      </section>
+    </section>
+  </main>
+  <div id="vd-chrome-footer"></div>
+
+  <script src="./assets/vega-core.js"></script>
+  <script>
+    (function () {
+      var V = window.VegaCore;
+      if (!V) return;
+      if (typeof V.mountChrome === "function") {
+        V.mountChrome({ role: "shop", title: "Vega Drop — Shop Portal" });
+      }
+
+      var state = { session: null, shop: null, timerHandle: null };
+      function esc(s) { return typeof V.esc === "function" ? V.esc(s) : String(s || ""); }
+      function fmt(n) { return typeof V.fmtINR === "function" ? V.fmtINR(n) : ("₹" + Number(n || 0).toFixed(2)); }
+
+      function switchTab(name) {
+        document.querySelectorAll("[data-tab]").forEach(function (b) {
+          b.classList.toggle("active", b.getAttribute("data-tab") === name);
+        });
+        ["orders", "catalog", "wallet"].forEach(function (t) {
+          var el = document.getElementById("tab-" + t);
+          if (el) el.classList.toggle("vd-hidden", t !== name);
+        });
+        if (name === "orders") loadOrders();
+        if (name === "catalog") loadCatalog();
+        if (name === "wallet") loadWallet();
+      }
+      document.querySelectorAll("[data-tab]").forEach(function (b) {
+        b.addEventListener("click", function () { switchTab(b.getAttribute("data-tab")); });
+      });
+
+      async function loadOrders() {
+        var box = document.getElementById("shop-orders-list");
+        var all = (await V.rtdbGet("orders")) || {};
+        var relevant = Object.keys(all).map(function (k) { return all[k]; })
+          .filter(function (o) {
+            return o && (o.shopId === state.session.mobile || o.service === "FOOD" || o.service === "GROCERY" || o.service === "DELIVERY") && o.status !== "CANCELLED";
+          })
+          .sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+        if (!relevant.length) { box.innerHTML = '<div class="vd-empty">No incoming shop orders.</div>'; return; }
+
+        box.innerHTML = relevant.map(function (o) {
+          var tel = o.orderTelemetry || {};
+          var waitSec = tel.shopWaitStartAt ? Math.max(0, Math.floor(((tel.droppingAt || Date.now()) - tel.shopWaitStartAt) / 1000)) : 0;
+          var riderInfo = o.riderId
+            ? esc(o.riderName || o.riderId) + (tel.shopWaitStartAt ? " &bull; Reached (Waiting: " + waitSec + "s)" : " &bull; En route to shop")
+            : "Awaiting Rider Assignment";
+          var isPacked = o.stage === "PACKED" || o.cancelLocked === true;
+          return '<div class="vd-card">' +
+            '<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">' +
+              '<strong>' + esc(o.id) + ' &bull; ' + esc(o.service) + '</strong>' +
+              '<span class="vd-badge">' + esc(o.stage || o.status) + '</span>' +
+            '</div>' +
+            '<div style="font-size:12px;opacity:.85;margin-top:6px;">Customer: ' + esc(o.customerName || o.customerId) + ' | ' + esc(o.notes || "Standard Order") + '</div>' +
+            '<div class="vd-num" style="font-size:12px;margin-top:4px;">Rider Telemetry: <strong>' + riderInfo + '</strong></div>' +
+            '<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">' +
+              (isPacked
+                ? '<span class="vd-badge">PACKED — Cancel Locked</span>'
+                : '<button type="button" class="vd-btn active" data-pack="' + esc(o.id) + '">Mark PACKED (Lock Cancel)</button>') +
+            '</div>' +
+          '</div>';
+        }).join("");
+
+        box.querySelectorAll("[data-pack]").forEach(function (btn) {
+          btn.addEventListener("click", async function () {
+            var oid = btn.getAttribute("data-pack");
+            await V.rtdbPatch("orders/" + oid, {
+              stage: "PACKED",
+              cancelLocked: true,
+              shopId: state.session.mobile,
+              "orderTelemetry/packedAt": Date.now()
+            });
+            loadOrders();
+          });
+        });
+      }
+
+      async function loadCatalog() {
+        var box = document.getElementById("catalog-list");
+        var cat = (await V.rtdbGet("shops/" + state.session.mobile + "/catalog")) || {};
+        var keys = Object.keys(cat);
+        if (!keys.length) { box.innerHTML = '<div class="vd-empty">Catalog is empty. Add your first item above.</div>'; return; }
+        box.innerHTML = keys.map(function (id) {
+          var it = cat[id];
+          return '<div class="vd-card" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
+            '<div><strong>' + esc(it.name) + '</strong><div style="font-size:12px;opacity:.8;">' + esc(it.category) + ' &bull; Stock: ' + Number(it.stockQty || 0) + '</div></div>' +
+            '<div class="vd-num"><strong>' + fmt(it.price) + '</strong> ' +
+            '<button type="button" class="vd-btn" data-toggle="' + esc(id) + '">' + (it.inStock !== false ? "Set Out of Stock" : "Set In Stock") + '</button></div>' +
+          '</div>';
+        }).join("");
+        box.querySelectorAll("[data-toggle]").forEach(function (b) {
+          b.addEventListener("click", async function () {
+            var id = b.getAttribute("data-toggle");
+            var curr = cat[id].inStock !== false;
+            await V.rtdbPatch("shops/" + state.session.mobile + "/catalog/" + id, { inStock: !curr });
+            loadCatalog();
+          });
+        });
+      }
+
+      document.getElementById("btn-add-item").addEventListener("click", async function () {
+        var name = document.getElementById("cat-name").value.trim();
+        var cat = document.getElementById("cat-type").value;
+        var price = parseFloat(document.getElementById("cat-price").value) || 0;
+        var qty = parseInt(document.getElementById("cat-qty").value, 10) || 0;
+        if (!name || price <= 0) return;
+        var itemId = "ITM-" + Date.now();
+        await V.rtdbSet("shops/" + state.session.mobile + "/catalog/" + itemId, {
+          id: itemId, name: name, category: cat, price: price, stockQty: qty, inStock: qty > 0, updatedAt: Date.now()
+        });
+        document.getElementById("cat-name").value = "";
+        document.getElementById("cat-price").value = "";
+        loadCatalog();
+      });
+
+      function loadWallet() {
+        var box = document.getElementById("wallet-box");
+        if (typeof V.renderWalletHtml === "function") {
+          box.innerHTML = V.renderWalletHtml(state.shop || {});
+        } else {
+          box.innerHTML = '<div>Settlement Balance: <strong>' + fmt((state.shop && state.shop.walletBalance) || 0) + '</strong></div>' +
+            '<div style="font-size:12px;opacity:.8;margin-top:4px;">UPI: ' + esc((state.shop && state.shop.upiId) || "-") + ' | IFSC: ' + esc((state.shop && state.shop.ifsc) || "-") + '</div>';
+        }
+      }
+
+      function renderKycForm(shop) {
+        var kycRoot = document.getElementById("vd-kyc-root");
+        kycRoot.classList.remove("vd-hidden");
+        document.getElementById("vd-app-root").classList.add("vd-hidden");
+        var status = (shop && shop.kycStatus) || "new";
+        var reason = (shop && shop.kycRejectionReason) || "";
+        kycRoot.innerHTML =
+          '<div class="vd-card">' +
+            '<h2 style="margin:0 0 8px;">Shop &amp; Merchant KYC Verification</h2>' +
+            '<p style="font-size:13px;opacity:.85;">Status: <strong>' + esc(status.toUpperCase()) + '</strong>' + (reason ? ' — Reason: ' + esc(reason) : '') + '</p>' +
+            (status === "pending"
+              ? '<p style="font-size:13px;">Your Shop KYC is pending Admin approval.</p>'
+              : '<div class="vd-grid-2">' +
+                  '<div class="vd-field"><label>Shop / Business Name</label><input id="kyc-shop" class="vd-input" value="' + esc((shop && shop.shopName) || "") + '"></div>' +
+                  '<div class="vd-field"><label>Owner Full Name</label><input id="kyc-name" class="vd-input" value="' + esc((shop && shop.name) || state.session.name || "") + '"></div>' +
+                  '<div class="vd-field"><label>GST / Trade License ID</label><input id="kyc-gst" class="vd-input"></div>' +
+                  '<div class="vd-field"><label>Bank Account Number</label><input id="kyc-bank" class="vd-input"></div>' +
+                  '<div class="vd-field"><label>IFSC Code</label><input id="kyc-ifsc" class="vd-input"></div>' +
+                  '<div class="vd-field"><label>UPI ID</label><input id="kyc-upi" class="vd-input"></div>' +
+                '</div>' +
+                '<button type="button" class="vd-btn active" id="btn-submit-kyc">Submit Shop KYC</button>' +
+                '<div id="kyc-msg" style="margin-top:8px;font-size:13px;"></div>') +
+          '</div>';
+        var btn = document.getElementById("btn-submit-kyc");
+        if (btn) {
+          btn.addEventListener("click", async function () {
+            var payload = {
+              role: "shop",
+              mobile: state.session.mobile,
+              shopName: document.getElementById("kyc-shop").value.trim(),
+              name: document.getElementById("kyc-name").value.trim(),
+              gstOrLicense: document.getElementById("kyc-gst").value.trim(),
+              bankAccount: document.getElementById("kyc-bank").value.trim(),
+              ifsc: document.getElementById("kyc-ifsc").value.trim().toUpperCase(),
+              upiId: document.getElementById("kyc-upi").value.trim()
+            };
+            if (!payload.shopName || !payload.name || !payload.gstOrLicense || !payload.bankAccount || !payload.ifsc || !payload.upiId) {
+              document.getElementById("kyc-msg").textContent = "All Shop KYC and Bank/UPI fields are required.";
+              return;
+            }
+            if (typeof V.submitRoleKyc === "function") {
+              var res = await V.submitRoleKyc(payload);
+              if (res && res.error) { document.getElementById("kyc-msg").textContent = res.error; return; }
+            } else {
+              await V.rtdbPatch("shops/" + state.session.mobile, Object.assign({}, payload, { kycStatus: "pending" }));
+            }
+            renderKycForm(Object.assign({}, shop, payload, { kycStatus: "pending" }));
+          });
+        }
+      }
+
+      async function onAuth(session) {
+        state.session = session;
+        if (typeof V.initChatWidget === "function") V.initChatWidget({ role: "shop", session: session });
+        var shop = (await V.rtdbGet("shops/" + session.mobile)) || {};
+        state.shop = shop;
+        if (shop.kycStatus !== "approved") { renderKycForm(shop); return; }
+        document.getElementById("vd-kyc-root").classList.add("vd-hidden");
+        document.getElementById("vd-app-root").classList.remove("vd-hidden");
+        document.getElementById("vd-shop-meta").textContent =
+          (shop.shopName || "Merchant") + " (" + session.mobile + ") | Balance: " + fmt(shop.walletBalance || 0);
+        loadOrders();
+        if (!state.timerHandle) state.timerHandle = setInterval(loadOrders, 10000);
+      }
+
+      document.getElementById("btn-refresh").addEventListener("click", loadOrders);
+      document.getElementById("btn-digital-id").addEventListener("click", function () {
+        if (typeof V.openDigitalIdSheet === "function" && state.session) V.openDigitalIdSheet({ role: "shop", session: state.session, user: state.shop });
+      });
+      document.getElementById("btn-logout").addEventListener("click", function () {
+        if (typeof V.logoutSession === "function") V.logoutSession("shop");
+        location.reload();
+      });
+
+      if (typeof V.initAuthGate === "function") {
+        V.initAuthGate({ role: "shop", containerId: "vd-auth-root", onAuthenticated: onAuth });
+      }
+    })();
+  </script>
+</body>
+</html>
