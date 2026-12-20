@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>VegaDrop — Master Admin Control Tower</title>
+  <script src="./vega-core.js"></script>
+  <style>
+    .vd-adm-hero { background: linear-gradient(135deg, #0f172a 0%, #312e81 100%); color: #fff; border-radius: 20px; padding: 18px; margin-bottom: 14px; }
+    .vd-kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+    .vd-kpi-box { background: #fff; border: 1px solid rgba(15,23,42,0.08); border-radius: 16px; padding: 14px; }
+    .vd-input { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 12px; font-size: 14px; background: #fff; }
+  </style>
+</head>
+<body>
+
+<header class="vd-topbar">
+  <div class="vd-topbar-row">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div style="width:38px;height:38px;border-radius:12px;background:#312e81;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;">A</div>
+      <div>
+        <div style="font-weight:900;font-size:16px;line-height:1.1;">VegaDrop Admin</div>
+        <div style="font-size:11px;color:#64748b;">Master Operations & Finance</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <button type="button" class="vd-btn vd-btn-ghost" onclick="VegaCore.pullFromRtdb()" style="min-height:38px;padding:6px 12px;font-size:12px;">↻ Live Sync</button>
+    </div>
+  </div>
+</header>
+
+<main class="vd-container">
+  <!-- AUTH VIEW -->
+  <section id="auth-section" style="display:none;">
+    <div class="vd-adm-hero">
+      <div style="font-size:11px;font-weight:700;opacity:.85;">VEGADROP HEADQUARTERS</div>
+      <h1 style="margin:6px 0;font-size:22px;">Master Control Tower</h1>
+      <p style="margin:0;font-size:13px;opacity:.9;">Configure Company UPI ID, delivery pricing, commission splits, approve payouts, and monitor live fleet orders.</p>
+    </div>
+    <div class="vd-card" style="display:flex;flex-direction:column;gap:12px;">
+      <h3 style="margin:0;">Admin Sign In</h3>
+      <input id="adm-name" class="vd-input" value="Maddineni Ramakrishna" placeholder="Admin Name">
+      <input id="adm-pin" class="vd-input" type="password" placeholder="Enter Admin PIN (Default: 2026)">
+      <button type="button" class="vd-btn" onclick="handleLogin()">Unlock Control Tower →</button>
+    </div>
+  </section>
+
+  <!-- TAB 1: DASHBOARD & LIVE ORDERS -->
+  <section id="tab-dash" class="vd-tab" style="display:none;">
+    <div class="vd-adm-hero" style="display:flex;justify-content:space-between;align-items:center;">
+      <div>
+        <div style="font-size:11px;opacity:.85;font-weight:700;">PLATFORM REVENUE LEDGER</div>
+        <div id="adm-rev-bal" class="vd-num" style="font-size:28px;font-weight:900;margin-top:2px;">₹0.00</div>
+      </div>
+      <span class="vd-pill vd-pill-green">● RTDB LIVE</span>
+    </div>
+
+    <div class="vd-kpi-grid">
+      <div class="vd-kpi-box">
+        <div style="font-size:11px;color:#64748b;font-weight:700;">TOTAL ORDERS</div>
+        <div id="kpi-orders" class="vd-num" style="font-size:22px;font-weight:900;margin-top:4px;">0</div>
+      </div>
+      <div class="vd-kpi-box">
+        <div style="font-size:11px;color:#64748b;font-weight:700;">ONLINE RIDERS</div>
+        <div id="kpi-riders" class="vd-num" style="font-size:22px;font-weight:900;color:#16a34a;margin-top:4px;">0 / 0</div>
+      </div>
+      <div class="vd-kpi-box">
+        <div style="font-size:11px;color:#64748b;font-weight:700;">CUSTOMERS</div>
+        <div id="kpi-cust" class="vd-num" style="font-size:22px;font-weight:900;margin-top:4px;">0</div>
+      </div>
+      <div class="vd-kpi-box">
+        <div style="font-size:11px;color:#64748b;font-weight:700;">PENDING PAYOUTS</div>
+        <div id="kpi-payouts" class="vd-num" style="font-size:22px;font-weight:900;color:#d97706;margin-top:4px;">0</div>
+      </div>
+    </div>
+
+    <h3 style="margin:0 0 10px 0;font-size:16px;">Live Orders Feed</h3>
+    <div id="adm-orders-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+  </section>
+
+  <!-- TAB 2: PAYOUTS & WALLET ADJUSTMENTS -->
+  <section id="tab-payouts" class="vd-tab" style="display:none;">
+    <h2 style="margin:0 0 10px 0;font-size:18px;">Withdrawal Requests (Riders & Shops)</h2>
+    <div id="payout-req-list" style="display:flex;flex-direction:column;gap:10px;margin-bottom:16px;"></div>
+
+    <div class="vd-card" style="display:flex;flex-direction:column;gap:10px;">
+      <h3 style="margin:0;font-size:16px;">Manual Wallet Credit / Debit</h3>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <select id="adj-role" class="vd-input">
+          <option value="customer">Customer</option>
+          <option value="rider">Rider Captain</option>
+          <option value="shop">Merchant Shop</option>
+        </select>
+        <input id="adj-phone" class="vd-input" placeholder="10-Digit Mobile ID">
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <input id="adj-amt" type="number" class="vd-input" placeholder="Amount (+ or - ₹)">
+        <input id="adj-reason" class="vd-input" placeholder="Reason (Bonus / Refund)">
+      </div>
+      <button type="button" class="vd-btn vd-btn-dark" onclick="applyManualWallet()">Execute Wallet Entry ✓</button>
+    </div>
+  </section>
+
+  <!-- TAB 3: FLEET & MERCHANTS -->
+  <section id="tab-fleet" class="vd-tab" style="display:none;">
+    <h2 style="margin:0 0 10px 0;font-size:18px;">Registered Riders & Merchants</h2>
+    <div id="fleet-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+  </section>
+
+  <!-- TAB 4: PAYMENT & PRICING SETTINGS -->
+  <section id="tab-settings" class="vd-tab" style="display:none;">
+    <div class="vd-card" style="display:flex;flex-direction:column;gap:12px;">
+      <h2 style="margin:0;font-size:18px;">Payment Gateway, UPI & Pricing Setup</h2>
+      <div>
+        <label style="font-size:12px;font-weight:700;color:#475569;">Company UPI ID (Receives Customer & COD Payments)</label>
+        <input id="set-upi" class="vd-input" placeholder="e.g., vegadrop@upi or mobile@ybl">
+      </div>
+      <div>
+        <label style="font-size:12px;font-weight:700;color:#475569;">Business Display Name</label>
+        <input id="set-cname" class="vd-input" placeholder="VegaDrop Logistics">
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div>
+          <label style="font-size:12px;font-weight:700;color:#475569;">Base Delivery Fee (₹)</label>
+          <input id="set-basefee" type="number" class="vd-input">
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:700;color:#475569;">Extra Per KM Rate (₹)</label>
+          <input id="set-perkm" type="number" class="vd-input">
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div>
+          <label style="font-size:12px;font-weight:700;color:#475569;">Shop Commission (%)</label>
+          <input id="set-comm" type="number" class="vd-input">
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:700;color:#475569;">Rider Delivery Share (%)</label>
+          <input id="set-rshare" type="number" class="vd-input">
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div>
+          <label style="font-size:12px;font-weight:700;color:#475569;">Max Rider COD Limit (₹)</label>
+          <input id="set-codlim" type="number" class="vd-input">
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:700;color:#475569;">Razorpay Key ID (Optional)</label>
+          <input id="set-rzp" class="vd-input" placeholder="rzp_live_...">
+        </div>
+      </div>
+      <button type="button" class="vd-btn vd-btn-green" onclick="saveAdminSettings()">Save All Platform Settings ✓</button>
+      <button type="button" class="vd-btn vd-btn-ghost" onclick="handleLogout()">Logout Admin</button>
+    </div>
+  </section>
+</main>
+
+<nav class="vd-bottom-nav" id="bottom-nav" style="display:none;">
+  <button type="button" class="vd-nav-item active" data-tab="dash" onclick="switchTab('dash')">📊<span>Live Ops</span></button>
+  <button type="button" class="vd-nav-item" data-tab="payouts" onclick="switchTab('payouts')">💸<span>Payouts</span></button>
+  <button type="button" class="vd-nav-item" data-tab="fleet" onclick="switchTab('fleet')">🛵<span>Fleet</span></button>
+  <button type="button" class="vd-nav-item" data-tab="settings" onclick="switchTab('settings')">⚙️<span>Settings</span></button>
+</nav>
+
+<script>
+  let currentAdmin = null;
+  let activeTab = 'dash';
+
+  function init() {
+    VegaCore.startLiveSync(4000);
+    currentAdmin = VegaCore.getSession('admin');
+    window.addEventListener('vega:state', renderAll);
+    if (!currentAdmin) {
+      document.getElementById('auth-section').style.display = 'block';
+    } else {
+      showAppShell();
+    }
+  }
+
+  function handleLogin() {
+    const name = document.getElementById('adm-name').value.trim() || 'Admin';
+    const pin = document.getElementById('adm-pin').value.trim();
+    if (pin !== '2026' && pin !== '1234') {
+      alert('Invalid Admin PIN. Enter 2026.');
+      return;
+    }
+    currentAdmin = VegaCore.setSession('admin', { id: 'ADMIN-01', name, role: 'admin', vegaId: 'VD-ADM-MASTER' });
+    document.getElementById('auth-section').style.display = 'none';
+    showAppShell();
+  }
+
+  function handleLogout() {
+    VegaCore.clearSession('admin');
+    location.reload();
+  }
+
+  function showAppShell() {
+    document.getElementById('bottom-nav').style.display = 'flex';
+    loadSettingsForm();
+    switchTab('dash');
+  }
+
+  function switchTab(tab) {
+    activeTab = tab;
+    document.querySelectorAll('.vd-tab').forEach((el) => el.style.display = 'none');
+    const target = document.getElementById('tab-' + tab);
+    if (target) target.style.display = 'block';
+    document.querySelectorAll('.vd-nav-item').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.tab === tab);
+    });
+    if (tab === 'settings') loadSettingsForm();
+    renderAll();
+  }
+
+  function loadSettingsForm() {
+    const s = VegaCore.getState();
+    const st = s.settings || {};
+    document.getElementById('set-upi').value = st.companyUpiId || 'vegadrop@upi';
+    document.getElementById('set-cname').value = st.companyName || 'VegaDrop Logistics';
+    document.getElementById('set-basefee').value = st.baseDeliveryFee || 25;
+    document.getElementById('set-perkm').value = st.perKmRate || 8;
+    document.getElementById('set-comm').value = st.platformCommissionPct || 10;
+    document.getElementById('set-rshare').value = st.riderSharePct || 85;
+    document.getElementById('set-codlim').value = st.maxRiderCodLimit || 2500;
+    document.getElementById('set-rzp').value = st.razorpayKeyId || '';
+  }
+
+  function saveAdminSettings() {
+    VegaCore.updateState((s) => {
+      s.settings.companyUpiId = document.getElementById('set-upi').value.trim() || 'vegadrop@upi';
+      s.settings.companyName = document.getElementById('set-cname').value.trim() || 'VegaDrop Logistics';
+      s.settings.baseDeliveryFee = Number(document.getElementById('set-basefee').value || 25);
+      s.settings.perKmRate = Number(document.getElementById('set-perkm').value || 8);
+      s.settings.platformCommissionPct = Number(document.getElementById('set-comm').value || 10);
+      s.settings.riderSharePct = Number(document.getElementById('set-rshare').value || 85);
+      s.settings.maxRiderCodLimit = Number(document.getElementById('set-codlim').value || 2500);
+      s.settings.razorpayKeyId = document.getElementById('set-rzp').value.trim();
+      return s;
+    });
+    alert('All UPI, Commission & Pricing settings saved live!');
+  }
+
+  function renderAll() {
+    if (!currentAdmin) return;
+    const s = VegaCore.getState();
+    const onlineRiders = (s.riders || []).filter((r) => r.onDuty).length;
+    const pendingPays = (s.payoutRequests || []).filter((p) => p.status === 'PENDING');
+
+    document.getElementById('adm-rev-bal').textContent = VegaCore.fmtINR((s.companyLedger && s.companyLedger.balance) || 0);
+    document.getElementById('kpi-orders').textContent = String((s.orders || []).length);
+    document.getElementById('kpi-riders').textContent = onlineRiders + ' / ' + (s.riders || []).length;
+    document.getElementById('kpi-cust').textContent = String((s.customers || []).length);
+    document.getElementById('kpi-payouts').textContent = String(pendingPays.length);
+
+    if (activeTab === 'dash') {
+      const box = document.getElementById('adm-orders-list');
+      box.innerHTML = (s.orders || []).length
+        ? s.orders.map((o) =>
+            '<div class="vd-card">' +
+              '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+                '<strong>#' + VegaCore.esc(o.id) + ' (' + VegaCore.esc(o.orderType) + ')</strong>' +
+                '<span class="vd-pill ' + (o.status === 'DELIVERED' ? 'vd-pill-green' : 'vd-pill-amber') + '">' + VegaCore.esc(o.status) + '</span>' +
+              '</div>' +
+              '<div style="font-size:12px;color:#475569;margin-top:6px;">Customer: ' + VegaCore.esc(o.customerName) + ' → Drop: ' + VegaCore.esc(o.dropAddress) + '</div>' +
+              '<div style="font-size:12px;color:#64748b;margin-top:4px;">Rider: <strong>' + VegaCore.esc(o.riderName || 'Unassigned') + '</strong> • Total: <strong>' + VegaCore.fmtINR(o.total) + '</strong> (' + VegaCore.esc(o.paymentMethod) + ')</div>' +
+            '</div>'
+          ).join('')
+        : '<div class="vd-card vd-empty">No orders recorded yet.</div>';
+    }
+
+    if (activeTab === 'payouts') {
+      const pBox = document.getElementById('payout-req-list');
+      pBox.innerHTML = (s.payoutRequests || []).length
+        ? s.payoutRequests.map((p) =>
+            '<div class="vd-card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">' +
+              '<div>' +
+                '<strong>' + VegaCore.esc(p.userName) + '</strong> <span class="vd-pill">' + VegaCore.esc(p.role) + '</span>' +
+                '<div style="font-size:12px;color:#475569;margin-top:4px;">UPI: <strong>' + VegaCore.esc(p.upiId) + '</strong> • Amount: <strong class="vd-num">' + VegaCore.fmtINR(p.amount) + '</strong></div>' +
+              '</div>' +
+              (p.status === 'PENDING'
+                ? '<button type="button" class="vd-btn vd-btn-green" onclick="markPayoutPaid(\'' + p.id + '\')">Mark Paid ✓</button>'
+                : '<span class="vd-pill vd-pill-green">PAID ✓</span>') +
+            '</div>'
+          ).join('')
+        : '<div class="vd-card vd-empty">No payout requests yet.</div>';
+    }
+
+    if (activeTab === 'fleet') {
+      const fBox = document.getElementById('fleet-list');
+      const ridersHtml = (s.riders || []).map((r) => {
+        const w = VegaCore.getWallet(s, 'rider', r.phone);
+        return '<div class="vd-card">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+            '<strong>🛵 ' + VegaCore.esc(r.name) + ' (' + VegaCore.esc(r.vehicle || '') + ')</strong>' +
+            '<span class="vd-pill ' + (r.onDuty ? 'vd-pill-green' : '') + '">' + (r.onDuty ? 'ON-DUTY' : 'OFF-DUTY') + '</span>' +
+          '</div>' +
+          '<div style="font-size:12px;color:#64748b;margin-top:6px;">Phone: ' + VegaCore.esc(r.phone) + ' • Earnings: <strong>' + VegaCore.fmtINR(w.balance) + '</strong> • COD Cash: <strong>' + VegaCore.fmtINR(w.codHolding) + '</strong></div>' +
+        '</div>';
+      }).join('');
+      const shopsHtml = (s.shops || []).map((sh) => {
+        const w = VegaCore.getWallet(s, 'shop', sh.phone);
+        return '<div class="vd-card">' +
+          '<strong>🏪 ' + VegaCore.esc(sh.name) + '</strong>' +
+          '<div style="font-size:12px;color:#64748b;margin-top:4px;">Phone: ' + VegaCore.esc(sh.phone) + ' • Balance: <strong>' + VegaCore.fmtINR(w.balance) + '</strong></div>' +
+        '</div>';
+      }).join('');
+      fBox.innerHTML = (ridersHtml + shopsHtml) || '<div class="vd-card vd-empty">No riders or merchants registered yet.</div>';
+    }
+  }
+
+  function markPayoutPaid(reqId) {
+    VegaCore.updateState((s) => {
+      const idx = s.payoutRequests.findIndex((p) => p.id === reqId);
+      if (idx !== -1) {
+        s.payoutRequests[idx].status = 'PAID';
+        s.payoutRequests[idx].paidAt = new Date().toISOString();
+      }
+      return s;
+    });
+  }
+
+  function applyManualWallet() {
+    const role = document.getElementById('adj-role').value;
+    const phone = document.getElementById('adj-phone').value.trim().replace(/\D/g, '');
+    const amt = Number(document.getElementById('adj-amt').value || 0);
+    const reason = document.getElementById('adj-reason').value.trim() || 'Admin Adjustment';
+    if (!phone || !amt) {
+      alert('Enter valid phone ID and non-zero amount.');
+      return;
+    }
+    VegaCore.updateState((s) => {
+      VegaCore.applyWalletTx(s, {
+        role,
+        id: phone,
+        amount: amt,
+        type: amt >= 0 ? 'ADMIN_CREDIT' : 'ADMIN_DEBIT',
+        reason,
+        actor: 'MasterAdmin'
+      });
+      return s;
+    });
+    document.getElementById('adj-amt').value = '';
+    alert('Wallet updated and synced live!');
+  }
+
+  init();
+</script>
+</body>
+</html>
