@@ -1,129 +1,337 @@
 <!DOCTYPE html>
-<html lang="te">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#f59e0b">
-  <title>VEGA-DROP - రెస్టారెంట్ స్టూడియో</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>VegaDrop — Partner Merchant & Grocery Store Portal</title>
+  <script src="./vega-core.js"></script>
   <style>
-    :root{--bg:#0f172a;--card:#1e293b;--bdr:#334155;--txt:#f8fafc;--mut:#94a3b8;--acc:#f59e0b;--ok:#22c55e;--err:#ef4444}
-    *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
-    body{background:var(--bg);color:var(--txt);min-height:100vh;padding-bottom:40px}
-    .splash{position:fixed;inset:0;background:linear-gradient(135deg,#0f172a,#1e293b);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;transition:opacity .4s}
-    .logo{width:76px;height:76px;border-radius:20px;background:linear-gradient(135deg,#f59e0b,#ef4444);display:grid;place-items:center;font-size:32px;font-weight:900;color:#fff;margin-bottom:12px}
-    header{background:var(--card);border-bottom:1px solid var(--bdr);padding:14px 18px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:50}
-    .wrap{max-width:960px;margin:18px auto;padding:0 14px;display:grid;gap:14px}
-    .card{background:var(--card);border:1px solid var(--bdr);border-radius:14px;padding:16px}
-    h2{font-size:16px;color:var(--acc);margin-bottom:10px}
-    label{display:block;font-size:12px;color:var(--mut);margin-bottom:5px}
-    input,select,textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--bdr);background:#0f172a;color:var(--txt);margin-bottom:10px;font-size:14px}
-    button{width:100%;padding:11px;border-radius:10px;border:0;background:var(--acc);color:#111827;font-weight:700;cursor:pointer;font-size:14px}
-    button.sec{background:#334155;color:#fff}
-    button.ok{background:var(--ok);color:#052e16}
-    button:disabled{opacity:.5;cursor:not-allowed}
-    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-    .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
-    .tab{padding:8px 12px;border-radius:9px;background:#0f172a;border:1px solid var(--bdr);color:var(--mut);cursor:pointer;font-size:13px;width:auto}
-    .tab.active{background:var(--acc);color:#111827;font-weight:700;border-color:var(--acc)}
-    .hide{display:none}
-    .item{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px dashed var(--bdr);font-size:14px;gap:10px}
-    .pill{font-size:11px;padding:3px 8px;border-radius:99px;background:rgba(34,197,94,.16);color:var(--ok);border:1px solid rgba(34,197,94,.3)}
-    .msg{font-size:12px;color:var(--mut);margin-top:6px}
+    .vd-shop-hero { background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); color: #fff; border-radius: 20px; padding: 18px; margin-bottom: 14px; }
+    .vd-input { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 12px; font-size: 14px; background: #fff; }
+    .vd-otp-badge { background: #fef3c7; border: 1.5px dashed #f59e0b; color: #92400e; border-radius: 12px; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
   </style>
 </head>
 <body>
-  <div id="splash" class="splash"><div class="logo">V</div><strong style="font-size:20px">VEGA-DROP రెస్టారెంట్</strong><span style="color:var(--mut);font-size:12px;margin-top:4px">100% బ్యాకప్ • సురక్షిత పోర్టల్</span></div>
-  <header>
-    <div><strong>VEGA-DROP</strong> <span class="pill">SHOP STUDIO</span></div>
-    <button id="logoutBtn" class="sec hide" style="width:auto;padding:8px 12px" onclick="logout()">లాగ్ అవుట్</button>
-  </header>
 
-  <main class="wrap">
-    <section id="authCard" class="card">
-      <h2>OTP లాగిన్</h2>
-      <label>మొబైల్ నంబర్ (10 అంకెలు)</label>
-      <input id="phone" maxlength="10" placeholder="10 అంకెల మొబైల్ నంబర్">
-      <button onclick="sendOtp()">OTP పంపండి (Send OTP)</button>
-      <div id="otpBox" class="hide" style="margin-top:10px">
-        <label>OTP నమోదు చేయండి (6 అంకెలు)</label>
-        <input id="otp" maxlength="6" placeholder="6 అంకెల OTP">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin:4px 0 10px;font-size:12px;color:var(--mut)">
-          <span>టైమర్: <strong id="otpTimer">00:59</strong></span>
-          <button id="resendOtpBtn" type="button" class="sec" style="width:auto;padding:6px 12px;margin:0;font-size:12px" onclick="resendOtp()" disabled>OTP మళ్లీ పంపండి (Resend OTP)</button>
-        </div>
-        <button class="ok" onclick="verifyOtp()">OTP నిర్ధారించండి</button>
+<header class="vd-topbar">
+  <div class="vd-topbar-row">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div style="width:38px;height:38px;border-radius:12px;background:#1d4ed8;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;">S</div>
+      <div>
+        <div style="font-weight:900;font-size:16px;line-height:1.1;">VegaDrop Merchant</div>
+        <div style="font-size:11px;color:#64748b;">Grocery & Store Partner Hub</div>
       </div>
-      <div id="authMsg" class="msg"></div>
-    </section>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <button type="button" class="vd-btn vd-btn-ghost" onclick="switchTab('wallet')" style="min-height:38px;padding:6px 12px;font-size:13px;">
+        🏦 <span id="top-shop-bal" class="vd-num">₹0.00</span>
+      </button>
+      <button type="button" class="vd-btn vd-btn-dark" id="id-card-btn" onclick="openMyId()" style="min-height:38px;padding:6px 12px;font-size:12px;display:none;">ID</button>
+    </div>
+  </div>
+</header>
 
-    <section id="dashCard" class="card hide">
-      <div class="tabs">
-        <button class="tab active" onclick="showTab('menuTab',this)">మెనూ</button>
-        <button class="tab" onclick="showTab('ordersTab',this)">ఆర్డర్లు</button>
-        <button class="tab" onclick="showTab('kycTab',this)">KYC వెరిఫికేషన్</button>
-        <button class="tab" onclick="showTab('payoutTab',this)">పేఅవుట్‌లు</button>
-        <button class="tab" onclick="showTab('backupTab',this)">100% బ్యాకప్</button>
+<main class="vd-container">
+  <!-- AUTH VIEW -->
+  <section id="auth-section" style="display:none;">
+    <div class="vd-shop-hero">
+      <div style="font-size:11px;font-weight:700;opacity:.85;">VEGADROP PARTNER NETWORK</div>
+      <h1 style="margin:6px 0;font-size:22px;">Store & Grocery Merchant App</h1>
+      <p style="margin:0;font-size:13px;opacity:.9;">Manage live grocery inventory, pack incoming customer orders, verify rider pickup OTP, and receive instant settlements.</p>
+    </div>
+    <div class="vd-card" style="display:flex;flex-direction:column;gap:12px;">
+      <h3 style="margin:0;">Merchant Quick Sign In</h3>
+      <input id="shp-name" class="vd-input" placeholder="Store / Bakery / Mart Name (e.g., VegaDrop Express Mart)">
+      <input id="shp-phone" class="vd-input" type="tel" maxlength="10" placeholder="Owner 10-Digit Mobile Number">
+      <input id="shp-addr" class="vd-input" placeholder="Store Pickup Address, Area, City">
+      <button type="button" class="vd-btn" onclick="handleLogin()">Open Store Dashboard →</button>
+    </div>
+  </section>
+
+  <!-- TAB 1: LIVE ORDERS -->
+  <section id="tab-orders" class="vd-tab" style="display:none;">
+    <div class="vd-shop-hero" style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+      <div>
+        <div style="font-size:11px;opacity:.85;font-weight:700;">STORE ONLINE • ACCEPTING ORDERS</div>
+        <div id="hero-shop-name" style="font-size:19px;font-weight:900;margin-top:2px;">Merchant Store</div>
       </div>
+      <button type="button" class="vd-btn" style="background:#fff;color:#0f172a;min-height:38px;padding:6px 12px;font-size:12px;" onclick="VegaCore.pullFromRtdb()">↻ Sync</button>
+    </div>
+    <div id="shop-orders-list" style="display:flex;flex-direction:column;gap:12px;"></div>
+  </section>
 
-      <div id="menuTab">
-        <h2>కొత్త వంటకం జోడించండి</h2>
-        <div class="grid2">
-          <input id="itemName" placeholder="వంటకం పేరు (ఉదా: వెజ్ బిర్యానీ)">
-          <input id="itemPrice" type="number" placeholder="ధర ₹">
-        </div>
-        <button onclick="addMenu()">మెనూకు జోడించండి</button>
-        <div id="menuList" style="margin-top:10px"></div>
+  <!-- TAB 2: GROCERY & PRODUCT CATALOG -->
+  <section id="tab-catalog" class="vd-tab" style="display:none;">
+    <div class="vd-card" style="margin-bottom:14px;display:flex;flex-direction:column;gap:10px;">
+      <h3 style="margin:0;font-size:16px;">+ Add Grocery / Store Item</h3>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <input id="new-item-name" class="vd-input" placeholder="Item Name (e.g., Basmati Rice)">
+        <select id="new-item-cat" class="vd-input">
+          <option value="Grocery">Grocery</option>
+          <option value="Vegetables">Vegetables</option>
+          <option value="Dairy">Dairy</option>
+          <option value="Bakery">Bakery & Snacks</option>
+          <option value="Beverages">Beverages</option>
+        </select>
       </div>
-
-      <div id="ordersTab" class="hide">
-        <h2>స్టోర్ ఆర్డర్లు</h2>
-        <div id="shopOrders"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+        <input id="new-item-price" type="number" class="vd-input" placeholder="Selling ₹">
+        <input id="new-item-mrp" type="number" class="vd-input" placeholder="MRP ₹">
+        <input id="new-item-unit" class="vd-input" placeholder="Unit (1 kg)">
       </div>
+      <button type="button" class="vd-btn vd-btn-green" onclick="addCatalogItem()">Publish to Customer App ✓</button>
+    </div>
 
-      <div id="kycTab" class="hide">
-        <h2>రెస్టారెంట్ KYC & బ్యాంక్</h2>
-        <input id="kycName" placeholder="రెస్టారెంట్ / యజమాని పేరు">
-        <input id="kycDoc" placeholder="FSSAI / GST / పాన్ నంబర్">
-        <input id="kycUpi" placeholder="సెటిల్‌మెంట్ UPI ID / బ్యాంక్">
-        <button onclick="submitKyc()">KYC సమర్పించండి</button>
-        <div id="kycStatus" class="msg"></div>
+    <h3 style="margin:0 0 10px 0;font-size:16px;">Live Store Catalog</h3>
+    <div id="catalog-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+  </section>
+
+  <!-- TAB 3: MERCHANT WALLET & PAYOUT -->
+  <section id="tab-wallet" class="vd-tab" style="display:none;">
+    <div class="vd-card" style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+      <div>
+        <div style="font-weight:800;font-size:16px;" id="prof-name">Merchant</div>
+        <div style="font-size:12px;color:#64748b;" id="prof-meta">ID • Phone</div>
       </div>
-
-      <div id="payoutTab" class="hide">
-        <h2>రెస్టారెంట్ పేఅవుట్ చరిత్ర</h2>
-        <div id="payoutList"></div>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="vd-btn vd-btn-green" onclick="openWithdrawSheet()">Request Settlement</button>
+        <button type="button" class="vd-btn vd-btn-ghost" onclick="handleLogout()">Logout</button>
       </div>
+    </div>
+    <div id="wallet-container"></div>
+  </section>
+</main>
 
-      <div id="backupTab" class="hide">
-        <h2>100% రియల్-టైమ్ బ్యాకప్ & రికవరీ</h2>
-        <div id="backupInfo" class="msg" style="margin-bottom:10px"></div>
-        <div class="grid2">
-          <button onclick="createSnap()">ఇప్పుడే బ్యాకప్ తీయండి</button>
-          <button class="ok" onclick="VegaCore.backup.downloadBackup()">JSON డౌన్‌లోడ్</button>
-        </div>
-        <textarea id="restoreJson" rows="3" placeholder="బ్యాకప్ JSON ఇక్కడ పేస్ట్ చేసి రిస్టోర్ చేయండి" style="margin-top:10px"></textarea>
-        <button class="sec" onclick="restoreSnap()">రిస్టోర్ చేయండి</button>
-        <div id="backupMsg" class="msg"></div>
-      </div>
-    </section>
-  </main>
+<nav class="vd-bottom-nav" id="bottom-nav" style="display:none;">
+  <button type="button" class="vd-nav-item active" data-tab="orders" onclick="switchTab('orders')">📦<span>Orders</span></button>
+  <button type="button" class="vd-nav-item" data-tab="catalog" onclick="switchTab('catalog')">🛒<span>Catalog</span></button>
+  <button type="button" class="vd-nav-item" data-tab="wallet" onclick="switchTab('wallet')">🏦<span>Payouts</span></button>
+</nav>
 
-  <script src="vega-core.js"></script>
-  <script>
-    const MENU_KEY='vega_shop_menu_items';
-    let otpTimerInterval=null;
-    window.addEventListener('DOMContentLoaded',()=>{setTimeout(()=>document.getElementById('splash').style.opacity='0',600);setTimeout(()=>document.getElementById('splash').remove(),1000);refresh();});
-    function startOtpTimer(seconds=60){if(otpTimerInterval)clearInterval(otpTimerInterval);let rem=seconds-1;const t=document.getElementById('otpTimer');const b=document.getElementById('resendOtpBtn');if(b){b.disabled=true;b.style.opacity='0.5';b.style.cursor='not-allowed';}const fmt=s=>'00:'+String(s).padStart(2,'0');if(t)t.textContent=fmt(rem);otpTimerInterval=setInterval(()=>{rem--;if(rem<=0){clearInterval(otpTimerInterval);otpTimerInterval=null;if(t)t.textContent='00:00';if(b){b.disabled=false;b.style.opacity='1';b.style.cursor='pointer';}}else{if(t)t.textContent=fmt(rem);}},1000);}
-    function sendOtp(){const r=VegaCore.auth.requestOTP(document.getElementById('phone').value);document.getElementById('authMsg').textContent=r.ok?(r.message||'OTP పంపబడింది.'):(r.error||'సరైన 10 అంకెల నంబర్ ఇవ్వండి');if(r.ok){document.getElementById('otpBox').classList.remove('hide');startOtpTimer(60);}}
-    function resendOtp(){const b=document.getElementById('resendOtpBtn');if(b&&b.disabled)return;sendOtp();}
-    function verifyOtp(){const r=VegaCore.auth.verifyOTP(document.getElementById('otp').value);if(r.ok){if(otpTimerInterval){clearInterval(otpTimerInterval);otpTimerInterval=null;}refresh();}else{document.getElementById('authMsg').textContent=r.error||'తప్పు OTP';}}
-    function logout(){VegaCore.auth.logout();refresh();}
-    function showTab(id,el){['menuTab','ordersTab','kycTab','payoutTab','backupTab'].forEach(t=>document.getElementById(t).classList.add('hide'));document.getElementById(id).classList.remove('hide');document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));el.classList.add('active');}
-    function addMenu(){const n=document.getElementById('itemName').value.trim(),p=Number(document.getElementById('itemPrice').value||0);if(!n||p<=0)return;const list=JSON.parse(localStorage.getItem(MENU_KEY)||'[]');list.unshift({id:'M'+Date.now(),name:n,price:p});localStorage.setItem(MENU_KEY,JSON.stringify(list));VegaCore.backup.createSnapshot('SHOP_MENU_ADD');document.getElementById('itemName').value='';document.getElementById('itemPrice').value='';refresh();}
-    function submitKyc(){const s=VegaCore.auth.getSession();VegaCore.kyc.submit({role:'SHOP',name:document.getElementById('kycName').value,phone:s?s.phone:'',docNumber:document.getElementById('kycDoc').value,bankOrUpi:document.getElementById('kycUpi').value});document.getElementById('kycStatus').textContent='KYC సమర్పించబడింది (Admin ఆమోదం కోసం వేచి ఉంది).';refresh();}
-    function createSnap(){const r=VegaCore.backup.createSnapshot('SHOP_MANUAL');document.getElementById('backupMsg').textContent=r.ok?'100% బ్యాకప్ సృష్టించబడింది: '+r.snapshot.id:r.error;refresh();}
-    function restoreSnap(){try{const r=VegaCore.backup.restoreSnapshot(document.getElementById('restoreJson').value);document.getElementById('backupMsg').textContent=r.ok?'రిస్టోర్ పూర్తయింది ('+r.restoredKeysCount+' keys)':r.error;refresh();}catch(e){document.getElementById('backupMsg').textContent='చెల్లుబాటు అయ్యే JSON ఇవ్వండి';}}
-    function refresh(){const s=VegaCore.auth.getSession();document.getElementById('authCard').classList.toggle('hide',!!s);document.getElementById('dashCard').classList.toggle('hide',!s);document.getElementById('logoutBtn').classList.toggle('hide',!s);const menu=JSON.parse(localStorage.getItem(MENU_KEY)||'[]');document.getElementById('menuList').innerHTML=menu.length?menu.map(m=>`<div class="item"><span>${m.name}</span><strong>₹${m.price}</strong></div>`).join(''):'<div class="msg">మెనూ ఖాళీగా ఉంది.</div>';const orders=JSON.parse(localStorage.getItem('vega_customer_orders')||'[]');document.getElementById('shopOrders').innerHTML=orders.length?orders.map(o=>`<div class="item"><span>${o.id} • ${o.item}</span><strong>₹${o.total}</strong></div>`).join(''):'<div class="msg">ఆర్డర్లు లేవు.</div>';const pays=VegaCore.wallet.getPayouts().filter(p=>p.recipientRole==='SHOP');document.getElementById('payoutList').innerHTML=pays.length?pays.map(p=>`<div class="item"><span>${p.id} • ${p.note}</span><strong>₹${p.amount}</strong></div>`).join(''):'<div class="msg">పేఅవుట్‌లు లేవు.</div>';const st=VegaCore.backup.getStatus();document.getElementById('backupInfo').textContent=`స్థితి: ${st.status} | స్నాప్‌షాట్లు: ${st.totalSnapshots} | చివరిది: ${st.lastBackupAt||'—'}`;}
-  </script>
+<script>
+  let currentShop = null;
+  let activeTab = 'orders';
+
+  function init() {
+    VegaCore.startLiveSync(4000);
+    currentShop = VegaCore.getSession('shop');
+    window.addEventListener('vega:state', renderAll);
+    if (!currentShop) {
+      document.getElementById('auth-section').style.display = 'block';
+    } else {
+      showAppShell();
+    }
+  }
+
+  function handleLogin() {
+    const name = document.getElementById('shp-name').value.trim();
+    const phone = document.getElementById('shp-phone').value.trim().replace(/\D/g, '');
+    const address = document.getElementById('shp-addr').value.trim() || 'Vijayawada, AP';
+    if (!name || phone.length < 10) {
+      alert('Please enter store name and 10-digit mobile number.');
+      return;
+    }
+    const vegaId = VegaCore.makeVegaId('shop', phone);
+    const shopObj = { id: phone, phone, name, shopName: name, address, vegaId, role: 'shop' };
+    currentShop = VegaCore.setSession('shop', shopObj);
+
+    VegaCore.updateState((s) => {
+      const idx = s.shops.findIndex((x) => x.phone === phone);
+      if (idx === -1) s.shops.push(shopObj);
+      else s.shops[idx] = Object.assign({}, s.shops[idx], shopObj);
+      return s;
+    });
+
+    document.getElementById('auth-section').style.display = 'none';
+    showAppShell();
+  }
+
+  function handleLogout() {
+    VegaCore.clearSession('shop');
+    location.reload();
+  }
+
+  function showAppShell() {
+    document.getElementById('bottom-nav').style.display = 'flex';
+    document.getElementById('id-card-btn').style.display = 'inline-flex';
+    document.getElementById('hero-shop-name').textContent = currentShop.name;
+    switchTab('orders');
+    renderAll();
+  }
+
+  function switchTab(tab) {
+    activeTab = tab;
+    document.querySelectorAll('.vd-tab').forEach((el) => el.style.display = 'none');
+    const target = document.getElementById('tab-' + tab);
+    if (target) target.style.display = 'block';
+    document.querySelectorAll('.vd-nav-item').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.tab === tab);
+    });
+    renderAll();
+  }
+
+  function renderAll() {
+    if (!currentShop) return;
+    const s = VegaCore.getState();
+    const w = VegaCore.getWallet(s, 'shop', currentShop.phone);
+    document.getElementById('top-shop-bal').textContent = VegaCore.fmtINR(w.balance);
+    document.getElementById('prof-name').textContent = currentShop.name;
+    document.getElementById('prof-meta').textContent = currentShop.vegaId + ' • ' + currentShop.phone;
+
+    if (activeTab === 'orders') renderShopOrders(s);
+    if (activeTab === 'catalog') renderCatalog(s);
+    if (activeTab === 'wallet') {
+      document.getElementById('wallet-container').innerHTML = VegaCore.renderWalletHtml(s, 'shop', currentShop.phone, 'Merchant Settlement Wallet');
+    }
+  }
+
+  function renderShopOrders(s) {
+    const orders = (s.orders || []).filter((o) => o.orderType === 'GROCERY' || o.shopId === currentShop.phone || o.shopId === 'VD-SHP-GROCERY');
+    const box = document.getElementById('shop-orders-list');
+    if (!orders.length) {
+      box.innerHTML = '<div class="vd-card vd-empty">No incoming grocery orders right now.</div>';
+      return;
+    }
+    box.innerHTML = orders.map((o) => {
+      const itemsStr = (o.items || []).map((i) => i.name + ' ×' + i.qty).join(', ');
+      const isPlaced = o.status === 'PLACED';
+      const isDone = o.status === 'DELIVERED';
+      return '<div class="vd-card">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+          '<strong>#' + VegaCore.esc(o.id) + '</strong>' +
+          '<span class="vd-pill ' + (isDone ? 'vd-pill-green' : 'vd-pill-amber') + '">' + VegaCore.esc(o.status) + '</span>' +
+        '</div>' +
+        '<div style="font-size:14px;font-weight:700;margin-top:8px;">' + VegaCore.esc(itemsStr) + '</div>' +
+        '<div style="font-size:12px;color:#64748b;margin-top:4px;">Customer: ' + VegaCore.esc(o.customerName) + ' • ' + VegaCore.esc(o.dropAddress) + '</div>' +
+        (!isDone ? '<div class="vd-otp-badge"><span style="font-size:12px;font-weight:700;">🔑 Rider Pickup OTP:</span><strong class="vd-num" style="font-size:20px;letter-spacing:2px;">' + VegaCore.esc(o.pickupOtp) + '</strong></div>' : '') +
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:8px;border-top:1px solid #f1f5f9;">' +
+          '<span class="vd-num" style="font-weight:900;">Bill: ' + VegaCore.fmtINR(o.itemTotal) + '</span>' +
+          (isPlaced
+            ? '<button type="button" class="vd-btn vd-btn-green" onclick="markReadyForPickup(\'' + o.id + '\')">Mark Packed & Call Rider ✓</button>'
+            : (o.riderName ? '<span style="font-size:12px;font-weight:700;color:#16a34a;">🛵 Rider: ' + VegaCore.esc(o.riderName) + '</span>' : '<span style="font-size:12px;color:#64748b;">Waiting for Rider...</span>')) +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  function markReadyForPickup(orderId) {
+    VegaCore.updateState((s) => {
+      const idx = s.orders.findIndex((o) => o.id === orderId);
+      if (idx !== -1) {
+        s.orders[idx].status = 'READY_FOR_PICKUP';
+        s.orders[idx].shopId = currentShop.phone;
+        s.orders[idx].shopName = currentShop.name;
+        s.orders[idx].pickupAddress = currentShop.address + ' (' + currentShop.name + ')';
+      }
+      return s;
+    });
+  }
+
+  function addCatalogItem() {
+    const name = document.getElementById('new-item-name').value.trim();
+    const category = document.getElementById('new-item-cat').value;
+    const price = Number(document.getElementById('new-item-price').value || 0);
+    const mrp = Number(document.getElementById('new-item-mrp').value || price);
+    const unit = document.getElementById('new-item-unit').value.trim() || '1 unit';
+    if (!name || price <= 0) {
+      alert('Please enter item name and valid selling price.');
+      return;
+    }
+    const emojis = { Grocery: '🌾', Vegetables: '🥬', Dairy: '🥛', Bakery: '🍰', Beverages: '🧃' };
+    VegaCore.updateState((s) => {
+      s.products.unshift({
+        id: 'PRD-' + String(Date.now()).slice(-6),
+        name,
+        category,
+        price,
+        mrp: mrp >= price ? mrp : price,
+        unit,
+        stock: 50,
+        shopId: currentShop.phone,
+        emoji: emojis[category] || '🛒'
+      });
+      return s;
+    });
+    document.getElementById('new-item-name').value = '';
+    document.getElementById('new-item-price').value = '';
+    document.getElementById('new-item-mrp').value = '';
+    alert('Item added to live Customer Grocery Store!');
+  }
+
+  function renderCatalog(s) {
+    const box = document.getElementById('catalog-list');
+    box.innerHTML = (s.products || []).map((p) =>
+      '<div class="vd-card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;">' +
+        '<div>' +
+          '<strong>' + VegaCore.esc((p.emoji || '🛒') + ' ' + p.name) + '</strong>' +
+          '<div style="font-size:12px;color:#64748b;">' + VegaCore.esc(p.category) + ' • ' + VegaCore.esc(p.unit) + ' • Selling: <strong>' + VegaCore.fmtINR(p.price) + '</strong></div>' +
+        '</div>' +
+        '<button type="button" class="vd-btn vd-btn-red" style="min-height:36px;padding:6px 12px;font-size:12px;" onclick="deleteProduct(\'' + p.id + '\')">Remove</button>' +
+      '</div>'
+    ).join('');
+  }
+
+  function deleteProduct(pid) {
+    VegaCore.updateState((s) => {
+      s.products = (s.products || []).filter((p) => p.id !== pid);
+      return s;
+    });
+  }
+
+  function openWithdrawSheet() {
+    const s = VegaCore.getState();
+    const w = VegaCore.getWallet(s, 'shop', currentShop.phone);
+    const html = '<div style="display:flex;flex-direction:column;gap:12px;">' +
+      '<div class="vd-card">Available Store Balance: <strong class="vd-num">' + VegaCore.fmtINR(w.balance) + '</strong></div>' +
+      '<input id="wd-amt" type="number" class="vd-input" placeholder="Amount to Withdraw (₹)" max="' + w.balance + '">' +
+      '<input id="wd-upi" class="vd-input" placeholder="Store UPI ID (e.g., store@okicici)">' +
+      '<button type="button" class="vd-btn vd-btn-green" onclick="submitWithdraw()">Request Settlement Payout →</button>' +
+    '</div>';
+    VegaCore.openSheet('Merchant Payout Request', html);
+  }
+
+  function submitWithdraw() {
+    const amt = Number((document.getElementById('wd-amt') || {}).value || 0);
+    const upi = ((document.getElementById('wd-upi') || {}).value || '').trim();
+    const s = VegaCore.getState();
+    const w = VegaCore.getWallet(s, 'shop', currentShop.phone);
+    if (amt < 100 || amt > w.balance || !upi) {
+      alert('Minimum payout is ₹100 (within available balance) and valid UPI ID is required.');
+      return;
+    }
+    VegaCore.updateState((st) => {
+      const reqId = 'SHP-PAY-' + String(Date.now()).slice(-5);
+      VegaCore.applyWalletTx(st, {
+        role: 'shop',
+        id: currentShop.phone,
+        name: currentShop.name,
+        amount: -amt,
+        type: 'PAYOUT_WITHDRAW',
+        reason: 'Merchant Settlement to ' + upi,
+        refId: reqId,
+        actor: 'Merchant'
+      });
+      st.payoutRequests.unshift({
+        id: reqId,
+        role: 'shop',
+        userId: currentShop.phone,
+        userName: currentShop.name,
+        upiId: upi,
+        amount: amt,
+        status: 'PENDING',
+        createdAt: new Date().toISOString()
+      });
+      return st;
+    });
+    VegaCore.closeSheet();
+    alert('Settlement request sent to Admin!');
+  }
+
+  function openMyId() {
+    if (currentShop) VegaCore.openDigitalIdSheet(currentShop);
+  }
+
+  init();
+</script>
 </body>
 </html>
