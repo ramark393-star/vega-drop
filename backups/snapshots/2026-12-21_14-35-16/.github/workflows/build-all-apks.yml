@@ -1,0 +1,80 @@
+name: Build All VegaDrop APKs
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build-apk:
+    name: Build ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Rider App
+            dir: .
+            app_id: in.vegadrop.rider
+            artifact: vegadrop-rider.apk
+          - name: Customer App
+            dir: customer-app
+            app_id: in.vegadrop.customer
+            artifact: vegadrop-customer.apk
+          - name: Shop Partner App
+            dir: shop-app
+            app_id: in.vegadrop.shop
+            artifact: vegadrop-shop.apk
+          - name: Admin App
+            dir: admin-app
+            app_id: in.vegadrop.admin
+            artifact: vegadrop-admin.apk
+          - name: Support App
+            dir: support-app
+            app_id: in.vegadrop.support
+            artifact: vegadrop-support.apk
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install dependencies and sync Capacitor Android
+        working-directory: ${{ matrix.dir }}
+        run: |
+          npm install
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+          npx cap sync android
+
+      - name: Build Debug APK
+        working-directory: ${{ matrix.dir }}/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Prepare APK artifact
+        working-directory: ${{ matrix.dir }}
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk ${{ matrix.artifact }}
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: ${{ matrix.dir }}/${{ matrix.artifact }}
