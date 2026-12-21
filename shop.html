@@ -2,641 +2,148 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>వేగా డ్రాప్ · Vega Drop — Dukaan / Shop &amp; Restaurant Partner Portal</title>
-  <link rel="stylesheet" href="./assets/vega-theme.css" />
-  <style>
-    .vd-wrap { max-width: 1120px; margin: 0 auto; padding: 18px 16px 56px; }
-    .vd-card {
-      background: var(--vd-surface, #161a20);
-      border: 1px solid var(--vd-border, #2a303a);
-      border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 14px;
-    }
-    .vd-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
-    .vd-grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
-    .vd-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
-    .vd-field label { font-size: 12px; font-weight: 600; opacity: 0.85; }
-    .vd-input, .vd-select {
-      width: 100%;
-      box-sizing: border-box;
-      padding: 10px 12px;
-      border-radius: 8px;
-      border: 1px solid var(--vd-border, #2a303a);
-      background: var(--vd-bg, #0f1216);
-      color: inherit;
-      font-size: 14px;
-    }
-    .vd-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 9px 14px;
-      border-radius: 8px;
-      border: 1px solid var(--vd-border, #2a303a);
-      background: var(--vd-accent, #22c55e);
-      color: #07120b;
-      font-weight: 700;
-      font-size: 13px;
-      cursor: pointer;
-    }
-    .vd-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .vd-btn-secondary {
-      background: transparent;
-      color: inherit;
-    }
-    .vd-btn-danger {
-      background: #ef4444;
-      color: #fff;
-      border-color: #dc2626;
-    }
-    .vd-btn-warn {
-      background: #f59e0b;
-      color: #111827;
-      border-color: #d97706;
-    }
-    .vd-badge {
-      display: inline-block;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-      border: 1px solid var(--vd-border, #2a303a);
-    }
-    .vd-badge-ok { background: rgba(34, 197, 94, 0.16); color: #4ade80; border-color: rgba(34, 197, 94, 0.4); }
-    .vd-badge-warn { background: rgba(245, 158, 11, 0.16); color: #fbbf24; border-color: rgba(245, 158, 11, 0.4); }
-    .vd-badge-err { background: rgba(239, 68, 68, 0.16); color: #f87171; border-color: rgba(239, 68, 68, 0.4); }
-    .vd-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-    .vd-tab-btn.active { background: var(--vd-accent, #22c55e); color: #07120b; }
-    .vd-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
-    .vd-muted { font-size: 12px; opacity: 0.78; }
-    .vd-hidden { display: none !important; }
-    .vd-lock-banner {
-      border: 1px dashed #f59e0b;
-      background: rgba(245, 158, 11, 0.08);
-      border-radius: 10px;
-      padding: 12px;
-      margin-bottom: 12px;
-    }
-    .vd-order-card {
-      border: 1px solid var(--vd-border, #2a303a);
-      border-radius: 10px;
-      padding: 12px;
-      margin-bottom: 10px;
-      background: rgba(255, 255, 255, 0.02);
-    }
-    .vd-legal-footer {
-      margin-top: 28px;
-      padding: 16px;
-      border-top: 1px solid var(--vd-border, #2a303a);
-      font-size: 12px;
-      line-height: 1.55;
-      opacity: 0.85;
-    }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Vega Drop Shop • Maddineni Technologies</title>
+  <link rel="stylesheet" href="shop-app/www/css/app.css" />
 </head>
 <body>
-  <div id="vd-chrome-root"></div>
-
-  <main class="vd-wrap">
-    <section id="vd-auth-section" class="vd-card">
-      <div class="vd-row" style="margin-bottom: 10px;">
-        <div>
-          <h2 style="margin: 0 0 4px;">Dukaan / Shop &amp; Restaurant Partner Portal</h2>
-          <div class="vd-muted">Sign in with your registered mobile number (24h reusable OTP, max 2/day, or password fallback).</div>
-        </div>
-        <button id="vd-auth-help-btn" type="button" class="vd-btn vd-btn-secondary">Help (LGN)</button>
-      </div>
-      <div id="vd-auth-gate"></div>
-    </section>
-
-    <section id="vd-portal-section" class="vd-hidden">
-      <div class="vd-card">
-        <div class="vd-row">
-          <div>
-            <strong id="vd-shop-title">Partner Shop</strong>
-            <div class="vd-muted" id="vd-session-meta">Session active</div>
-          </div>
-          <div class="vd-row">
-            <span id="vd-kyc-badge" class="vd-badge vd-badge-warn">KYC: Pending</span>
-            <button id="vd-logout-btn" type="button" class="vd-btn vd-btn-secondary">Logout</button>
-          </div>
-        </div>
-      </div>
-
-      <div id="vd-kyc-lock-banner" class="vd-lock-banner vd-hidden">
-        <strong>Operational Controls Locked:</strong> Live orders, catalog updates, and settlements remain locked until your Shop KYC status is <code>approved</code>.
-      </div>
-
-      <div class="vd-tabs">
-        <button type="button" class="vd-btn vd-btn-secondary vd-tab-btn active" data-tab="orders">Live Orders &amp; Telemetry</button>
-        <button type="button" class="vd-btn vd-btn-secondary vd-tab-btn" data-tab="catalog">Catalog &amp; Price Requests</button>
-        <button type="button" class="vd-btn vd-btn-secondary vd-tab-btn" data-tab="wallet">Settlement Wallet</button>
-        <button type="button" class="vd-btn vd-btn-secondary vd-tab-btn" data-tab="kyc">Shop KYC Verification</button>
-      </div>
-
-      <!-- TAB: ORDERS -->
-      <section id="tab-orders" class="vd-card">
-        <div class="vd-row" style="margin-bottom: 10px;">
-          <h3 style="margin: 0;">Incoming Orders &amp; PACKED Lock</h3>
-          <span class="vd-muted">Synced live via Firebase RTDB (<code>orderTelemetry/{orderId}</code>)</span>
-        </div>
-        <div id="vd-orders-list" class="vd-muted">No live orders yet.</div>
-      </section>
-
-      <!-- TAB: CATALOG -->
-      <section id="tab-catalog" class="vd-card vd-hidden">
-        <h3 style="margin: 0 0 10px;">Menu / Catalog &amp; Stock Management</h3>
-        <form id="vd-catalog-form" class="vd-grid-3" style="margin-bottom: 14px;">
-          <div class="vd-field">
-            <label for="cat-name">Item Name</label>
-            <input id="cat-name" class="vd-input" type="text" required placeholder="e.g. Veg Biryani" />
-          </div>
-          <div class="vd-field">
-            <label for="cat-category">Category</label>
-            <input id="cat-category" class="vd-input" type="text" required placeholder="e.g. Meals / Grocery" />
-          </div>
-          <div class="vd-field">
-            <label for="cat-price">Requested Price (INR)</label>
-            <input id="cat-price" class="vd-input" type="number" min="1" step="0.01" required placeholder="0.00" />
-          </div>
-          <div style="display: flex; align-items: flex-end; margin-bottom: 10px;">
-            <button id="cat-submit-btn" type="submit" class="vd-btn">Add / Request Price</button>
-          </div>
-        </form>
-        <div id="vd-catalog-status" class="vd-muted" style="margin-bottom: 10px;"></div>
-        <div id="vd-catalog-list" class="vd-muted">No catalog items yet.</div>
-      </section>
-
-      <!-- TAB: WALLET -->
-      <section id="tab-wallet" class="vd-card vd-hidden">
-        <h3 style="margin: 0 0 10px;">Settlement Wallet Ledger</h3>
-        <div id="vd-wallet-ledger" class="vd-muted">Loading wallet ledger...</div>
-      </section>
-
-      <!-- TAB: KYC -->
-      <section id="tab-kyc" class="vd-card vd-hidden">
-        <h3 style="margin: 0 0 6px;">Shop / Dukaan KYC Submission</h3>
-        <div id="vd-kyc-reason" class="vd-muted" style="margin-bottom: 12px;"></div>
-        <form id="vd-kyc-form" class="vd-grid-2">
-          <div class="vd-field">
-            <label for="kyc-shop-name">Shop / Dukaan Name</label>
-            <input id="kyc-shop-name" class="vd-input" type="text" required />
-          </div>
-          <div class="vd-field">
-            <label for="kyc-owner-name">Owner Full Name</label>
-            <input id="kyc-owner-name" class="vd-input" type="text" required />
-          </div>
-          <div class="vd-field">
-            <label for="kyc-gov-id">Gov / Trade / FSSAI / GST ID</label>
-            <input id="kyc-gov-id" class="vd-input" type="text" required />
-          </div>
-          <div class="vd-field">
-            <label for="kyc-bank-acct">Bank Account Number</label>
-            <input id="kyc-bank-acct" class="vd-input" type="text" required />
-          </div>
-          <div class="vd-field">
-            <label for="kyc-ifsc">IFSC Code</label>
-            <input id="kyc-ifsc" class="vd-input" type="text" required />
-          </div>
-          <div class="vd-field">
-            <label for="kyc-upi">UPI ID</label>
-            <input id="kyc-upi" class="vd-input" type="text" required placeholder="shop@upi" />
-          </div>
-          <div class="vd-field" style="grid-column: 1 / -1;">
-            <label for="kyc-doc-url">KYC Document Reference / Re-upload Link</label>
-            <input id="kyc-doc-url" class="vd-input" type="text" placeholder="Document hash or upload reference" />
-          </div>
-          <div style="grid-column: 1 / -1;">
-            <button id="kyc-submit-btn" type="submit" class="vd-btn">Submit / Re-upload Shop KYC</button>
-          </div>
-        </form>
-        <div id="vd-kyc-feedback" class="vd-muted" style="margin-top: 10px;"></div>
-      </section>
-    </section>
-
-    <footer id="vd-legal-footer" class="vd-legal-footer">
-      <div><strong>వేగా డ్రాప్ · Vega Drop</strong> — Operated by <strong>మద్దినేని టెక్నాలజీస్ · Maddineni Technologies</strong></div>
-      <div>Registered Address: Prasadampadu, Andhra Pradesh, India · UDYAM-AP-20-0124693 · Mail-only legal &amp; compliance correspondence.</div>
-      <div>Consent &amp; Terms: By using this partner portal, you consent to live GPS and operational activity tracking during active order fulfillment. Strict violation terms apply for tampering, fraudulent KYC, duplicate accounts, or unauthorized cancellation after PACKED lock.</div>
-    </footer>
-  </main>
-
-  <script src="./assets/vega-core.js"></script>
+  <!-- 2-Second Animated Startup Splash Screen -->
+  <div id="vega-splash-screen" style="position:fixed;inset:0;z-index:99999;background:radial-gradient(circle at top,#1e293b 0%,#0b1120 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;transition:opacity 0.45s ease,visibility 0.45s ease;">
+    <style>
+      @keyframes vegaPulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(245,158,11,0.45)}50%{transform:scale(1.06);box-shadow:0 0 32px 6px rgba(245,158,11,0.25)}}
+      @keyframes vegaLoad{0%{width:0%}100%{width:100%}}
+      @keyframes vegaFadeUp{0%{opacity:0;transform:translateY(10px)}100%{opacity:1;transform:translateY(0)}}
+    </style>
+    <div style="width:76px;height:76px;border-radius:22px;background:linear-gradient(135deg,#f59e0b,#d97706);display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:900;color:#0b1120;margin-bottom:20px;animation:vegaPulse 1.6s ease-in-out infinite;">V</div>
+    <div style="font-size:18px;font-weight:800;letter-spacing:1.4px;color:#f8fafc;animation:vegaFadeUp 0.6s ease-out both;">VEGADROP &bull; MADDINENI TECHNOLOGIES</div>
+    <div style="font-size:13px;font-weight:600;color:#f59e0b;margin-top:8px;letter-spacing:0.6px;animation:vegaFadeUp 0.8s ease-out both;">Made in India, Andhra Pradesh</div>
+    <div style="width:180px;height:4px;background:rgba(255,255,255,0.12);border-radius:999px;overflow:hidden;margin-top:26px;">
+      <div style="height:100%;background:linear-gradient(90deg,#f59e0b,#fbbf24);border-radius:999px;animation:vegaLoad 2s linear forwards;"></div>
+    </div>
+  </div>
   <script>
-    (function () {
-      const RTDB_URL = "https://vega-drop-e5448-default-rtdb.firebaseio.com";
-      const VC = window.VegaCore || {};
-
-      let currentSession = null;
-      let currentKycStatus = "pending";
-      let liveOrders = {};
-      let liveTelemetry = {};
-      let liveCatalog = {};
-      let timerInterval = null;
-
-      function esc(str) {
-        return String(str == null ? "" : str)
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;");
-      }
-
-      async function rtdbGet(path) {
-        const res = await fetch(RTDB_URL + "/" + path + ".json");
-        if (!res.ok) throw new Error("RTDB read failed: " + res.status);
-        return res.json();
-      }
-
-      async function rtdbPatch(path, data) {
-        const res = await fetch(RTDB_URL + "/" + path + ".json", {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(data)
-        });
-        if (!res.ok) throw new Error("RTDB write failed: " + res.status);
-        return res.json();
-      }
-
-      async function rtdbPost(path, data) {
-        const res = await fetch(RTDB_URL + "/" + path + ".json", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(data)
-        });
-        if (!res.ok) throw new Error("RTDB post failed: " + res.status);
-        return res.json();
-      }
-
-      function mountShell() {
-        if (typeof VC.mountChrome === "function") {
-          VC.mountChrome({
-            role: "shop",
-            brandTop: "వేగా డ్రాప్ · Vega Drop",
-            marqueeText: "మద్దినేని టెక్నాలజీస్ · Maddineni Technologies"
-          });
-        }
-        if (typeof VC.initChatWidget === "function") {
-          VC.initChatWidget({
-            role: "shop",
-            title: "Chat / Vega Assist"
-          });
-        }
-      }
-
-      function setupTabs() {
-        const btns = document.querySelectorAll(".vd-tab-btn");
-        btns.forEach(function (btn) {
-          btn.addEventListener("click", function () {
-            const target = btn.getAttribute("data-tab");
-            btns.forEach(function (b) { b.classList.remove("active"); });
-            btn.classList.add("active");
-            ["orders", "catalog", "wallet", "kyc"].forEach(function (id) {
-              const el = document.getElementById("tab-" + id);
-              if (el) el.classList.toggle("vd-hidden", id !== target);
-            });
-          });
-        });
-      }
-
-      function applyKycLock(kycStatus, reason) {
-        currentKycStatus = String(kycStatus || "pending").toLowerCase();
-        const isApproved = currentKycStatus === "approved";
-        const badge = document.getElementById("vd-kyc-badge");
-        const banner = document.getElementById("vd-kyc-lock-banner");
-        const reasonEl = document.getElementById("vd-kyc-reason");
-
-        if (badge) {
-          badge.textContent = "KYC: " + currentKycStatus.toUpperCase();
-          badge.className = "vd-badge " + (isApproved ? "vd-badge-ok" : (currentKycStatus === "rejected" ? "vd-badge-err" : "vd-badge-warn"));
-        }
-        if (banner) banner.classList.toggle("vd-hidden", isApproved);
-        if (reasonEl) {
-          reasonEl.textContent = currentKycStatus === "rejected" && reason
-            ? "Rejection reason: " + reason + ". Please update details and re-upload."
-            : (isApproved ? "Shop KYC is approved. All operational controls are unlocked." : "Complete KYC verification to unlock live orders and catalog.");
-        }
-
-        const catBtn = document.getElementById("cat-submit-btn");
-        if (catBtn) catBtn.disabled = !isApproved;
-      }
-
-      function formatWaitTimer(startedAt) {
-        if (!startedAt) return "--:--";
-        const secs = Math.max(0, Math.floor((Date.now() - Number(startedAt)) / 1000));
-        const m = String(Math.floor(secs / 60)).padStart(2, "0");
-        const s = String(secs % 60).padStart(2, "0");
-        return m + ":" + s;
-      }
-
-      function isLocked(order, telemetry) {
-        if (typeof VC.isOrderCancelLocked === "function") {
-          try {
-            if (VC.isOrderCancelLocked(order, telemetry)) return true;
-          } catch (e) {}
-        }
-        return Boolean(
-          (order && (order.packed === true || order.stage === "PACKED" || order.status === "PACKED")) ||
-          (telemetry && (telemetry.packed === true || telemetry.stage === "PACKED"))
-        );
-      }
-
-      function renderOrders() {
-        const host = document.getElementById("vd-orders-list");
-        if (!host) return;
-        const shopId = currentSession && (currentSession.shopId || currentSession.uid || currentSession.mobile);
-        const entries = Object.keys(liveOrders || {}).map(function (id) {
-          return Object.assign({ id: id }, liveOrders[id]);
-        }).filter(function (o) {
-          return !shopId || !o.shopId || o.shopId === shopId;
-        });
-
-        if (!entries.length) {
-          host.textContent = "No live orders yet.";
-          return;
-        }
-
-        const approved = currentKycStatus === "approved";
-        host.innerHTML = entries.map(function (o) {
-          const tel = liveTelemetry[o.id] || {};
-          const locked = isLocked(o, tel);
-          const stage = tel.stage || o.stage || o.status || "NEW";
-          const eta = tel.riderEtaMin != null ? tel.riderEtaMin + " min" : "Pending";
-          const reached = tel.reachedShop === true ? "Reached Shop" : "En Route";
-          const waitStart = tel.reachedShopAt || tel.shopWaitStartedAt;
-          const waitText = tel.reachedShop === true ? formatWaitTimer(waitStart) : "--:--";
-
-          return (
-            '<div class="vd-order-card" data-order-id="' + esc(o.id) + '">' +
-              '<div class="vd-row" style="margin-bottom: 8px;">' +
-                '<div><strong>Order #' + esc(o.id) + '</strong> · <span class="vd-badge ' + (locked ? 'vd-badge-ok' : 'vd-badge-warn') + '">' + esc(stage) + '</span></div>' +
-                '<div class="vd-muted">Rider ETA: <strong>' + esc(eta) + '</strong> · ' + esc(reached) + ' · Wait Timer: <strong class="vd-wait-timer" data-start="' + esc(waitStart || "") + '">' + esc(waitText) + '</strong></div>' +
-              '</div>' +
-              '<div class="vd-muted" style="margin-bottom: 10px;">' +
-                (locked ? "PACKED Lock Active — Cancellation permanently blocked across Customer, Dukaan, Rider &amp; Support." : "Awaiting shop action.") +
-              '</div>' +
-              '<div class="vd-row">' +
-                '<div style="display:flex; gap:8px; flex-wrap:wrap;">' +
-                  '<button type="button" class="vd-btn" data-act="accept" data-id="' + esc(o.id) + '"' + (!approved || locked ? " disabled" : "") + '>Accept</button>' +
-                  '<button type="button" class="vd-btn vd-btn-warn" data-act="packed" data-id="' + esc(o.id) + '"' + (!approved || locked ? " disabled" : "") + '>Mark PACKED (Lock Cancel)</button>' +
-                  '<button type="button" class="vd-btn vd-btn-danger" data-act="reject" data-id="' + esc(o.id) + '"' + (!approved || locked ? " disabled" : "") + '>Reject</button>' +
-                '</div>' +
-              '</div>' +
-            '</div>'
-          );
-        }).join("");
-
-        host.querySelectorAll("button[data-act]").forEach(function (btn) {
-          btn.addEventListener("click", function () {
-            handleOrderAction(btn.getAttribute("data-id"), btn.getAttribute("data-act"));
-          });
-        });
-      }
-
-      async function handleOrderAction(orderId, action) {
-        if (currentKycStatus !== "approved") return;
-        const order = liveOrders[orderId] || {};
-        const tel = liveTelemetry[orderId] || {};
-        if (isLocked(order, tel) && action === "reject") return;
-
-        let patchOrder = {};
-        let patchTel = {};
-        if (action === "accept") {
-          patchOrder = { status: "ACCEPTED", stage: "ACCEPTED", updatedAt: Date.now() };
-          patchTel = { stage: "ACCEPTED", updatedAt: Date.now() };
-        } else if (action === "reject") {
-          patchOrder = { status: "REJECTED", stage: "REJECTED", updatedAt: Date.now() };
-          patchTel = { stage: "REJECTED", updatedAt: Date.now() };
-        } else if (action === "packed") {
-          patchOrder = { status: "PACKED", stage: "PACKED", packed: true, cancelLocked: true, packedAt: Date.now() };
-          patchTel = { stage: "PACKED", packed: true, cancelLocked: true, packedAt: Date.now() };
-        }
-
-        try {
-          if (typeof VC.syncOrderTelemetry === "function") {
-            await VC.syncOrderTelemetry(orderId, patchTel);
-          }
-          await rtdbPatch("orders/" + orderId, patchOrder);
-          await rtdbPatch("orderTelemetry/" + orderId, patchTel);
-          await refreshLiveData();
-        } catch (err) {
-          console.error(err);
-        }
-      }
-
-      function renderCatalog() {
-        const host = document.getElementById("vd-catalog-list");
-        if (!host) return;
-        const shopId = currentSession && (currentSession.shopId || currentSession.uid || currentSession.mobile);
-        const items = Object.keys(liveCatalog || {}).map(function (id) {
-          return Object.assign({ id: id }, liveCatalog[id]);
-        }).filter(function (item) {
-          return !shopId || !item.shopId || item.shopId === shopId;
-        });
-
-        if (!items.length) {
-          host.textContent = "No catalog items yet.";
-          return;
-        }
-
-        const approved = currentKycStatus === "approved";
-        host.innerHTML = items.map(function (item) {
-          const inStock = item.inStock !== false;
-          const priceStatus = item.priceApprovalStatus || "approved";
-          return (
-            '<div class="vd-order-card">' +
-              '<div class="vd-row">' +
-                '<div><strong>' + esc(item.name) + '</strong> · <span class="vd-muted">' + esc(item.category || "General") + '</span><br />' +
-                '<span class="vd-muted">Approved Price: INR ' + esc(item.approvedPrice != null ? item.approvedPrice : item.requestedPrice) + ' · Price Status: ' + esc(priceStatus) + '</span></div>' +
-                '<div style="display:flex; gap:8px; align-items:center;">' +
-                  '<span class="vd-badge ' + (inStock ? "vd-badge-ok" : "vd-badge-err") + '">' + (inStock ? "In Stock" : "Out of Stock") + '</span>' +
-                  '<button type="button" class="vd-btn vd-btn-secondary" data-cat-toggle="' + esc(item.id) + '" data-next="' + (!inStock) + '"' + (!approved ? " disabled" : "") + '>Toggle Stock</button>' +
-                '</div>' +
-              '</div>' +
-            '</div>'
-          );
-        }).join("");
-
-        host.querySelectorAll("button[data-cat-toggle]").forEach(function (btn) {
-          btn.addEventListener("click", async function () {
-            if (currentKycStatus !== "approved") return;
-            const id = btn.getAttribute("data-cat-toggle");
-            const nextVal = btn.getAttribute("data-next") === "true";
-            await rtdbPatch("catalog/" + id, { inStock: nextVal, updatedAt: Date.now() });
-            await refreshLiveData();
-          });
-        });
-      }
-
-      async function renderWallet() {
-        const host = document.getElementById("vd-wallet-ledger");
-        if (!host) return;
-        if (typeof VC.renderWalletHtml === "function") {
-          try {
-            const state = typeof VC.getState === "function" ? VC.getState() : { session: currentSession };
-            const html = await VC.renderWalletHtml(state);
-            if (typeof html === "string" && html.trim()) {
-              host.innerHTML = html;
-              return;
-            }
-          } catch (e) {}
-        }
-        host.textContent = "No settlement entries yet.";
-      }
-
-      async function refreshLiveData() {
-        try {
-          const [orders, telemetry, catalog] = await Promise.all([
-            rtdbGet("orders").catch(function () { return {}; }),
-            rtdbGet("orderTelemetry").catch(function () { return {}; }),
-            rtdbGet("catalog").catch(function () { return {}; })
-          ]);
-          liveOrders = orders || {};
-          liveTelemetry = telemetry || {};
-          liveCatalog = catalog || {};
-          renderOrders();
-          renderCatalog();
-        } catch (err) {
-          console.error(err);
-        }
-      }
-
-      function startTimers() {
-        if (timerInterval) clearInterval(timerInterval);
-        timerInterval = setInterval(function () {
-          document.querySelectorAll(".vd-wait-timer[data-start]").forEach(function (el) {
-            const start = el.getAttribute("data-start");
-            if (start) el.textContent = formatWaitTimer(start);
-          });
-        }, 1000);
-      }
-
-      function onAuthenticated(session) {
-        currentSession = session || (typeof VC.getSession === "function" ? VC.getSession() : null);
-        document.getElementById("vd-auth-section").classList.add("vd-hidden");
-        document.getElementById("vd-portal-section").classList.remove("vd-hidden");
-
-        const shopTitle = document.getElementById("vd-shop-title");
-        const meta = document.getElementById("vd-session-meta");
-        if (shopTitle && currentSession) {
-          shopTitle.textContent = currentSession.shopName || currentSession.name || "Dukaan Partner";
-        }
-        if (meta && currentSession) {
-          meta.textContent = "Mobile: " + (currentSession.mobile || "Verified") + " · Persistent session active";
-        }
-
-        const kycStatus = (currentSession && currentSession.kycStatus) || "pending";
-        const kycReason = currentSession && currentSession.kycRejectionReason;
-        applyKycLock(kycStatus, kycReason);
-        refreshLiveData();
-        renderWallet();
-        startTimers();
-      }
-
-      function bindEvents() {
-        const helpBtn = document.getElementById("vd-auth-help-btn");
-        if (helpBtn) {
-          helpBtn.addEventListener("click", function () {
-            if (typeof VC.openHelpPopup === "function") {
-              VC.openHelpPopup({ role: "shop", codePrefix: "LGN-" });
-            }
-          });
-        }
-
-        const logoutBtn = document.getElementById("vd-logout-btn");
-        if (logoutBtn) {
-          logoutBtn.addEventListener("click", function () {
-            if (typeof VC.clearSession === "function") VC.clearSession();
-            window.location.reload();
-          });
-        }
-
-        const catalogForm = document.getElementById("vd-catalog-form");
-        if (catalogForm) {
-          catalogForm.addEventListener("submit", async function (e) {
-            e.preventDefault();
-            if (currentKycStatus !== "approved") return;
-            const name = document.getElementById("cat-name").value.trim();
-            const category = document.getElementById("cat-category").value.trim();
-            const requestedPrice = Number(document.getElementById("cat-price").value);
-            const shopId = (currentSession && (currentSession.shopId || currentSession.uid || currentSession.mobile)) || "shop";
-            const statusEl = document.getElementById("vd-catalog-status");
-
-            try {
-              await rtdbPost("catalog", {
-                shopId: shopId,
-                name: name,
-                category: category,
-                requestedPrice: requestedPrice,
-                priceApprovalStatus: "pending_admin_approval",
-                inStock: true,
-                createdAt: Date.now()
-              });
-              catalogForm.reset();
-              if (statusEl) statusEl.textContent = "Item added & price update submitted for Admin approval.";
-              await refreshLiveData();
-            } catch (err) {
-              if (statusEl) statusEl.textContent = "Failed to save catalog item.";
-            }
-          });
-        }
-
-        const kycForm = document.getElementById("vd-kyc-form");
-        if (kycForm) {
-          kycForm.addEventListener("submit", async function (e) {
-            e.preventDefault();
-            const feedback = document.getElementById("vd-kyc-feedback");
-            const payload = {
-              role: "shop",
-              shopName: document.getElementById("kyc-shop-name").value.trim(),
-              ownerName: document.getElementById("kyc-owner-name").value.trim(),
-              govId: document.getElementById("kyc-gov-id").value.trim(),
-              bankAccount: document.getElementById("kyc-bank-acct").value.trim(),
-              ifsc: document.getElementById("kyc-ifsc").value.trim().toUpperCase(),
-              upiId: document.getElementById("kyc-upi").value.trim(),
-              docRef: document.getElementById("kyc-doc-url").value.trim()
-            };
-            try {
-              if (typeof VC.submitRoleKyc === "function") {
-                const res = await VC.submitRoleKyc(payload);
-                if (feedback) feedback.textContent = (res && res.message) || "Shop KYC submitted for verification.";
-                if (res && res.kycStatus) applyKycLock(res.kycStatus, res.reason);
-              } else {
-                if (feedback) feedback.textContent = "KYC service unavailable.";
-              }
-            } catch (err) {
-              if (feedback) feedback.textContent = err && err.message ? err.message : "KYC submission failed.";
-            }
-          });
-        }
-      }
-
-      function init() {
-        mountShell();
-        setupTabs();
-        bindEvents();
-
-        if (typeof VC.initAuthGate === "function") {
-          VC.initAuthGate({
-            role: "shop",
-            container: "#vd-auth-gate",
-            onAuthenticated: onAuthenticated
-          });
-        }
-        if (typeof VC.startLiveSync === "function") {
-          VC.startLiveSync({ role: "shop", onUpdate: refreshLiveData });
-        }
-      }
-
-      if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", init);
-      } else {
-        init();
-      }
+    (function(){
+      var splash=document.getElementById('vega-splash-screen');
+      if(!splash)return;
+      setTimeout(function(){
+        splash.style.opacity='0';
+        splash.style.visibility='hidden';
+        setTimeout(function(){if(splash&&splash.parentNode)splash.parentNode.removeChild(splash);},480);
+      },2000);
     })();
   </script>
-</body>
+
+  <div id="app-shell">
+    <header class="vega-header">
+      <div class="brand-banner">
+        <div class="brand-title">VEGA DROP <span class="badge">SHOP PARTNER</span></div>
+        <div class="brand-sub">Maddineni Technologies • Made in India, Andhra Pradesh</div>
+      </div>
+      <div class="ticker-wrap">
+        <div class="ticker-track">
+          Vega Drop Shop Partner • Live Incoming Orders, Prep Flow &amp; Catalog Manager • Firebase RTDB Sync • Maddineni Technologies
+        </div>
+      </div>
+      <div class="header-controls">
+        <button class="hdr-btn" id="btn-menu" aria-label="Menu">☰</button>
+        <button class="hdr-btn mode-pill" id="btn-shop-toggle">🔴 <span id="shop-status-lbl">SHOP CLOSED</span></button>
+        <button class="hdr-btn" id="btn-bell" aria-label="Notifications">🔔</button>
+        <button class="hdr-btn" id="btn-help" aria-label="Help">❓</button>
+      </div>
+    </header>
+
+    <section id="auth-view" class="panel">
+      <h2>Shop Partner Sign In</h2>
+      <p class="muted">OTP login (max 3 OTPs/day) or Username/Password fallback</p>
+      <div class="auth-tabs">
+        <button class="tab-btn active" data-auth="otp">Mobile / Email OTP</button>
+        <button class="tab-btn" data-auth="pass">Username &amp; Password</button>
+      </div>
+      <div id="auth-otp-box">
+        <label>Shop Phone or Email</label>
+        <input id="otp-identifier" type="text" placeholder="Enter registered phone or email" />
+        <button class="btn primary" id="btn-send-otp">Send OTP (<span id="otp-remaining">3</span> left today)</button>
+        <div id="otp-verify-row" class="hidden">
+          <label>Enter 6-Digit OTP</label>
+          <input id="otp-code" type="text" maxlength="6" placeholder="6-digit OTP" />
+          <button class="btn success" id="btn-verify-otp">Verify &amp; Continue</button>
+        </div>
+      </div>
+      <div id="auth-pass-box" class="hidden">
+        <label>Shop Username / ID</label>
+        <input id="login-user" type="text" placeholder="Shop username" />
+        <label>Password</label>
+        <input id="login-pass" type="password" placeholder="Password" />
+        <button class="btn primary" id="btn-login-pass">Sign In</button>
+      </div>
+      <div id="auth-status" class="status-msg"></div>
+    </section>
+
+    <main id="main-view" class="hidden">
+      <section class="metrics-row">
+        <div class="metric-card"><span class="m-lbl">Today's Sales</span><strong id="m-sales">₹0</strong></div>
+        <div class="metric-card"><span class="m-lbl">Wallet</span><strong id="m-wallet">₹0</strong></div>
+        <div class="metric-card"><span class="m-lbl">Orders</span><strong id="m-orders">0</strong></div>
+        <div class="metric-card"><span class="m-lbl">Pending Payout</span><strong id="m-payout">₹0</strong></div>
+      </section>
+
+      <section class="panel">
+        <div class="row-between">
+          <h3>Shop Status &amp; Category Gate</h3>
+          <button class="btn" id="btn-sync">↻ Sync</button>
+        </div>
+        <p class="muted">Activate at least 1 category to open your shop for live orders:</p>
+        <div class="cat-grid" id="shop-cats">
+          <label class="chip"><input type="checkbox" value="food" /> Food</label>
+          <label class="chip"><input type="checkbox" value="grocery" /> Grocery</label>
+          <label class="chip"><input type="checkbox" value="shopping" /> Shopping Store</label>
+          <label class="chip"><input type="checkbox" value="parcel" /> Parcel</label>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="row-between">
+          <h3>Incoming Customer Orders (1-10)</h3>
+          <span class="muted" id="queue-count">0</span>
+        </div>
+        <div id="incoming-queue" class="scroll-list"></div>
+      </section>
+
+      <section class="panel">
+        <h3>Order Preparation &amp; Rider Handover</h3>
+        <div id="prep-list" class="scroll-list"></div>
+      </section>
+
+      <section class="panel">
+        <h3>Product / Menu Catalog Manager</h3>
+        <div class="row-gap">
+          <input id="prod-name" type="text" placeholder="Item name" />
+          <input id="prod-price" type="number" placeholder="Price ₹" />
+        </div>
+        <div class="row-gap">
+          <select id="prod-cat">
+            <option value="food">Food</option>
+            <option value="grocery">Grocery</option>
+            <option value="shopping">Shopping Store</option>
+          </select>
+          <button class="btn primary" id="btn-add-product">+ Add Item</button>
+        </div>
+        <div id="catalog-items" class="scroll-list"></div>
+      </section>
+    </main>
+
+    <div id="modal-backdrop" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <div class="row-between">
+          <h3 id="modal-title">Info</h3>
+          <button class="hdr-btn" id="btn-modal-close">✕</button>
+        </div>
+        <div id="modal-body"></div>
+      </div>
+    </div>
+    <script>window.__capBrowserFallback=true;</script>
+    <script src="shop-app/www/js/permissions.js"></script>
+    <script src="shop-app/www/js/vega-core.js"></script>
+    <script src="shop-app/www/js/ui-controller.js"></script>
+  </body>
 </html>
