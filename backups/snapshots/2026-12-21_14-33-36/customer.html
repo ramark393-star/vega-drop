@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>వేగా డ్రాప్ · Vega Drop — Customer Portal</title>
+  <link rel="stylesheet" href="./assets/vega-theme.css" />
+  <style>
+    .vd-hidden { display: none !important; }
+    .vd-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .vd-tab-btn { padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(56,189,248,0.35); background: rgba(15,23,42,0.7); color: #e2e8f0; cursor: pointer; font-weight: 600; font-size: 0.9rem; }
+    .vd-tab-btn.active { background: #0ea5e9; color: #082f49; border-color: #38bdf8; }
+    .vd-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+    .vd-badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
+    .vd-badge-ok { background: rgba(16,185,129,0.2); color: #34d399; border: 1px solid rgba(16,185,129,0.4); }
+    .vd-badge-warn { background: rgba(245,158,11,0.2); color: #fbbf24; border: 1px solid rgba(245,158,11,0.4); }
+    .vd-badge-err { background: rgba(239,68,68,0.2); color: #f87171; border: 1px solid rgba(239,68,68,0.4); }
+    .vd-tracker { display: flex; align-items: center; gap: 8px; margin: 10px 0; flex-wrap: wrap; }
+    .vd-step { padding: 6px 10px; border-radius: 8px; border: 1px solid rgba(148,163,184,0.3); font-size: 0.82rem; opacity: 0.6; }
+    .vd-step.active { opacity: 1; border-color: #38bdf8; background: rgba(14,165,233,0.18); color: #7dd3fc; font-weight: 700; }
+    .vd-step.done { opacity: 1; border-color: #10b981; background: rgba(16,185,129,0.15); color: #6ee7b7; }
+    .vd-banner { padding: 10px 14px; border-radius: 10px; border: 1px solid rgba(56,189,248,0.35); background: rgba(14,165,233,0.12); margin-bottom: 10px; }
+    .vd-tip-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 6px; }
+    .vd-tip-chip { padding: 5px 10px; border-radius: 8px; border: 1px solid rgba(148,163,184,0.35); background: transparent; color: #e2e8f0; cursor: pointer; font-size: 0.85rem; }
+    .vd-tip-chip.active { background: #38bdf8; color: #082f49; border-color: #38bdf8; font-weight: 700; }
+    .vd-item-card { border: 1px solid rgba(148,163,184,0.22); border-radius: 12px; padding: 12px; background: rgba(15,23,42,0.55); display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
+    .vd-field { width: 100%; padding: 9px 11px; border-radius: 8px; border: 1px solid rgba(148,163,184,0.3); background: rgba(15,23,42,0.8); color: #f8fafc; box-sizing: border-box; }
+    .vd-btn { padding: 9px 14px; border-radius: 8px; border: none; background: #0ea5e9; color: #082f49; font-weight: 700; cursor: pointer; }
+    .vd-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .vd-btn-sec { padding: 8px 12px; border-radius: 8px; border: 1px solid rgba(148,163,184,0.4); background: transparent; color: #e2e8f0; cursor: pointer; font-weight: 600; }
+    .vd-btn-danger { padding: 8px 12px; border-radius: 8px; border: 1px solid rgba(239,68,68,0.5); background: rgba(239,68,68,0.18); color: #fca5a5; cursor: pointer; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div id="vd-chrome-header"></div>
+
+  <main class="vega-container" style="max-width: 1080px; margin: 0 auto; padding: 16px;">
+    <div id="customer-auth-gate"></div>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Vega Drop Customer • Maddineni Technologies</title>
+  <link rel="stylesheet" href="customer-app/www/css/app.css" />
+</head>
+<body>
+  <!-- 2-Second Animated Startup Splash Screen -->
+  <div id="vega-splash-screen" style="position:fixed;inset:0;z-index:99999;background:radial-gradient(circle at top,#1e293b 0%,#0b1120 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;transition:opacity 0.45s ease,visibility 0.45s ease;">
+    <style>
+      @keyframes vegaPulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(245,158,11,0.45)}50%{transform:scale(1.06);box-shadow:0 0 32px 6px rgba(245,158,11,0.25)}}
+      @keyframes vegaLoad{0%{width:0%}100%{width:100%}}
+      @keyframes vegaFadeUp{0%{opacity:0;transform:translateY(10px)}100%{opacity:1;transform:translateY(0)}}
+    </style>
+    <div style="width:76px;height:76px;border-radius:22px;background:linear-gradient(135deg,#f59e0b,#d97706);display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:900;color:#0b1120;margin-bottom:20px;animation:vegaPulse 1.6s ease-in-out infinite;">V</div>
+    <div style="font-size:18px;font-weight:800;letter-spacing:1.4px;color:#f8fafc;animation:vegaFadeUp 0.6s ease-out both;">VEGADROP &bull; MADDINENI TECHNOLOGIES</div>
+    <div style="font-size:13px;font-weight:600;color:#f59e0b;margin-top:8px;letter-spacing:0.6px;animation:vegaFadeUp 0.8s ease-out both;">Made in India, Andhra Pradesh</div>
+    <div style="width:180px;height:4px;background:rgba(255,255,255,0.12);border-radius:999px;overflow:hidden;margin-top:26px;">
+      <div style="height:100%;background:linear-gradient(90deg,#f59e0b,#fbbf24);border-radius:999px;animation:vegaLoad 2s linear forwards;"></div>
+    </div>
+  </div>
+  <script>
+    (function(){
+      var splash=document.getElementById('vega-splash-screen');
+      if(!splash)return;
+      setTimeout(function(){
+        splash.style.opacity='0';
+        splash.style.visibility='hidden';
+        setTimeout(function(){if(splash&&splash.parentNode)splash.parentNode.removeChild(splash);},480);
+      },2000);
+    })();
+  </script>
+
+  <div id="app-shell">
+    <header class="vega-header">
+      <div class="brand-banner">
+        <div class="brand-title">VEGA DROP <span class="badge">CUSTOMER</span></div>
+        <div class="brand-sub">Maddineni Technologies • Made in India, Andhra Pradesh</div>
+      </div>
+      <div class="ticker-wrap">
+        <div class="ticker-track" id="header-ticker">
+          Vega Drop Customer • Bike Rides, Food, Grocery, Parcel &amp; Shopping Store • Live Firebase RTDB Sync • Maddineni Technologies
+        </div>
+      </div>
+      <div class="header-controls">
+        <button class="hdr-btn" id="btn-menu" aria-label="Menu">☰</button>
+        <button class="hdr-btn mode-pill" id="btn-mode-toggle">📍 <span id="mode-label">Vijayawada • Delivery</span></button>
+        <button class="hdr-btn" id="btn-bell" aria-label="Notifications">🔔<span class="dot hidden" id="bell-dot"></span></button>
+        <button class="hdr-btn" id="btn-help" aria-label="Help">❓</button>
+      </div>
+    </header>
+
+    <section id="auth-view" class="panel">
+      <h2>Customer Sign In</h2>
+      <p class="muted">OTP login (max 3 OTPs/day) or Username/Password fallback</p>
+      <div class="auth-tabs">
+        <button class="tab-btn active" data-auth="otp">Mobile / Email OTP</button>
+        <button class="tab-btn" data-auth="pass">Username &amp; Password</button>
+      </div>
+      <div id="auth-otp-box">
+        <label>Phone or Email</label>
+        <input id="otp-identifier" type="text" placeholder="Enter registered phone or email" />
+        <div class="row-gap">
+          <button class="btn primary" id="btn-send-otp">Send OTP (<span id="otp-remaining">3</span> left today)</button>
+        </div>
+        <div id="otp-verify-row" class="hidden">
+          <label>Enter 6-Digit OTP</label>
+          <input id="otp-code" type="text" maxlength="6" placeholder="6-digit OTP" />
+          <button class="btn success" id="btn-verify-otp">Verify &amp; Continue</button>
+        </div>
+      </div>
+      <div id="auth-pass-box" class="hidden">
+        <label>Username / Customer ID</label>
+        <input id="login-user" type="text" placeholder="Customer username" />
+        <label>Password</label>
+        <input id="login-pass" type="password" placeholder="Password" />
+        <button class="btn primary" id="btn-login-pass">Sign In</button>
+      </div>
+      <div id="auth-status" class="status-msg"></div>
+    </section>
+
+    <main id="main-view" class="hidden">
+      <section class="metrics-row" id="metrics-row">
+        <div class="metric-card"><span class="m-lbl">Wallet</span><strong id="m-wallet">₹0</strong></div>
+        <div class="metric-card"><span class="m-lbl">Active</span><strong id="m-active">0</strong></div>
+        <div class="metric-card"><span class="m-lbl">Total Orders</span><strong id="m-total">0</strong></div>
+        <div class="metric-card"><span class="m-lbl">Rewards</span><strong id="m-rewards">0 pts</strong></div>
+      </section>
+
+      <section class="panel">
+        <div class="cat-grid" id="category-bar">
+          <button class="cat-btn active" data-cat="bike">🏍️ Bike Ride</button>
+          <button class="cat-btn" data-cat="food">🍔 Food</button>
+          <button class="cat-btn" data-cat="grocery">🛒 Grocery</button>
+          <button class="cat-btn" data-cat="parcel">📦 Parcel</button>
+          <button class="cat-btn" data-cat="shopping">🛍️ Shopping Store</button>
+        </div>
+        <div class="search-row">
+          <input id="catalog-search" type="search" placeholder="Search nearby shops, dishes, items..." />
+          <button class="btn" id="btn-refresh-rtdb">↻ Sync</button>
+        </div>
+      </section>
+
+      <section id="ride-parcel-panel" class="panel hidden">
+        <h3 id="rp-title">Book Bike Ride</h3>
+        <input id="rp-pickup" type="text" placeholder="Pickup location" />
+        <input id="rp-drop" type="text" placeholder="Drop location" />
+        <input id="rp-notes" type="text" placeholder="Landmark / Package note (optional)" />
+        <div class="row-between">
+          <span class="muted" id="rp-fare-est">Est. Fare: Calculated on RTDB tariff</span>
+          <button class="btn primary" id="btn-book-rp">Confirm Booking</button>
+        </div>
+      </section>
+
+      <section id="catalog-panel" class="panel">
+        <div class="row-between">
+          <h3>Nearby Shops &amp; Catalog</h3>
+          <span class="muted" id="shop-count">0 live</span>
+        </div>
+        <div id="catalog-list" class="scroll-list"></div>
+      </section>
+
+      <section id="cart-panel" class="panel">
+        <div class="row-between">
+          <h3>Multi-Item Cart (<span id="cart-count">0</span>)</h3>
+          <strong id="cart-total">₹0</strong>
+        </div>
+        <div id="cart-items" class="cart-list"></div>
+        <div class="checkout-bar">
+          <select id="pay-method">
+            <option value="UPI_QR">UPI QR</option>
+            <option value="COD">Cash on Delivery (COD)</option>
+          </select>
+          <button class="btn success" id="btn-checkout">Place Order</button>
+        </div>
+      </section>
+
+      <section id="tracking-panel" class="panel">
+        <h3>Live Order Tracking</h3>
+        <div id="tracking-list" class="scroll-list"></div>
+      </section>
+    </main>
+
+    <footer class="bottom-bar">
+      <button class="bot-btn" id="btn-wallet-upi">💳 Wallet / UPI</button>
+      <button class="bot-btn" id="btn-support">🎧 Support</button>
+      <button class="bot-btn danger" id="btn-sos">🚨 SOS</button>
+    </footer>
+  </div>
+
+  <div id="drawer" class="drawer hidden">
+    <div class="drawer-head">
+      <strong>Customer Menu</strong>
+      <button class="hdr-btn" id="btn-drawer-close">✕</button>
+    </div>
+    <button class="drawer-item" id="nav-profile">👤 Profile &amp; Addresses</button>
+    <button class="drawer-item" id="nav-orders">📦 Order History</button>
+    <button class="drawer-item" id="nav-perms">🛡️ Permissions</button>
+    <button class="drawer-item danger" id="nav-logout">🚪 Logout</button>
+  </div>
+
+  <div id="modal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-head"><strong id="modal-title">Info</strong><button class="hdr-btn" id="btn-modal-close">✕</button></div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script>window.__capBrowserFallback=true;</script>
+  <script src="customer-app/www/js/permissions.js"></script>
+  <script src="customer-app/www/js/vega-core.js"></script>
+  <script src="customer-app/www/js/ui-controller.js"></script>
+</body>
+</html>
+    <section id="customer-portal-shell" class="vd-hidden">
+      <!-- Top Customer Bar -->
+      <div class="vega-card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+        <div>
+          <h2 style="margin:0; font-size:1.15rem;">Consumer Portal</h2>
+          <div id="cust-session-meta" style="font-size:0.85rem; opacity:0.85;"></div>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span id="cust-kyc-badge" class="vd-badge vd-badge-warn">KYC: Pending</span>
+          <span id="cust-cod-badge" class="vd-badge vd-badge-ok">COD: Eligible</span>
+          <button id="cust-refresh-btn" class="vd-btn-sec" type="button">Sync Live</button>
+          <button id="cust-logout-btn" class="vd-btn-danger" type="button">Logout</button>
+        </div>
+      </div>
+
+      <!-- Admin Offer Banners (RTDB only, zero auto-offers) -->
+      <div id="admin-offer-banners"></div>
+
+      <!-- KYC Lock / Submission Card -->
+      <div id="kyc-gate-card" class="vega-card vd-hidden" style="margin-bottom:16px;">
+        <h3 style="margin-top:0;">KYC Verification Required</h3>
+        <p id="kyc-status-msg" style="font-size:0.9rem; margin-bottom:10px;"></p>
+        <div id="kyc-rejection-box" class="vd-banner vd-hidden" style="border-color:rgba(239,68,68,0.5); background:rgba(239,68,68,0.12);"></div>
+        <form id="kyc-form" class="vd-grid-2">
+          <div>
+            <label style="font-size:0.82rem;">Full Name</label>
+            <input id="kyc-fullname" class="vd-field" type="text" required placeholder="As per government ID" />
+          </div>
+          <div>
+            <label style="font-size:0.82rem;">ID Type</label>
+            <select id="kyc-doctype" class="vd-field">
+              <option value="Aadhaar">Aadhaar Card</option>
+              <option value="PAN">PAN Card</option>
+              <option value="VoterID">Voter ID</option>
+              <option value="DrivingLicense">Driving License</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:0.82rem;">ID Number</label>
+            <input id="kyc-docnumber" class="vd-field" type="text" required placeholder="Enter ID number" />
+          </div>
+          <div>
+            <label style="font-size:0.82rem;">Upload ID Photo</label>
+            <input id="kyc-docphoto" class="vd-field" type="file" accept="image/*" required />
+          </div>
+          <div style="grid-column: 1 / -1;">
+            <button class="vd-btn" type="submit">Submit KYC for Approval</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Services & Catalog -->
+      <div id="services-workspace" class="vega-card" style="margin-bottom:16px;">
+        <h3 style="margin-top:0;">Select Service</h3>
+        <div id="service-tabs" class="vd-tabs">
+          <button class="vd-tab-btn active" data-service="Bike" type="button">Bike</button>
+          <button class="vd-tab-btn" data-service="Ride" type="button">Ride</button>
+          <button class="vd-tab-btn" data-service="Parcel" type="button">Parcel</button>
+          <button class="vd-tab-btn" data-service="Food" type="button">Food</button>
+          <button class="vd-tab-btn" data-service="Grocery" type="button">Grocery</button>
+          <button class="vd-tab-btn" data-service="Delivery" type="button">Delivery</button>
+          <button class="vd-tab-btn" data-service="ONDC" type="button">ONDC / Shop API</button>
+        </div>
+
+        <!-- GPS From/To Coordinates & Distance -->
+        <div class="vd-grid-2" style="margin-bottom:12px;">
+          <div>
+            <label style="font-size:0.82rem;">Pickup Address &amp; GPS (From)</label>
+            <input id="from-address" class="vd-field" type="text" placeholder="Pickup landmark / address" style="margin-bottom:6px;" />
+            <div style="display:flex; gap:6px;">
+              <input id="from-lat" class="vd-field" type="number" step="any" placeholder="Lat" />
+              <input id="from-lng" class="vd-field" type="number" step="any" placeholder="Lng" />
+              <button id="use-gps-btn" class="vd-btn-sec" type="button">GPS</button>
+            </div>
+          </div>
+          <div>
+            <label style="font-size:0.82rem;">Drop Address &amp; GPS (To)</label>
+            <input id="to-address" class="vd-field" type="text" placeholder="Drop landmark / address" style="margin-bottom:6px;" />
+            <div style="display:flex; gap:6px;">
+              <input id="to-lat" class="vd-field" type="number" step="any" placeholder="Lat" />
+              <input id="to-lng" class="vd-field" type="number" step="any" placeholder="Lng" />
+            </div>
+          </div>
+        </div>
+
+        <div id="distance-pay-summary" class="vd-banner" style="font-size:0.9rem;">
+          Distance: <strong id="calc-km">0.00 km</strong> &middot;
+          Delivery Fee: <strong id="calc-fee">&#8377;0</strong> &middot;
+          Transparent Rider Pay: <strong id="calc-rider-pay">&#8377;0</strong>
+        </div>
+
+        <!-- Parcel Mandatory Photo & Declaration -->
+        <div id="parcel-panel" class="vd-banner vd-hidden" style="border-color:rgba(245,158,11,0.45); background:rgba(245,158,11,0.08);">
+          <h4 style="margin:0 0 8px 0;">Parcel Verification (Mandatory)</h4>
+          <div style="margin-bottom:8px;">
+            <label style="font-size:0.82rem;">Upload Clear Parcel Photo</label>
+            <input id="parcel-photo-input" class="vd-field" type="file" accept="image/*" />
+            <div id="parcel-photo-status" style="font-size:0.8rem; margin-top:4px; opacity:0.85;">No photo uploaded yet.</div>
+          </div>
+          <label style="display:flex; align-items:flex-start; gap:8px; font-size:0.85rem; cursor:pointer;">
+            <input id="parcel-prohibited-chk" type="checkbox" />
+            <span>I declare that this parcel contains NO prohibited, illegal, flammable, explosive, narcotic, or restricted items under Indian law.</span>
+          </label>
+        </div>
+
+        <!-- Live Catalog / ONDC Feed -->
+        <div id="catalog-section">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <h4 id="catalog-heading" style="margin:0;">Live Catalog Items</h4>
+            <span id="catalog-count" style="font-size:0.82rem; opacity:0.8;"></span>
+          </div>
+          <div id="catalog-grid" class="vd-grid-2"></div>
+        </div>
+      </div>
+
+      <!-- Checkout, Tip, Manual Promo & Payment -->
+      <div class="vega-card" style="margin-bottom:16px;">
+        <h3 style="margin-top:0;">Order Summary &amp; Checkout</h3>
+        <div id="cart-items-list" style="font-size:0.9rem; margin-bottom:10px;"></div>
+
+        <!-- Tip Option on Every Order -->
+        <div style="margin-bottom:12px;">
+          <label style="font-size:0.85rem; font-weight:600;">Rider Tip (100% goes to Rider)</label>
+          <div class="vd-tip-row">
+            <button class="vd-tip-chip active" data-tip="0" type="button">&#8377;0</button>
+            <button class="vd-tip-chip" data-tip="10" type="button">&#8377;10</button>
+            <button class="vd-tip-chip" data-tip="20" type="button">&#8377;20</button>
+            <button class="vd-tip-chip" data-tip="30" type="button">&#8377;30</button>
+            <button class="vd-tip-chip" data-tip="50" type="button">&#8377;50</button>
+            <input id="custom-tip-input" class="vd-field" type="number" min="0" placeholder="Custom &#8377;" style="width:110px;" />
+          </div>
+        </div>
+
+        <!-- Manual Promo Code Only -->
+        <div style="display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
+          <input id="promo-code-input" class="vd-field" type="text" placeholder="Enter manual promo code (optional)" style="max-width:260px;" />
+          <button id="apply-promo-btn" class="vd-btn-sec" type="button">Apply Promo</button>
+          <span id="promo-status-msg" style="font-size:0.85rem; align-self:center;"></span>
+        </div>
+
+        <!-- Payment Mode & COD Guard -->
+        <div style="margin-bottom:12px;">
+          <label style="font-size:0.85rem; font-weight:600; display:block; margin-bottom:6px;">Payment Method</label>
+          <div style="display:flex; gap:14px; flex-wrap:wrap; align-items:center;">
+            <label style="cursor:pointer;"><input type="radio" name="paymode" value="UPI" checked /> Razorpay / UPI</label>
+            <label id="cod-radio-wrap" style="cursor:pointer;"><input id="paymode-cod" type="radio" name="paymode" value="COD" /> Cash on Delivery (COD)</label>
+          </div>
+          <div id="cod-blocked-msg" class="vd-hidden" style="color:#f87171; font-size:0.82rem; margin-top:4px;">
+            COD is disabled due to repeated prior cancellations or refusals. Please use Razorpay / UPI.
+          </div>
+        </div>
+
+        <div id="checkout-totals" class="vd-banner" style="font-size:0.92rem;"></div>
+
+        <div id="kyc-checkout-lock-msg" class="vd-hidden" style="color:#fbbf24; font-size:0.85rem; margin-bottom:8px;">
+          Order placement is locked until your KYC status is approved.
+        </div>
+        <button id="place-order-btn" class="vd-btn" type="button">Proceed to Checkout</button>
+      </div>
+
+      <!-- Real-Time Order Tracker & Strict Support-Only Cancellation -->
+      <div class="vega-card">
+        <h3 style="margin-top:0;">My Live Orders &amp; Telemetry</h3>
+        <div id="orders-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="vd-chrome-footer"></div>
+
+  <script src="./assets/vega-core.js"></script>
+  <script>
+    (function () {
+      "use strict";
+      var V = window.VegaCore;
+      var currentSession = null;
+      var activeService = "Bike";
+      var cart = [];
+      var tipAmount = 0;
+      var appliedPromo = null;
+      var parcelPhotoData = "";
+      var timerInterval = null;
+
+      function el(id) { return document.getElementById(id); }
+
+      function mountAll() {
+        if (typeof V.mountChrome === "function") {
+          V.mountChrome({ role: "customer" });
+        }
+        if (typeof V.initAuthGate === "function") {
+          V.initAuthGate({
+            role: "customer",
+            containerId: "customer-auth-gate",
+            onAuthenticated: function (session) {
+              currentSession = session;
+              el("customer-auth-gate").classList.add("vd-hidden");
+              el("customer-portal-shell").classList.remove("vd-hidden");
+              if (typeof V.initChatWidget === "function") {
+                V.initChatWidget({ role: "customer", title: "Chat / Vega Assist" });
+              }
+              if (typeof V.startLiveSync === "function") {
+                V.startLiveSync(renderPortal);
+              }
+              if (!timerInterval) {
+                timerInterval = setInterval(updateTimersOnly, 1000);
+              }
+              renderPortal();
+            }
+          });
+        }
+      }
+
+      function getCoords() {
+        var fLat = parseFloat(el("from-lat").value);
+        var fLng = parseFloat(el("from-lng").value);
+        var tLat = parseFloat(el("to-lat").value);
+        var tLng = parseFloat(el("to-lng").value);
+        var valid = !isNaN(fLat) && !isNaN(fLng) && !isNaN(tLat) && !isNaN(tLng);
+        var km = 0;
+        if (valid && typeof V.calcDistanceKm === "function") {
+          km = V.calcDistanceKm({ lat: fLat, lng: fLng }, { lat: tLat, lng: tLng }) || 0;
+        }
+        return { valid: valid, fLat: fLat, fLng: fLng, tLat: tLat, tLng: tLng, km: Number(km) || 0 };
+      }
+
+      function getCustomerRecord(state) {
+        if (!currentSession || !state) return {};
+        var map = state.customers || {};
+        return map[currentSession.mobile] || {};
+      }
+
+      function isKycApproved(cust) {
+        var st = (cust && cust.kycStatus) || (currentSession && currentSession.kycStatus) || "new";
+        return st === "approved";
+      }
+
+      function renderKyc(cust) {
+        var st = (cust && cust.kycStatus) || (currentSession && currentSession.kycStatus) || "new";
+        var badge = el("cust-kyc-badge");
+        var card = el("kyc-gate-card");
+        var msg = el("kyc-status-msg");
+        var rejBox = el("kyc-rejection-box");
+        var form = el("kyc-form");
+        var lockMsg = el("kyc-checkout-lock-msg");
+
+        badge.className = "vd-badge";
+        if (st === "approved") {
+          badge.classList.add("vd-badge-ok");
+          badge.textContent = "KYC: Approved";
+          card.classList.add("vd-hidden");
+          lockMsg.classList.add("vd-hidden");
+        } else if (st === "rejected") {
+          badge.classList.add("vd-badge-err");
+          badge.textContent = "KYC: Rejected";
+          card.classList.remove("vd-hidden");
+          rejBox.classList.remove("vd-hidden");
+          rejBox.textContent = "Rejection Reason: " + (cust.kycRejectionReason || "Verification failed. Please re-upload clear documents.");
+          msg.textContent = "Your KYC was rejected. Re-submit valid details to unlock ordering.";
+          form.classList.remove("vd-hidden");
+          lockMsg.classList.remove("vd-hidden");
+        } else if (st === "pending") {
+          badge.classList.add("vd-badge-warn");
+          badge.textContent = "KYC: Pending Review";
+          card.classList.remove("vd-hidden");
+          rejBox.classList.add("vd-hidden");
+          msg.textContent = "Your KYC documents are submitted and awaiting admin approval. Orders remain locked until approved.";
+          form.classList.add("vd-hidden");
+          lockMsg.classList.remove("vd-hidden");
+        } else {
+          badge.classList.add("vd-badge-warn");
+          badge.textContent = "KYC: Required";
+          card.classList.remove("vd-hidden");
+          rejBox.classList.add("vd-hidden");
+          msg.textContent = "Complete KYC verification to unlock services and order placement.";
+          form.classList.remove("vd-hidden");
+          lockMsg.classList.remove("vd-hidden");
+        }
+      }
+
+      function renderBanners(state) {
+        var box = el("admin-offer-banners");
+        var offersObj = (state && (state.offers || state.adminOffers)) || {};
+        var list = Array.isArray(offersObj) ? offersObj : Object.values(offersObj);
+        list = list.filter(function (o) { return o && o.active !== false; });
+        if (!list.length) {
+          box.innerHTML = "";
+          return;
+        }
+        box.innerHTML = list.map(function (o) {
+          return '<div class="vd-banner"><strong>' + escapeHtml(o.title || "Admin Offer") + '</strong>' +
+            (o.code ? ' &middot; Code: <code>' + escapeHtml(o.code) + '</code>' : '') +
+            (o.description ? '<div style="font-size:0.84rem;opacity:0.9;">' + escapeHtml(o.description) + '</div>' : '') +
+            '</div>';
+        }).join("");
+      }
+
+      function renderCatalog(state) {
+        var grid = el("catalog-grid");
+        var heading = el("catalog-heading");
+        var countEl = el("catalog-count");
+        var isOndc = activeService === "ONDC";
+        heading.textContent = isOndc ? "Live ONDC / External Shop API Items" : ("Live " + activeService + " Items");
+
+        var raw = isOndc ? (state && state.ondcFeeds) : (state && state.catalog);
+        var items = [];
+        if (Array.isArray(raw)) {
+          items = raw;
+        } else if (raw && typeof raw === "object") {
+          items = Object.keys(raw).map(function (k) {
+            var it = raw[k] || {};
+            if (!it.id) it.id = k;
+            return it;
+          });
+        }
+        if (!isOndc) {
+          items = items.filter(function (it) {
+            return !it.service || it.service.toLowerCase() === activeService.toLowerCase();
+          });
+        }
+        countEl.textContent = items.length + " live item(s)";
+        if (!items.length) {
+          grid.innerHTML = '<div style="opacity:0.75; font-size:0.9rem;">No live items available in RTDB for ' + escapeHtml(activeService) + '. You can still book point-to-point ' + escapeHtml(activeService) + ' service with GPS coordinates above.</div>';
+          return;
+        }
+        grid.innerHTML = items.map(function (it) {
+          var price = Number(it.price || 0);
+          return '<div class="vd-item-card">' +
+            '<div><strong>' + escapeHtml(it.name || it.title || "Item") + '</strong>' +
+            (it.shopName ? '<div style="font-size:0.78rem;opacity:0.75;">' + escapeHtml(it.shopName) + '</div>' : '') +
+            (it.description ? '<div style="font-size:0.82rem;opacity:0.85;margin-top:4px;">' + escapeHtml(it.description) + '</div>' : '') +
+            '</div>' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+            '<strong>&#8377;' + price.toFixed(0) + '</strong>' +
+            '<button class="vd-btn-sec add-cart-btn" data-id="' + escapeHtml(String(it.id)) + '" data-name="' + escapeHtml(it.name || it.title || "Item") + '" data-price="' + price + '" type="button">+ Add</button>' +
+            '</div></div>';
+        }).join("");
+
+        grid.querySelectorAll(".add-cart-btn").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            cart.push({
+              id: btn.getAttribute("data-id"),
+              name: btn.getAttribute("data-name"),
+              price: Number(btn.getAttribute("data-price") || 0)
+            });
+            renderCheckoutSummary();
+          });
+        });
+      }
+
+      function renderCheckoutSummary() {
+        var coords = getCoords();
+        var fee = typeof V.calcDeliveryFee === "function" ? V.calcDeliveryFee(coords.km, activeService) : Math.round(25 + coords.km * 8);
+        var riderPay = typeof V.calcRiderPay === "function" ? V.calcRiderPay(coords.km, tipAmount) : Math.round(20 + coords.km * 6.5 + tipAmount);
+
+        el("calc-km").textContent = coords.km.toFixed(2) + " km";
+        el("calc-fee").innerHTML = "&#8377;" + Number(fee || 0).toFixed(0);
+        el("calc-rider-pay").innerHTML = "&#8377;" + Number(riderPay || 0).toFixed(0);
+
+        var cartBox = el("cart-items-list");
+        var subtotal = cart.reduce(function (s, x) { return s + x.price; }, 0);
+        if (!cart.length) {
+          cartBox.innerHTML = '<span style="opacity:0.75;">Service booking: <strong>' + escapeHtml(activeService) + '</strong> (no catalog items added).</span>';
+        } else {
+          cartBox.innerHTML = cart.map(function (c, idx) {
+            return '<div style="display:flex;justify-content:space-between;padding:3px 0;"><span>' + escapeHtml(c.name) + '</span><span>&#8377;' + c.price.toFixed(0) + ' <button data-rm="' + idx + '" class="vd-btn-sec" style="padding:2px 6px;font-size:0.75rem;" type="button">x</button></span></div>';
+          }).join("");
+          cartBox.querySelectorAll("[data-rm]").forEach(function (b) {
+            b.addEventListener("click", function () {
+              cart.splice(Number(b.getAttribute("data-rm")), 1);
+              renderCheckoutSummary();
+            });
+          });
+        }
+
+        var discount = (appliedPromo && appliedPromo.discount) ? Number(appliedPromo.discount) : 0;
+        var total = Math.max(0, subtotal + Number(fee || 0) + tipAmount - discount);
+        el("checkout-totals").innerHTML =
+          'Items Subtotal: <strong>&#8377;' + subtotal.toFixed(0) + '</strong> &middot; ' +
+          'Delivery Fee: <strong>&#8377;' + Number(fee || 0).toFixed(0) + '</strong> &middot; ' +
+          'Tip: <strong>&#8377;' + tipAmount.toFixed(0) + '</strong> &middot; ' +
+          'Promo Discount: <strong>-&#8377;' + discount.toFixed(0) + '</strong><br/>' +
+          'Total Payable: <strong style="font-size:1.05rem;">&#8377;' + total.toFixed(0) + '</strong>';
+        return { subtotal: subtotal, fee: Number(fee || 0), riderPay: Number(riderPay || 0), discount: discount, total: total };
+      }
+
+      function renderOrders(state) {
+        var box = el("orders-list");
+        var ordersObj = (state && state.orders) || {};
+        var telemetryObj = (state && state.orderTelemetry) || {};
+        var list = Object.keys(ordersObj).map(function (k) {
+          var o = ordersObj[k] || {};
+          if (!o.id) o.id = k;
+          return o;
+        }).filter(function (o) {
+          return currentSession && o.customerMobile === currentSession.mobile;
+        }).sort(function (a, b) {
+          return (b.createdAt || 0) - (a.createdAt || 0);
+        });
+
+        if (!list.length) {
+          box.innerHTML = '<div style="opacity:0.75;font-size:0.9rem;">No orders placed yet.</div>';
+          return;
+        }
+
+        box.innerHTML = list.map(function (o) {
+          var tel = telemetryObj[o.id] || {};
+          var stage = tel.stage || o.stage || "Pickup";
+          var locked = typeof V.isOrderCancelLocked === "function" ? V.isOrderCancelLocked(o) : (String(o.status || "").toUpperCase() === "PACKED");
+          var waitStart = tel.shopWaitStartedAt || o.shopWaitStartedAt || "";
+          return '<div class="vd-item-card" style="margin-bottom:10px;">' +
+            '<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">' +
+            '<strong>Order #' + escapeHtml(o.id) + ' (' + escapeHtml(o.service || "Delivery") + ')</strong>' +
+            '<span class="vd-badge vd-badge-ok">' + escapeHtml(o.status || "PLACED") + '</span>' +
+            '</div>' +
+            '<div style="font-size:0.84rem;opacity:0.85;">Total: &#8377;' + Number(o.total || 0).toFixed(0) + ' &middot; Rider Pay: &#8377;' + Number(o.riderPay || 0).toFixed(0) + ' &middot; Pay: ' + escapeHtml(o.paymentMethod || "UPI") + '</div>' +
+            '<div class="vd-tracker">' +
+            '<span class="vd-step ' + (stage === "Pickup" ? "active" : "done") + '">1. Pickup</span>' +
+            '<span>&rarr;</span>' +
+            '<span class="vd-step ' + (stage === "Shop Waiting" ? "active" : (stage === "Dropping" || stage === "Delivered" ? "done" : "")) + '">2. Shop Waiting <span class="vd-wait-timer" data-start="' + escapeHtml(String(waitStart)) + '" data-stage="' + escapeHtml(stage) + '"></span></span>' +
+            '<span>&rarr;</span>' +
+            '<span class="vd-step ' + (stage === "Dropping" ? "active" : (stage === "Delivered" ? "done" : "")) + '">3. Dropping</span>' +
+            '</div>' +
+            (o.status === "CANCELLED" ? '<div style="font-size:0.82rem;color:#f87171;">Cancelled (No-Refund Policy Applied)</div>' :
+              (locked ? '<div style="font-size:0.82rem;color:#fbbf24;">Order is PACKED — cancellation locked.</div>' :
+                '<div style="border-top:1px solid rgba(148,163,184,0.2);padding-top:8px;margin-top:4px;">' +
+                '<div style="font-size:0.8rem;opacity:0.85;margin-bottom:4px;">Support-Assisted Cancellation Only (Strict No-Refund Policy):</div>' +
+                '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">' +
+                '<input class="vd-field cancel-reason" data-oid="' + escapeHtml(o.id) + '" type="text" placeholder="Reason for support cancel" style="max-width:220px;padding:6px 8px;" />' +
+                '<label style="font-size:0.8rem;"><input type="checkbox" class="cancel-support-chk" data-oid="' + escapeHtml(o.id) + '" /> Support agreed &amp; No-Refund accepted</label>' +
+                '<button class="vd-btn-danger req-cancel-btn" data-oid="' + escapeHtml(o.id) + '" type="button">Request Support Cancel</button>' +
+                '</div></div>')) +
+            '</div>';
+        }).join("");
+
+        box.querySelectorAll(".req-cancel-btn").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var oid = btn.getAttribute("data-oid");
+            var reasonEl = box.querySelector('.cancel-reason[data-oid="' + oid + '"]');
+            var chkEl = box.querySelector('.cancel-support-chk[data-oid="' + oid + '"]');
+            var reason = reasonEl ? reasonEl.value.trim() : "";
+            var agreed = !!(chkEl && chkEl.checked);
+            if (!agreed || !reason) {
+              alert("Support agreement, No-Refund acknowledgement, and reason are required.");
+              return;
+            }
+            if (typeof V.requestCustomerCancel === "function") {
+              Promise.resolve(V.requestCustomerCancel(oid, reason, agreed)).then(function (res) {
+                if (res && res.ok === false) {
+                  alert(res.error || "Cancellation blocked.");
+                } else {
+                  if (typeof V.recordCustomerRefusalOrCancel === "function") {
+                    V.recordCustomerRefusalOrCancel(currentSession.mobile);
+                  }
+                  renderPortal();
+                }
+              });
+            }
+          });
+        });
+        updateTimersOnly();
+      }
+
+      function updateTimersOnly() {
+        document.querySelectorAll(".vd-wait-timer").forEach(function (elTimer) {
+          var st = elTimer.getAttribute("data-stage");
+          var start = Number(elTimer.getAttribute("data-start") || 0);
+          if (st === "Shop Waiting" && start > 0) {
+            var sec = Math.max(0, Math.floor((Date.now() - start) / 1000));
+            var m = Math.floor(sec / 60);
+            var s = sec % 60;
+            elTimer.textContent = "(" + m + "m " + (s < 10 ? "0" : "") + s + "s)";
+          } else {
+            elTimer.textContent = "";
+          }
+        });
+      }
+
+      function renderPortal() {
+        if (!currentSession) return;
+        Promise.resolve(typeof V.getState === "function" ? V.getState() : {}).then(function (state) {
+          state = state || {};
+          var cust = getCustomerRecord(state);
+          el("cust-session-meta").textContent = "Mobile: " + currentSession.mobile + (cust.fullName ? " · " + cust.fullName : "");
+          renderKyc(cust);
+
+          var codOk = cust.codEligible !== false;
+          var codBadge = el("cust-cod-badge");
+          codBadge.className = "vd-badge " + (codOk ? "vd-badge-ok" : "vd-badge-err");
+          codBadge.textContent = codOk ? "COD: Eligible" : "COD: Disabled";
+          el("paymode-cod").disabled = !codOk;
+          if (!codOk) {
+            el("cod-blocked-msg").classList.remove("vd-hidden");
+            document.querySelector('input[name="paymode"][value="UPI"]').checked = true;
+          } else {
+            el("cod-blocked-msg").classList.add("vd-hidden");
+          }
+
+          el("place-order-btn").disabled = !isKycApproved(cust);
+          renderBanners(state);
+          renderCatalog(state);
+          renderCheckoutSummary();
+          renderOrders(state);
+        });
+      }
+
+      function escapeHtml(str) {
+        return String(str || "").replace(/[&<>"']/g, function (m) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m];
+        });
+      }
+
+      // Event Bindings
+      el("service-tabs").addEventListener("click", function (e) {
+        var btn = e.target.closest(".vd-tab-btn");
+        if (!btn) return;
+        el("service-tabs").querySelectorAll(".vd-tab-btn").forEach(function (b) { b.classList.remove("active"); });
+        btn.classList.add("active");
+        activeService = btn.getAttribute("data-service");
+        if (activeService === "Parcel") {
+          el("parcel-panel").classList.remove("vd-hidden");
+        } else {
+          el("parcel-panel").classList.add("vd-hidden");
+        }
+        renderPortal();
+      });
+
+      ["from-lat", "from-lng", "to-lat", "to-lng", "custom-tip-input"].forEach(function (id) {
+        el(id).addEventListener("input", function () {
+          if (id === "custom-tip-input") {
+            tipAmount = Math.max(0, Number(el("custom-tip-input").value || 0));
+            document.querySelectorAll(".vd-tip-chip").forEach(function (c) { c.classList.remove("active"); });
+          }
+          renderCheckoutSummary();
+        });
+      });
+
+      document.querySelectorAll(".vd-tip-chip").forEach(function (chip) {
+        chip.addEventListener("click", function () {
+          document.querySelectorAll(".vd-tip-chip").forEach(function (c) { c.classList.remove("active"); });
+          chip.classList.add("active");
+          tipAmount = Number(chip.getAttribute("data-tip") || 0);
+          el("custom-tip-input").value = "";
+          renderCheckoutSummary();
+        });
+      });
+
+      el("use-gps-btn").addEventListener("click", function () {
+        if (!navigator.geolocation) { alert("Geolocation not supported."); return; }
+        navigator.geolocation.getCurrentPosition(function (pos) {
+          el("from-lat").value = pos.coords.latitude.toFixed(6);
+          el("from-lng").value = pos.coords.longitude.toFixed(6);
+          renderCheckoutSummary();
+        }, function () {
+          alert("Unable to fetch GPS location. Please enter coordinates manually.");
+        });
+      });
+
+      el("parcel-photo-input").addEventListener("change", function (e) {
+        var file = e.target.files && e.target.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function () {
+          parcelPhotoData = String(reader.result || "");
+          el("parcel-photo-status").textContent = "Parcel photo attached (" + file.name + ").";
+        };
+        reader.readAsDataURL(file);
+      });
+
+      el("apply-promo-btn").addEventListener("click", function () {
+        var code = el("promo-code-input").value.trim();
+        var summary = renderCheckoutSummary();
+        if (!code) { appliedPromo = null; el("promo-status-msg").textContent = ""; renderCheckoutSummary(); return; }
+        if (typeof V.applyManualPromo === "function") {
+          Promise.resolve(V.applyManualPromo(code, summary.subtotal + summary.fee)).then(function (res) {
+            if (res && res.applied) {
+              appliedPromo = res;
+              el("promo-status-msg").textContent = "Applied " + code + " (-₹" + Number(res.discount || 0) + ")";
+            } else {
+              appliedPromo = null;
+              el("promo-status-msg").textContent = (res && res.error) || "Invalid or inapplicable promo code.";
+            }
+            renderCheckoutSummary();
+          });
+        }
+      });
+
+      el("kyc-form").addEventListener("submit", function (e) {
+        e.preventDefault();
+        if (!currentSession) return;
+        var file = el("kyc-docphoto").files && el("kyc-docphoto").files[0];
+        if (!file) { alert("Please upload ID photo."); return; }
+        var reader = new FileReader();
+        reader.onload = function () {
+          var payload = {
+            fullName: el("kyc-fullname").value.trim(),
+            docType: el("kyc-doctype").value,
+            docNumber: el("kyc-docnumber").value.trim(),
+            docPhoto: String(reader.result || ""),
+            kycStatus: "pending",
+            submittedAt: Date.now()
+          };
+          var done = function () { renderPortal(); };
+          if (typeof V.submitRoleKyc === "function") {
+            Promise.resolve(V.submitRoleKyc("customer", currentSession.mobile, payload)).then(done);
+          } else if (typeof V.updateState === "function") {
+            V.updateState(function (st) {
+              st.customers = st.customers || {};
+              st.customers[currentSession.mobile] = Object.assign({}, st.customers[currentSession.mobile] || {}, payload);
+              return st;
+            }).then(done);
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+
+      el("place-order-btn").addEventListener("click", function () {
+        if (!currentSession) return;
+        if (activeService === "Parcel" && typeof V.validateParcelOrder === "function") {
+          var pv = V.validateParcelOrder({
+            parcelPhoto: parcelPhotoData,
+            prohibitedItemsDeclared: el("parcel-prohibited-chk").checked
+          });
+          if (!pv || !pv.ok) {
+            alert((pv && pv.error) || "Parcel photo and prohibited items declaration are mandatory.");
+            return;
+          }
+        }
+        var coords = getCoords();
+        if (!coords.valid) {
+          alert("Please enter valid Pickup and Drop GPS coordinates.");
+          return;
+        }
+        var summary = renderCheckoutSummary();
+        var payMode = document.querySelector('input[name="paymode"]:checked').value;
+        var orderId = "VD" + Date.now();
+        var finalizeOrder = function (paymentRef) {
+          var orderRecord = {
+            id: orderId,
+            customerMobile: currentSession.mobile,
+            service: activeService,
+            items: cart.slice(),
+            fromAddress: el("from-address").value.trim(),
+            toAddress: el("to-address").value.trim(),
+            fromCoords: { lat: coords.fLat, lng: coords.fLng },
+            toCoords: { lat: coords.tLat, lng: coords.tLng },
+            distanceKm: coords.km,
+            deliveryFee: summary.fee,
+            riderPay: summary.riderPay,
+            tipAmount: tipAmount,
+            promoCode: appliedPromo ? appliedPromo.code : "",
+            discount: summary.discount,
+            total: summary.total,
+            paymentMethod: payMode,
+            paymentRef: paymentRef || "",
+            parcelPhoto: activeService === "Parcel" ? parcelPhotoData : "",
+            status: "PLACED",
+            stage: "Pickup",
+            createdAt: Date.now()
+          };
+          Promise.resolve(V.updateState(function (st) {
+            st.orders = st.orders || {};
+            st.orders[orderId] = orderRecord;
+            return st;
+          })).then(function () {
+            if (typeof V.syncOrderTelemetry === "function") {
+              V.syncOrderTelemetry(orderId, { stage: "Pickup", updatedAt: Date.now() });
+            }
+            cart = [];
+            appliedPromo = null;
+            parcelPhotoData = "";
+            renderPortal();
+            alert("Order #" + orderId + " placed successfully!");
+          });
+        };
+
+        if (payMode === "UPI" && typeof V.openPaymentSheet === "function") {
+          V.openPaymentSheet({
+            upiId: "vegadrop@upi",
+            amount: summary.total,
+            note: "Vega Drop Order " + orderId,
+            orderId: orderId,
+            onSuccess: function (ref) { finalizeOrder(ref || "UPI_PAID"); }
+          });
+        } else {
+          finalizeOrder("COD_PENDING");
+        }
+      });
+
+      el("cust-refresh-btn").addEventListener("click", renderPortal);
+      el("cust-logout-btn").addEventListener("click", function () {
+        if (typeof V.logoutSession === "function") V.logoutSession("customer");
+        location.reload();
+      });
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", mountAll);
+      } else {
+        mountAll();
+      }
+    })();
+  </script>
+</body>
+</html>
