@@ -5,7 +5,328 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Vega Drop Support • Maddineni Technologies</title>
   <link rel="stylesheet" href="css/app.css" />
+</head><!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>VegaDrop Support • Maddineni Technologies</title>
+  <style>
+    :root {
+      --bg: #070b14; --surface: #101726; --card: #162033; --border: #25334d;
+      --primary: #00e5a3; --primary-dark: #00b882; --accent: #38bdf8;
+      --warn: #f59e0b; --danger: #ef4444; --text: #f8fafc; --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 80px; }
+    .hidden { display: none !important; }
+    button { cursor: pointer; border: none; border-radius: 12px; font-weight: 700; transition: 0.18s ease; }
+    input, select, textarea { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 11px 13px; font-size: 14px; outline: none; }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+
+    #splash-screen {
+      position: fixed; inset: 0; z-index: 9999; background: radial-gradient(circle at top, #0f2942, #070b14 70%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px;
+      animation: fadeOut 0.4s ease 1.8s forwards;
+    }
+    @keyframes fadeOut { to { opacity: 0; visibility: hidden; } }
+    @keyframes pulseGlow { 0%, 100% { transform: scale(1); box-shadow: 0 0 24px rgba(0,229,163,0.35); } 50% { transform: scale(1.06); box-shadow: 0 0 40px rgba(0,229,163,0.65); } }
+    .splash-logo { width: 84px; height: 84px; border-radius: 24px; background: linear-gradient(135deg, var(--primary), var(--accent)); display: flex; align-items: center; justify-content: center; font-size: 38px; font-weight: 900; color: #05101c; margin-bottom: 18px; animation: pulseGlow 1.5s infinite; }
+    .splash-title { font-size: 26px; font-weight: 900; letter-spacing: 1.5px; color: var(--primary); }
+    .splash-sub { font-size: 12px; color: var(--muted); letter-spacing: 2px; margin-top: 6px; text-transform: uppercase; }
+    .splash-india { margin-top: 14px; font-size: 12px; color: var(--accent); background: rgba(56,189,248,0.12); padding: 5px 12px; border-radius: 999px; border: 1px solid rgba(56,189,248,0.3); }
+    .splash-bar { width: 180px; height: 4px; background: var(--surface); border-radius: 99px; overflow: hidden; margin-top: 22px; }
+    .splash-fill { width: 0%; height: 100%; background: linear-gradient(90deg, var(--primary), var(--accent)); animation: loadBar 1.7s ease forwards; }
+    @keyframes loadBar { to { width: 100%; } }
+
+    .topbar { position: sticky; top: 0; z-index: 50; background: rgba(16, 23, 38, 0.94); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-dot { width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(135deg, var(--primary), var(--accent)); color: #05101c; font-weight: 900; display: grid; place-items: center; }
+    .brand h1 { font-size: 16px; font-weight: 800; }
+    .brand small { display: block; font-size: 11px; color: var(--muted); }
+
+    .container { max-width: 760px; margin: 0 auto; padding: 16px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+    .subcard { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 13px; margin-bottom: 10px; }
+    .btn-primary { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: #05101c; padding: 12px 16px; font-size: 14px; width: 100%; }
+    .btn-secondary { background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 10px 14px; font-size: 13px; }
+    .btn-danger { background: rgba(239,68,68,0.16); color: #fca5a5; border: 1px solid rgba(239,68,68,0.4); padding: 9px 13px; font-size: 13px; }
+    .btn-warn { background: rgba(245,158,11,0.18); color: #fcd34d; border: 1px solid rgba(245,158,11,0.4); padding: 9px 13px; font-size: 13px; }
+    .btn-sm { padding: 7px 11px; font-size: 12px; border-radius: 9px; }
+
+    .field { margin-bottom: 11px; }
+    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+    .badge { font-size: 11px; padding: 3px 9px; border-radius: 999px; font-weight: 700; }
+    .badge-on { background: rgba(0,229,163,0.16); color: var(--primary); }
+    .badge-off { background: rgba(239,68,68,0.16); color: #fca5a5; }
+    .badge-warn { background: rgba(245,158,11,0.16); color: #fcd34d; }
+    .badge-info { background: rgba(56,189,248,0.16); color: var(--accent); }
+
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 55; background: var(--surface); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(3, 1fr); padding: 6px 4px; }
+    .nav-btn { background: transparent; color: var(--muted); padding: 6px 4px; font-size: 11px; border-radius: 10px; }
+    .nav-btn.active { color: var(--primary); }
+    .nav-btn span { display: block; font-size: 17px; margin-bottom: 2px; }
+    .toast { position: fixed; top: 70px; left: 50%; transform: translateX(-50%); z-index: 200; background: #1e293b; color: #fff; border: 1px solid var(--primary); padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 700; }
+  </style>
 </head>
+<body>
+  <div id="splash-screen">
+    <div class="splash-logo">H</div>
+    <div class="splash-title">VEGADROP</div>
+    <div class="splash-sub">MADDINENI TECHNOLOGIES</div>
+    <div class="splash-india">🇮🇳 Made in India, Andhra Pradesh</div>
+    <div class="splash-bar"><div class="splash-fill"></div></div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-dot">H</div>
+      <div>
+        <h1>VegaDrop Support</h1>
+        <small id="hdr-agent">Helpdesk Desk</small>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <span id="hdr-duty" class="badge badge-off hidden">DUTY OFF</span>
+      <button id="hdr-logout" class="btn-secondary btn-sm hidden" onclick="logoutSupport()">Logout</button>
+    </div>
+  </header>
+
+  <main id="auth-view" class="container">
+    <div class="card">
+      <h2 style="font-size:20px;margin-bottom:4px;">Support Agent Auth Gate</h2>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">Sign in with Support ID / Mobile & Password or OTP</p>
+      <div class="field"><label>Agent Mobile / ID</label><input id="sup-phone" type="text" placeholder="Agent Phone or ID" /></div>
+      <div class="field"><label>Password</label><input id="sup-pass" type="password" placeholder="Password" /></div>
+      <div id="sup-otp-wrap" class="field hidden"><label>OTP</label><input id="sup-otp" type="text" maxlength="6" placeholder="6-digit OTP" /></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button class="btn-primary" onclick="loginSupport()">Sign In</button>
+        <button class="btn-secondary" onclick="sendSupportOtp()">Send OTP</button>
+      </div>
+      <button id="btn-sup-otp" class="btn-primary hidden" style="margin-top:8px;" onclick="verifySupportOtp()">Verify OTP & Enter</button>
+    </div>
+  </main>
+
+  <main id="app-view" class="container hidden">
+    <!-- LIVE QUEUE -->
+    <section id="sec-queue">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+          <div>
+            <h3>Support Duty Status</h3>
+            <small style="color:var(--muted);">Toggle ON to handle live CMP tickets</small>
+          </div>
+          <button id="duty-btn" class="btn-primary" style="width:auto;padding:10px 16px;" onclick="toggleDuty()">Go ON DUTY</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <h3>Live CMP Ticket Queue (1–10)</h3>
+          <button class="btn-secondary btn-sm" onclick="loadTickets()">Refresh</button>
+        </div>
+        <div id="ticket-queue"></div>
+      </div>
+    </section>
+
+    <!-- LOOKUP -->
+    <section id="sec-lookup" class="hidden">
+      <div class="card">
+        <h3 style="margin-bottom:10px;">Live Order / Ride / Parcel / User Lookup</h3>
+        <div style="display:flex;gap:8px;">
+          <input id="lookup-q" type="text" placeholder="Enter ORD-..., RID-..., PCL-... or 10-digit Phone" />
+          <button class="btn-primary" style="width:auto;" onclick="runLookup()">Search</button>
+        </div>
+        <div id="lookup-result" style="margin-top:12px;"></div>
+      </div>
+    </section>
+
+    <!-- HISTORY -->
+    <section id="sec-history" class="hidden">
+      <div class="card">
+        <h3 style="margin-bottom:10px;">Resolved & Escalated Ticket History</h3>
+        <div id="ticket-history"></div>
+      </div>
+    </section>
+  </main>
+
+  <nav id="bottom-nav" class="bottom-nav hidden">
+    <button class="nav-btn active" onclick="switchNav('queue', this)"><span>🎫</span>Queue</button>
+    <button class="nav-btn" onclick="switchNav('lookup', this)"><span>🔍</span>Lookup</button>
+    <button class="nav-btn" onclick="switchNav('history', this)"><span>📜</span>History</button>
+  </nav>
+
+  <script>
+    const RTDB_ROOT = "https://" + "vega-drop-e5448-default-rtdb" + ".firebaseio.com";
+    const VEGA_OTP_API = "https://" + "script.google." + "com/macros/s/AKfycbyww0ixScNRRnPjva_9z4wv66Liv7u4Lsv2NILdXMf1RXHE3NwAyib6Us46DNrJwRrqg/exec";
+
+    let agent = null;
+    let onDuty = false;
+    let pollTimer = null;
+
+    setTimeout(() => { const s = document.getElementById("splash-screen"); if (s) s.classList.add("hidden"); }, 2200);
+    function toast(msg) { const t = document.getElementById("toast"); t.textContent = msg; t.classList.remove("hidden"); setTimeout(() => t.classList.add("hidden"), 2800); }
+
+    async function rtdbGet(path) { const r = await fetch(`${RTDB_ROOT}${path}.json`); return r.ok ? r.json() : null; }
+    async function rtdbPut(path, data) { const r = await fetch(`${RTDB_ROOT}${path}.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) }); return r.json(); }
+    async function rtdbPatch(path, data) { const r = await fetch(`${RTDB_ROOT}${path}.json`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) }); return r.json(); }
+
+    async function callOtpApi(payload) {
+      try { const r = await fetch(VEGA_OTP_API, { method: "POST", body: JSON.stringify(payload) }); return await r.json(); }
+      catch (e) { return { ok: false }; }
+    }
+
+    async function sendSupportOtp() {
+      const phone = document.getElementById("sup-phone").value.trim();
+      if (!phone) return toast("Enter Agent Phone / ID");
+      const ag = await rtdbGet(`/supportAgents/${phone}`);
+      if (!ag) return toast("Support Agent not found");
+      toast("Sending OTP...");
+      await callOtpApi({ action: "send", phone, email: ag.email || "", role: "support" });
+      document.getElementById("sup-otp-wrap").classList.remove("hidden");
+      document.getElementById("btn-sup-otp").classList.remove("hidden");
+    }
+
+    async function verifySupportOtp() {
+      const phone = document.getElementById("sup-phone").value.trim();
+      const otp = document.getElementById("sup-otp").value.trim();
+      const res = await callOtpApi({ action: "verify", phone, otp });
+      if (res && (res.ok || res.verified || res.status === "verified")) {
+        const ag = await rtdbGet(`/supportAgents/${phone}`);
+        if (ag) startSession({ ...ag, phone });
+      } else toast("Invalid OTP");
+    }
+
+    async function loginSupport() {
+      const phone = document.getElementById("sup-phone").value.trim();
+      const pass = document.getElementById("sup-pass").value;
+      if (!phone || !pass) return toast("Enter Agent ID & Password");
+      const ag = await rtdbGet(`/supportAgents/${phone}`);
+      if (ag && (!ag.password || ag.password === pass)) return startSession({ ...ag, phone });
+      const cfg = await rtdbGet("/config");
+      if (cfg && cfg.supportPass && cfg.supportPass === pass) return startSession({ name: "Support Lead", phone });
+      toast("Invalid Support credentials");
+    }
+
+    function startSession(a) {
+      agent = a;
+      onDuty = !!a.onDuty;
+      localStorage.setItem("vega_support_session", JSON.stringify(a));
+      document.getElementById("auth-view").classList.add("hidden");
+      document.getElementById("app-view").classList.remove("hidden");
+      document.getElementById("bottom-nav").classList.remove("hidden");
+      document.getElementById("hdr-duty").classList.remove("hidden");
+      document.getElementById("hdr-logout").classList.remove("hidden");
+      document.getElementById("hdr-agent").textContent = `${a.name || "Agent"} • ${a.phone}`;
+      syncDutyUI();
+      loadTickets();
+      if (pollTimer) clearInterval(pollTimer);
+      pollTimer = setInterval(loadTickets, 7000);
+    }
+
+    function logoutSupport() { localStorage.removeItem("vega_support_session"); location.reload(); }
+
+    function syncDutyUI() {
+      const badge = document.getElementById("hdr-duty");
+      badge.textContent = onDuty ? "DUTY ON" : "DUTY OFF";
+      badge.className = `badge ${onDuty ? "badge-on" : "badge-off"}`;
+      document.getElementById("duty-btn").textContent = onDuty ? "Go OFF DUTY" : "Go ON DUTY";
+    }
+
+    async function toggleDuty() {
+      onDuty = !onDuty;
+      await rtdbPatch(`/supportAgents/${agent.phone}`, { onDuty, updatedAt: Date.now() });
+      syncDutyUI();
+      toast(onDuty ? "Support Duty ON" : "Support Duty OFF");
+    }
+
+    async function loadTickets() {
+      if (!agent) return;
+      const data = await rtdbGet("/tickets");
+      const all = Object.entries(data || {}).map(([k, v]) => ({ ...v, id: v.id || k }))
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+      const openList = all.filter(t => !["Resolved", "Closed"].includes(t.status)).slice(0, 10);
+      document.getElementById("ticket-queue").innerHTML = openList.length ? openList.map(t => `
+        <div class="subcard">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <strong>${t.id} (${t.role || "user"})</strong>
+            <span class="badge badge-warn">${t.status || "Open"}</span>
+          </div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">
+            User: ${t.userName || ""} (${t.userPhone || ""}) ${t.orderId ? "• Ref: " + t.orderId : ""}<br/>
+            ${t.category || ""}: ${t.description || ""}
+          </div>
+          <input id="res-${t.id}" type="text" placeholder="Resolution note..." style="margin-bottom:8px;padding:8px 10px;font-size:12px;" />
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn-primary btn-sm" style="width:auto;" onclick="resolveTicket('${t.id}','Resolved')">Resolve</button>
+            <button class="btn-warn btn-sm" onclick="resolveTicket('${t.id}','Escalated')">Escalate</button>
+            <input id="ref-amt-${t.id}" type="number" placeholder="₹ Refund" style="width:90px;padding:6px 8px;font-size:12px;" />
+            <button class="btn-secondary btn-sm" onclick="refundAndResolve('${t.id}','${t.userPhone || ""}','${t.orderId || ""}')">Refund & Resolve</button>
+          </div>
+        </div>`).join("") : `<p style="color:var(--muted);font-size:13px;">No open CMP tickets.</p>`;
+
+      const histList = all.filter(t => ["Resolved", "Closed"].includes(t.status)).slice(0, 15);
+      document.getElementById("ticket-history").innerHTML = histList.length ? histList.map(t => `
+        <div class="subcard">
+          <div style="display:flex;justify-content:space-between;"><strong>${t.id}</strong><span class="badge badge-on">${t.status}</span></div>
+          <div style="font-size:12px;color:var(--muted);margin-top:4px;">${t.userPhone || ""} • ${t.description || ""}</div>
+          ${t.resolution ? `<div style="font-size:12px;color:var(--primary);margin-top:4px;">Note: ${t.resolution}</div>` : ""}
+        </div>`).join("") : `<p style="color:var(--muted);font-size:13px;">No resolved tickets yet.</p>`;
+    }
+
+    async function resolveTicket(tid, status) {
+      const note = (document.getElementById(`res-${tid}`)?.value || "").trim() || `Marked ${status} by ${agent.name}`;
+      await rtdbPatch(`/tickets/${tid}`, { status, resolution: note, handledBy: agent.phone, updatedAt: Date.now() });
+      toast(`Ticket ${tid} → ${status}`);
+      loadTickets();
+    }
+
+    async function refundAndResolve(tid, phone, orderId) {
+      const amt = Number(document.getElementById(`ref-amt-${tid}`)?.value || 0);
+      if (!phone || !amt || amt <= 0) return toast("Enter valid refund amount");
+      const cur = await rtdbGet(`/wallets/${phone}`);
+      const oldBal = cur && typeof cur.balance === "number" ? cur.balance : 0;
+      await rtdbPut(`/wallets/${phone}`, { balance: oldBal + amt, lastNote: `Refund for ${tid}`, updatedAt: Date.now() });
+      if (orderId && orderId.startsWith("ORD-")) await rtdbPatch(`/orders/${orderId}`, { refundAmount: amt, refundedAt: Date.now() });
+      const note = (document.getElementById(`res-${tid}`)?.value || "").trim() || `Refunded ₹${amt} to wallet`;
+      await rtdbPatch(`/tickets/${tid}`, { status: "Resolved", refundAmount: amt, resolution: note, handledBy: agent.phone, updatedAt: Date.now() });
+      toast(`Refunded ₹${amt} & resolved ${tid}`);
+      loadTickets();
+    }
+
+    async function runLookup() {
+      const q = document.getElementById("lookup-q").value.trim();
+      if (!q) return toast("Enter ID or Phone");
+      const box = document.getElementById("lookup-result");
+      box.innerHTML = `<p style="color:var(--muted);font-size:13px;">Searching...</p>`;
+      const [ords, rides, parcels, user, wal] = await Promise.all([
+        rtdbGet(`/orders/${q}`), rtdbGet(`/rides/${q}`), rtdbGet(`/parcels/${q}`),
+        rtdbGet(`/users/${q}`), rtdbGet(`/wallets/${q}`)
+      ]);
+      const found = ords || rides || parcels;
+      if (found) {
+        box.innerHTML = `<div class="subcard"><strong>${q}</strong><pre style="font-size:12px;color:var(--muted);white-space:pre-wrap;margin-top:6px;">${JSON.stringify(found, null, 2)}</pre></div>`;
+      } else if (user) {
+        box.innerHTML = `<div class="subcard"><strong>User: ${user.name} (${q})</strong><div style="font-size:12px;color:var(--primary);margin:4px 0;">Wallet: ₹${wal && wal.balance ? wal.balance : 0}</div><pre style="font-size:12px;color:var(--muted);white-space:pre-wrap;">${JSON.stringify(user, null, 2)}</pre></div>`;
+      } else {
+        box.innerHTML = `<p style="color:var(--muted);font-size:13px;">No record found for "${q}".</p>`;
+      }
+    }
+
+    function switchNav(tab, btn) {
+      ["queue", "lookup", "history"].forEach(t => document.getElementById("sec-" + t).classList.toggle("hidden", t !== tab));
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+    }
+
+    const saved = localStorage.getItem("vega_support_session");
+    if (saved) { try { startSession(JSON.parse(saved)); } catch (e) {} }
+  </script>
+</body>
+</html>
 <body>
   <!-- 2-Second Animated Startup Splash Screen -->
   <div id="vega-splash-screen" style="position:fixed;inset:0;z-index:99999;background:radial-gradient(circle at top,#1e293b 0%,#0b1120 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;transition:opacity 0.45s ease,visibility 0.45s ease;">
