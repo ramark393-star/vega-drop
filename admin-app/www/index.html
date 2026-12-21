@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Vega Drop Admin • Maddineni Technologies</title>
+  <link rel="stylesheet" href="css/app.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="logo-banner">
+      <div class="brand-title">VEGA DROP <span class="badge-role">ADMIN</span></div>
+      <div class="ticker-wrap">
+        <div class="ticker-text">Vega Drop • Maddineni Technologies • Made in India, Andhra Pradesh • Live Platform Command Center •</div>
+      </div>
+    </div>
+    <div class="header-controls">
+      <button id="btn-menu" class="hdr-btn" aria-label="Menu">☰</button>
+      <button id="btn-sys-toggle" class="hdr-toggle is-live">System: <span id="sys-status-lbl">LIVE</span></button>
+      <button id="btn-bell" class="hdr-btn" aria-label="Alerts">🔔</button>
+      <button id="btn-help" class="hdr-btn" aria-label="Help">❓</button>
+    </div>
+  </header>
+
+  <section id="auth-view" class="auth-card">
+    <h2>Admin Command Sign In</h2>
+    <p class="brand-sub">Maddineni Technologies • Made in India, Andhra Pradesh</p>
+    <div class="auth-tabs">
+      <button class="tab-btn active" data-auth="otp">OTP Login</button>
+      <button class="tab-btn" data-auth="pass">Password</button>
+    </div>
+    <div id="auth-otp-box">
+      <input id="otp-identifier" type="text" placeholder="Admin Phone or Email" />
+      <button id="btn-send-otp" class="btn-primary">Send OTP</button>
+      <div id="otp-remaining" class="hint">OTPs remaining today: 3 / 3</div>
+      <div id="otp-verify-row" class="hidden">
+        <input id="otp-code" type="text" maxlength="6" placeholder="6-digit OTP" />
+        <button id="btn-verify-otp" class="btn-primary">Verify &amp; Enter</button>
+      </div>
+    </div>
+    <div id="auth-pass-box" class="hidden">
+      <input id="login-user" type="text" placeholder="Admin Username" />
+      <input id="login-pass" type="password" placeholder="Password" />
+      <button id="btn-login-pass" class="btn-primary">Sign In</button>
+    </div>
+    <div id="auth-status" class="status-msg"></div>
+  </section>
+
+  <main id="main-view" class="hidden">
+    <section class="metrics-row">
+      <div class="metric-card"><span>Total Revenue</span><strong id="m-revenue">₹0</strong></div>
+      <div class="metric-card"><span>Active Riders</span><strong id="m-riders">0</strong></div>
+      <div class="metric-card"><span>Live Orders</span><strong id="m-orders">0</strong></div>
+      <div class="metric-card"><span>Total Shops</span><strong id="m-shops">0</strong></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h3>Live Operations Monitor</h3>
+        <button id="btn-sync" class="btn-sm">Sync RTDB</button>
+      </div>
+      <div id="ops-tabs" class="ops-tabs">
+        <button class="ops-tab active" data-ops="orders">Orders</button>
+        <button class="ops-tab" data-ops="riders">Riders</button>
+        <button class="ops-tab" data-ops="shops">Shops</button>
+        <button class="ops-tab" data-ops="customers">Customers</button>
+      </div>
+      <div id="ops-list" class="scroll-list"></div>
+    </section>
+
+    <section class="panel">
+      <h3>KYC &amp; Account Approvals</h3>
+      <div id="kyc-list" class="scroll-list"></div>
+    </section>
+
+    <section class="panel">
+      <h3>Commission &amp; Delivery Fee Settings</h3>
+      <div class="form-grid">
+        <label>Platform Commission (%) <input id="cfg-commission" type="number" step="0.5" placeholder="15" /></label>
+        <label>Base Delivery Fee (₹) <input id="cfg-base-fee" type="number" step="1" placeholder="25" /></label>
+        <label>Per-KM Rate (₹) <input id="cfg-per-km" type="number" step="1" placeholder="8" /></label>
+        <button id="btn-save-fees" class="btn-primary">Save Fee Settings</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h3>Wallet Credit / Debit Adjustment</h3>
+      <div class="form-grid">
+        <select id="wal-role"><option value="riders">Rider</option><option value="shops">Shop</option><option value="customers">Customer</option></select>
+        <input id="wal-uid" type="text" placeholder="Account ID" />
+        <select id="wal-type"><option value="credit">Credit (+)</option><option value="debit">Debit (-)</option></select>
+        <input id="wal-amount" type="number" placeholder="Amount (₹)" />
+        <input id="wal-note" type="text" placeholder="Reason / Reference" />
+        <button id="btn-wal-apply" class="btn-primary">Apply Adjustment</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h3>Referral Terms Configuration</h3>
+      <div class="form-grid">
+        <label>Referral Bonus (₹) <input id="ref-bonus" type="number" placeholder="50" /></label>
+        <label>Min Order Value (₹) <input id="ref-min-order" type="number" placeholder="199" /></label>
+        <textarea id="ref-terms" rows="2" placeholder="Referral program terms..."></textarea>
+        <button id="btn-save-ref" class="btn-primary">Save Referral Terms</button>
+      </div>
+    </section>
+  </main>
+
+  <div id="modal-backdrop" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head"><strong id="modal-title">Info</strong><button id="btn-modal-close">✕</button></div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <footer class="app-footer">Vega Drop • Maddineni Technologies • Made in India, Andhra Pradesh</footer>
+  <script src="js/permissions.js"></script>
+  <script src="js/vega-core.js"></script>
+  <script src="js/ui-controller.js"></script>
+</body>
+</html>
