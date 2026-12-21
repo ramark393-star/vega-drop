@@ -2,495 +2,123 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>వేగా డ్రాప్ · Vega Drop — Support Executive Portal</title>
-  <link rel="stylesheet" href="./assets/vega-theme.css" />
-  <style>
-    .vd-wrap { max-width: 1120px; margin: 20px auto; padding: 0 16px 64px; }
-    .vd-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; margin-top: 16px; }
-    .vd-card {
-      background: var(--vd-surface, #161b26);
-      border: 1px solid var(--vd-border, #2a3347);
-      border-radius: 12px;
-      padding: 16px;
-    }
-    .vd-card h2, .vd-card h3 { margin: 0 0 10px; font-size: 1.05rem; }
-    .vd-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
-    .vd-field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
-    .vd-field label { font-size: 0.82rem; opacity: 0.85; }
-    .vd-input, .vd-select, .vd-textarea {
-      width: 100%;
-      box-sizing: border-box;
-      padding: 9px 11px;
-      border-radius: 8px;
-      border: 1px solid var(--vd-border, #2a3347);
-      background: var(--vd-bg, #0d1119);
-      color: inherit;
-      font: inherit;
-    }
-    .vd-btn {
-      padding: 8px 14px;
-      border-radius: 8px;
-      border: 1px solid var(--vd-border, #2a3347);
-      background: var(--vd-accent, #22c55e);
-      color: #07120c;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .vd-btn.secondary { background: transparent; color: inherit; }
-    .vd-btn.warn { background: #f59e0b; color: #161003; border-color: #f59e0b; }
-    .vd-btn.danger { background: #ef4444; color: #fff; border-color: #ef4444; }
-    .vd-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .vd-badge {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 0.75rem;
-      font-weight: 600;
-      border: 1px solid var(--vd-border, #2a3347);
-    }
-    .vd-badge.ok { background: rgba(34,197,94,0.16); color: #4ade80; border-color: rgba(34,197,94,0.4); }
-    .vd-badge.warn { background: rgba(245,158,11,0.16); color: #fbbf24; border-color: rgba(245,158,11,0.4); }
-    .vd-badge.err { background: rgba(239,68,68,0.16); color: #f87171; border-color: rgba(239,68,68,0.4); }
-    .vd-list { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
-    .vd-item {
-      border: 1px solid var(--vd-border, #2a3347);
-      border-radius: 10px;
-      padding: 12px;
-      background: rgba(255,255,255,0.02);
-    }
-    .vd-muted { font-size: 0.85rem; opacity: 0.78; }
-    .vd-hidden { display: none !important; }
-    .vd-banner {
-      padding: 10px 12px;
-      border-radius: 8px;
-      margin-bottom: 12px;
-      font-size: 0.88rem;
-      border: 1px solid var(--vd-border, #2a3347);
-    }
-    .vd-banner.err { background: rgba(239,68,68,0.12); border-color: rgba(239,68,68,0.45); color: #fca5a5; }
-    .vd-banner.ok { background: rgba(34,197,94,0.12); border-color: rgba(34,197,94,0.45); color: #86efac; }
-    .vd-banner.warn { background: rgba(245,158,11,0.12); border-color: rgba(245,158,11,0.45); color: #fde68a; }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Vega Drop Support • Maddineni Technologies</title>
+  <link rel="stylesheet" href="support-app/www/css/app.css" />
 </head>
 <body>
-  <div id="vega-chrome-header"></div>
-
-  <main class="vd-wrap">
-    <section class="vd-card">
-      <div class="vd-row">
-        <div>
-          <h1 style="margin:0;font-size:1.3rem;">Support Executive Portal</h1>
-          <div id="sessionMeta" class="vd-muted">Authenticate to access Support Executive workspace.</div>
-        </div>
-        <div class="vd-row">
-          <span id="kycBadge" class="vd-badge warn">KYC: Checking</span>
-          <button id="digitalIdBtn" class="vd-btn secondary vd-hidden" type="button">Digital ID</button>
-          <button id="refreshBtn" class="vd-btn secondary vd-hidden" type="button">Refresh Live Data</button>
-          <button id="logoutBtn" class="vd-btn secondary vd-hidden" type="button">Sign Out</button>
-        </div>
-      </div>
-    </section>
-
-    <section id="kycLockPanel" class="vd-card vd-hidden" style="margin-top:16px;">
-      <h2>Support KYC Verification Required</h2>
-      <p class="vd-muted">Workspace remains locked until your Support KYC is approved (<code>kycStatus === "approved"</code>).</p>
-      <div id="kycStatusBanner" class="vd-banner warn"></div>
-      <form id="kycForm">
-        <div class="vd-grid">
-          <div class="vd-field">
-            <label for="kycFullName">Full Name (as per Gov ID)</label>
-            <input id="kycFullName" class="vd-input" type="text" required />
-          </div>
-          <div class="vd-field">
-            <label for="kycGovId">Government ID Number (Aadhaar / PAN / DL)</label>
-            <input id="kycGovId" class="vd-input" type="text" required />
-          </div>
-          <div class="vd-field">
-            <label for="kycBankAcc">Bank Account Number</label>
-            <input id="kycBankAcc" class="vd-input" type="text" required />
-          </div>
-          <div class="vd-field">
-            <label for="kycIfsc">IFSC Code</label>
-            <input id="kycIfsc" class="vd-input" type="text" required />
-          </div>
-          <div class="vd-field">
-            <label for="kycUpi">UPI ID</label>
-            <input id="kycUpi" class="vd-input" type="text" required />
-          </div>
-        </div>
-        <div id="kycFormMsg" class="vd-banner vd-hidden"></div>
-        <button id="kycSubmitBtn" class="vd-btn" type="submit">Submit / Re-upload Support KYC</button>
-      </form>
-    </section>
-
-    <div id="workspacePanel" class="vd-hidden">
-      <div class="vd-grid">
-        <section class="vd-card">
-          <div class="vd-row">
-            <h2>Ticket Queue (TKT-... &amp; LGN-...)</h2>
-            <select id="ticketFilter" class="vd-select" style="width:auto;">
-              <option value="open">Open &amp; Support Queue</option>
-              <option value="login">Login Help (LGN-...)</option>
-              <option value="all">All Tickets</option>
-            </select>
-          </div>
-          <div id="ticketActionMsg" class="vd-banner vd-hidden" style="margin-top:10px;"></div>
-          <div id="ticketList" class="vd-list">
-            <div class="vd-muted">Loading live tickets from RTDB...</div>
-          </div>
-        </section>
-
-        <section class="vd-card">
-          <h2>Support-Agreed Order Cancellation</h2>
-          <p class="vd-muted">Strict Policy: Blocked immediately if order is already <strong>PACKED</strong>. Pre-packed cancellations enforce <strong>No-Refund</strong>, log to the Admin Daily Support Cancel Report, and update customer COD eligibility.</p>
-          <div id="cancelActionMsg" class="vd-banner vd-hidden"></div>
-
-          <form id="manualCancelForm" style="margin-bottom:14px;">
-            <div class="vd-field">
-              <label for="cancelOrderId">Order ID</label>
-              <input id="cancelOrderId" class="vd-input" type="text" placeholder="Enter Order ID" required />
-            </div>
-            <div class="vd-field">
-              <label for="cancelReason">Support Cancellation Reason</label>
-              <input id="cancelReason" class="vd-input" type="text" placeholder="Verified reason for pre-packed cancellation" required />
-            </div>
-            <button class="vd-btn warn" type="submit">Verify PACKED Lock &amp; Cancel (No-Refund)</button>
-          </form>
-
-          <h3>Live Order Cancellation Requests</h3>
-          <div id="cancelOrderList" class="vd-list">
-            <div class="vd-muted">Loading live orders from RTDB...</div>
-          </div>
-        </section>
-      </div>
+  <!-- 2-Second Animated Startup Splash Screen -->
+  <div id="vega-splash-screen" style="position:fixed;inset:0;z-index:99999;background:radial-gradient(circle at top,#1e293b 0%,#0b1120 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;transition:opacity 0.45s ease,visibility 0.45s ease;">
+    <style>
+      @keyframes vegaPulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(245,158,11,0.45)}50%{transform:scale(1.06);box-shadow:0 0 32px 6px rgba(245,158,11,0.25)}}
+      @keyframes vegaLoad{0%{width:0%}100%{width:100%}}
+      @keyframes vegaFadeUp{0%{opacity:0;transform:translateY(10px)}100%{opacity:1;transform:translateY(0)}}
+    </style>
+    <div style="width:76px;height:76px;border-radius:22px;background:linear-gradient(135deg,#f59e0b,#d97706);display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:900;color:#0b1120;margin-bottom:20px;animation:vegaPulse 1.6s ease-in-out infinite;">V</div>
+    <div style="font-size:18px;font-weight:800;letter-spacing:1.4px;color:#f8fafc;animation:vegaFadeUp 0.6s ease-out both;">VEGADROP &bull; MADDINENI TECHNOLOGIES</div>
+    <div style="font-size:13px;font-weight:600;color:#f59e0b;margin-top:8px;letter-spacing:0.6px;animation:vegaFadeUp 0.8s ease-out both;">Made in India, Andhra Pradesh</div>
+    <div style="width:180px;height:4px;background:rgba(255,255,255,0.12);border-radius:999px;overflow:hidden;margin-top:26px;">
+      <div style="height:100%;background:linear-gradient(90deg,#f59e0b,#fbbf24);border-radius:999px;animation:vegaLoad 2s linear forwards;"></div>
     </div>
-  </main>
-
-  <div id="vega-chrome-footer"></div>
-
-  <script src="./assets/vega-core.js"></script>
+  </div>
   <script>
-    (function () {
-      const V = window.VegaCore;
-      if (!V) return;
-
-      V.mountChrome({ role: "support" });
-      V.initChatWidget({ role: "support", title: "Chat / Vega Assist" });
-
-      let activeSession = null;
-      let ticketsCache = {};
-      let ordersCache = {};
-
-      const el = (id) => document.getElementById(id);
-
-      function showBanner(id, type, text) {
-        const node = el(id);
-        if (!node) return;
-        node.className = "vd-banner " + type;
-        node.textContent = text;
-        node.classList.remove("vd-hidden");
-      }
-
-      function hideBanner(id) {
-        const node = el(id);
-        if (node) node.classList.add("vd-hidden");
-      }
-
-      function escapeHtml(str) {
-        return String(str == null ? "" : str)
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;");
-      }
-
-      async function checkAndApplyKyc(session) {
-        const userId = session.userId || session.uid || session.id || session.email || "support-user";
-        let kycRecord = null;
-        try {
-          kycRecord = await V.rtdbGet("kyc/support/" + encodeURIComponent(userId));
-        } catch (_) {}
-        const status = (kycRecord && kycRecord.kycStatus) || session.kycStatus || "pending";
-        const badge = el("kycBadge");
-        const lockPanel = el("kycLockPanel");
-        const workspace = el("workspacePanel");
-
-        if (status === "approved") {
-          badge.className = "vd-badge ok";
-          badge.textContent = "KYC: Approved";
-          lockPanel.classList.add("vd-hidden");
-          workspace.classList.remove("vd-hidden");
-          return true;
-        }
-
-        workspace.classList.add("vd-hidden");
-        lockPanel.classList.remove("vd-hidden");
-
-        if (status === "rejected") {
-          badge.className = "vd-badge err";
-          badge.textContent = "KYC: Rejected";
-          const reason = (kycRecord && (kycRecord.rejectionReason || kycRecord.reason)) || "Please verify your details and re-upload.";
-          showBanner("kycStatusBanner", "err", "KYC Rejected: " + reason);
-        } else {
-          badge.className = "vd-badge warn";
-          badge.textContent = "KYC: " + status;
-          showBanner("kycStatusBanner", "warn", "Current KYC Status: " + status + ". Submit or update your KYC below for approval.");
-        }
-        return false;
-      }
-
-      async function refreshLiveData() {
-        if (!activeSession) return;
-        const approved = await checkAndApplyKyc(activeSession);
-        if (!approved) return;
-
-        try {
-          ticketsCache = (await V.rtdbGet("tickets")) || {};
-        } catch (_) {
-          ticketsCache = {};
-        }
-        try {
-          ordersCache = (await V.rtdbGet("orders")) || {};
-        } catch (_) {
-          ordersCache = {};
-        }
-        renderTickets();
-        renderOrders();
-      }
-
-      function renderTickets() {
-        const list = el("ticketList");
-        const filter = el("ticketFilter").value;
-        const entries = Object.entries(ticketsCache || {}).filter(([id, t]) => {
-          if (!t || typeof t !== "object") return false;
-          const tid = String(t.ticketId || id);
-          const stage = String(t.stage || t.assignedRole || "support").toLowerCase();
-          const status = String(t.status || "open").toLowerCase();
-          if (filter === "login") return tid.startsWith("LGN-");
-          if (filter === "open") return status !== "resolved" && status !== "closed" && (stage === "support" || tid.startsWith("LGN-") || tid.startsWith("TKT-"));
-          return true;
-        });
-
-        if (!entries.length) {
-          list.innerHTML = '<div class="vd-muted">No matching live tickets found in RTDB.</div>';
-          return;
-        }
-
-        list.innerHTML = entries.map(([id, t]) => {
-          const tid = t.ticketId || id;
-          const status = t.status || "open";
-          const stage = t.stage || "support";
-          const isLogin = String(tid).startsWith("LGN-");
-          return `
-            <div class="vd-item">
-              <div class="vd-row">
-                <strong>${escapeHtml(tid)}</strong>
-                <span class="vd-badge ${status === "resolved" ? "ok" : (isLogin ? "warn" : "")}">${escapeHtml(stage)} · ${escapeHtml(status)}</span>
-              </div>
-              <div class="vd-muted" style="margin:6px 0;">${escapeHtml(t.summary || t.subject || t.issue || "No summary")}</div>
-              <div class="vd-muted">User: ${escapeHtml(t.userId || t.customerId || t.email || "N/A")}</div>
-              <div class="vd-row" style="margin-top:8px;justify-content:flex-start;">
-                <button class="vd-btn" type="button" data-resolve-ticket="${escapeHtml(id)}">Resolve Ticket</button>
-                <button class="vd-btn warn" type="button" data-escalate-ticket="${escapeHtml(id)}">Escalate to Support Admin</button>
-              </div>
-            </div>
-          `;
-        }).join("");
-      }
-
-      function isOrderPacked(order) {
-        if (!order) return false;
-        if (order.packed === true || String(order.stage || "").toUpperCase() === "PACKED") return true;
-        if (typeof V.isOrderCancelLocked === "function" && V.isOrderCancelLocked(order)) return true;
-        return false;
-      }
-
-      function renderOrders() {
-        const list = el("cancelOrderList");
-        const entries = Object.entries(ordersCache || {}).filter(([_, o]) => {
-          if (!o || typeof o !== "object") return false;
-          const status = String(o.status || "").toLowerCase();
-          return o.cancelRequested === true || status === "cancel_requested" || status === "placed" || status === "confirmed" || status === "packed";
-        });
-
-        if (!entries.length) {
-          list.innerHTML = '<div class="vd-muted">No active orders or cancellation requests in RTDB.</div>';
-          return;
-        }
-
-        list.innerHTML = entries.map(([id, o]) => {
-          const oid = o.orderId || id;
-          const packed = isOrderPacked(o);
-          const stage = o.stage || o.status || "PLACED";
-          const custId = o.customerId || o.userId || "unknown";
-          return `
-            <div class="vd-item">
-              <div class="vd-row">
-                <strong>Order ${escapeHtml(oid)}</strong>
-                <span class="vd-badge ${packed ? "err" : "ok"}">${packed ? "PACKED · CANCEL LOCKED" : escapeHtml(stage)}</span>
-              </div>
-              <div class="vd-muted" style="margin:6px 0;">Customer: ${escapeHtml(custId)} · Reason: ${escapeHtml(o.cancelReason || "Support-agreed review")}</div>
-              <div class="vd-row" style="margin-top:8px;justify-content:flex-start;">
-                <button class="vd-btn ${packed ? "danger" : "warn"}" type="button" data-cancel-order="${escapeHtml(id)}" ${packed ? "disabled" : ""}>
-                  ${packed ? "Blocked (PACKED)" : "Approve Cancel (No-Refund)"}
-                </button>
-              </div>
-            </div>
-          `;
-        }).join("");
-      }
-
-      async function executeSupportCancel(orderId, reason) {
-        hideBanner("cancelActionMsg");
-        let order = ordersCache[orderId];
-        if (!order) {
-          try {
-            order = await V.rtdbGet("orders/" + encodeURIComponent(orderId));
-          } catch (_) {}
-        }
-        if (!order) {
-          showBanner("cancelActionMsg", "err", "Order not found in RTDB: " + orderId);
-          return;
-        }
-        if (isOrderPacked(order)) {
-          showBanner("cancelActionMsg", "err", "Cancellation Blocked: Order " + orderId + " is already PACKED (packed === true or stage === PACKED).");
-          return;
-        }
-
-        const customerId = order.customerId || order.userId || "";
-        const supportApprovedBy = (activeSession && (activeSession.userId || activeSession.email || activeSession.name)) || "support";
-        const cancelReason = reason || order.cancelReason || "Support-agreed pre-packed cancellation";
-
-        if (typeof V.requestCustomerCancel === "function") {
-          await V.requestCustomerCancel(orderId, customerId, supportApprovedBy, cancelReason);
-        }
-
-        await V.rtdbPatch("orders/" + encodeURIComponent(orderId), {
-          status: "cancelled",
-          cancelledBySupport: supportApprovedBy,
-          cancelReason: cancelReason,
-          refundAllowed: false,
-          refundAmount: 0,
-          noRefundPolicy: true,
-          cancelledAt: new Date().toISOString()
-        });
-
-        const dayKey = new Date().toISOString().slice(0, 10);
-        await V.rtdbPush("dailyReports/supportCancellations/" + dayKey, {
-          orderId: orderId,
-          customerId: customerId,
-          approvedBy: supportApprovedBy,
-          reason: cancelReason,
-          stageAtCancel: order.stage || order.status || "PRE_PACKED",
-          packed: false,
-          refundAllowed: false,
-          refundAmount: 0,
-          noRefundEnforced: true,
-          timestamp: new Date().toISOString()
-        });
-
-        if (customerId && typeof V.recordCustomerRefusalOrCancel === "function") {
-          await V.recordCustomerRefusalOrCancel(customerId, {
-            orderId: orderId,
-            type: "support_agreed_cancel",
-            reason: cancelReason,
-            noRefund: true
-          });
-        }
-
-        showBanner("cancelActionMsg", "ok", "Order " + orderId + " cancelled (Strict No-Refund enforced), logged to Admin Daily Support Cancel Report, and customer COD eligibility updated.");
-        await refreshLiveData();
-      }
-
-      el("kycForm").addEventListener("submit", async (ev) => {
-        ev.preventDefault();
-        hideBanner("kycFormMsg");
-        if (!activeSession) return;
-        const userId = activeSession.userId || activeSession.uid || activeSession.id || activeSession.email || "support-user";
-        const payload = {
-          fullName: el("kycFullName").value.trim(),
-          idNumber: el("kycGovId").value.trim(),
-          govId: el("kycGovId").value.trim(),
-          bankAccount: el("kycBankAcc").value.trim(),
-          ifsc: el("kycIfsc").value.trim().toUpperCase(),
-          upiId: el("kycUpi").value.trim()
-        };
-        try {
-          const res = await V.submitRoleKyc("support", userId, payload);
-          if (res && res.ok === false) {
-            showBanner("kycFormMsg", "err", res.error || res.message || "KYC submission rejected (check duplicate hash or fields).");
-          } else {
-            showBanner("kycFormMsg", "ok", "Support KYC submitted for approval.");
-            await checkAndApplyKyc(activeSession);
-          }
-        } catch (err) {
-          showBanner("kycFormMsg", "err", (err && err.message) || "Failed to submit KYC.");
-        }
-      });
-
-      el("ticketFilter").addEventListener("change", renderTickets);
-
-      el("ticketList").addEventListener("click", async (ev) => {
-        const resolveId = ev.target.getAttribute("data-resolve-ticket");
-        const escalateId = ev.target.getAttribute("data-escalate-ticket");
-        if (resolveId) {
-          hideBanner("ticketActionMsg");
-          const actor = (activeSession && (activeSession.userId || activeSession.email)) || "support";
-          await V.rtdbPatch("tickets/" + encodeURIComponent(resolveId), {
-            status: "resolved",
-            resolvedBy: actor,
-            resolvedAt: new Date().toISOString()
-          });
-          showBanner("ticketActionMsg", "ok", "Ticket " + resolveId + " marked resolved.");
-          await refreshLiveData();
-        } else if (escalateId) {
-          hideBanner("ticketActionMsg");
-          const note = window.prompt("Enter escalation note for Support Admin:", "Escalated from Support Executive queue") || "Escalated to support-admin";
-          await V.advanceTicketChain(escalateId, "support-admin", note);
-          showBanner("ticketActionMsg", "ok", "Ticket " + escalateId + " escalated to Support Admin.");
-          await refreshLiveData();
-        }
-      });
-
-      el("cancelOrderList").addEventListener("click", async (ev) => {
-        const orderId = ev.target.getAttribute("data-cancel-order");
-        if (!orderId) return;
-        const reason = window.prompt("Enter verified Support cancellation reason:", "Customer requested pre-packed cancellation") || "Support-agreed cancellation";
-        await executeSupportCancel(orderId, reason);
-      });
-
-      el("manualCancelForm").addEventListener("submit", async (ev) => {
-        ev.preventDefault();
-        const orderId = el("cancelOrderId").value.trim();
-        const reason = el("cancelReason").value.trim();
-        if (!orderId) return;
-        await executeSupportCancel(orderId, reason);
-      });
-
-      el("refreshBtn").addEventListener("click", refreshLiveData);
-      el("digitalIdBtn").addEventListener("click", () => {
-        if (typeof V.openDigitalIdSheet === "function") V.openDigitalIdSheet("support");
-      });
-      el("logoutBtn").addEventListener("click", () => {
-        if (typeof V.logoutSession === "function") V.logoutSession("support");
-        window.location.reload();
-      });
-
-      function onAuthReady(session) {
-        activeSession = session;
-        el("sessionMeta").textContent = "Signed in as " + (session.name || session.email || session.userId || "Support Executive");
-        el("digitalIdBtn").classList.remove("vd-hidden");
-        el("refreshBtn").classList.remove("vd-hidden");
-        el("logoutBtn").classList.remove("vd-hidden");
-        refreshLiveData();
-      }
-
-      V.initAuthGate({
-        role: "support",
-        onAuthenticated: onAuthReady
-      });
+    (function(){
+      var splash=document.getElementById('vega-splash-screen');
+      if(!splash)return;
+      setTimeout(function(){
+        splash.style.opacity='0';
+        splash.style.visibility='hidden';
+        setTimeout(function(){if(splash&&splash.parentNode)splash.parentNode.removeChild(splash);},480);
+      },2000);
     })();
   </script>
+  <header class="app-header">
+    <div class="logo-banner">
+      <div class="brand-title">VEGA DROP <span class="badge-role">SUPPORT</span></div>
+      <div class="ticker-wrap">
+        <div class="ticker-text">Vega Drop • Maddineni Technologies • Made in India, Andhra Pradesh • Live Support &amp; Resolution Desk •</div>
+      </div>
+    </div>
+    <div class="header-controls">
+      <button id="btn-menu" class="hdr-btn" aria-label="Menu">☰</button>
+      <button id="btn-duty-toggle" class="hdr-toggle is-off">Duty: <span id="duty-status-lbl">OFF</span></button>
+      <button id="btn-bell" class="hdr-btn" aria-label="Alerts">🔔</button>
+      <button id="btn-help" class="hdr-btn" aria-label="Help">❓</button>
+    </div>
+  </header>
+
+  <section id="auth-view" class="auth-card">
+    <h2>Support Desk Sign In</h2>
+    <p class="brand-sub">Maddineni Technologies • Made in India, Andhra Pradesh</p>
+    <div class="auth-tabs">
+      <button class="tab-btn active" data-auth="otp">OTP Login</button>
+      <button class="tab-btn" data-auth="pass">Password</button>
+    </div>
+    <div id="auth-otp-box">
+      <input id="otp-identifier" type="text" placeholder="Agent Phone or Email" />
+      <button id="btn-send-otp" class="btn-primary">Send OTP</button>
+      <div id="otp-remaining" class="hint">OTPs remaining today: 3 / 3</div>
+      <div id="otp-verify-row" class="hidden">
+        <input id="otp-code" type="text" maxlength="6" placeholder="6-digit OTP" />
+        <button id="btn-verify-otp" class="btn-primary">Verify &amp; Start Duty</button>
+      </div>
+    </div>
+    <div id="auth-pass-box" class="hidden">
+      <input id="login-user" type="text" placeholder="Agent Username" />
+      <input id="login-pass" type="password" placeholder="Password" />
+      <button id="btn-login-pass" class="btn-primary">Sign In</button>
+    </div>
+    <div id="auth-status" class="status-msg"></div>
+  </section>
+
+  <main id="main-view" class="hidden">
+    <section class="metrics-row">
+      <div class="metric-card"><span>Open Tickets</span><strong id="m-open">0</strong></div>
+      <div class="metric-card"><span>Resolved Today</span><strong id="m-resolved">0</strong></div>
+      <div class="metric-card"><span>Escalations</span><strong id="m-escalations">0</strong></div>
+      <div class="metric-card"><span>Avg Response</span><strong id="m-avg-resp">0m</strong></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h3>Live Ticket Queue (<span id="ticket-count">0</span>)</h3>
+        <button id="btn-sync" class="btn-sm">Sync RTDB</button>
+      </div>
+      <div id="ticket-queue" class="scroll-list"></div>
+    </section>
+
+    <section class="panel">
+      <h3>Active Ticket Workspace</h3>
+      <div id="ticket-detail" class="detail-box hint">Select a ticket from the queue above to inspect, reply, or escalate.</div>
+    </section>
+
+    <section class="panel">
+      <h3>Escalations &amp; Disputes</h3>
+      <div id="escalation-list" class="scroll-list"></div>
+    </section>
+
+    <section class="panel">
+      <h3>Quick Issue Refund</h3>
+      <div class="form-grid">
+        <input id="ref-order-id" type="text" placeholder="Order ID (e.g. ORD-101)" />
+        <input id="ref-cust-id" type="text" placeholder="Customer ID (e.g. CUST-1)" />
+        <input id="ref-amount" type="number" placeholder="Refund Amount (₹)" />
+        <input id="ref-reason" type="text" placeholder="Reason for refund" />
+        <button id="btn-issue-refund" class="btn-primary">Credit Wallet Refund</button>
+      </div>
+    </section>
+  </main>
+
+  <div id="side-drawer" class="drawer hidden">
+    <div class="drawer-header"><strong>Support Menu</strong><button id="btn-close-drawer" class="hdr-btn">✕</button></div>
+    <button id="btn-reset-demo" class="drawer-item">Reset Demo Data</button>
+    <button id="btn-logout" class="drawer-item danger">Sign Out</button>
+  </div>
+  <div id="modal-overlay" class="modal-overlay hidden"><div id="modal-box" class="modal-box"></div></div>
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="support-app/www/js/permissions.js"></script>
+  <script src="support-app/www/js/vega-core.js"></script>
+  <script src="support-app/www/js/ui-controller.js"></script>
 </body>
 </html>
