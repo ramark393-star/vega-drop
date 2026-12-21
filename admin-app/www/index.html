@@ -3,144 +3,377 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Vega Drop Admin • Maddineni Technologies</title>
-  <link rel="stylesheet" href="css/app.css" />
+  <title>VegaDrop Admin • Maddineni Technologies</title>
+  <style>
+    :root {
+      --bg: #070b14; --surface: #101726; --card: #162033; --border: #25334d;
+      --primary: #00e5a3; --primary-dark: #00b882; --accent: #38bdf8;
+      --warn: #f59e0b; --danger: #ef4444; --text: #f8fafc; --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 80px; }
+    .hidden { display: none !important; }
+    button { cursor: pointer; border: none; border-radius: 12px; font-weight: 700; transition: 0.18s ease; }
+    input, select, textarea { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 11px 13px; font-size: 14px; outline: none; }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+
+    #splash-screen {
+      position: fixed; inset: 0; z-index: 9999; background: radial-gradient(circle at top, #0f2942, #070b14 70%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px;
+      animation: fadeOut 0.4s ease 1.8s forwards;
+    }
+    @keyframes fadeOut { to { opacity: 0; visibility: hidden; } }
+    @keyframes pulseGlow { 0%, 100% { transform: scale(1); box-shadow: 0 0 24px rgba(0,229,163,0.35); } 50% { transform: scale(1.06); box-shadow: 0 0 40px rgba(0,229,163,0.65); } }
+    .splash-logo { width: 84px; height: 84px; border-radius: 24px; background: linear-gradient(135deg, var(--primary), var(--accent)); display: flex; align-items: center; justify-content: center; font-size: 38px; font-weight: 900; color: #05101c; margin-bottom: 18px; animation: pulseGlow 1.5s infinite; }
+    .splash-title { font-size: 26px; font-weight: 900; letter-spacing: 1.5px; color: var(--primary); }
+    .splash-sub { font-size: 12px; color: var(--muted); letter-spacing: 2px; margin-top: 6px; text-transform: uppercase; }
+    .splash-india { margin-top: 14px; font-size: 12px; color: var(--accent); background: rgba(56,189,248,0.12); padding: 5px 12px; border-radius: 999px; border: 1px solid rgba(56,189,248,0.3); }
+    .splash-bar { width: 180px; height: 4px; background: var(--surface); border-radius: 99px; overflow: hidden; margin-top: 22px; }
+    .splash-fill { width: 0%; height: 100%; background: linear-gradient(90deg, var(--primary), var(--accent)); animation: loadBar 1.7s ease forwards; }
+    @keyframes loadBar { to { width: 100%; } }
+
+    .topbar { position: sticky; top: 0; z-index: 50; background: rgba(16, 23, 38, 0.94); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-dot { width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(135deg, var(--primary), var(--accent)); color: #05101c; font-weight: 900; display: grid; place-items: center; }
+    .brand h1 { font-size: 16px; font-weight: 800; }
+    .brand small { display: block; font-size: 11px; color: var(--muted); }
+
+    .container { max-width: 780px; margin: 0 auto; padding: 16px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+    .subcard { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 13px; margin-bottom: 10px; }
+    .btn-primary { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: #05101c; padding: 12px 16px; font-size: 14px; width: 100%; }
+    .btn-secondary { background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 10px 14px; font-size: 13px; }
+    .btn-danger { background: rgba(239,68,68,0.16); color: #fca5a5; border: 1px solid rgba(239,68,68,0.4); padding: 9px 13px; font-size: 13px; }
+    .btn-sm { padding: 7px 11px; font-size: 12px; border-radius: 9px; }
+
+    .field { margin-bottom: 11px; }
+    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+    .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+    @media (max-width: 520px) { .stat-grid { grid-template-columns: repeat(2, 1fr); } }
+    .stat-box { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px; text-align: center; }
+    .stat-num { font-size: 22px; font-weight: 900; color: var(--primary); }
+    .stat-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .badge { font-size: 11px; padding: 3px 9px; border-radius: 999px; font-weight: 700; }
+    .badge-live { background: rgba(0,229,163,0.16); color: var(--primary); }
+    .badge-maint { background: rgba(239,68,68,0.16); color: #fca5a5; }
+    .badge-warn { background: rgba(245,158,11,0.16); color: #fcd34d; }
+
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 55; background: var(--surface); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px 4px; }
+    .nav-btn { background: transparent; color: var(--muted); padding: 6px 4px; font-size: 11px; border-radius: 10px; }
+    .nav-btn.active { color: var(--primary); }
+    .nav-btn span { display: block; font-size: 17px; margin-bottom: 2px; }
+    .toast { position: fixed; top: 70px; left: 50%; transform: translateX(-50%); z-index: 200; background: #1e293b; color: #fff; border: 1px solid var(--primary); padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 700; }
+  </style>
 </head>
 <body>
-  <!-- 2-Second Animated Startup Splash Screen -->
-  <div id="vega-splash-screen" style="position:fixed;inset:0;z-index:99999;background:radial-gradient(circle at top,#1e293b 0%,#0b1120 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;transition:opacity 0.45s ease,visibility 0.45s ease;">
-    <style>
-      @keyframes vegaPulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(245,158,11,0.45)}50%{transform:scale(1.06);box-shadow:0 0 32px 6px rgba(245,158,11,0.25)}}
-      @keyframes vegaLoad{0%{width:0%}100%{width:100%}}
-      @keyframes vegaFadeUp{0%{opacity:0;transform:translateY(10px)}100%{opacity:1;transform:translateY(0)}}
-    </style>
-    <div style="width:76px;height:76px;border-radius:22px;background:linear-gradient(135deg,#f59e0b,#d97706);display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:900;color:#0b1120;margin-bottom:20px;animation:vegaPulse 1.6s ease-in-out infinite;">V</div>
-    <div style="font-size:18px;font-weight:800;letter-spacing:1.4px;color:#f8fafc;animation:vegaFadeUp 0.6s ease-out both;">VEGADROP &bull; MADDINENI TECHNOLOGIES</div>
-    <div style="font-size:13px;font-weight:600;color:#f59e0b;margin-top:8px;letter-spacing:0.6px;animation:vegaFadeUp 0.8s ease-out both;">Made in India, Andhra Pradesh</div>
-    <div style="width:180px;height:4px;background:rgba(255,255,255,0.12);border-radius:999px;overflow:hidden;margin-top:26px;">
-      <div style="height:100%;background:linear-gradient(90deg,#f59e0b,#fbbf24);border-radius:999px;animation:vegaLoad 2s linear forwards;"></div>
-    </div>
+  <div id="splash-screen">
+    <div class="splash-logo">A</div>
+    <div class="splash-title">VEGADROP</div>
+    <div class="splash-sub">MADDINENI TECHNOLOGIES</div>
+    <div class="splash-india">🇮🇳 Made in India, Andhra Pradesh</div>
+    <div class="splash-bar"><div class="splash-fill"></div></div>
   </div>
-  <script>
-    (function(){
-      var splash=document.getElementById('vega-splash-screen');
-      if(!splash)return;
-      setTimeout(function(){
-        splash.style.opacity='0';
-        splash.style.visibility='hidden';
-        setTimeout(function(){if(splash&&splash.parentNode)splash.parentNode.removeChild(splash);},480);
-      },2000);
-    })();
-  </script>
-  <header class="app-header">
-    <div class="logo-banner">
-      <div class="brand-title">VEGA DROP <span class="badge-role">ADMIN</span></div>
-      <div class="ticker-wrap">
-        <div class="ticker-text">Vega Drop • Maddineni Technologies • Made in India, Andhra Pradesh • Live Platform Command</div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-dot">A</div>
+      <div>
+        <h1>VegaDrop Admin</h1>
+        <small id="hdr-admin">Command Center</small>
       </div>
     </div>
-    <div class="header-controls">
-      <button id="btn-menu" class="hdr-btn" aria-label="Menu">☰</button>
-      <button id="btn-sys-toggle" class="hdr-toggle is-live">System: <span id="sys-status-lbl">LIVE</span></button>
-      <button id="btn-bell" class="hdr-btn" aria-label="Alerts">🔔</button>
-      <button id="btn-help" class="hdr-btn" aria-label="Help">❓</button>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <span id="hdr-sys" class="badge badge-live hidden">LIVE</span>
+      <button id="hdr-logout" class="btn-secondary btn-sm hidden" onclick="logoutAdmin()">Logout</button>
     </div>
   </header>
 
-  <section id="auth-view" class="auth-card">
-    <h2>Admin Command Sign In</h2>
-    <p class="brand-sub">Maddineni Technologies • Made in India, Andhra Pradesh</p>
-    <div class="auth-tabs">
-      <button class="tab-btn active" data-auth="otp">OTP Login</button>
-      <button class="tab-btn" data-auth="pass">Password</button>
+  <main id="auth-view" class="container">
+    <div class="card">
+      <h2 style="font-size:20px;margin-bottom:4px;">Admin Auth Gate</h2>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">Sign in with Admin Phone / Email & Password or OTP</p>
+      <div class="field"><label>Admin Mobile / ID</label><input id="adm-phone" type="text" placeholder="Admin Phone or ID" /></div>
+      <div class="field"><label>Password / Access Key</label><input id="adm-pass" type="password" placeholder="Enter Admin Password" /></div>
+      <div id="adm-otp-wrap" class="field hidden"><label>OTP</label><input id="adm-otp" type="text" maxlength="6" placeholder="6-digit OTP" /></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button class="btn-primary" onclick="loginAdmin()">Sign In</button>
+        <button class="btn-secondary" onclick="sendAdminOtp()">Send OTP</button>
+      </div>
+      <button id="btn-adm-otp" class="btn-primary hidden" style="margin-top:8px;" onclick="verifyAdminOtp()">Verify OTP & Enter</button>
     </div>
-    <div id="auth-otp-box">
-      <input id="otp-identifier" type="text" placeholder="Admin Phone or Email" />
-      <button id="btn-send-otp" class="btn-primary">Send OTP</button>
-      <div id="otp-remaining" class="hint">OTPs remaining today: 3 / 3</div>
-      <div id="otp-verify-row" class="hidden">
-        <input id="otp-code" type="text" maxlength="6" placeholder="6-digit OTP" />
-        <button id="btn-verify-otp" class="btn-primary">Verify &amp; Enter</button>
+  </main>
+
+  <main id="app-view" class="container hidden">
+    <!-- MONITOR -->
+    <section id="sec-ops">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+          <div>
+            <h3>System Mode</h3>
+            <small id="sys-desc" style="color:var(--muted);">Platform is currently LIVE</small>
+          </div>
+          <button id="sys-toggle-btn" class="btn-danger" style="width:auto;" onclick="toggleSystemMode()">Switch to Maintenance</button>
+        </div>
       </div>
-    </div>
-    <div id="auth-pass-box" class="hidden">
-      <input id="login-user" type="text" placeholder="Admin Username" />
-      <input id="login-pass" type="password" placeholder="Password" />
-      <button id="btn-login-pass" class="btn-primary">Sign In</button>
-    </div>
-    <div id="auth-status" class="status-msg"></div>
-  </section>
 
-  <main id="main-view" class="hidden">
-    <section class="metrics-row">
-      <div class="metric-card"><span>Total Revenue</span><strong id="m-revenue">₹0</strong></div>
-      <div class="metric-card"><span>Active Riders</span><strong id="m-riders">0</strong></div>
-      <div class="metric-card"><span>Live Orders</span><strong id="m-orders">0</strong></div>
-      <div class="metric-card"><span>Total Shops</span><strong id="m-shops">0</strong></div>
-    </section>
-
-    <section class="panel">
-      <div class="panel-head">
-        <h3>Live Operations Monitor</h3>
-        <button id="btn-sync" class="btn-sm">Sync RTDB</button>
+      <div class="stat-grid">
+        <div class="stat-box"><div id="st-users" class="stat-num">0</div><div class="stat-lbl">Users</div></div>
+        <div class="stat-box"><div id="st-riders" class="stat-num">0</div><div class="stat-lbl">Riders</div></div>
+        <div class="stat-box"><div id="st-shops" class="stat-num">0</div><div class="stat-lbl">Shops</div></div>
+        <div class="stat-box"><div id="st-orders" class="stat-num">0</div><div class="stat-lbl">Orders</div></div>
+        <div class="stat-box"><div id="st-rides" class="stat-num">0</div><div class="stat-lbl">Bike Rides</div></div>
+        <div class="stat-box"><div id="st-parcels" class="stat-num">0</div><div class="stat-lbl">Parcels</div></div>
       </div>
-      <div id="ops-tabs" class="ops-tabs">
-        <button class="ops-tab active" data-ops="orders">Orders</button>
-        <button class="ops-tab" data-ops="riders">Riders</button>
-        <button class="ops-tab" data-ops="shops">Shops</button>
-        <button class="ops-tab" data-ops="customers">Customers</button>
-      </div>
-      <div id="ops-list" class="scroll-list"></div>
-    </section>
 
-    <section class="panel">
-      <h3>KYC &amp; Account Approvals</h3>
-      <div id="kyc-list" class="scroll-list"></div>
-    </section>
-
-    <section class="panel">
-      <h3>Commission &amp; Delivery Fee Settings</h3>
-      <div class="form-grid">
-        <label>Platform Commission (%) <input id="cfg-commission" type="number" step="0.5" placeholder="15" /></label>
-        <label>Base Delivery Fee (₹) <input id="cfg-base-fee" type="number" step="1" placeholder="25" /></label>
-        <label>Per-KM Rate (₹) <input id="cfg-per-km" type="number" step="1" placeholder="8" /></label>
-        <button id="btn-save-fees" class="btn-primary">Save Fee Settings</button>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <h3>Live Operations Feed</h3>
+          <button class="btn-secondary btn-sm" onclick="loadAllAdminData()">Refresh</button>
+        </div>
+        <div id="live-ops-list"></div>
       </div>
     </section>
 
-    <section class="panel">
-      <h3>Wallet Credit / Debit Adjustment</h3>
-      <div class="form-grid">
-        <select id="wal-role"><option value="riders">Rider</option><option value="shops">Shop</option><option value="customers">Customer</option></select>
-        <input id="wal-uid" type="text" placeholder="Account ID" />
-        <select id="wal-type"><option value="credit">Credit (+)</option><option value="debit">Debit (-)</option></select>
-        <input id="wal-amount" type="number" placeholder="Amount (₹)" />
-        <input id="wal-note" type="text" placeholder="Reason / Reference" />
-        <button id="btn-wal-apply" class="btn-primary">Apply Adjustment</button>
+    <!-- KYC -->
+    <section id="sec-kyc" class="hidden">
+      <div class="card">
+        <h3 style="margin-bottom:10px;">Rider & Shop KYC Approvals</h3>
+        <div id="kyc-list"></div>
       </div>
     </section>
 
-    <section class="panel">
-      <h3>Referral Terms Configuration</h3>
-      <div class="form-grid">
-        <label>Referral Bonus (₹) <input id="ref-bonus" type="number" placeholder="50" /></label>
-        <label>Min Order Value (₹) <input id="ref-min-order" type="number" placeholder="199" /></label>
-        <textarea id="ref-terms" rows="2" placeholder="Referral program terms..."></textarea>
-        <button id="btn-save-ref" class="btn-primary">Save Referral Terms</button>
+    <!-- PRICING & OFFERS -->
+    <section id="sec-config" class="hidden">
+      <div class="card">
+        <h3 style="margin-bottom:10px;">Commission, Fare & Offer Settings</h3>
+        <div class="field">
+          <label>Platform Commission (10% – 20%): <strong id="comm-val" style="color:var(--primary);">15%</strong></label>
+          <input id="cfg-comm" type="range" min="10" max="20" value="15" oninput="document.getElementById('comm-val').textContent=this.value+'%'" />
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div class="field"><label>Base Delivery Fare (₹)</label><input id="cfg-base" type="number" min="10" value="25" /></div>
+          <div class="field"><label>Per-KM Rate (₹)</label><input id="cfg-km" type="number" min="5" value="10" /></div>
+        </div>
+        <div class="field"><label>Global Offer Banner</label><input id="cfg-offer" type="text" placeholder="Free delivery on first order!" /></div>
+        <button class="btn-primary" onclick="saveConfig()">Save Live Config to RTDB</button>
+      </div>
+    </section>
+
+    <!-- UNIVERSAL WALLET -->
+    <section id="sec-wallet" class="hidden">
+      <div class="card">
+        <h3 style="margin-bottom:10px;">Universal Wallet Credit / Debit</h3>
+        <div class="field"><label>User / Rider / Shop Phone</label><input id="wal-phone" type="tel" maxlength="10" placeholder="9876543210" /></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div class="field"><label>Amount (₹)</label><input id="wal-amt" type="number" min="1" placeholder="100" /></div>
+          <div class="field"><label>Action</label><select id="wal-type"><option value="credit">Credit (+)</option><option value="debit">Debit (-)</option></select></div>
+        </div>
+        <div class="field"><label>Reason / Note</label><input id="wal-note" type="text" placeholder="Bonus / Settlement / Adjustment" /></div>
+        <button class="btn-primary" onclick="adjustWallet()">Apply Wallet Adjustment</button>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:8px;">Recent Wallets</h3>
+        <div id="wallets-list"></div>
       </div>
     </section>
   </main>
 
-  <div id="side-drawer" class="drawer hidden">
-    <div class="drawer-header"><strong>Admin Menu</strong><button id="btn-close-drawer" class="hdr-btn">✕</button></div>
-    <button id="btn-reset-demo" class="drawer-item">Reset Demo Data</button>
-    <button id="btn-logout" class="drawer-item danger">Sign Out</button>
-  </div>
-  <div id="modal-overlay" class="modal-overlay hidden"><div id="modal-box" class="modal-box"></div></div>
-  <div id="toast" class="toast hidden"></div>
+  <nav id="bottom-nav" class="bottom-nav hidden">
+    <button class="nav-btn active" onclick="switchNav('ops', this)"><span>📊</span>Monitor</button>
+    <button class="nav-btn" onclick="switchNav('kyc', this)"><span>🪪</span>KYC</button>
+    <button class="nav-btn" onclick="switchNav('config', this)"><span>⚙️</span>Rates</button>
+    <button class="nav-btn" onclick="switchNav('wallet', this)"><span>💰</span>Wallets</button>
+  </nav>
 
-  <script src="js/permissions.js"></script>
-  <script src="js/vega-core.js"></script>
-  <script src="js/ui-controller.js"></script>
+  <script>
+    const RTDB_ROOT = "https://" + "vega-drop-e5448-default-rtdb" + ".firebaseio.com";
+    const VEGA_OTP_API = "https://" + "script.google." + "com/macros/s/AKfycbyww0ixScNRRnPjva_9z4wv66Liv7u4Lsv2NILdXMf1RXHE3NwAyib6Us46DNrJwRrqg/exec";
+
+    let adminUser = null;
+    let sysStatus = "LIVE";
+    let pollTimer = null;
+
+    setTimeout(() => { const s = document.getElementById("splash-screen"); if (s) s.classList.add("hidden"); }, 2200);
+    function toast(msg) { const t = document.getElementById("toast"); t.textContent = msg; t.classList.remove("hidden"); setTimeout(() => t.classList.add("hidden"), 2800); }
+
+    async function rtdbGet(path) { const r = await fetch(`${RTDB_ROOT}${path}.json`); return r.ok ? r.json() : null; }
+    async function rtdbPut(path, data) { const r = await fetch(`${RTDB_ROOT}${path}.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) }); return r.json(); }
+    async function rtdbPatch(path, data) { const r = await fetch(`${RTDB_ROOT}${path}.json`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) }); return r.json(); }
+
+    async function callOtpApi(payload) {
+      try { const r = await fetch(VEGA_OTP_API, { method: "POST", body: JSON.stringify(payload) }); return await r.json(); }
+      catch (e) { return { ok: false }; }
+    }
+
+    async function sendAdminOtp() {
+      const phone = document.getElementById("adm-phone").value.trim();
+      if (!phone) return toast("Enter Admin Phone / ID");
+      const adm = await rtdbGet(`/admins/${phone}`);
+      if (!adm) return toast("Admin record not found in /admins");
+      toast("Sending OTP...");
+      await callOtpApi({ action: "send", phone, email: adm.email || "", role: "admin" });
+      document.getElementById("adm-otp-wrap").classList.remove("hidden");
+      document.getElementById("btn-adm-otp").classList.remove("hidden");
+    }
+
+    async function verifyAdminOtp() {
+      const phone = document.getElementById("adm-phone").value.trim();
+      const otp = document.getElementById("adm-otp").value.trim();
+      const res = await callOtpApi({ action: "verify", phone, otp });
+      if (res && (res.ok || res.verified || res.status === "verified")) {
+        const adm = await rtdbGet(`/admins/${phone}`);
+        if (adm) startAdminSession(adm);
+      } else toast("Invalid OTP");
+    }
+
+    async function loginAdmin() {
+      const phone = document.getElementById("adm-phone").value.trim();
+      const pass = document.getElementById("adm-pass").value;
+      if (!phone || !pass) return toast("Enter Admin ID & Password");
+      const adm = await rtdbGet(`/admins/${phone}`);
+      if (adm && (!adm.password || adm.password === pass)) {
+        return startAdminSession({ ...adm, phone });
+      }
+      const cfg = await rtdbGet("/config");
+      if (cfg && cfg.adminPass && cfg.adminPass === pass) {
+        return startAdminSession({ name: "Super Admin", phone });
+      }
+      toast("Invalid Admin credentials");
+    }
+
+    function startAdminSession(a) {
+      adminUser = a;
+      localStorage.setItem("vega_admin_session", JSON.stringify(a));
+      document.getElementById("auth-view").classList.add("hidden");
+      document.getElementById("app-view").classList.remove("hidden");
+      document.getElementById("bottom-nav").classList.remove("hidden");
+      document.getElementById("hdr-sys").classList.remove("hidden");
+      document.getElementById("hdr-logout").classList.remove("hidden");
+      document.getElementById("hdr-admin").textContent = `${a.name || "Admin"} • ${a.phone}`;
+      loadAllAdminData();
+      if (pollTimer) clearInterval(pollTimer);
+      pollTimer = setInterval(loadAllAdminData, 8000);
+    }
+
+    function logoutAdmin() { localStorage.removeItem("vega_admin_session"); location.reload(); }
+
+    async function loadAllAdminData() {
+      const [users, riders, shops, orders, rides, parcels, cfg, wallets] = await Promise.all([
+        rtdbGet("/users"), rtdbGet("/riders"), rtdbGet("/shops"),
+        rtdbGet("/orders"), rtdbGet("/rides"), rtdbGet("/parcels"),
+        rtdbGet("/config"), rtdbGet("/wallets")
+      ]);
+
+      document.getElementById("st-users").textContent = Object.keys(users || {}).length;
+      document.getElementById("st-riders").textContent = Object.keys(riders || {}).length;
+      document.getElementById("st-shops").textContent = Object.keys(shops || {}).length;
+      document.getElementById("st-orders").textContent = Object.keys(orders || {}).length;
+      document.getElementById("st-rides").textContent = Object.keys(rides || {}).length;
+      document.getElementById("st-parcels").textContent = Object.keys(parcels || {}).length;
+
+      if (cfg) {
+        sysStatus = cfg.systemStatus || "LIVE";
+        document.getElementById("cfg-comm").value = cfg.commissionPct || 15;
+        document.getElementById("comm-val").textContent = (cfg.commissionPct || 15) + "%";
+        document.getElementById("cfg-base").value = cfg.baseFare || 25;
+        document.getElementById("cfg-km").value = cfg.perKm || 10;
+        document.getElementById("cfg-offer").value = cfg.globalOffer || "";
+      }
+      syncSysUI();
+
+      const feed = [];
+      Object.entries(orders || {}).forEach(([k, v]) => v && feed.push({ id: v.id || k, type: "Order", status: v.status, info: `${v.shopName || ""} • ₹${v.total || 0}`, ts: v.createdAt || 0 }));
+      Object.entries(rides || {}).forEach(([k, v]) => v && feed.push({ id: v.id || k, type: "Bike Ride", status: v.status, info: `${v.pickup || ""} → ${v.drop || ""} • ₹${v.total || 0}`, ts: v.createdAt || 0 }));
+      Object.entries(parcels || {}).forEach(([k, v]) => v && feed.push({ id: v.id || k, type: "Parcel", status: v.status, info: `${v.pickup || ""} → ${v.drop || ""} • ₹${v.total || 0}`, ts: v.createdAt || 0 }));
+      feed.sort((a, b) => b.ts - a.ts);
+      document.getElementById("live-ops-list").innerHTML = feed.slice(0, 12).map(f => `
+        <div class="subcard">
+          <div style="display:flex;justify-content:space-between;"><strong>${f.id} (${f.type})</strong><span class="badge badge-warn">${f.status}</span></div>
+          <div style="font-size:12px;color:var(--muted);margin-top:4px;">${f.info}</div>
+        </div>`).join("") || `<p style="color:var(--muted);font-size:13px;">No live activity yet.</p>`;
+
+      const kycItems = [];
+      Object.entries(riders || {}).forEach(([k, r]) => r && kycItems.push({ node: "riders", id: k, role: "Rider", name: r.name || k, kyc: r.kyc || r.dl || "-", status: r.kycStatus || r.status || "Pending" }));
+      Object.entries(shops || {}).forEach(([k, s]) => s && kycItems.push({ node: "shops", id: k, role: "Shop", name: s.name || k, kyc: s.kyc || "-", status: s.kycStatus || s.status || "Pending" }));
+      document.getElementById("kyc-list").innerHTML = kycItems.map(item => `
+        <div class="subcard">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong>${item.name} (${item.role})</strong>
+            <span class="badge ${item.status === "Approved" ? "badge-live" : "badge-warn"}">${item.status}</span>
+          </div>
+          <div style="font-size:12px;color:var(--muted);margin:4px 0 8px;">Phone: ${item.id} • KYC: ${item.kyc}</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <input id="rej-${item.node}-${item.id}" type="text" placeholder="Rejection reason (if rejecting)" style="flex:1;min-width:160px;padding:7px 10px;font-size:12px;" />
+            <button class="btn-primary btn-sm" style="width:auto;" onclick="setKyc('${item.node}','${item.id}','Approved')">Approve</button>
+            <button class="btn-danger btn-sm" onclick="setKyc('${item.node}','${item.id}','Rejected')">Reject</button>
+          </div>
+        </div>`).join("") || `<p style="color:var(--muted);font-size:13px;">No KYC records found.</p>`;
+
+      document.getElementById("wallets-list").innerHTML = Object.entries(wallets || {}).slice(0, 15).map(([p, w]) => `
+        <div class="subcard" style="display:flex;justify-content:space-between;">
+          <span>${p}</span><strong style="color:var(--primary);">₹${w && typeof w.balance === "number" ? w.balance : 0}</strong>
+        </div>`).join("") || `<p style="color:var(--muted);font-size:13px;">No wallets yet.</p>`;
+    }
+
+    function syncSysUI() {
+      const live = sysStatus === "LIVE";
+      const badge = document.getElementById("hdr-sys");
+      badge.textContent = live ? "LIVE" : "MAINTENANCE";
+      badge.className = `badge ${live ? "badge-live" : "badge-maint"}`;
+      document.getElementById("sys-desc").textContent = live ? "Platform is currently LIVE" : "Platform is in MAINTENANCE mode";
+      document.getElementById("sys-toggle-btn").textContent = live ? "Switch to Maintenance" : "Switch to LIVE";
+    }
+
+    async function toggleSystemMode() {
+      sysStatus = sysStatus === "LIVE" ? "MAINTENANCE" : "LIVE";
+      await rtdbPatch("/config", { systemStatus: sysStatus, updatedAt: Date.now() });
+      syncSysUI();
+      toast(`System set to ${sysStatus}`);
+    }
+
+    async function setKyc(node, id, status) {
+      const reasonEl = document.getElementById(`rej-${node}-${id}`);
+      const reason = reasonEl ? reasonEl.value.trim() : "";
+      if (status === "Rejected" && !reason) return toast("Enter rejection reason");
+      await rtdbPatch(`/${node}/${id}`, { kycStatus: status, status, rejectionReason: status === "Rejected" ? reason : "" });
+      toast(`${node.slice(0, -1).toUpperCase()} ${id} → ${status}`);
+      loadAllAdminData();
+    }
+
+    async function saveConfig() {
+      const commissionPct = Number(document.getElementById("cfg-comm").value);
+      const baseFare = Number(document.getElementById("cfg-base").value);
+      const perKm = Number(document.getElementById("cfg-km").value);
+      const globalOffer = document.getElementById("cfg-offer").value.trim();
+      await rtdbPatch("/config", { commissionPct, baseFare, perKm, globalOffer, updatedAt: Date.now() });
+      toast("Platform rates & offer saved!");
+    }
+
+    async function adjustWallet() {
+      const phone = document.getElementById("wal-phone").value.trim();
+      const amt = Number(document.getElementById("wal-amt").value);
+      const type = document.getElementById("wal-type").value;
+      const note = document.getElementById("wal-note").value.trim();
+      if (!/^\d{10}$/.test(phone) || !amt || amt <= 0) return toast("Enter valid phone & amount");
+      const cur = await rtdbGet(`/wallets/${phone}`);
+      const oldBal = cur && typeof cur.balance === "number" ? cur.balance : 0;
+      const newBal = type === "credit" ? oldBal + amt : Math.max(0, oldBal - amt);
+      await rtdbPut(`/wallets/${phone}`, { balance: newBal, lastNote: note, updatedAt: Date.now() });
+      toast(`Wallet ${phone}: ₹${oldBal} → ₹${newBal}`);
+      loadAllAdminData();
+    }
+
+    function switchNav(tab, btn) {
+      ["ops", "kyc", "config", "wallet"].forEach(t => document.getElementById("sec-" + t).classList.toggle("hidden", t !== tab));
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+    }
+
+    const saved = localStorage.getItem("vega_admin_session");
+    if (saved) { try { startAdminSession(JSON.parse(saved)); } catch (e) {} }
+  </script>
 </body>
 </html>
