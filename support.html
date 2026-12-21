@@ -1,124 +1,16 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Vega Drop Support • Maddineni Technologies</title>
-  <link rel="stylesheet" href="support-app/www/css/app.css" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>VegaDrop Support • Maddineni Technologies</title>
 </head>
-<body>
-  <!-- 2-Second Animated Startup Splash Screen -->
-  <div id="vega-splash-screen" style="position:fixed;inset:0;z-index:99999;background:radial-gradient(circle at top,#1e293b 0%,#0b1120 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;transition:opacity 0.45s ease,visibility 0.45s ease;">
-    <style>
-      @keyframes vegaPulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(245,158,11,0.45)}50%{transform:scale(1.06);box-shadow:0 0 32px 6px rgba(245,158,11,0.25)}}
-      @keyframes vegaLoad{0%{width:0%}100%{width:100%}}
-      @keyframes vegaFadeUp{0%{opacity:0;transform:translateY(10px)}100%{opacity:1;transform:translateY(0)}}
-    </style>
-    <div style="width:76px;height:76px;border-radius:22px;background:linear-gradient(135deg,#f59e0b,#d97706);display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:900;color:#0b1120;margin-bottom:20px;animation:vegaPulse 1.6s ease-in-out infinite;">V</div>
-    <div style="font-size:18px;font-weight:800;letter-spacing:1.4px;color:#f8fafc;animation:vegaFadeUp 0.6s ease-out both;">VEGADROP &bull; MADDINENI TECHNOLOGIES</div>
-    <div style="font-size:13px;font-weight:600;color:#f59e0b;margin-top:8px;letter-spacing:0.6px;animation:vegaFadeUp 0.8s ease-out both;">Made in India, Andhra Pradesh</div>
-    <div style="width:180px;height:4px;background:rgba(255,255,255,0.12);border-radius:999px;overflow:hidden;margin-top:26px;">
-      <div style="height:100%;background:linear-gradient(90deg,#f59e0b,#fbbf24);border-radius:999px;animation:vegaLoad 2s linear forwards;"></div>
-    </div>
-  </div>
+<body style="margin:0;background:#070b14;color:#fff;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;">
+  <div>Loading VegaDrop Support...</div>
   <script>
-    (function(){
-      var splash=document.getElementById('vega-splash-screen');
-      if(!splash)return;
-      setTimeout(function(){
-        splash.style.opacity='0';
-        splash.style.visibility='hidden';
-        setTimeout(function(){if(splash&&splash.parentNode)splash.parentNode.removeChild(splash);},480);
-      },2000);
-    })();
+    fetch('support-app/www/index.html?v=' + Date.now())
+      .then(r => r.text())
+      .then(html => { document.open(); document.write(html); document.close(); });
   </script>
-  <header class="app-header">
-    <div class="logo-banner">
-      <div class="brand-title">VEGA DROP <span class="badge-role">SUPPORT</span></div>
-      <div class="ticker-wrap">
-        <div class="ticker-text">Vega Drop • Maddineni Technologies • Made in India, Andhra Pradesh • Live Support &amp; Resolution Desk •</div>
-      </div>
-    </div>
-    <div class="header-controls">
-      <button id="btn-menu" class="hdr-btn" aria-label="Menu">☰</button>
-      <button id="btn-duty-toggle" class="hdr-toggle is-off">Duty: <span id="duty-status-lbl">OFF</span></button>
-      <button id="btn-bell" class="hdr-btn" aria-label="Alerts">🔔</button>
-      <button id="btn-help" class="hdr-btn" aria-label="Help">❓</button>
-    </div>
-  </header>
-
-  <section id="auth-view" class="auth-card">
-    <h2>Support Desk Sign In</h2>
-    <p class="brand-sub">Maddineni Technologies • Made in India, Andhra Pradesh</p>
-    <div class="auth-tabs">
-      <button class="tab-btn active" data-auth="otp">OTP Login</button>
-      <button class="tab-btn" data-auth="pass">Password</button>
-    </div>
-    <div id="auth-otp-box">
-      <input id="otp-identifier" type="text" placeholder="Agent Phone or Email" />
-      <button id="btn-send-otp" class="btn-primary">Send OTP</button>
-      <div id="otp-remaining" class="hint">OTPs remaining today: 3 / 3</div>
-      <div id="otp-verify-row" class="hidden">
-        <input id="otp-code" type="text" maxlength="6" placeholder="6-digit OTP" />
-        <button id="btn-verify-otp" class="btn-primary">Verify &amp; Start Duty</button>
-      </div>
-    </div>
-    <div id="auth-pass-box" class="hidden">
-      <input id="login-user" type="text" placeholder="Agent Username" />
-      <input id="login-pass" type="password" placeholder="Password" />
-      <button id="btn-login-pass" class="btn-primary">Sign In</button>
-    </div>
-    <div id="auth-status" class="status-msg"></div>
-  </section>
-
-  <main id="main-view" class="hidden">
-    <section class="metrics-row">
-      <div class="metric-card"><span>Open Tickets</span><strong id="m-open">0</strong></div>
-      <div class="metric-card"><span>Resolved Today</span><strong id="m-resolved">0</strong></div>
-      <div class="metric-card"><span>Escalations</span><strong id="m-escalations">0</strong></div>
-      <div class="metric-card"><span>Avg Response</span><strong id="m-avg-resp">0m</strong></div>
-    </section>
-
-    <section class="panel">
-      <div class="panel-head">
-        <h3>Live Ticket Queue (<span id="ticket-count">0</span>)</h3>
-        <button id="btn-sync" class="btn-sm">Sync RTDB</button>
-      </div>
-      <div id="ticket-queue" class="scroll-list"></div>
-    </section>
-
-    <section class="panel">
-      <h3>Active Ticket Workspace</h3>
-      <div id="ticket-detail" class="detail-box hint">Select a ticket from the queue above to inspect, reply, or escalate.</div>
-    </section>
-
-    <section class="panel">
-      <h3>Escalations &amp; Disputes</h3>
-      <div id="escalation-list" class="scroll-list"></div>
-    </section>
-
-    <section class="panel">
-      <h3>Quick Issue Refund</h3>
-      <div class="form-grid">
-        <input id="ref-order-id" type="text" placeholder="Order ID (e.g. ORD-101)" />
-        <input id="ref-cust-id" type="text" placeholder="Customer ID (e.g. CUST-1)" />
-        <input id="ref-amount" type="number" placeholder="Refund Amount (₹)" />
-        <input id="ref-reason" type="text" placeholder="Reason for refund" />
-        <button id="btn-issue-refund" class="btn-primary">Credit Wallet Refund</button>
-      </div>
-    </section>
-  </main>
-
-  <div id="side-drawer" class="drawer hidden">
-    <div class="drawer-header"><strong>Support Menu</strong><button id="btn-close-drawer" class="hdr-btn">✕</button></div>
-    <button id="btn-reset-demo" class="drawer-item">Reset Demo Data</button>
-    <button id="btn-logout" class="drawer-item danger">Sign Out</button>
-  </div>
-  <div id="modal-overlay" class="modal-overlay hidden"><div id="modal-box" class="modal-box"></div></div>
-  <div id="toast" class="toast hidden"></div>
-
-  <script src="support-app/www/js/permissions.js"></script>
-  <script src="support-app/www/js/vega-core.js"></script>
-  <script src="support-app/www/js/ui-controller.js"></script>
 </body>
 </html>
