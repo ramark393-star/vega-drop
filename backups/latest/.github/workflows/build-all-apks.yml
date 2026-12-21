@@ -14,29 +14,24 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: Rider App
-            dir: .
-            app_id: in.vegadrop.rider
-            artifact: vegadrop-rider.apk
-          - name: Customer App
-            dir: customer-app
-            app_id: in.vegadrop.customer
-            artifact: vegadrop-customer.apk
-          - name: Shop Partner App
-            dir: shop-app
-            app_id: in.vegadrop.shop
-            artifact: vegadrop-shop.apk
-          - name: Admin App
-            dir: admin-app
-            app_id: in.vegadrop.admin
-            artifact: vegadrop-admin.apk
-          - name: Support App
-            dir: support-app
-            app_id: in.vegadrop.support
-            artifact: vegadrop-support.apk
+          - name: "Rider App"
+            dir: "."
+            artifact: "vegadrop-rider.apk"
+          - name: "Customer App"
+            dir: "customer-app"
+            artifact: "vegadrop-customer.apk"
+          - name: "Shop App"
+            dir: "shop-app"
+            artifact: "vegadrop-shop.apk"
+          - name: "Admin App"
+            dir: "admin-app"
+            artifact: "vegadrop-admin.apk"
+          - name: "Support App"
+            dir: "support-app"
+            artifact: "vegadrop-support.apk"
 
     steps:
-      - name: Checkout repository
+      - name: Checkout Repository
         uses: actions/checkout@v4
 
       - name: Setup Node.js
@@ -50,13 +45,17 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Configure Android SDK
+        run: |
+          SDK_DIR="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK_DIR" >> $GITHUB_ENV
+          echo "ANDROID_SDK_ROOT=$SDK_DIR" >> $GITHUB_ENV
+          yes | "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
 
-      - name: Install dependencies and sync Capacitor Android
+      - name: Install Dependencies & Sync Capacitor Android
         working-directory: ${{ matrix.dir }}
         run: |
-          npm install
+          npm install --legacy-peer-deps || npm install
           if [ ! -d "android" ]; then
             npx cap add android
           fi
@@ -66,15 +65,16 @@ jobs:
         working-directory: ${{ matrix.dir }}/android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --no-daemon
 
-      - name: Prepare APK artifact
+      - name: Prepare APK Artifact
         working-directory: ${{ matrix.dir }}
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk ${{ matrix.artifact }}
+          mkdir -p dist-apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk "dist-apk/${{ matrix.artifact }}"
 
-      - name: Upload APK artifact
+      - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.artifact }}
-          path: ${{ matrix.dir }}/${{ matrix.artifact }}
+          path: ${{ matrix.dir }}/dist-apk/${{ matrix.artifact }}
