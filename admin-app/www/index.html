@@ -7,11 +7,36 @@
   <link rel="stylesheet" href="css/app.css" />
 </head>
 <body>
+  <!-- 2-Second Animated Startup Splash Screen -->
+  <div id="vega-splash-screen" style="position:fixed;inset:0;z-index:99999;background:radial-gradient(circle at top,#1e293b 0%,#0b1120 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;transition:opacity 0.45s ease,visibility 0.45s ease;">
+    <style>
+      @keyframes vegaPulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(245,158,11,0.45)}50%{transform:scale(1.06);box-shadow:0 0 32px 6px rgba(245,158,11,0.25)}}
+      @keyframes vegaLoad{0%{width:0%}100%{width:100%}}
+      @keyframes vegaFadeUp{0%{opacity:0;transform:translateY(10px)}100%{opacity:1;transform:translateY(0)}}
+    </style>
+    <div style="width:76px;height:76px;border-radius:22px;background:linear-gradient(135deg,#f59e0b,#d97706);display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:900;color:#0b1120;margin-bottom:20px;animation:vegaPulse 1.6s ease-in-out infinite;">V</div>
+    <div style="font-size:18px;font-weight:800;letter-spacing:1.4px;color:#f8fafc;animation:vegaFadeUp 0.6s ease-out both;">VEGADROP &bull; MADDINENI TECHNOLOGIES</div>
+    <div style="font-size:13px;font-weight:600;color:#f59e0b;margin-top:8px;letter-spacing:0.6px;animation:vegaFadeUp 0.8s ease-out both;">Made in India, Andhra Pradesh</div>
+    <div style="width:180px;height:4px;background:rgba(255,255,255,0.12);border-radius:999px;overflow:hidden;margin-top:26px;">
+      <div style="height:100%;background:linear-gradient(90deg,#f59e0b,#fbbf24);border-radius:999px;animation:vegaLoad 2s linear forwards;"></div>
+    </div>
+  </div>
+  <script>
+    (function(){
+      var splash=document.getElementById('vega-splash-screen');
+      if(!splash)return;
+      setTimeout(function(){
+        splash.style.opacity='0';
+        splash.style.visibility='hidden';
+        setTimeout(function(){if(splash&&splash.parentNode)splash.parentNode.removeChild(splash);},480);
+      },2000);
+    })();
+  </script>
   <header class="app-header">
     <div class="logo-banner">
       <div class="brand-title">VEGA DROP <span class="badge-role">ADMIN</span></div>
       <div class="ticker-wrap">
-        <div class="ticker-text">Vega Drop • Maddineni Technologies • Made in India, Andhra Pradesh • Live Platform Command Center •</div>
+        <div class="ticker-text">Vega Drop • Maddineni Technologies • Made in India, Andhra Pradesh • Live Platform Command</div>
       </div>
     </div>
     <div class="header-controls">
@@ -106,14 +131,14 @@
     </section>
   </main>
 
-  <div id="modal-backdrop" class="modal-backdrop hidden">
-    <div class="modal-card">
-      <div class="modal-head"><strong id="modal-title">Info</strong><button id="btn-modal-close">✕</button></div>
-      <div id="modal-body" class="modal-body"></div>
-    </div>
+  <div id="side-drawer" class="drawer hidden">
+    <div class="drawer-header"><strong>Admin Menu</strong><button id="btn-close-drawer" class="hdr-btn">✕</button></div>
+    <button id="btn-reset-demo" class="drawer-item">Reset Demo Data</button>
+    <button id="btn-logout" class="drawer-item danger">Sign Out</button>
   </div>
+  <div id="modal-overlay" class="modal-overlay hidden"><div id="modal-box" class="modal-box"></div></div>
+  <div id="toast" class="toast hidden"></div>
 
-  <footer class="app-footer">Vega Drop • Maddineni Technologies • Made in India, Andhra Pradesh</footer>
   <script src="js/permissions.js"></script>
   <script src="js/vega-core.js"></script>
   <script src="js/ui-controller.js"></script>
