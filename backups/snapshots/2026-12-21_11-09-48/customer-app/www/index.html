@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Vega Drop Customer • Maddineni Technologies</title>
+  <link rel="stylesheet" href="css/app.css" />
+</head>
+<body>
+  <div id="app-shell">
+    <header class="vega-header">
+      <div class="brand-banner">
+        <div class="brand-title">VEGA DROP <span class="badge">CUSTOMER</span></div>
+        <div class="brand-sub">Maddineni Technologies • Made in India, Andhra Pradesh</div>
+      </div>
+      <div class="ticker-wrap">
+        <div class="ticker-track" id="header-ticker">
+          Vega Drop Customer • Bike Rides, Food, Grocery, Parcel &amp; Shopping Store • Live Firebase RTDB Sync • Maddineni Technologies • Made in India, Andhra Pradesh
+        </div>
+      </div>
+      <div class="header-controls">
+        <button class="hdr-btn" id="btn-menu" aria-label="Menu">☰</button>
+        <button class="hdr-btn mode-pill" id="btn-mode-toggle">📍 <span id="mode-label">Vijayawada • Delivery</span></button>
+        <button class="hdr-btn" id="btn-bell" aria-label="Notifications">🔔<span class="dot hidden" id="bell-dot"></span></button>
+        <button class="hdr-btn" id="btn-help" aria-label="Help">❓</button>
+      </div>
+    </header>
+
+    <section id="auth-view" class="panel">
+      <h2>Customer Sign In</h2>
+      <p class="muted">OTP login (max 3 OTPs/day) or Username/Password fallback</p>
+      <div class="auth-tabs">
+        <button class="tab-btn active" data-auth="otp">Mobile / Email OTP</button>
+        <button class="tab-btn" data-auth="pass">Username &amp; Password</button>
+      </div>
+      <div id="auth-otp-box">
+        <label>Phone or Email</label>
+        <input id="otp-identifier" type="text" placeholder="Enter registered phone or email" />
+        <div class="row-gap">
+          <button class="btn primary" id="btn-send-otp">Send OTP (<span id="otp-remaining">3</span> left today)</button>
+        </div>
+        <div id="otp-verify-row" class="hidden">
+          <label>Enter 6-Digit OTP</label>
+          <input id="otp-code" type="text" maxlength="6" placeholder="6-digit OTP" />
+          <button class="btn success" id="btn-verify-otp">Verify &amp; Continue</button>
+        </div>
+      </div>
+      <div id="auth-pass-box" class="hidden">
+        <label>Username / Customer ID</label>
+        <input id="login-user" type="text" placeholder="Customer username" />
+        <label>Password</label>
+        <input id="login-pass" type="password" placeholder="Password" />
+        <button class="btn primary" id="btn-login-pass">Sign In</button>
+      </div>
+      <div id="auth-status" class="status-msg"></div>
+    </section>
+
+    <main id="main-view" class="hidden">
+      <section class="metrics-row" id="metrics-row">
+        <div class="metric-card"><span class="m-lbl">Wallet</span><strong id="m-wallet">₹0</strong></div>
+        <div class="metric-card"><span class="m-lbl">Active</span><strong id="m-active">0</strong></div>
+        <div class="metric-card"><span class="m-lbl">Total Orders</span><strong id="m-total">0</strong></div>
+        <div class="metric-card"><span class="m-lbl">Rewards</span><strong id="m-rewards">0 pts</strong></div>
+      </section>
+
+      <section class="panel">
+        <div class="cat-grid" id="category-bar">
+          <button class="cat-btn active" data-cat="bike">🏍️ Bike Ride</button>
+          <button class="cat-btn" data-cat="food">🍛 Food</button>
+          <button class="cat-btn" data-cat="grocery">🛒 Grocery</button>
+          <button class="cat-btn" data-cat="parcel">📦 Parcel</button>
+          <button class="cat-btn" data-cat="shopping">🛍️ Shopping Store</button>
+        </div>
+        <div class="search-row">
+          <input id="catalog-search" type="search" placeholder="Search nearby shops, dishes, items..." />
+          <button class="btn" id="btn-refresh-rtdb">↻ Sync</button>
+        </div>
+      </section>
+
+      <section id="ride-parcel-panel" class="panel hidden">
+        <h3 id="rp-title">Book Bike Ride</h3>
+        <input id="rp-pickup" type="text" placeholder="Pickup location" />
+        <input id="rp-drop" type="text" placeholder="Drop location" />
+        <input id="rp-notes" type="text" placeholder="Landmark / Package note (optional)" />
+        <div class="row-between">
+          <span class="muted" id="rp-fare-est">Est. Fare: Calculated on RTDB tariff</span>
+          <button class="btn primary" id="btn-book-rp">Confirm Booking</button>
+        </div>
+      </section>
+
+      <section id="catalog-panel" class="panel">
+        <div class="row-between">
+          <h3>Nearby Shops &amp; Catalog</h3>
+          <span class="muted" id="shop-count">0 live</span>
+        </div>
+        <div id="catalog-list" class="scroll-list"></div>
+      </section>
+
+      <section id="cart-panel" class="panel">
+        <div class="row-between">
+          <h3>Multi-Item Cart (<span id="cart-count">0</span>)</h3>
+          <strong id="cart-total">₹0</strong>
+        </div>
+        <div id="cart-items" class="cart-list"></div>
+        <div class="checkout-bar">
+          <select id="pay-method">
+            <option value="UPI_QR">UPI QR</option>
+            <option value="COD">Cash on Delivery (COD)</option>
+          </select>
+          <button class="btn success" id="btn-checkout">Place Order</button>
+        </div>
+      </section>
+
+      <section id="tracking-panel" class="panel">
+        <h3>Live Order Tracking</h3>
+        <div id="live-tracking-box" class="muted">No active orders right now.</div>
+      </section>
+
+      <section id="history-panel" class="panel">
+        <div class="row-between">
+          <h3>Recent Orders (1–10)</h3>
+          <span class="muted" id="history-count">0</span>
+        </div>
+        <div id="order-history-list" class="scroll-list"></div>
+      </section>
+    </main>
+
+    <div id="modal-backdrop" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <div class="row-between">
+          <h3 id="modal-title">Info</h3>
+          <button class="hdr-btn" id="btn-modal-close">✕</button>
+        </div>
+        <div id="modal-body"></div>
+      </div>
+    </div>
+  </div>
+  <script src="js/permissions.js"></script>
+  <script src="js/vega-core.js"></script>
+  <script src="js/ui-controller.js"></script>
+</body>
+</html>
