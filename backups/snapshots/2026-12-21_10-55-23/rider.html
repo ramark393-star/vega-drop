@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vega Drop · Rider Partner Portal</title>
+  <link rel="stylesheet" href="./assets/vega-theme.css" />
+  <style>
+    .rd-chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .rd-chip { padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.06); color: inherit; cursor: pointer; font-size: 12px; font-weight: 600; }
+    .rd-chip.active { background: #16a34a; border-color: #22c55e; color: #fff; }
+    .rd-banner-warn { padding: 10px 12px; border-radius: 10px; background: rgba(245, 158, 11, 0.16); border: 1px solid rgba(245, 158, 11, 0.45); margin: 10px 0; font-size: 13px; font-weight: 600; }
+    .rd-banner-err { padding: 10px 12px; border-radius: 10px; background: rgba(239, 68, 68, 0.16); border: 1px solid rgba(239, 68, 68, 0.45); margin: 10px 0; font-size: 13px; font-weight: 600; }
+    .rd-modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 16px; }
+    .rd-modal { max-width: 420px; width: 100%; }
+    .rd-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+    .rd-telemetry-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <div id="vd-chrome-header"></div>
+
+  <main class="vega-container" id="rider-main">
+    <section id="rider-auth-gate"></section>
+
+    <section id="rider-kyc-section" class="vega-card vd-hidden">
+      <div class="vd-row-between">
+        <h2>Rider Partner KYC Verification</h2>
+        <span id="rider-kyc-badge" class="vd-pill">KYC Pending</span>
+      </div>
+      <p id="rider-kyc-status-msg" style="margin:8px 0;opacity:0.9;"></p>
+      <div id="rider-kyc-rejection-box" class="rd-banner-err vd-hidden"></div>
+
+      <form id="rider-kyc-form">
+        <div class="rd-grid-2">
+          <div>
+            <label class="vega-label" for="kyc-fullname">Full Name</label>
+            <input id="kyc-fullname" class="vega-input" type="text" required placeholder="Enter full legal name" />
+          </div>
+          <div>
+            <label class="vega-label" for="kyc-govid">Government / Driving Licence ID</label>
+            <input id="kyc-govid" class="vega-input" type="text" required placeholder="DL / Aadhaar / Govt ID" />
+          </div>
+          <div>
+            <label class="vega-label" for="kyc-bank">Bank Account Number</label>
+            <input id="kyc-bank" class="vega-input" type="text" required placeholder="Account number" />
+          </div>
+          <div>
+            <label class="vega-label" for="kyc-ifsc">IFSC Code</label>
+            <input id="kyc-ifsc" class="vega-input" type="text" required placeholder="e.g. SBIN0001234" />
+          </div>
+          <div>
+            <label class="vega-label" for="kyc-upi">UPI ID</label>
+            <input id="kyc-upi" class="vega-input" type="text" required placeholder="name@upi" />
+          </div>
+          <div>
+            <label class="vega-label" for="kyc-ownership">Vehicle Ownership</label>
+            <select id="kyc-ownership" class="vega-input" required>
+              <option value="Owned">Owned (RC Required)</option>
+              <option value="Rented">Rented (RC Not Required)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="kyc-rc-group" class="rd-grid-2" style="margin-top:10px;">
+          <div>
+            <label class="vega-label" for="kyc-rc-num">Vehicle RC Number</label>
+            <input id="kyc-rc-num" class="vega-input" type="text" placeholder="AP16XX1234" />
+          </div>
+          <div>
+            <label class="vega-label" for="kyc-rc-file">RC Document Upload / Reference</label>
+            <input id="kyc-rc-file" class="vega-input" type="file" accept="image/*,.pdf" />
+          </div>
+        </div>
+
+        <div id="rider-kyc-form-err" class="rd-banner-err vd-hidden"></div>
+        <button type="submit" class="vega-btn" style="margin-top:12px;">Submit Rider KYC</button>
+      </form>
+    </section>
+
+    <section id="rider-dashboard" class="vd-hidden">
+      <!-- Duty & Pan-India Service Gate -->
+      <div class="vega-card">
+        <div class="vd-row-between">
+          <div>
+            <h2 style="margin:0;">Rider Duty &amp; Pan-India Radar</h2>
+            <small style="opacity:0.8;">Open Pan-India feed · No zone or PIN lock</small>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span id="rider-mistake-pill" class="vd-pill">Mistakes: 0/2</span>
+            <button id="rider-duty-btn" type="button" class="vega-btn">Duty: OFF</button>
+          </div>
+        </div>
+
+        <div id="rider-duty-lock-banner" class="rd-banner-err vd-hidden"></div>
+        <div id="rider-cod-banner" class="rd-banner-warn vd-hidden"></div>
+
+        <div style="margin-top:10px;">
+          <span class="vega-label">Active Services (select at least one to go ON duty):</span>
+          <div id="rider-service-chips" class="rd-chip-row">
+            <button type="button" class="rd-chip" data-svc="ALL">ALL</button>
+            <button type="button" class="rd-chip" data-svc="BIKE">BIKE</button>
+            <button type="button" class="rd-chip" data-svc="PARCEL">PARCEL</button>
+            <button type="button" class="rd-chip" data-svc="FOOD">FOOD</button>
+            <button type="button" class="rd-chip" data-svc="GROCERY">GROCERY</button>
+            <button type="button" class="rd-chip" data-svc="DELIVERY">DELIVERY</button>
+          </div>
+        </div>
+
+        <div id="rider-selfie-box" class="rd-banner-warn vd-hidden" style="margin-top:12px;">
+          <div>Admin Duty Selfie Check is enabled. Capture or attach your live selfie to go ON duty.</div>
+          <div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap;">
+            <input id="rider-selfie-input" type="file" accept="image/*" capture="user" class="vega-input" style="max-width:240px;" />
+            <button id="rider-selfie-confirm-btn" type="button" class="vega-btn">Verify Selfie &amp; Go ON Duty</button>
+            <button id="rider-selfie-cancel-btn" type="button" class="vega-btn">Cancel</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active Order Telemetry -->
+      <div id="rider-active-order-card" class="vega-card vd-hidden" style="margin-top:12px;">
+        <div class="vd-row-between">
+          <h3 style="margin:0;">Active Delivery Telemetry</h3>
+          <span id="active-order-badge" class="vd-pill">Assigned</span>
+        </div>
+        <div id="active-order-details" style="margin-top:8px;"></div>
+        <div class="rd-telemetry-bar">
+          <button id="btn-reached-shop" type="button" class="vega-btn">Reached Shop</button>
+          <button id="btn-step-pickup" type="button" class="vega-btn">Pickup</button>
+          <button id="btn-step-waiting" type="button" class="vega-btn">Waiting</button>
+          <button id="btn-step-dropping" type="button" class="vega-btn">Dropping</button>
+          <button id="btn-step-delivered" type="button" class="vega-btn">Delivered</button>
+          <button id="btn-cancel-order" type="button" class="vega-btn" style="background:#dc2626;">Stop / Cancel Order</button>
+        </div>
+      </div>
+
+      <!-- Live Pan-India Incoming Orders -->
+      <div class="vega-card" style="margin-top:12px;">
+        <div class="vd-row-between">
+          <h3 style="margin:0;">Live Pan-India Order Radar</h3>
+          <span id="radar-status-pill" class="vd-pill">Waiting for Duty ON</span>
+        </div>
+        <div id="rider-order-feed" style="margin-top:10px;"></div>
+      </div>
+
+      <!-- Rider Wallet & Earnings Ledger -->
+      <div class="vega-card" style="margin-top:12px;">
+        <h3 style="margin-top:0;">Settlement Wallet &amp; Ledger</h3>
+        <div id="rider-wallet-box"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="rider-cod-modal" class="rd-modal-backdrop vd-hidden">
+    <div class="vega-card rd-modal">
+      <h3 style="margin-top:0;">COD Limit Exceeded</h3>
+      <p><strong>Prepaid Orders: Eligible / COD Orders: Not Eligible</strong></p>
+      <p style="font-size:13px;opacity:0.9;">Your Duty remains ON for Prepaid orders. Pending COD balance will be auto-recovered from your Prepaid earnings.</p>
+      <button id="rider-cod-modal-close" type="button" class="vega-btn">Understood</button>
+    </div>
+  </div>
+
+  <div id="vd-chrome-footer"></div>
+
+  <script src="./assets/vega-core.js"></script>
+  <script>
+    (function () {
+      var V = window.VegaCore;
+      var SERVICES = ["BIKE", "PARCEL", "FOOD", "GROCERY", "DELIVERY"];
+      var currentSession = null;
+      var seenOrderIds = {};
+      var codPopupShown = false;
+      var waitTimerInterval = null;
+
+      V.mountChrome({ role: "rider" });
+
+      var authEl = document.getElementById("rider-auth-gate");
+      var kycSection = document.getElementById("rider-kyc-section");
+      var dashSection = document.getElementById("rider-dashboard");
+      var ownershipEl = document.getElementById("kyc-ownership");
+      var rcGroupEl = document.getElementById("kyc-rc-group");
+      var rcNumEl = document.getElementById("kyc-rc-num");
+      var rcFileEl = document.getElementById("kyc-rc-file");
+
+      function syncRcVisibility() {
+        var isOwned = ownershipEl.value === "Owned";
+        rcGroupEl.classList.toggle("vd-hidden", !isOwned);
+        rcNumEl.required = isOwned;
+      }
+      ownershipEl.addEventListener("change", syncRcVisibility);
+      syncRcVisibility();
+
+      function playLoudOrderChime() {
+        try {
+          var Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          var ctx = new Ctx();
+          [880, 1174.66, 1318.51].forEach(function (freq, idx) {
+            var osc = ctx.createOscillator();
+            var gain = ctx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.14);
+            gain.gain.setValueAtTime(0.35, ctx.currentTime + idx * 0.14);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.14 + 0.18);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(ctx.currentTime + idx * 0.14);
+            osc.stop(ctx.currentTime + idx * 0.14 + 0.19);
+          });
+        } catch (e) {}
+      }
+
+      function getStateSafe() {
+        return typeof V.getState === "function" ? V.getState() : { users: {}, orders: {} };
+      }
+
+      function getRiderUser() {
+        if (!currentSession) return null;
+        var st = getStateSafe();
+        return (st.users && st.users[currentSession.userId]) || null;
+      }
+
+      function formatSec(sec) {
+        var s = Math.max(0, Math.floor(sec || 0));
+        var m = Math.floor(s / 60);
+        var r = s % 60;
+        return (m < 10 ? "0" : "") + m + ":" + (r < 10 ? "0" : "") + r;
+      }
+
+      document.getElementById("rider-cod-modal-close").addEventListener("click", function () {
+        document.getElementById("rider-cod-modal").classList.add("vd-hidden");
+      });
+
+      document.getElementById("rider-kyc-form").addEventListener("submit", function (e) {
+        e.preventDefault();
+        if (!currentSession) return;
+        var errBox = document.getElementById("rider-kyc-form-err");
+        errBox.classList.add("vd-hidden");
+        var ownership = ownershipEl.value === "Rented" ? "Rented" : "Owned";
+        var rcNumber = ownership === "Owned" ? rcNumEl.value.trim() : "";
+        var rcFile = rcFileEl.files && rcFileEl.files[0] ? rcFileEl.files[0].name : "";
+        if (ownership === "Owned" && !rcNumber && !rcFile) {
+          errBox.textContent = "Owned vehicles require RC Number or RC document upload.";
+          errBox.classList.remove("vd-hidden");
+          return;
+        }
+        var payload = {
+          mobile: currentSession.mobile,
+          fullName: document.getElementById("kyc-fullname").value.trim(),
+          idNumber: document.getElementById("kyc-govid").value.trim(),
+          bankAccount: document.getElementById("kyc-bank").value.trim(),
+          ifsc: document.getElementById("kyc-ifsc").value.trim().toUpperCase(),
+          upiId: document.getElementById("kyc-upi").value.trim(),
+          vehicleOwnership: ownership,
+          rcNumber: rcNumber,
+          docRef: ownership === "Owned" ? (rcFile || rcNumber) : "RENTED_RC_EXEMPT"
+        };
+        var res = V.submitRoleKyc("rider", currentSession.userId, payload);
+        if (!res || !res.ok) {
+          errBox.textContent = (res && res.error) || "KYC submission failed. Check duplicate ID or fields.";
+          errBox.classList.remove("vd-hidden");
+          return;
+        }
+        renderPortal();
+      });
+
+      document.getElementById("rider-service-chips").addEventListener("click", function (ev) {
+        var btn = ev.target.closest("[data-svc]");
+        if (!btn || !currentSession) return;
+        var user = getRiderUser();
+        var current = Array.isArray(user && user.services) ? user.services.slice() : [];
+        var svc = btn.getAttribute("data-svc");
+        var next;
+        if (svc === "ALL") {
+          next = current.length === SERVICES.length ? [] : SERVICES.slice();
+        } else {
+          var idx = current.indexOf(svc);
+          if (idx >= 0) current.splice(idx, 1);
+          else current.push(svc);
+          next = current;
+        }
+        if (typeof V.setRiderServices === "function") {
+          V.setRiderServices(currentSession.userId, next);
+        }
+        renderPortal();
+      });
+
+      function activateDuty(turnOn) {
+        if (!currentSession) return;
+        var res = V.toggleRiderDuty(currentSession.userId, turnOn);
+        if (res && !res.ok && res.error) {
+          var lockBanner = document.getElementById("rider-duty-lock-banner");
+          lockBanner.textContent = res.error;
+          lockBanner.classList.remove("vd-hidden");
+        }
+        renderPortal();
+      }
+
+      document.getElementById("rider-duty-btn").addEventListener("click", function () {
+        if (!currentSession) return;
+        var user = getRiderUser() || {};
+        var wantOn = !user.dutyOn;
+        if (wantOn) {
+          var svcs = Array.isArray(user.services) ? user.services : [];
+          if (!svcs.length) {
+            var lockBanner = document.getElementById("rider-duty-lock-banner");
+            lockBanner.textContent = "Select at least one service before turning Duty ON.";
+            lockBanner.classList.remove("vd-hidden");
+            return;
+          }
+          if (user.dutyLockedByCancel) {
+            var lockEl = document.getElementById("rider-duty-lock-banner");
+            lockEl.textContent = "Duty is locked due to order cancellation penalty.";
+            lockEl.classList.remove("vd-hidden");
+            return;
+          }
+          if (typeof V.isRiderSelfieRequired === "function" && V.isRiderSelfieRequired()) {
+            document.getElementById("rider-selfie-box").classList.remove("vd-hidden");
+            return;
+          }
+        }
+        document.getElementById("rider-selfie-box").classList.add("vd-hidden");
+        activateDuty(wantOn);
+      });
+
+      document.getElementById("rider-selfie-confirm-btn").addEventListener("click", function () {
+        var f = document.getElementById("rider-selfie-input");
+        if (!f.files || !f.files.length) return;
+        document.getElementById("rider-selfie-box").classList.add("vd-hidden");
+        activateDuty(true);
+      });
+
+      document.getElementById("rider-selfie-cancel-btn").addEventListener("click", function () {
+        document.getElementById("rider-selfie-box").classList.add("vd-hidden");
+      });
+
+      function getActiveRiderOrder() {
+        if (!currentSession) return null;
+        var st = getStateSafe();
+        var orders = st.orders || {};
+        var keys = Object.keys(orders);
+        for (var i = 0; i < keys.length; i++) {
+          var o = orders[keys[i]];
+          if (o && o.riderId === currentSession.userId && o.status !== "Delivered" && o.status !== "Cancelled") {
+            return o;
+          }
+        }
+        return null;
+      }
+
+      document.getElementById("btn-reached-shop").addEventListener("click", function () {
+        var o = getActiveRiderOrder();
+        if (!o) return;
+        V.syncOrderTelemetry(o.id, { shopReached: true, waitingStartedAt: o.waitingStartedAt || Date.now() });
+        renderPortal();
+      });
+
+      function updateTelemetryStep(nextStatus) {
+        var o = getActiveRiderOrder();
+        if (!o) return;
+        var patch = { status: nextStatus };
+        if (nextStatus === "Waiting" && !o.waitingStartedAt) {
+          patch.shopReached = true;
+          patch.waitingStartedAt = Date.now();
+        }
+        if (nextStatus === "Dropping" && o.waitingStartedAt) {
+          patch.waitingDurationSec = Math.floor((Date.now() - o.waitingStartedAt) / 1000);
+        }
+        if (nextStatus === "Delivered") {
+          patch.deliveredAt = Date.now();
+          if (String(o.paymentMode || "").toUpperCase() === "PREPAID" && typeof V.settlePrepaidWithCodRecovery === "function") {
+            var earning = Number(o.riderPay || 0) + Number(o.tip || 0);
+            V.settlePrepaidWithCodRecovery(currentSession.userId, earning);
+          }
+        }
+        V.syncOrderTelemetry(o.id, patch);
+        renderPortal();
+      }
+
+      document.getElementById("btn-step-pickup").addEventListener("click", function () { updateTelemetryStep("Pickup"); });
+      document.getElementById("btn-step-waiting").addEventListener("click", function () { updateTelemetryStep("Waiting"); });
+      document.getElementById("btn-step-dropping").addEventListener("click", function () { updateTelemetryStep("Dropping"); });
+      document.getElementById("btn-step-delivered").addEventListener("click", function () { updateTelemetryStep("Delivered"); });
+
+      document.getElementById("btn-cancel-order").addEventListener("click", function () {
+        var o = getActiveRiderOrder();
+        if (!o || !currentSession) return;
+        var val = Number(o.orderValue || o.total || o.amount || 0);
+        if (typeof V.penalizeRiderCancellation === "function") {
+          V.penalizeRiderCancellation(currentSession.userId, o.id, val);
+        }
+        renderPortal();
+      });
+
+      function renderPortal() {
+        if (!currentSession) return;
+        var user = getRiderUser() || {};
+        var kycStatus = user.kycStatus || "pending";
+
+        if (kycStatus !== "approved") {
+          kycSection.classList.remove("vd-hidden");
+          dashSection.classList.add("vd-hidden");
+          document.getElementById("rider-kyc-badge").textContent = kycStatus.toUpperCase();
+          var msgEl = document.getElementById("rider-kyc-status-msg");
+          var rejBox = document.getElementById("rider-kyc-rejection-box");
+          if (kycStatus === "under_review") {
+            msgEl.textContent = "Your KYC is under Admin review. Dashboard unlocks once approved.";
+            rejBox.classList.add("vd-hidden");
+          } else if (kycStatus === "rejected") {
+            msgEl.textContent = "Your KYC was rejected. Fix the details and re-submit below.";
+            rejBox.textContent = "Rejection Reason: " + (user.kycRejectionReason || "Document mismatch. Please re-upload.");
+            rejBox.classList.remove("vd-hidden");
+          } else {
+            msgEl.textContent = "Complete Rider KYC (Owned or Rented vehicle) to unlock orders.";
+            rejBox.classList.add("vd-hidden");
+          }
+          return;
+        }
+
+        kycSection.classList.add("vd-hidden");
+        dashSection.classList.remove("vd-hidden");
+
+        var svcs = Array.isArray(user.services) ? user.services : [];
+        var chipBtns = document.querySelectorAll("#rider-service-chips [data-svc]");
+        chipBtns.forEach(function (b) {
+          var s = b.getAttribute("data-svc");
+          var active = s === "ALL" ? svcs.length === SERVICES.length : svcs.indexOf(s) >= 0;
+          b.classList.toggle("active", active);
+        });
+
+        var dutyBtn = document.getElementById("rider-duty-btn");
+        dutyBtn.textContent = user.dutyOn ? "Duty: ON" : "Duty: OFF";
+        document.getElementById("rider-mistake-pill").textContent = "Mistakes: " + Math.min(2, Number(user.monthlyCancelCount || 0)) + "/2";
+
+        var lockBanner = document.getElementById("rider-duty-lock-banner");
+        if (user.dutyLockedByCancel) {
+          lockBanner.textContent = "Duty Locked: Cancellation penalty applied. Contact Admin support via mail.";
+          lockBanner.classList.remove("vd-hidden");
+        } else {
+          lockBanner.classList.add("vd-hidden");
+        }
+
+        var codGuard = typeof V.evaluateRiderCodGuard === "function" ? V.evaluateRiderCodGuard(currentSession.userId) : { codBlocked: false };
+        var codBanner = document.getElementById("rider-cod-banner");
+        if (codGuard && codGuard.codBlocked) {
+          codBanner.textContent = "Prepaid Orders: Eligible / COD Orders: Not Eligible (COD limit exceeded · Duty stays ON)";
+          codBanner.classList.remove("vd-hidden");
+          if (!codPopupShown) {
+            codPopupShown = true;
+            document.getElementById("rider-cod-modal").classList.remove("vd-hidden");
+          }
+        } else {
+          codBanner.classList.add("vd-hidden");
+          codPopupShown = false;
+        }
+
+        // Active Order Telemetry
+        var activeOrder = getActiveRiderOrder();
+        var activeCard = document.getElementById("rider-active-order-card");
+        if (waitTimerInterval) { clearInterval(waitTimerInterval); waitTimerInterval = null; }
+        if (activeOrder) {
+          activeCard.classList.remove("vd-hidden");
+          var waitSec = activeOrder.waitingStartedAt ? Math.floor((Date.now() - activeOrder.waitingStartedAt) / 1000) : (activeOrder.waitingDurationSec || 0);
+          document.getElementById("active-order-badge").textContent = (activeOrder.status || "Assigned") + (activeOrder.shopReached ? " · Reached Shop" : "");
+          document.getElementById("active-order-details").innerHTML =
+            "<div><strong>Order #" + activeOrder.id + "</strong> · " + (activeOrder.service || "") + " (" + (activeOrder.paymentMode || "PREPAID") + ")</div>" +
+            "<div>Rider Pay: ₹" + Number(activeOrder.riderPay || 0) + " · Tip: ₹" + Number(activeOrder.tip || 0) + "</div>" +
+            "<div>Shop Waiting Timer: <strong id=\"live-wait-timer\">" + formatSec(waitSec) + "</strong></div>";
+          if (activeOrder.waitingStartedAt && activeOrder.status !== "Dropping" && activeOrder.status !== "Delivered") {
+            waitTimerInterval = setInterval(function () {
+              var el = document.getElementById("live-wait-timer");
+              if (el) el.textContent = formatSec(Math.floor((Date.now() - activeOrder.waitingStartedAt) / 1000));
+            }, 1000);
+          }
+        } else {
+          activeCard.classList.add("vd-hidden");
+        }
+
+        // Live Pan-India Order Radar
+        var radarStatus = document.getElementById("radar-status-pill");
+        var feedEl = document.getElementById("rider-order-feed");
+        if (!user.dutyOn) {
+          radarStatus.textContent = "Duty OFF";
+          feedEl.innerHTML = "<p style=\"opacity:0.8;\">Turn Duty ON to receive live Pan-India orders.</p>";
+        } else {
+          radarStatus.textContent = "Live · " + svcs.join(", ");
+          var st = getStateSafe();
+          var allOrders = Object.values(st.orders || {});
+          var matching = allOrders.filter(function (o) {
+            if (!o || o.riderId || o.status !== "Pending") return false;
+            var svc = String(o.service || "").toUpperCase();
+            return svcs.indexOf(svc) >= 0;
+          });
+          if (!matching.length) {
+            feedEl.innerHTML = "<p style=\"opacity:0.8;\">Scanning Pan-India orders for your selected services...</p>";
+          } else {
+            var newFound = false;
+            feedEl.innerHTML = "";
+            matching.forEach(function (o) {
+              var isCod = String(o.paymentMode || "").toUpperCase() === "COD";
+              var blocked = isCod && codGuard && codGuard.codBlocked;
+              if (!blocked && !seenOrderIds[o.id]) {
+                seenOrderIds[o.id] = true;
+                newFound = true;
+              }
+              var row = document.createElement("div");
+              row.className = "vega-card";
+              row.style.marginBottom = "8px";
+              row.innerHTML =
+                "<div class=\"vd-row-between\"><strong>#" + o.id + " · " + (o.service || "") + "</strong><span class=\"vd-pill\">" + (o.paymentMode || "PREPAID") + "</span></div>" +
+                "<div style=\"margin:4px 0;\">Rider Pay: <strong>₹" + Number(o.riderPay || 0) + "</strong> · Tip: <strong>₹" + Number(o.tip || 0) + "</strong></div>" +
+                "<div style=\"font-size:12px;opacity:0.85;\">" + (o.pickupAddress || "") + " → " + (o.dropAddress || "") + "</div>";
+              var acceptBtn = document.createElement("button");
+              acceptBtn.type = "button";
+              acceptBtn.className = "vega-btn";
+              acceptBtn.style.marginTop = "8px";
+              if (blocked) {
+                acceptBtn.disabled = true;
+                acceptBtn.textContent = "COD Not Eligible";
+              } else {
+                acceptBtn.textContent = "Accept Order";
+                acceptBtn.addEventListener("click", function () {
+                  V.syncOrderTelemetry(o.id, { riderId: currentSession.userId, status: "Pickup", acceptedAt: Date.now() });
+                  renderPortal();
+                });
+              }
+              row.appendChild(acceptBtn);
+              feedEl.appendChild(row);
+            });
+            if (newFound) playLoudOrderChime();
+          }
+        }
+
+        // Wallet & Ledger
+        var walletBox = document.getElementById("rider-wallet-box");
+        if (typeof V.renderWalletHtml === "function") {
+          walletBox.innerHTML = V.renderWalletHtml(currentSession.userId);
+        }
+      }
+
+      V.initAuthGate({
+        role: "rider",
+        containerId: "rider-auth-gate",
+        onAuthenticated: function (session) {
+          currentSession = session;
+          authEl.classList.add("vd-hidden");
+          if (typeof V.initChatWidget === "function") {
+            V.initChatWidget({ role: "rider", title: "Chat / Vega Assist" });
+          }
+          if (typeof V.startLiveSync === "function") {
+            V.startLiveSync(function () {
+              renderPortal();
+            });
+          }
+          renderPortal();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
