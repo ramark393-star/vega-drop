@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Vega Drop Shop • Maddineni Technologies</title>
+  <link rel="stylesheet" href="css/app.css" />
+</head>
+<body>
+  <div id="app-shell">
+    <header class="vega-header">
+      <div class="brand-banner">
+        <div class="brand-title">VEGA DROP <span class="badge">SHOP PARTNER</span></div>
+        <div class="brand-sub">Maddineni Technologies • Made in India, Andhra Pradesh</div>
+      </div>
+      <div class="ticker-wrap">
+        <div class="ticker-track">
+          Vega Drop Shop Partner • Live Incoming Orders, Prep Flow &amp; Catalog Manager • Firebase RTDB Sync • Maddineni Technologies • Made in India, Andhra Pradesh
+        </div>
+      </div>
+      <div class="header-controls">
+        <button class="hdr-btn" id="btn-menu" aria-label="Menu">☰</button>
+        <button class="hdr-btn mode-pill" id="btn-shop-toggle">🔴 <span id="shop-status-lbl">SHOP CLOSED</span></button>
+        <button class="hdr-btn" id="btn-bell" aria-label="Notifications">🔔</button>
+        <button class="hdr-btn" id="btn-help" aria-label="Help">❓</button>
+      </div>
+    </header>
+
+    <section id="auth-view" class="panel">
+      <h2>Shop Partner Sign In</h2>
+      <p class="muted">OTP login (max 3 OTPs/day) or Username/Password fallback</p>
+      <div class="auth-tabs">
+        <button class="tab-btn active" data-auth="otp">Mobile / Email OTP</button>
+        <button class="tab-btn" data-auth="pass">Username &amp; Password</button>
+      </div>
+      <div id="auth-otp-box">
+        <label>Shop Phone or Email</label>
+        <input id="otp-identifier" type="text" placeholder="Enter registered phone or email" />
+        <button class="btn primary" id="btn-send-otp">Send OTP (<span id="otp-remaining">3</span> left today)</button>
+        <div id="otp-verify-row" class="hidden">
+          <label>Enter 6-Digit OTP</label>
+          <input id="otp-code" type="text" maxlength="6" placeholder="6-digit OTP" />
+          <button class="btn success" id="btn-verify-otp">Verify &amp; Continue</button>
+        </div>
+      </div>
+      <div id="auth-pass-box" class="hidden">
+        <label>Shop Username / ID</label>
+        <input id="login-user" type="text" placeholder="Shop username" />
+        <label>Password</label>
+        <input id="login-pass" type="password" placeholder="Password" />
+        <button class="btn primary" id="btn-login-pass">Sign In</button>
+      </div>
+      <div id="auth-status" class="status-msg"></div>
+    </section>
+
+    <main id="main-view" class="hidden">
+      <section class="metrics-row">
+        <div class="metric-card"><span class="m-lbl">Today's Sales</span><strong id="m-sales">₹0</strong></div>
+        <div class="metric-card"><span class="m-lbl">Wallet</span><strong id="m-wallet">₹0</strong></div>
+        <div class="metric-card"><span class="m-lbl">Orders</span><strong id="m-orders">0</strong></div>
+        <div class="metric-card"><span class="m-lbl">Pending Payout</span><strong id="m-payout">₹0</strong></div>
+      </section>
+
+      <section class="panel">
+        <div class="row-between">
+          <h3>Shop Status &amp; Category Gate</h3>
+          <button class="btn" id="btn-sync">↻ Sync</button>
+        </div>
+        <p class="muted">Activate at least 1 category to open your shop for live orders:</p>
+        <div class="cat-grid" id="shop-cats">
+          <label class="chip"><input type="checkbox" value="food" /> Food</label>
+          <label class="chip"><input type="checkbox" value="grocery" /> Grocery</label>
+          <label class="chip"><input type="checkbox" value="shopping" /> Shopping Store</label>
+          <label class="chip"><input type="checkbox" value="parcel" /> Parcel</label>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="row-between">
+          <h3>Incoming Customer Orders (1–10)</h3>
+          <span class="muted" id="queue-count">0</span>
+        </div>
+        <div id="incoming-queue" class="scroll-list"></div>
+      </section>
+
+      <section class="panel">
+        <h3>Order Preparation &amp; Rider Handover</h3>
+        <div id="prep-list" class="scroll-list"></div>
+      </section>
+
+      <section class="panel">
+        <h3>Product / Menu Catalog Manager</h3>
+        <div class="row-gap">
+          <input id="prod-name" type="text" placeholder="Item name" />
+          <input id="prod-price" type="number" placeholder="Price ₹" />
+        </div>
+        <div class="row-gap">
+          <select id="prod-cat">
+            <option value="food">Food</option>
+            <option value="grocery">Grocery</option>
+            <option value="shopping">Shopping Store</option>
+          </select>
+          <button class="btn primary" id="btn-add-product">+ Add Item</button>
+        </div>
+        <div id="catalog-items" class="scroll-list"></div>
+      </section>
+    </main>
+
+    <div id="modal-backdrop" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <div class="row-between">
+          <h3 id="modal-title">Info</h3>
+          <button class="hdr-btn" id="btn-modal-close">✕</button>
+        </div>
+        <div id="modal-body"></div>
+      </div>
+    </div>
+  </div>
+  <script src="js/permissions.js"></script>
+  <script src="js/vega-core.js"></script>
+  <script src="js/ui-controller.js"></script>
+</body>
+</html>
