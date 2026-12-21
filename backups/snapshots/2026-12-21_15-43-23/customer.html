@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Vega Drop Customer • Maddineni Technologies</title>
+  <link rel="stylesheet" href="customer-app/www/css/app.css" />
+</head>
+<body>
+  <!-- 2-Second Animated Startup Splash Screen -->
+  <div id="vega-splash-screen" style="position:fixed;inset:0;z-index:99999;background:radial-gradient(circle at top,#1e293b 0%,#0b1120 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;transition:opacity 0.45s ease,visibility 0.45s ease;">
+    <style>
+      @keyframes vegaPulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(245,158,11,0.45)}50%{transform:scale(1.06);box-shadow:0 0 32px 6px rgba(245,158,11,0.25)}}
+      @keyframes vegaLoad{0%{width:0%}100%{width:100%}}
+      @keyframes vegaFadeUp{0%{opacity:0;transform:translateY(10px)}100%{opacity:1;transform:translateY(0)}}
+    </style>
+    <div style="width:76px;height:76px;border-radius:22px;background:linear-gradient(135deg,#f59e0b,#d97706);display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:900;color:#0b1120;margin-bottom:20px;animation:vegaPulse 1.6s ease-in-out infinite;">V</div>
+    <div style="font-size:18px;font-weight:800;letter-spacing:1.4px;color:#f8fafc;animation:vegaFadeUp 0.6s ease-out both;">VEGADROP &bull; MADDINENI TECHNOLOGIES</div>
+    <div style="font-size:13px;font-weight:600;color:#f59e0b;margin-top:8px;letter-spacing:0.6px;animation:vegaFadeUp 0.8s ease-out both;">Made in India, Andhra Pradesh</div>
+    <div style="width:180px;height:4px;background:rgba(255,255,255,0.12);border-radius:999px;overflow:hidden;margin-top:26px;">
+      <div style="height:100%;background:linear-gradient(90deg,#f59e0b,#fbbf24);border-radius:999px;animation:vegaLoad 2s linear forwards;"></div>
+    </div>
+  </div>
+  <script>
+    (function(){
+      var splash=document.getElementById('vega-splash-screen');
+      if(!splash)return;
+      setTimeout(function(){
+        splash.style.opacity='0';
+        splash.style.visibility='hidden';
+        setTimeout(function(){if(splash&&splash.parentNode)splash.parentNode.removeChild(splash);},480);
+      },2000);
+    })();
+  </script>
+
+  <div id="app-shell">
+    <header class="vega-header">
+      <div class="brand-banner">
+        <div class="brand-title">VEGA DROP <span class="badge">CUSTOMER</span></div>
+        <div class="brand-sub">Maddineni Technologies • Made in India, Andhra Pradesh</div>
+      </div>
+      <div class="ticker-wrap">
+        <div class="ticker-track" id="header-ticker">
+          Vega Drop Customer • Bike Rides, Food, Grocery, Parcel &amp; Shopping Store • Live Firebase RTDB Sync • Maddineni Technologies
+        </div>
+      </div>
+      <div class="header-controls">
+        <button class="hdr-btn" id="btn-menu" aria-label="Menu">☰</button>
+        <button class="hdr-btn mode-pill" id="btn-mode-toggle">📍 <span id="mode-label">Vijayawada • Delivery</span></button>
+        <button class="hdr-btn" id="btn-bell" aria-label="Notifications">🔔<span class="dot hidden" id="bell-dot"></span></button>
+        <button class="hdr-btn" id="btn-help" aria-label="Help">❓</button>
+      </div>
+    </header>
+
+    <section id="auth-view" class="panel">
+      <h2>Customer Sign In</h2>
+      <p class="muted">OTP login (max 3 OTPs/day) or Username/Password fallback</p>
+      <div class="auth-tabs">
+        <button class="tab-btn active" data-auth="otp">Mobile / Email OTP</button>
+        <button class="tab-btn" data-auth="pass">Username &amp; Password</button>
+      </div>
+      <div id="auth-otp-box">
+        <label>Phone or Email</label>
+        <input id="otp-identifier" type="text" placeholder="Enter registered phone or email" />
+        <div class="row-gap">
+          <button class="btn primary" id="btn-send-otp">Send OTP (<span id="otp-remaining">3</span> left today)</button>
+        </div>
+        <div id="otp-verify-row" class="hidden">
+          <label>Enter 6-Digit OTP</label>
+          <input id="otp-code" type="text" maxlength="6" placeholder="6-digit OTP" />
+          <button class="btn success" id="btn-verify-otp">Verify &amp; Continue</button>
+        </div>
+      </div>
+      <div id="auth-pass-box" class="hidden">
+        <label>Username / Customer ID</label>
+        <input id="login-user" type="text" placeholder="Customer username" />
+        <label>Password</label>
+        <input id="login-pass" type="password" placeholder="Password" />
+        <button class="btn primary" id="btn-login-pass">Sign In</button>
+      </div>
+      <div id="auth-status" class="status-msg"></div>
+    </section>
+
+    <main id="main-view" class="hidden">
+      <section class="metrics-row" id="metrics-row">
+        <div class="metric-card"><span class="m-lbl">Wallet</span><strong id="m-wallet">₹0</strong></div>
+        <div class="metric-card"><span class="m-lbl">Active</span><strong id="m-active">0</strong></div>
+        <div class="metric-card"><span class="m-lbl">Total Orders</span><strong id="m-total">0</strong></div>
+        <div class="metric-card"><span class="m-lbl">Rewards</span><strong id="m-rewards">0 pts</strong></div>
+      </section>
+
+      <section class="panel">
+        <div class="cat-grid" id="category-bar">
+          <button class="cat-btn active" data-cat="bike">🏍️ Bike Ride</button>
+          <button class="cat-btn" data-cat="food">🍔 Food</button>
+          <button class="cat-btn" data-cat="grocery">🛒 Grocery</button>
+          <button class="cat-btn" data-cat="parcel">📦 Parcel</button>
+          <button class="cat-btn" data-cat="shopping">🛍️ Shopping Store</button>
+        </div>
+        <div class="search-row">
+          <input id="catalog-search" type="search" placeholder="Search nearby shops, dishes, items..." />
+          <button class="btn" id="btn-refresh-rtdb">↻ Sync</button>
+        </div>
+      </section>
+
+      <section id="ride-parcel-panel" class="panel hidden">
+        <h3 id="rp-title">Book Bike Ride</h3>
+        <input id="rp-pickup" type="text" placeholder="Pickup location" />
+        <input id="rp-drop" type="text" placeholder="Drop location" />
+        <input id="rp-notes" type="text" placeholder="Landmark / Package note (optional)" />
+        <div class="row-between">
+          <span class="muted" id="rp-fare-est">Est. Fare: Calculated on RTDB tariff</span>
+          <button class="btn primary" id="btn-book-rp">Confirm Booking</button>
+        </div>
+      </section>
+
+      <section id="catalog-panel" class="panel">
+        <div class="row-between">
+          <h3>Nearby Shops &amp; Catalog</h3>
+          <span class="muted" id="shop-count">0 live</span>
+        </div>
+        <div id="catalog-list" class="scroll-list"></div>
+      </section>
+
+      <section id="cart-panel" class="panel">
+        <div class="row-between">
+          <h3>Multi-Item Cart (<span id="cart-count">0</span>)</h3>
+          <strong id="cart-total">₹0</strong>
+        </div>
+        <div id="cart-items" class="cart-list"></div>
+        <div class="checkout-bar">
+          <select id="pay-method">
+            <option value="UPI_QR">UPI QR</option>
+            <option value="COD">Cash on Delivery (COD)</option>
+          </select>
+          <button class="btn success" id="btn-checkout">Place Order</button>
+        </div>
+      </section>
+
+      <section id="tracking-panel" class="panel">
+        <h3>Live Order Tracking</h3>
+        <div id="tracking-list" class="scroll-list"></div>
+      </section>
+    </main>
+
+    <footer class="bottom-bar">
+      <button class="bot-btn" id="btn-wallet-upi">💳 Wallet / UPI</button>
+      <button class="bot-btn" id="btn-support">🎧 Support</button>
+      <button class="bot-btn danger" id="btn-sos">🚨 SOS</button>
+    </footer>
+  </div>
+
+  <div id="drawer" class="drawer hidden">
+    <div class="drawer-head">
+      <strong>Customer Menu</strong>
+      <button class="hdr-btn" id="btn-drawer-close">✕</button>
+    </div>
+    <button class="drawer-item" id="nav-profile">👤 Profile &amp; Addresses</button>
+    <button class="drawer-item" id="nav-orders">📦 Order History</button>
+    <button class="drawer-item" id="nav-perms">🛡️ Permissions</button>
+    <button class="drawer-item danger" id="nav-logout">🚪 Logout</button>
+  </div>
+
+  <div id="modal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-head"><strong id="modal-title">Info</strong><button class="hdr-btn" id="btn-modal-close">✕</button></div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script>window.__capBrowserFallback=true;</script>
+  <script src="customer-app/www/js/permissions.js"></script>
+  <script src="customer-app/www/js/vega-core.js"></script>
+  <script src="customer-app/www/js/ui-controller.js"></script>
+</body>
+</html>
