@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vega Drop · Admin Control Tower</title>
+  <link rel="stylesheet" href="./assets/vega-theme.css">
+  <style>
+    .adm-shell{max-width:1380px;margin:0 auto;padding:16px}
+    .adm-auth-card{max-width:440px;margin:36px auto;background:var(--vega-surface,#fff);border:1px solid var(--vega-border,#e2e8f0);border-radius:var(--vega-radius,14px);padding:24px;box-shadow:var(--vega-shadow,0 8px 24px rgba(15,23,42,.06))}
+    .adm-layout{display:grid;grid-template-columns:260px 1fr;gap:18px;align-items:start}
+    @media(max-width:920px){.adm-layout{grid-template-columns:1fr}}
+    .adm-nav{background:var(--vega-surface,#fff);border:1px solid var(--vega-border,#e2e8f0);border-radius:var(--vega-radius,14px);padding:12px;position:sticky;top:12px}
+    .adm-nav-btn{width:100%;text-align:left;padding:10px 12px;margin-bottom:6px;border-radius:10px;border:1px solid transparent;background:transparent;color:var(--vega-ink,#0f172a);font-weight:600;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .adm-nav-btn:hover{background:var(--vega-surface-alt,#f8fafc);border-color:var(--vega-border,#e2e8f0)}
+    .adm-nav-btn.active{background:var(--vega-primary,#0f766e);color:#fff;border-color:var(--vega-primary,#0f766e)}
+    .adm-main{background:var(--vega-surface,#fff);border:1px solid var(--vega-border,#e2e8f0);border-radius:var(--vega-radius,14px);padding:18px;min-height:620px}
+    .adm-view{display:none}.adm-view.active{display:block}
+    .adm-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-bottom:14px;margin-bottom:16px;border-bottom:1px solid var(--vega-border,#e2e8f0)}
+    .adm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:16px}
+    .adm-card{background:var(--vega-surface-alt,#f8fafc);border:1px solid var(--vega-border,#e2e8f0);border-radius:12px;padding:14px}
+    .adm-split{display:grid;grid-template-columns:320px 1fr;gap:16px}
+    @media(max-width:860px){.adm-split{grid-template-columns:1fr}}
+    .adm-list{border:1px solid var(--vega-border,#e2e8f0);border-radius:12px;max-height:540px;overflow:auto}
+    .adm-list-item{padding:11px 12px;border-bottom:1px solid var(--vega-border,#e2e8f0);cursor:pointer;font-size:13px}
+    .adm-list-item:hover,.adm-list-item.active{background:var(--vega-primary-soft,#ccfbf1)}
+    .adm-field{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+    .adm-field label{font-size:12px;font-weight:600;color:var(--vega-ink-soft,#475569)}
+    .adm-input,.adm-select,.adm-textarea{padding:9px 11px;border:1px solid var(--vega-border-strong,#cbd5e1);border-radius:8px;font-size:13px;background:#fff;color:var(--vega-ink,#0f172a);width:100%;box-sizing:border-box}
+    .adm-btn{padding:8px 14px;border-radius:8px;border:1px solid var(--vega-border-strong,#cbd5e1);background:#fff;color:var(--vega-ink,#0f172a);font-weight:600;font-size:13px;cursor:pointer}
+    .adm-btn-primary{background:var(--vega-primary,#0f766e);color:#fff;border-color:var(--vega-primary,#0f766e)}
+    .adm-btn-danger{background:var(--vega-danger,#dc2626);color:#fff;border-color:var(--vega-danger,#dc2626)}
+    .adm-btn-sm{padding:5px 10px;font-size:12px}
+    .adm-badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:var(--vega-surface-alt,#e2e8f0);color:var(--vega-ink,#0f172a)}
+    .adm-badge.ok{background:#dcfce7;color:#166534}
+    .adm-badge.warn{background:#fef3c7;color:#92400e}
+    .adm-badge.err{background:#fee2e2;color:#991b1b}
+    .adm-table{width:100%;border-collapse:collapse;font-size:13px}
+    .adm-table th,.adm-table td{padding:9px 10px;border-bottom:1px solid var(--vega-border,#e2e8f0);text-align:left;vertical-align:top}
+    .adm-table th{font-size:12px;color:var(--vega-ink-soft,#475569);background:var(--vega-surface-alt,#f8fafc)}
+    .adm-frame{width:100%;height:580px;border:1px solid var(--vega-border,#e2e8f0);border-radius:12px;background:#fff}
+    .adm-toast{position:fixed;bottom:18px;right:18px;background:#0f172a;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;z-index:9999;display:none}
+    .adm-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+    .adm-muted{color:var(--vega-muted,#64748b);font-size:12px}
+  </style>
+</head>
+<body>
+  <div id="vega-header-mount"></div>
+  <main class="adm-shell">
+    <section id="adm-auth-gate" class="adm-auth-card" style="display:none">
+      <h2 style="margin:0 0 6px">Admin Control Tower</h2>
+      <p class="adm-muted" style="margin:0 0 16px">Direct authorized mobile entry. No OTP, registration, or KYC required.</p>
+      <form id="adm-login-form">
+        <div class="adm-field">
+          <label for="adm-mobile">Authorized Admin Mobile</label>
+          <input id="adm-mobile" class="adm-input" type="tel" placeholder="10-digit authorized mobile" required>
+        </div>
+        <div class="adm-field">
+          <label for="adm-user">Admin Username (Optional)</label>
+          <input id="adm-user" class="adm-input" type="text" placeholder="Username">
+        </div>
+        <div class="adm-field">
+          <label for="adm-pass">Admin Password (Optional)</label>
+          <input id="adm-pass" class="adm-input" type="password" placeholder="Password">
+        </div>
+        <div id="adm-auth-err" class="adm-muted" style="color:#dc2626;margin-bottom:10px"></div>
+        <button class="adm-btn adm-btn-primary" type="submit" style="width:100%">Unlock Admin Control Tower</button>
+      </form>
+    </section>
+
+    <section id="adm-app" style="display:none">
+      <div class="adm-layout">
+        <aside class="adm-nav" aria-label="Admin Navigation">
+          <div style="padding:4px 6px 10px;border-bottom:1px solid var(--vega-border,#e2e8f0);margin-bottom:10px">
+            <div style="font-weight:700;font-size:14px">Control Tower</div>
+            <div id="adm-session-info" class="adm-muted"></div>
+          </div>
+          <button class="adm-nav-btn active" data-view="preview">1. 6-App Portal Previewer</button>
+          <button class="adm-nav-btn" data-view="shops">2. Dukaans &amp; Shops 360°</button>
+          <button class="adm-nav-btn" data-view="riders">3. Riders 360° Directory</button>
+          <button class="adm-nav-btn" data-view="ondc">4. ONDC &amp; Shop API</button>
+          <button class="adm-nav-btn" data-view="kyc">5. KYC Review Vault</button>
+          <button class="adm-nav-btn" data-view="finance">6. Finance &amp; Batch Payout</button>
+          <button class="adm-nav-btn" data-view="selfie">7. Selfie, Cancels &amp; Flow</button>
+          <button class="adm-nav-btn" data-view="controls">8. 1→0 Strikes, Mail &amp; Backup</button>
+          <hr style="border:none;border-top:1px solid var(--vega-border,#e2e8f0);margin:10px 0">
+          <button id="adm-sync-btn" class="adm-btn" style="width:100%;margin-bottom:6px">Sync Live RTDB</button>
+          <button id="adm-logout-btn" class="adm-btn adm-btn-danger" style="width:100%">Logout</button>
+        </aside>
+
+        <div class="adm-main">
+          <div id="view-preview" class="adm-view active">
+            <div class="adm-head">
+              <div><h2 style="margin:0">1. Live 6-App Portal Previewer</h2><div class="adm-muted">Switch and inspect all 6 portals inside Admin without separate downloads.</div></div>
+              <span id="preview-active-badge" class="adm-badge ok">Active: customer</span>
+            </div>
+            <div class="adm-row" style="margin-bottom:12px" id="preview-role-btns">
+              <button class="adm-btn adm-btn-primary" data-role="customer">Customer</button>
+              <button class="adm-btn" data-role="rider">Rider</button>
+              <button class="adm-btn" data-role="shop">Shop</button>
+              <button class="adm-btn" data-role="support">Support</button>
+              <button class="adm-btn" data-role="support-admin">Support Admin</button>
+              <button class="adm-btn" data-role="fleet">Fleet</button>
+              <button class="adm-btn" id="preview-reload-btn">Reload Frame</button>
+            </div>
+            <div id="preview-summary" class="adm-grid"></div>
+            <iframe id="preview-frame" class="adm-frame" title="Portal Preview" src="./customer.html?preview=admin"></iframe>
+          </div>
+
+          <div id="view-shops" class="adm-view">
+            <div class="adm-head">
+              <div><h2 style="margin:0">2. All Dukaans / Shops &amp; Restaurants 360°</h2><div class="adm-muted">Inspect profiles, KYC uploads, Bank/UPI, stock/menu price approvals, and live orders.</div></div>
+              <input id="shop-search" class="adm-input" style="max-width:240px" placeholder="Search shop name or ID...">
+            </div>
+            <div class="adm-split">
+              <div id="shop-list" class="adm-list"></div>
+              <div id="shop-detail" class="adm-card"><div class="adm-muted">Select a Dukaan / Shop to inspect 360° details.</div></div>
+            </div>
+          </div>
+
+          <div id="view-riders" class="adm-view">
+            <div class="adm-head">
+              <div><h2 style="margin:0">3. Riders 360° Directory</h2><div class="adm-muted">Owned/Rented vehicle, Duty ON/OFF, Pan-India services, COD guard, cancel deductions, and 0/2–2/2 mistakes.</div></div>
+              <input id="rider-search" class="adm-input" style="max-width:240px" placeholder="Search rider name, ID, mobile...">
+            </div>
+            <div class="adm-split">
+              <div id="rider-list" class="adm-list"></div>
+              <div id="rider-detail" class="adm-card"><div class="adm-muted">Select a rider to inspect 360° controls.</div></div>
+            </div>
+          </div>
+
+          <div id="view-ondc" class="adm-view">
+            <div class="adm-head">
+              <div><h2 style="margin:0">4. ONDC &amp; External Shop API Syndication</h2><div class="adm-muted">Connect external shop APIs &amp; ONDC feeds, configure commission/markup %, and publish to catalog.</div></div>
+            </div>
+            <form id="ondc-form" class="adm-card" style="margin-bottom:16px">
+              <div class="adm-grid">
+                <div class="adm-field"><label>Partner / Feed Name</label><input id="ondc-name" class="adm-input" required placeholder="e.g., ONDC Retail Feed"></div>
+                <div class="adm-field"><label>Feed Type</label><select id="ondc-type" class="adm-select"><option value="ONDC">ONDC Protocol Feed</option><option value="EXTERNAL_API">External Shop Domain API</option></select></div>
+                <div class="adm-field"><label>Endpoint / Domain URL</label><input id="ondc-url" class="adm-input" type="url" required placeholder="Enter partner ONDC or API URL"></div>
+                <div class="adm-field"><label>Vega Drop Commission %</label><input id="ondc-comm" class="adm-input" type="number" step="0.1" min="0" max="100" value="10"></div>
+                <div class="adm-field"><label>Catalog Markup %</label><input id="ondc-markup" class="adm-input" type="number" step="0.1" min="0" max="100" value="5"></div>
+              </div>
+              <button class="adm-btn adm-btn-primary" type="submit">Save Syndication Feed</button>
+            </form>
+            <div id="ondc-list"></div>
+          </div>
+
+          <div id="view-kyc" class="adm-view">
+            <div class="adm-head">
+              <div><h2 style="margin:0">5. KYC Review Vault</h2><div class="adm-muted">Inspect Rider, Shop, Support, and Hiring uploads. Approve or Reject with mandatory reason.</div></div>
+              <div class="adm-row">
+                <select id="kyc-role-filter" class="adm-select" style="width:auto">
+                  <option value="ALL">All Roles</option>
+                  <option value="rider">Rider</option>
+                  <option value="shop">Shop</option>
+                  <option value="support">Support</option>
+                  <option value="hiring">Hiring</option>
+                </select>
+                <select id="kyc-status-filter" class="adm-select" style="width:auto">
+                  <option value="ALL">All Statuses</option>
+                  <option value="PENDING">Pending</option>
+                  <option value="APPROVED">Approved</option>
+                  <option value="REJECTED">Rejected</option>
+                </select>
+              </div>
+            </div>
+            <div id="kyc-list"></div>
+          </div>
+
+          <div id="view-finance" class="adm-view">
+            <div class="adm-head">
+              <div><h2 style="margin:0">6. Finance, Ledger &amp; Batch Payout</h2><div class="adm-muted">Gross - Deductions - Complaint Holds - Extra Charges = Net Transfer &amp; Remaining Wallet.</div></div>
+            </div>
+            <div class="adm-card" style="margin-bottom:16px">
+              <div style="font-weight:700;margin-bottom:8px">Daily Gross vs Net Transfer Comparison</div>
+              <div id="finance-chart"></div>
+            </div>
+            <div class="adm-grid">
+              <div class="adm-card">
+                <div style="font-weight:700;margin-bottom:8px">Settlement Ledger Calculator</div>
+                <div class="adm-field"><label>Gross (INR)</label><input id="fin-gross" class="adm-input" type="number" step="0.01" value="0"></div>
+                <div class="adm-field"><label>Deductions (INR)</label><input id="fin-ded" class="adm-input" type="number" step="0.01" value="0"></div>
+                <div class="adm-field"><label>Complaint Holds (INR)</label><input id="fin-hold" class="adm-input" type="number" step="0.01" value="0"></div>
+                <div class="adm-field"><label>Extra Charges (INR)</label><input id="fin-extra" class="adm-input" type="number" step="0.01" value="0"></div>
+                <div class="adm-field"><label>Requested Transfer (INR)</label><input id="fin-xfer" class="adm-input" type="number" step="0.01" value="0"></div>
+                <div class="adm-row">
+                  <button id="fin-calc-btn" class="adm-btn" type="button">Compute Settlement</button>
+                  <button id="fin-create-batch-btn" class="adm-btn adm-btn-primary" type="button">Create Payout Batch</button>
+                </div>
+                <div id="fin-calc-out" style="margin-top:10px;font-size:13px"></div>
+              </div>
+              <div class="adm-card">
+                <div style="font-weight:700;margin-bottom:8px">Batch Payout Pipeline (Verify → Finalize → Batch Transfer)</div>
+                <div id="fin-batches"></div>
+              </div>
+            </div>
+            <div class="adm-card">
+              <div style="font-weight:700;margin-bottom:8px">Transaction History</div>
+              <div id="fin-history"></div>
+            </div>
+          </div>
+
+          <div id="view-selfie" class="adm-view">
+            <div class="adm-head">
+              <div><h2 style="margin:0">7. Selfie Toggle, Cancel Report &amp; Order-Flow</h2><div class="adm-muted">Configure Rider Selfie verification, inspect daily Support-approved cancellations (No-Refund), and approve Order-Flow requests.</div></div>
+            </div>
+            <div class="adm-grid">
+              <div class="adm-card">
+                <div style="font-weight:700;margin-bottom:10px">Rider Selfie Configuration (Default: OFF)</div>
+                <div class="adm-field">
+                  <label>Selfie Verification</label>
+                  <select id="selfie-enabled" class="adm-select">
+                    <option value="false">OFF (Disabled)</option>
+                    <option value="true">ON (Enabled)</option>
+                  </select>
+                </div>
+                <div class="adm-field">
+                  <label>Trigger Mode</label>
+                  <select id="selfie-mode" class="adm-select">
+                    <option value="duty_on">On Duty ON (duty_on)</option>
+                    <option value="timer_interval">Timer Interval (timer_interval)</option>
+                  </select>
+                </div>
+                <div class="adm-field">
+                  <label>Timer Interval (Hours)</label>
+                  <input id="selfie-hours" class="adm-input" type="number" min="1" max="24" value="4">
+                </div>
+                <button id="selfie-save-btn" class="adm-btn adm-btn-primary" type="button">Save Selfie Config</button>
+              </div>
+              <div class="adm-card">
+                <div style="font-weight:700;margin-bottom:10px">Rider Order-Flow Requests</div>
+                <div id="order-flow-list"></div>
+              </div>
+            </div>
+            <div class="adm-card">
+              <div style="font-weight:700;margin-bottom:8px">Daily Support-Approved Cancellations (Strict No-Refund)</div>
+              <div id="cancel-report-list"></div>
+            </div>
+          </div>
+
+          <div id="view-controls" class="adm-view">
+            <div class="adm-head">
+              <div><h2 style="margin:0">8. 1 → 0 Strikes, Banners, Legal Mail &amp; Daily Backup</h2><div class="adm-muted">Resolve chained tickets, manage banners &amp; promos, generate Support email IDs, edit legal mail, and export JSON snapshots.</div></div>
+              <button id="backup-export-btn" class="adm-btn adm-btn-primary" type="button">Export Daily JSON Backup</button>
+            </div>
+            <div id="backup-status" class="adm-muted" style="margin-bottom:12px"></div>
+            <div class="adm-grid">
+              <div class="adm-card">
+                <div style="font-weight:700;margin-bottom:8px">Chained Tickets &amp; 1 → 0 Strike Resolution</div>
+                <div id="ticket-chain-list"></div>
+              </div>
+              <div class="adm-card">
+                <div style="font-weight:700;margin-bottom:8px">Support Email IDs &amp; Legal Footer Mail</div>
+                <div class="adm-field"><label>Legal Footer Support Email (Public)</label><input id="legal-email-input" class="adm-input" type="email" placeholder="legal@vegadrop.in"></div>
+                <button id="legal-email-save" class="adm-btn adm-btn-primary adm-btn-sm" type="button" style="margin-bottom:12px">Save Legal Mail</button>
+                <div class="adm-field"><label>Generate Support Desk Alias (Hides Admin Personal Email)</label><input id="sup-alias-input" class="adm-input" type="text" placeholder="e.g., desk-ap-01"></div>
+                <button id="sup-alias-btn" class="adm-btn adm-btn-sm" type="button">Generate Support Email ID</button>
+                <div id="sup-alias-list" style="margin-top:8px"></div>
+              </div>
+            </div>
+            <div class="adm-grid">
+              <div class="adm-card">
+                <div style="font-weight:700;margin-bottom:8px">Offer Banners</div>
+                <div class="adm-row" style="margin-bottom:8px">
+                  <input id="banner-title" class="adm-input" placeholder="Banner headline" style="flex:1">
+                  <input id="banner-sub" class="adm-input" placeholder="Offer detail" style="flex:1">
+                  <button id="banner-add-btn" class="adm-btn adm-btn-primary adm-btn-sm" type="button">Add</button>
+                </div>
+                <div id="banner-list"></div>
+              </div>
+              <div class="adm-card">
+                <div style="font-weight:700;margin-bottom:8px">Manual Promos</div>
+                <div class="adm-row" style="margin-bottom:8px">
+                  <input id="promo-code" class="adm-input" placeholder="Promo code (e.g. VEGA50)" style="flex:1">
+                  <input id="promo-val" class="adm-input" type="number" placeholder="Discount INR" style="max-width:120px">
+                  <button id="promo-add-btn" class="adm-btn adm-btn-primary adm-btn-sm" type="button">Add</button>
+                </div>
+                <div id="promo-list"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <div id="vega-footer-mount"></div>
+  <div id="adm-toast" class="adm-toast"></div>
+
+  <script src="./assets/vega-core.js"></script>
+  <script>
+    (function () {
+      var ALL_SERVICES = ["BIKE", "PARCEL", "FOOD", "GROCERY", "DELIVERY", "ALL"];
+      var selectedShopId = null;
+      var selectedRiderId = null;
+      var currentPreviewRole = "customer";
+
+      function $(id) { return document.getElementById(id); }
+      function esc(v) { return window.VegaCore && VegaCore.esc ? VegaCore.esc(v) : String(v == null ? "" : v).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]; }); }
+      function inr(v) { return "INR " + (Number(v) || 0).toFixed(2); }
+      function toast(msg) {
+        var el = $("adm-toast");
+        el.textContent = msg;
+        el.style.display = "block";
+        clearTimeout(el._t);
+        el._t = setTimeout(function () { el.style.display = "none"; }, 3200);
+      }
+      function st() { return VegaCore.getState() || {}; }
+      function listEntries(obj) {
+        if (!obj) return [];
+        if (Array.isArray(obj)) return obj.map(function (v, i) { return [String(v && v.id ? v.id : i), v]; });
+        return Object.keys(obj).map(function (k) { return [k, obj[k]]; });
+      }
+
+      function initChrome() {
+        VegaCore.mountChrome({ role: "admin", disableChat: true });
+      }
+
+      function checkAuth() {
+        var unlocked = VegaCore.isPortalUnlocked("admin");
+        $("adm-auth-gate").style.display = unlocked ? "none" : "block";
+        $("adm-app").style.display = unlocked ? "block" : "none";
+        if (unlocked) {
+          var s = VegaCore.getSession("admin") || {};
+          $("adm-session-info").textContent = "Admin: " + (s.mobile || s.userId || "Authorized");
+          renderAll();
+        }
+      }
+
+      $("adm-login-form").addEventListener("submit", async function (e) {
+        e.preventDefault();
+        $("adm-auth-err").textContent = "";
+        var mobile = $("adm-mobile").value.trim();
+        var user = $("adm-user").value.trim();
+        var pass = $("adm-pass").value;
+        try {
+          var res = await VegaCore.verifyAdminEntry(mobile, user, pass);
+          if (res && res.ok) {
+            toast("Admin session unlocked");
+            checkAuth();
+          } else {
+            $("adm-auth-err").textContent = (res && res.error) || "Mobile not authorized in adminAllowlist.";
+          }
+        } catch (err) {
+          $("adm-auth-err").textContent = err && err.message ? err.message : "Entry verification failed.";
+        }
+      });
+
+      $("adm-logout-btn").addEventListener("click", function () {
+        VegaCore.clearSession("admin");
+        checkAuth();
+        toast("Logged out of Admin Control Tower");
+      });
+
+      $("adm-sync-btn").addEventListener("click", async function () {
+        await VegaCore.pullFromRtdb();
+        renderAll();
+        toast("Synced live RTDB state");
+      });
+
+      document.querySelectorAll(".adm-nav-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var v = btn.getAttribute("data-view");
+          document.querySelectorAll(".adm-nav-btn").forEach(function (b) { b.classList.toggle("active", b === btn); });
+          document.querySelectorAll(".adm-view").forEach(function (sec) { sec.classList.toggle("active", sec.id === "view-" + v); });
+        });
+      });
+
+      function renderPreview() {
+        var role = VegaCore.getAdminPreviewRole ? (VegaCore.getAdminPreviewRole() || currentPreviewRole) : currentPreviewRole;
+        currentPreviewRole = role;
+        $("preview-active-badge").textContent = "Active: " + role;
+        document.querySelectorAll("#preview-role-btns button[data-role]").forEach(function (b) {
+          b.classList.toggle("adm-btn-primary", b.getAttribute("data-role") === role);
+        });
+        var s = st();
+        var counts = {
+          customer: listEntries(s.users).filter(function (x) { return (x[1] && x[1].role) === "customer"; }).length,
+          rider: listEntries(s.riders).length,
+          shop: listEntries(s.shops).length,
+          support: listEntries(s.tickets).length,
+          "support-admin": listEntries(s.tickets).filter(function (x) { return x[1] && x[1].stage === "support-admin"; }).length,
+          fleet: listEntries(s.riders).filter(function (x) { return x[1] && x[1].dutyOn; }).length
+        };
+        $("preview-summary").innerHTML =
+          '<div class="adm-card"><div class="adm-muted">Preview Role</div><div style="font-weight:700">' + esc(role) + '</div></div>' +
+          '<div class="adm-card"><div class="adm-muted">Role Records</div><div style="font-weight:700">' + esc(counts[role] != null ? counts[role] : 0) + '</div></div>' +
+          '<div class="adm-card"><div class="adm-muted">Live Orders</div><div style="font-weight:700">' + esc(listEntries(s.orders).length) + '</div></div>';
+      }
+
+      document.querySelectorAll("#preview-role-btns button[data-role]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var role = b.getAttribute("data-role");
+          currentPreviewRole = role;
+          if (VegaCore.setAdminPreviewRole) VegaCore.setAdminPreviewRole(role);
+          $("preview-frame").src = "./" + role + ".html?preview=admin";
+          renderPreview();
+        });
+      });
+      $("preview-reload-btn").addEventListener("click", function () {
+        $("preview-frame").src = "./" + currentPreviewRole + ".html?preview=admin&t=" + Date.now();
+      });
+
+      function renderShops() {
+        var s = st();
+        var q = ($("shop-search").value || "").trim().toLowerCase();
+        var entries = listEntries(s.shops).filter(function (e) {
+          var d = e[1] || {};
+          return !q || e[0].toLowerCase().indexOf(q) >= 0 || String(d.name || "").toLowerCase().indexOf(q) >= 0;
+        });
+        $("shop-list").innerHTML = entries.length ? entries.map(function (e) {
+          var id = e[0], d = e[1] || {};
+          return '<div class="adm-list-item ' + (selectedShopId === id ? "active" : "") + '" data-shop-id="' + esc(id) + '">' +
+            '<div style="font-weight:700">' + esc(d.name || id) + '</div>' +
+            '<div class="adm-muted">' + esc(d.category || "Dukaan") + ' · KYC: ' + esc(d.kycStatus || "PENDING") + '</div></div>';
+        }).join("") : '<div class="adm-list-item adm-muted">No shops found in RTDB.</div>';
+
+        $("shop-list").querySelectorAll("[data-shop-id]").forEach(function (el) {
+          el.addEventListener("click", function () { selectedShopId = el.getAttribute("data-shop-id"); renderShops(); });
+        });
+
+        var box = $("shop-detail");
+        if (!selectedShopId || !(s.shops && s.shops[selectedShopId])) {
+          box.innerHTML = '<div class="adm-muted">Select a Dukaan / Shop to inspect profile, KYC, Bank/UPI, price approvals, and live orders.</div>';
+          return;
+        }
+        var sh = s.shops[selectedShopId];
+        var menuItems = listEntries(sh.menu || sh.catalog);
+        var orders = listEntries(s.orders).filter(function (o) { return o[1] && o[1].shopId === selectedShopId; });
+        box.innerHTML =
+          '<h3 style="margin:0 0 8px">' + esc(sh.name || selectedShopId) + '</h3>' +
+          '<div class="adm-row" style="margin-bottom:10px">' +
+            '<span class="adm-badge">' + esc(sh.category || "General") + '</span>' +
+            '<span class="adm-badge ' + (sh.kycStatus === "APPROVED" ? "ok" : "warn") + '">KYC: ' + esc(sh.kycStatus || "PENDING") + '</span>' +
+            '<span class="adm-badge">Open: ' + esc(sh.isOpen ? "YES" : "NO") + '</span>' +
+          '</div>' +
+          '<p class="adm-muted">Address: ' + esc(sh.address || "Not provided") + '</p>' +
+          '<div class="adm-card" style="background:#fff;margin-bottom:10px">' +
+            '<strong>Bank / UPI</strong><div class="adm-muted">UPI: ' + esc(sh.upiId || "N/A") + ' · A/C: ' + esc(sh.bankAccountMasked || sh.bankAccount || "N/A") + ' · IFSC: ' + esc(sh.ifsc || "N/A") + '</div>' +
+          '</div>' +
+          '<div style="font-weight:700;margin:10px 0 6px">Stock &amp; Menu Price Approvals (' + menuItems.length + ')</div>' +
+          (menuItems.length ? '<table class="adm-table"><thead><tr><th>Item</th><th>Price</th><th>Status</th><th>Action</th></tr></thead><tbody>' +
+            menuItems.map(function (m) {
+              var mk = m[0], mv = m[1] || {};
+              return '<tr><td>' + esc(mv.name || mk) + '</td><td>' + inr(mv.price) + '</td><td>' + esc(mv.priceStatus || mv.status || "PENDING") + '</td>' +
+                '<td><button class="adm-btn adm-btn-primary adm-btn-sm" data-shop-approve="' + esc(mk) + '">Approve</button> ' +
+                '<button class="adm-btn adm-btn-danger adm-btn-sm" data-shop-reject="' + esc(mk) + '">Reject</button></td></tr>';
+            }).join("") + '</tbody></table>' : '<div class="adm-muted">No menu/stock items.</div>') +
+          '<div style="font-weight:700;margin:12px 0 6px">Live Orders (' + orders.length + ')</div>' +
+          (orders.length ? orders.slice(0, 10).map(function (o) {
+            return '<div class="adm-muted" style="padding:4px 0;border-bottom:1px solid #e2e8f0">#' + esc(o[0]) + ' · ' + esc(o[1].status || "NEW") + ' · ' + inr(o[1].total) + '</div>';
+          }).join("") : '<div class="adm-muted">No live orders for this shop.</div>');
+
+        box.querySelectorAll("[data-shop-approve]").forEach(function (btn) {
+          btn.addEventListener("click", async function () {
+            var itemKey = btn.getAttribute("data-shop-approve");
+            await VegaCore.updateState(function (draft) {
+              var target = draft.shops && draft.shops[selectedShopId];
+              var col = target && (target.menu || target.catalog);
+              if (col && col[itemKey]) col[itemKey].priceStatus = "APPROVED";
+            });
+            toast("Menu item price approved");
+            renderShops();
+          });
+        });
+        box.querySelectorAll("[data-shop-reject]").forEach(function (btn) {
+          btn.addEventListener("click", async function () {
+            var itemKey = btn.getAttribute("data-shop-reject");
+            await VegaCore.updateState(function (draft) {
+              var target = draft.shops && draft.shops[selectedShopId];
+              var col = target && (target.menu || target.catalog);
+              if (col && col[itemKey]) col[itemKey].priceStatus = "REJECTED";
+            });
+            toast("Menu item price rejected");
+            renderShops();
+          });
+        });
+      }
+      $("shop-search").addEventListener("input", renderShops);
+
+      function renderRiders() {
+        var s = st();
+        var q = ($("rider-search").value || "").trim().toLowerCase();
+        var entries = listEntries(s.riders).filter(function (e) {
+          var d = e[1] || {};
+          return !q || e[0].toLowerCase().indexOf(q) >= 0 || String(d.name || "").toLowerCase().indexOf(q) >= 0 || String(d.mobile || "").indexOf(q) >= 0;
+        });
+        $("rider-list").innerHTML = entries.length ? entries.map(function (e) {
+          var id = e[0], d = e[1] || {};
+          return '<div class="adm-list-item ' + (selectedRiderId === id ? "active" : "") + '" data-rider-id="' + esc(id) + '">' +
+            '<div style="font-weight:700">' + esc(d.name || id) + '</div>' +
+            '<div class="adm-muted">Duty: ' + (d.dutyOn ? "ON" : "OFF") + ' · Mistakes: ' + Math.min(2, Number(d.monthlyMistakes || 0)) + '/2</div></div>';
+        }).join("") : '<div class="adm-list-item adm-muted">No riders found in RTDB.</div>';
+
+        $("rider-list").querySelectorAll("[data-rider-id]").forEach(function (el) {
+          el.addEventListener("click", function () { selectedRiderId = el.getAttribute("data-rider-id"); renderRiders(); });
+        });
+
+        var box = $("rider-detail");
+        if (!selectedRiderId || !(s.riders && s.riders[selectedRiderId])) {
+          box.innerHTML = '<div class="adm-muted">Select a rider to manage Owned/Rented vehicle, Duty, Pan-India services, COD guard, and mistakes.</div>';
+          return;
+        }
+        var r = s.riders[selectedRiderId];
+        var ownership = r.vehicleOwnership === "RENTED" ? "RENTED" : "OWNED";
+        var codGuard = VegaCore.evaluateRiderCodGuard ? VegaCore.evaluateRiderCodGuard(selectedRiderId) : { codEligible: (Number(r.cashInHand || 0) < Number(r.codLimit || 2000)) };
+        var codStatus = codGuard && codGuard.codEligible === false ? "Prepaid Orders: Eligible / COD Orders: Not Eligible" : "Prepaid Orders: Eligible / COD Orders: Eligible";
+        var svc = Array.isArray(r.services) ? r.services : [];
+        var mistakes = Math.max(0, Math.min(2, Number(r.monthlyMistakes || 0)));
+
+        box.innerHTML =
+          '<div class="adm-row" style="justify-content:space-between;margin-bottom:10px">' +
+            '<h3 style="margin:0">' + esc(r.name || selectedRiderId) + '</h3>' +
+            '<button id="r-duty-btn" class="adm-btn ' + (r.dutyOn ? "adm-btn-primary" : "") + '">Duty: ' + (r.dutyOn ? "ON" : "OFF") + '</button>' +
+          '</div>' +
+          '<div class="adm-grid">' +
+            '<div class="adm-card" style="background:#fff">' +
+              '<label style="font-size:12px;font-weight:700">Vehicle Ownership (No Non-Vehicle Option)</label>' +
+              '<select id="r-own-sel" class="adm-select" style="margin-top:4px">' +
+                '<option value="OWNED"' + (ownership === "OWNED" ? " selected" : "") + '>Owned Vehicle (RC Required)</option>' +
+                '<option value="RENTED"' + (ownership === "RENTED" ? " selected" : "") + '>Rented Vehicle (RC Skipped)</option>' +
+              '</select>' +
+              '<div class="adm-muted" style="margin-top:6px">RC Status: ' + (ownership === "RENTED" ? "Skipped (Rented)" : esc(r.rcNumber || "Required")) + '</div>' +
+            '</div>' +
+            '<div class="adm-card" style="background:#fff">' +
+              '<div style="font-size:12px;font-weight:700">COD Limit &amp; Order Eligibility</div>' +
+              '<div class="adm-muted">Cash In Hand: ' + inr(r.cashInHand) + ' / Limit: ' + inr(r.codLimit || 2000) + '</div>' +
+              '<div class="adm-badge ' + (codGuard && codGuard.codEligible === false ? "err" : "ok") + '" style="margin-top:6px">' + esc(codStatus) + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="adm-card" style="background:#fff;margin-bottom:10px">' +
+            '<div style="font-weight:700;margin-bottom:6px">Pan-India Selected Services</div>' +
+            '<div class="adm-row" id="r-svc-boxes">' +
+              ALL_SERVICES.map(function (sv) {
+                return '<label style="font-size:12px;display:flex;align-items:center;gap:4px"><input type="checkbox" value="' + sv + '"' + (svc.indexOf(sv) >= 0 ? " checked" : "") + '> ' + sv + '</label>';
+              }).join("") +
+            '</div>' +
+            '<button id="r-svc-save" class="adm-btn adm-btn-primary adm-btn-sm" style="margin-top:8px">Save Services</button>' +
+          '</div>' +
+          '<div class="adm-card" style="background:#fff">' +
+            '<div style="font-weight:700">Cancel Deductions &amp; Monthly Mistakes</div>' +
+            '<div class="adm-muted">Full-Value Cancel Deductions: ' + inr(r.cancelDeductions) + ' · Monthly Mistake Count: <strong>' + mistakes + '/2</strong></div>' +
+          '</div>';
+
+        $("r-duty-btn").addEventListener("click", async function () {
+          if (VegaCore.toggleRiderDuty) await VegaCore.toggleRiderDuty(selectedRiderId);
+          toast("Rider duty toggled");
+          renderRiders();
+        });
+        $("r-own-sel").addEventListener("change", async function () {
+          var val = $("r-own-sel").value;
+          await VegaCore.updateState(function (draft) {
+            if (draft.riders && draft.riders[selectedRiderId]) {
+              draft.riders[selectedRiderId].vehicleOwnership = val;
+              draft.riders[selectedRiderId].rcRequired = val === "OWNED";
+            }
+          });
+          toast("Vehicle ownership updated");
+          renderRiders();
+        });
+        $("r-svc-save").addEventListener("click", async function () {
+          var chosen = [];
+          $("r-svc-boxes").querySelectorAll("input:checked").forEach(function (c) { chosen.push(c.value); });
+          if (VegaCore.setRiderServices) await VegaCore.setRiderServices(selectedRiderId, chosen);
+          toast("Pan-India rider services saved");
+          renderRiders();
+        });
+      }
+      $("rider-search").addEventListener("input", renderRiders);
+
+      function renderOndc() {
+        var s = st();
+        var feeds = listEntries(s.ondcFeeds);
+        $("ondc-list").innerHTML = feeds.length ? '<table class="adm-table"><thead><tr><th>Feed</th><th>Type</th><th>Endpoint</th><th>Comm / Markup</th><th>Catalog</th></tr></thead><tbody>' +
+          feeds.map(function (f) {
+            var id = f[0], d = f[1] || {};
+            return '<tr><td><strong>' + esc(d.name || id) + '</strong></td><td>' + esc(d.feedType) + '</td><td class="adm-muted">' + esc(d.endpointUrl) + '</td>' +
+              '<td>' + esc(d.commissionPct || 0) + '% / ' + esc(d.markupPct || 0) + '%</td>' +
+              '<td><span class="adm-badge ' + (d.published ? "ok" : "warn") + '">' + (d.published ? "Published" : "Draft") + '</span> ' +
+              '<button class="adm-btn adm-btn-primary adm-btn-sm" data-ondc-pub="' + esc(id) + '">Publish to Catalog</button></td></tr>';
+          }).join("") + '</tbody></table>' : '<div class="adm-muted">No external shop API or ONDC feeds configured yet.</div>';
+
+        $("ondc-list").querySelectorAll("[data-ondc-pub]").forEach(function (btn) {
+          btn.addEventListener("click", async function () {
+            var fid = btn.getAttribute("data-ondc-pub");
+            await VegaCore.updateState(function (draft) {
+              draft.ondcFeeds = draft.ondcFeeds || {};
+              if (draft.ondcFeeds[fid]) {
+                draft.ondcFeeds[fid].published = true;
+                draft.ondcFeeds[fid].publishedAt = new Date().toISOString();
+                draft.shops = draft.shops || {};
+                draft.shops["ondc_" + fid] = {
+                  id: "ondc_" + fid,
+                  name: draft.ondcFeeds[fid].name,
+                  category: draft.ondcFeeds[fid].feedType,
+                  endpointUrl: draft.ondcFeeds[fid].endpointUrl,
+                  commissionPct: draft.ondcFeeds[fid].commissionPct,
+                  markupPct: draft.ondcFeeds[fid].markupPct,
+                  kycStatus: "APPROVED",
+                  isOpen: true
+                };
+              }
+            });
+            toast("Feed published to catalog");
+            renderAll();
+          });
+        });
+      }
+
+      $("ondc-form").addEventListener("submit", async function (e) {
+        e.preventDefault();
+        var id = "feed_" + Date.now();
+        var payload = {
+          id: id,
+          name: $("ondc-name").value.trim(),
+          feedType: $("ondc-type").value,
+          endpointUrl: $("ondc-url").value.trim(),
+          commissionPct: Number($("ondc-comm").value || 0),
+          markupPct: Number($("ondc-markup").value || 0),
+          published: false,
+          createdAt: new Date().toISOString()
+        };
+        await VegaCore.updateState(function (draft) {
+          draft.ondcFeeds = draft.ondcFeeds || {};
+          draft.ondcFeeds[id] = payload;
+        });
+        $("ondc-form").reset();
+        toast("Syndication feed added");
+        renderOndc();
+      });
+
+      function renderKyc() {
+        var s = st();
+        var rf = $("kyc-role-filter").value;
+        var sf = $("kyc-status-filter").value;
+        var items = [];
+        listEntries(s.users).forEach(function (u) {
+          var d = u[1] || {};
+          if (d.kyc || d.kycStatus) items.push({ id: u[0], role: d.role || "user", name: d.name || u[0], status: d.kycStatus || "PENDING", doc: d.kyc || {} });
+        });
+        listEntries(s.hiringApplications).forEach(function (h) {
+          var d = h[1] || {};
+          items.push({ id: h[0], role: "hiring", name: d.name || h[0], status: d.kycStatus || "PENDING", doc: d.kyc || d });
+        });
+        items = items.filter(function (it) {
+          return (rf === "ALL" || it.role === rf) && (sf === "ALL" || it.status === sf);
+        });
+        $("kyc-list").innerHTML = items.length ? '<table class="adm-table"><thead><tr><th>ID / Name</th><th>Role</th><th>Status</th><th>Reason / Docs</th><th>Decision</th></tr></thead><tbody>' +
+          items.map(function (it) {
+            return '<tr><td><strong>' + esc(it.name) + '</strong><div class="adm-muted">' + esc(it.id) + '</div></td>' +
+              '<td>' + esc(it.role) + '</td>' +
+              '<td><span class="adm-badge ' + (it.status === "APPROVED" ? "ok" : (it.status === "REJECTED" ? "err" : "warn")) + '">' + esc(it.status) + '</span></td>' +
+              '<td class="adm-muted">' + esc(it.doc.docType || it.doc.idType || "Uploaded KYC") + (it.doc.rejectionReason ? " · Reason: " + esc(it.doc.rejectionReason) : "") + '</td>' +
+              '<td><button class="adm-btn adm-btn-primary adm-btn-sm" data-kyc-ok="' + esc(it.id) + '">Approve</button> ' +
+              '<input class="adm-input" style="max-width:160px;display:inline-block" placeholder="Reject reason..." data-kyc-reason="' + esc(it.id) + '"> ' +
+              '<button class="adm-btn adm-btn-danger adm-btn-sm" data-kyc-no="' + esc(it.id) + '">Reject</button></td></tr>';
+          }).join("") + '</tbody></table>' : '<div class="adm-muted">No KYC records match current filters.</div>';
+
+        $("kyc-list").querySelectorAll("[data-kyc-ok]").forEach(function (btn) {
+          btn.addEventListener("click", async function () {
+            var uid = btn.getAttribute("data-kyc-ok");
+            if (VegaCore.approveKyc) await VegaCore.approveKyc(uid, "APPROVED");
+            await VegaCore.updateState(function (draft) {
+              draft.notifications = draft.notifications || {};
+              draft.notifications["kyc_" + uid + "_" + Date.now()] = { userId: uid, title: "Congratulations!", message: "Congratulations! Your KYC verification has been approved.", createdAt: new Date().toISOString() };
+            });
+            toast("KYC approved & Congratulations notification sent");
+            renderKyc();
+          });
+        });
+        $("kyc-list").querySelectorAll("[data-kyc-no]").forEach(function (btn) {
+          btn.addEventListener("click", async function () {
+            var uid = btn.getAttribute("data-kyc-no");
+            var reasonEl = $("kyc-list").querySelector('[data-kyc-reason="' + uid + '"]');
+            var reason = reasonEl ? reasonEl.value.trim() : "";
+            if (!reason) { toast("Mandatory rejection reason required"); return; }
+            if (VegaCore.approveKyc) await VegaCore.approveKyc(uid, "REJECTED");
+            await VegaCore.updateState(function (draft) {
+              if (draft.users && draft.users[uid]) { draft.users[uid].kyc = draft.users[uid].kyc || {}; draft.users[uid].kyc.rejectionReason = reason; }
+              draft.notifications = draft.notifications || {};
+              draft.notifications["kyc_" + uid + "_" + Date.now()] = { userId: uid, title: "KYC Rejected", message: "KYC Rejected: " + reason, createdAt: new Date().toISOString() };
+            });
+            toast("KYC rejected with reason & notification");
+            renderKyc();
+          });
+        });
+      }
+      $("kyc-role-filter").addEventListener("change", renderKyc);
+      $("kyc-status-filter").addEventListener("change", renderKyc);
+
+      function renderFinance() {
+        var s = st();
+        var ledger = Array.isArray(s.companyLedger) ? s.companyLedger : listEntries(s.companyLedger).map(function (x) { return x[1]; });
+        var byDay = {};
+        ledger.forEach(function (row) {
+          var day = String(row.date || row.createdAt || "Today").slice(0, 10);
+          byDay[day] = byDay[day] || { gross: 0, net: 0 };
+          byDay[day].gross += Number(row.gross || row.amount || 0);
+          byDay[day].net += Number(row.netTransfer || row.net || row.amount || 0);
+        });
+        var days = Object.keys(byDay).slice(-7);
+        if (!days.length) {
+          $("finance-chart").innerHTML = '<div class="adm-muted">No ledger entries recorded yet for daily SVG chart.</div>';
+        } else {
+          var maxV = Math.max(1, Math.max.apply(null, days.map(function (d) { return Math.max(byDay[d].gross, byDay[d].net); })));
+          var bars = days.map(function (d, i) {
+            var x = 24 + i * 86;
+            var gh = Math.round((byDay[d].gross / maxV) * 130);
+            var nh = Math.round((byDay[d].net / maxV) * 130);
+            return '<rect x="' + x + '" y="' + (155 - gh) + '" width="24" height="' + gh + '" fill="#0f766e"></rect>' +
+              '<rect x="' + (x + 28) + '" y="' + (155 - nh) + '" width="24" height="' + nh + '" fill="#0284c7"></rect>' +
+              '<text x="' + (x + 26) + '" y="175" text-anchor="middle" font-size="10" fill="#475569">' + esc(d.slice(5)) + '</text>';
+          }).join("");
+          $("finance-chart").innerHTML = '<svg viewBox="0 0 640 190" style="width:100%;max-width:640px;height:190px;background:#fff;border-radius:8px">' + bars + '</svg>';
+        }
+
+        var batches = listEntries(s.ledgerBatches);
+        $("fin-batches").innerHTML = batches.length ? batches.map(function (b) {
+          var bid = b[0], bd = b[1] || {};
+          return '<div style="padding:8px 0;border-bottom:1px solid #e2e8f0">' +
+            '<div class="adm-row" style="justify-content:space-between"><strong>' + esc(bid) + '</strong><span class="adm-badge">' + esc(bd.stage || "DRAFT") + '</span></div>' +
+            '<div class="adm-muted">Net: ' + inr(bd.netBankUpiTransfer) + ' · UTR: ' + esc(bd.utr || "Pending") + '</div>' +
+            '<div class="adm-row" style="margin-top:6px">' +
+              '<button class="adm-btn adm-btn-sm" data-batch-stage="VERIFY" data-batch-id="' + esc(bid) + '">Verify</button>' +
+              '<button class="adm-btn adm-btn-sm" data-batch-stage="FINALIZE" data-batch-id="' + esc(bid) + '">Finalize</button>' +
+              '<button class="adm-btn adm-btn-primary adm-btn-sm" data-batch-stage="BATCH_TRANSFER" data-batch-id="' + esc(bid) + '">Batch Transfer</button>' +
+              '<input class="adm-input" style="max-width:130px" placeholder="UTR #" data-utr-id="' + esc(bid) + '" value="' + esc(bd.utr || "") + '">' +
+              '<button class="adm-btn adm-btn-sm" data-utr-save="' + esc(bid) + '">Save UTR</button>' +
+            '</div></div>';
+        }).join("") : '<div class="adm-muted">No payout batches created yet.</div>';
+
+        $("fin-batches").querySelectorAll("[data-batch-stage]").forEach(function (btn) {
+          btn.addEventListener("click", async function () {
+            var bid = btn.getAttribute("data-batch-id");
+            var stg = btn.getAttribute("data-batch-stage");
+            var res = await VegaCore.transitionLedgerBatch(bid, stg, "admin");
+            toast(res && res.ok ? ("Batch " + bid + " -> " + stg) : ((res && res.error) || "Transition failed"));
+            renderFinance();
+          });
+        });
+        $("fin-batches").querySelectorAll("[data-utr-save]").forEach(function (btn) {
+          btn.addEventListener("click", async function () {
+            var bid = btn.getAttribute("data-utr-save");
+            var inp = $("fin-batches").querySelector('[data-utr-id="' + bid + '"]');
+            var utr = inp ? inp.value.trim() : "";
+            await VegaCore.updateState(function (draft) {
+              if (draft.ledgerBatches && draft.ledgerBatches[bid]) draft.ledgerBatches[bid].utr = utr;
+            });
+            toast("UTR saved for " + bid);
+            renderFinance();
+          });
+        });
+
+        $("fin-history").innerHTML = ledger.length ? '<table class="adm-table"><thead><tr><th>Date</th><th>Type</th><th>Gross</th><th>Net</th><th>Note</th></tr></thead><tbody>' +
+          ledger.slice(-30).reverse().map(function (r) {
+            return '<tr><td>' + esc(String(r.date || r.createdAt || "").slice(0, 10)) + '</td><td>' + esc(r.type || "LEDGER") + '</td><td>' + inr(r.gross || r.amount) + '</td><td>' + inr(r.netTransfer || r.net || r.amount) + '</td><td class="adm-muted">' + esc(r.note || "") + '</td></tr>';
+          }).join("") + '</tbody></table>' : '<div class="adm-muted">No transactions in companyLedger.</div>';
+      }
+
+      function getSettlementInputs() {
+        return VegaCore.computeSettlementLedger(
+          Number($("fin-gross").value || 0),
+          Number($("fin-ded").value || 0),
+          Number($("fin-hold").value || 0),
+          Number($("fin-extra").value || 0),
+          Number($("fin-xfer").value || 0)
+        );
+      }
+      $("fin-calc-btn").addEventListener("click", function () {
+        var r = getSettlementInputs();
+        $("fin-calc-out").innerHTML = "Net Pool: <strong>" + inr(r.netPool) + "</strong> · Net Transfer: <strong>" + inr(r.netBankUpiTransfer) + "</strong> · Remaining Wallet: <strong>" + inr(r.remainingWallet) + "</strong>";
+      });
+      $("fin-create-batch-btn").addEventListener("click", async function () {
+        var r = getSettlementInputs();
+        var bid = "BATCH_" + Date.now();
+        await VegaCore.updateState(function (draft) {
+          draft.ledgerBatches = draft.ledgerBatches || {};
+          draft.ledgerBatches[bid] = Object.assign({ id: bid, stage: "DRAFT", createdAt: new Date().toISOString() }, r);
+        });
+        toast("Payout batch created: " + bid);
+        renderFinance();
+      });
+
+      function renderSelfieAndFlow() {
+        var s = st();
+        var cfg = (s.adminControls && s.adminControls.riderSelfie) || { enabled: false, mode: "duty_on", intervalHours: 4 };
+        $("selfie-enabled").value = String(Boolean(cfg.enabled));
+        $("selfie-mode").value = cfg.mode === "timer_interval" ? "timer_interval" : "duty_on";
+        $("selfie-hours").value = Number(cfg.intervalHours || 4);
+
+        var cancels = Array.isArray(s.cancellationReports) ? s.cancellationReports : listEntries(s.cancellationReports).map(function (x) { return x[1]; });
+        $("cancel-report-list").innerHTML = cancels.length ? '<table class="adm-table"><thead><tr><th>Order</th><th>Approved By</th><th>Policy</th><th>Reason</th></tr></thead><tbody>' +
+          cancels.map(function (c) {
+            return '<tr><td>' + esc(c.orderId || "-") + '</td><td>' + esc(c.approvedBy || "Support") + '</td><td><span class="adm-badge err">Strict No-Refund</span></td><td class="adm-muted">' + esc(c.reason || "") + '</td></tr>';
+          }).join("") + '</tbody></table>' : '<div class="adm-muted">No support-approved cancellations recorded today.</div>';
+
+        var flows = listEntries(s.orderFlowRequests);
+        $("order-flow-list").innerHTML = flows.length ? flows.map(function (f) {
+          var fid = f[0], fd = f[1] || {};
+          return '<div style="padding:6px 0;border-bottom:1px solid #e2e8f0">' +
+            '<strong>' + esc(fd.riderId || fid) + '</strong> · ' + esc(fd.status || "PENDING") +
+            ' <button class="adm-btn adm-btn-primary adm-btn-sm" data-flow-ok="' + esc(fid) + '">Approve</button></div>';
+        }).join("") : '<div class="adm-muted">No pending Rider Order-Flow requests.</div>';
+
+        $("order-flow-list").querySelectorAll("[data-flow-ok]").forEach(function (btn) {
+          btn.addEventListener("click", async function () {
+            var fid = btn.getAttribute("data-flow-ok");
+            await VegaCore.updateState(function (draft) {
+              if (draft.orderFlowRequests && draft.orderFlowRequests[fid]) draft.orderFlowRequests[fid].status = "APPROVED";
+            });
+            toast("Order-Flow request approved");
+            renderSelfieAndFlow();
+          });
+        });
+      }
+      $("selfie-save-btn").addEventListener("click", async function () {
+        await VegaCore.updateRiderSelfieConfig({
+          enabled: $("selfie-enabled").value === "true",
+          mode: $("selfie-mode").value,
+          intervalHours: Number($("selfie-hours").value || 4)
+        });
+        toast("Rider selfie configuration saved");
+        renderSelfieAndFlow();
+      });
+
+      function renderControls() {
+        var s = st();
+        var tickets = listEntries(s.tickets);
+        $("ticket-chain-list").innerHTML = tickets.length ? tickets.map(function (t) {
+          var tid = t[0], td = t[1] || {};
+          return '<div style="padding:6px 0;border-bottom:1px solid #e2e8f0">' +
+            '<strong>' + esc(tid) + '</strong> · Stage: <span class="adm-badge">' + esc(td.stage || "support") + '</span> ' +
+            '<button class="adm-btn adm-btn-primary adm-btn-sm" data-tkt-resolve="' + esc(tid) + '">1→0 Resolve</button></div>';
+        }).join("") : '<div class="adm-muted">No chained tickets in RTDB.</div>';
+
+        $("ticket-chain-list").querySelectorAll("[data-tkt-resolve]").forEach(function (btn) {
+          btn.addEventListener("click", async function () {
+            var tid = btn.getAttribute("data-tkt-resolve");
+            if (VegaCore.advanceTicketChain) await VegaCore.advanceTicketChain(tid, "resolved", "Admin 1->0 strike resolution");
+            toast("Ticket resolved (1 -> 0 strike)");
+            renderControls();
+          });
+        });
+
+        var cfg = s.companyConfig || {};
+        $("legal-email-input").value = cfg.supportEmail || cfg.legalEmail || "";
+        var aliases = Array.isArray(cfg.supportAliases) ? cfg.supportAliases : [];
+        $("sup-alias-list").innerHTML = aliases.length ? aliases.map(function (a) { return '<div class="adm-badge" style="margin:2px">' + esc(a) + '</div>'; }).join("") : '<div class="adm-muted">No generated support email aliases yet.</div>';
+
+        var banners = (s.adminControls && Array.isArray(s.adminControls.offerBanners)) ? s.adminControls.offerBanners : [];
+        $("banner-list").innerHTML = banners.length ? banners.map(function (b, idx) {
+          return '<div class="adm-row" style="justify-content:space-between;padding:4px 0;border-bottom:1px solid #e2e8f0"><span><strong>' + esc(b.title) + '</strong> · ' + esc(b.subtitle || "") + '</span><button class="adm-btn adm-btn-danger adm-btn-sm" data-del-banner="' + idx + '">Remove</button></div>';
+        }).join("") : '<div class="adm-muted">No offer banners configured.</div>';
+        $("banner-list").querySelectorAll("[data-del-banner]").forEach(function (btn) {
+          btn.addEventListener("click", async function () {
+            var idx = Number(btn.getAttribute("data-del-banner"));
+            await VegaCore.updateState(function (draft) {
+              if (draft.adminControls && Array.isArray(draft.adminControls.offerBanners)) draft.adminControls.offerBanners.splice(idx, 1);
+            });
+            renderControls();
+          });
+        });
+
+        var promos = listEntries(s.adminControls && s.adminControls.manualPromos);
+        $("promo-list").innerHTML = promos.length ? promos.map(function (p) {
+          return '<div class="adm-badge" style="margin:2px">' + esc(p[0]) + ': ' + inr(p[1] && p[1].discount) + '</div>';
+        }).join("") : '<div class="adm-muted">No manual promos configured.</div>';
+      }
+
+      $("legal-email-save").addEventListener("click", async function () {
+        var mail = $("legal-email-input").value.trim();
+        await VegaCore.updateState(function (draft) {
+          draft.companyConfig = draft.companyConfig || {};
+          draft.companyConfig.supportEmail = mail;
+          draft.companyConfig.legalEmail = mail;
+        });
+        initChrome();
+        toast("Legal footer email updated");
+      });
+      $("sup-alias-btn").addEventListener("click", async function () {
+        var prefix = ($("sup-alias-input").value || "").trim().replace(/[^a-zA-Z0-9._-]/g, "");
+        if (!prefix) { toast("Enter an alias prefix"); return; }
+        var email = prefix + "@vegadrop.in";
+        await VegaCore.updateState(function (draft) {
+          draft.companyConfig = draft.companyConfig || {};
+          draft.companyConfig.supportAliases = draft.companyConfig.supportAliases || [];
+          if (draft.companyConfig.supportAliases.indexOf(email) < 0) draft.companyConfig.supportAliases.push(email);
+        });
+        $("sup-alias-input").value = "";
+        toast("Generated " + email);
+        renderControls();
+      });
+      $("banner-add-btn").addEventListener("click", async function () {
+        var t = $("banner-title").value.trim();
+        if (!t) return;
+        await VegaCore.updateState(function (draft) {
+          draft.adminControls = draft.adminControls || {};
+          draft.adminControls.offerBanners = draft.adminControls.offerBanners || [];
+          draft.adminControls.offerBanners.push({ title: t, subtitle: $("banner-sub").value.trim(), active: true });
+        });
+        $("banner-title").value = "";
+        $("banner-sub").value = "";
+        renderControls();
+      });
+      $("promo-add-btn").addEventListener("click", async function () {
+        var code = $("promo-code").value.trim().toUpperCase();
+        var disc = Number($("promo-val").value || 0);
+        if (!code || disc <= 0) return;
+        await VegaCore.updateState(function (draft) {
+          draft.adminControls = draft.adminControls || {};
+          draft.adminControls.manualPromos = draft.adminControls.manualPromos || {};
+          draft.adminControls.manualPromos[code] = { code: code, discount: disc, active: true };
+        });
+        $("promo-code").value = "";
+        $("promo-val").value = "";
+        renderControls();
+      });
+      $("backup-export-btn").addEventListener("click", function () {
+        var json = VegaCore.exportDailyJsonSnapshot();
+        var blob = new Blob([json], { type: "application/json" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "vega-drop-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+        a.click();
+        $("backup-status").textContent = "Snapshot exported at " + new Date().toLocaleString() + " (" + json.length + " bytes)";
+        toast("Daily JSON snapshot exported");
+      });
+
+      function renderAll() {
+        renderPreview();
+        renderShops();
+        renderRiders();
+        renderOndc();
+        renderKyc();
+        renderFinance();
+        renderSelfieAndFlow();
+        renderControls();
+      }
+
+      document.addEventListener("DOMContentLoaded", async function () {
+        initChrome();
+        await VegaCore.pullFromRtdb();
+        if (VegaCore.startLiveSync) VegaCore.startLiveSync(function () { if (VegaCore.isPortalUnlocked("admin")) renderAll(); });
+        checkAuth();
+      });
+    })();
+  </script>
+</body>
+</html>
