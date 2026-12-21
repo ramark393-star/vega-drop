@@ -7,6 +7,32 @@
   <link rel="stylesheet" href="css/app.css" />
 </head>
 <body>
+  <!-- 2-Second Animated Startup Splash Screen -->
+  <div id="vega-splash-screen" style="position:fixed;inset:0;z-index:99999;background:radial-gradient(circle at top,#1e293b 0%,#0b1120 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;transition:opacity 0.45s ease,visibility 0.45s ease;">
+    <style>
+      @keyframes vegaPulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(245,158,11,0.45)}50%{transform:scale(1.06);box-shadow:0 0 32px 6px rgba(245,158,11,0.25)}}
+      @keyframes vegaLoad{0%{width:0%}100%{width:100%}}
+      @keyframes vegaFadeUp{0%{opacity:0;transform:translateY(10px)}100%{opacity:1;transform:translateY(0)}}
+    </style>
+    <div style="width:76px;height:76px;border-radius:22px;background:linear-gradient(135deg,#f59e0b,#d97706);display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:900;color:#0b1120;margin-bottom:20px;animation:vegaPulse 1.6s ease-in-out infinite;">V</div>
+    <div style="font-size:18px;font-weight:800;letter-spacing:1.4px;color:#f8fafc;animation:vegaFadeUp 0.6s ease-out both;">VEGADROP &bull; MADDINENI TECHNOLOGIES</div>
+    <div style="font-size:13px;font-weight:600;color:#f59e0b;margin-top:8px;letter-spacing:0.6px;animation:vegaFadeUp 0.8s ease-out both;">Made in India, Andhra Pradesh</div>
+    <div style="width:180px;height:4px;background:rgba(255,255,255,0.12);border-radius:999px;overflow:hidden;margin-top:26px;">
+      <div style="height:100%;background:linear-gradient(90deg,#f59e0b,#fbbf24);border-radius:999px;animation:vegaLoad 2s linear forwards;"></div>
+    </div>
+  </div>
+  <script>
+    (function(){
+      var splash=document.getElementById('vega-splash-screen');
+      if(!splash)return;
+      setTimeout(function(){
+        splash.style.opacity='0';
+        splash.style.visibility='hidden';
+        setTimeout(function(){if(splash&&splash.parentNode)splash.parentNode.removeChild(splash);},480);
+      },2000);
+    })();
+  </script>
+
   <div id="app-shell">
     <header class="vega-header">
       <div class="brand-banner">
@@ -15,7 +41,7 @@
       </div>
       <div class="ticker-wrap">
         <div class="ticker-track" id="header-ticker">
-          Vega Drop Customer • Bike Rides, Food, Grocery, Parcel &amp; Shopping Store • Live Firebase RTDB Sync • Maddineni Technologies • Made in India, Andhra Pradesh
+          Vega Drop Customer • Bike Rides, Food, Grocery, Parcel &amp; Shopping Store • Live Firebase RTDB Sync • Maddineni Technologies
         </div>
       </div>
       <div class="header-controls">
@@ -66,7 +92,7 @@
       <section class="panel">
         <div class="cat-grid" id="category-bar">
           <button class="cat-btn active" data-cat="bike">🏍️ Bike Ride</button>
-          <button class="cat-btn" data-cat="food">🍛 Food</button>
+          <button class="cat-btn" data-cat="food">🍔 Food</button>
           <button class="cat-btn" data-cat="grocery">🛒 Grocery</button>
           <button class="cat-btn" data-cat="parcel">📦 Parcel</button>
           <button class="cat-btn" data-cat="shopping">🛍️ Shopping Store</button>
@@ -113,28 +139,36 @@
 
       <section id="tracking-panel" class="panel">
         <h3>Live Order Tracking</h3>
-        <div id="live-tracking-box" class="muted">No active orders right now.</div>
-      </section>
-
-      <section id="history-panel" class="panel">
-        <div class="row-between">
-          <h3>Recent Orders (1–10)</h3>
-          <span class="muted" id="history-count">0</span>
-        </div>
-        <div id="order-history-list" class="scroll-list"></div>
+        <div id="tracking-list" class="scroll-list"></div>
       </section>
     </main>
 
-    <div id="modal-backdrop" class="modal-backdrop hidden">
-      <div class="modal-card">
-        <div class="row-between">
-          <h3 id="modal-title">Info</h3>
-          <button class="hdr-btn" id="btn-modal-close">✕</button>
-        </div>
-        <div id="modal-body"></div>
-      </div>
+    <footer class="bottom-bar">
+      <button class="bot-btn" id="btn-wallet-upi">💳 Wallet / UPI</button>
+      <button class="bot-btn" id="btn-support">🎧 Support</button>
+      <button class="bot-btn danger" id="btn-sos">🚨 SOS</button>
+    </footer>
+  </div>
+
+  <div id="drawer" class="drawer hidden">
+    <div class="drawer-head">
+      <strong>Customer Menu</strong>
+      <button class="hdr-btn" id="btn-drawer-close">✕</button>
+    </div>
+    <button class="drawer-item" id="nav-profile">👤 Profile &amp; Addresses</button>
+    <button class="drawer-item" id="nav-orders">📦 Order History</button>
+    <button class="drawer-item" id="nav-perms">🛡️ Permissions</button>
+    <button class="drawer-item danger" id="nav-logout">🚪 Logout</button>
+  </div>
+
+  <div id="modal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-head"><strong id="modal-title">Info</strong><button class="hdr-btn" id="btn-modal-close">✕</button></div>
+      <div id="modal-body" class="modal-body"></div>
     </div>
   </div>
+
+  <script src="capacitor.js"></script>
   <script src="js/permissions.js"></script>
   <script src="js/vega-core.js"></script>
   <script src="js/ui-controller.js"></script>
