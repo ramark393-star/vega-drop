@@ -1,0 +1,257 @@
+:root {
+  --bg: #0b1120;
+  --surface: #111827;
+  --surface-2: #1e293b;
+  --border: #334155;
+  --text: #f8fafc;
+  --muted: #94a3b8;
+  --accent: #f59e0b;
+  --green: #22c55e;
+  --red: #ef4444;
+  --radar-green: #10b981;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+.hidden { display: none !important; }
+.app-shell { max-width: 520px; margin: 0 auto; padding-bottom: 32px; }
+
+/* 1. Header & Branding */
+.top-header {
+  position: sticky; top: 0; z-index: 40;
+  background: rgba(11, 17, 32, 0.96);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+  padding: 8px 12px 10px;
+}
+.brand-banner { margin-bottom: 8px; }
+.brand-logo-row { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+.brand-mark { font-size: 18px; color: var(--accent); }
+.brand-title { font-weight: 800; font-size: 16px; letter-spacing: 1px; }
+.brand-badge {
+  font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 999px;
+  background: rgba(245, 158, 11, 0.2); color: var(--accent); border: 1px solid var(--accent);
+}
+.marquee-wrap {
+  overflow: hidden; white-space: nowrap; background: #0f172a;
+  border: 1px solid #1e293b; border-radius: 6px; padding: 3px 0;
+}
+.marquee-track {
+  display: inline-block; padding-left: 100%; font-size: 11px; color: var(--accent);
+  animation: vegaMarquee 18s linear infinite;
+}
+@keyframes vegaMarquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-100%); }
+}
+
+.header-controls {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+.hdr-btn {
+  position: relative; background: var(--surface-2); color: var(--text);
+  border: 1px solid var(--border); border-radius: 10px;
+  width: 40px; height: 36px; font-size: 16px; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.hdr-badge {
+  position: absolute; top: -4px; right: -4px; background: var(--red); color: #fff;
+  font-size: 10px; font-weight: 700; border-radius: 999px; padding: 1px 5px;
+}
+.duty-switch-wrap { flex: 1; display: flex; justify-content: center; cursor: pointer; }
+.duty-switch-wrap input { display: none; }
+.duty-slider {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 100%; max-width: 190px; height: 36px; border-radius: 999px;
+  background: rgba(239, 68, 68, 0.2); border: 1.5px solid var(--red);
+  transition: all 0.25s ease;
+}
+.duty-label { font-size: 12px; font-weight: 800; letter-spacing: 0.6px; color: #fca5a5; }
+.duty-switch-wrap input:checked + .duty-slider {
+  background: rgba(34, 197, 94, 0.22); border-color: var(--green);
+  box-shadow: 0 0 14px rgba(34, 197, 94, 0.35);
+}
+.duty-switch-wrap input:checked + .duty-slider .duty-label { color: #86efac; }
+
+/* Main Content */
+.main-content { padding: 10px 12px; display: flex; flex-direction: column; gap: 12px; }
+
+/* 2. Dashboard Metrics: Single-line 4-metric row */
+.metrics-row {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+}
+.metric-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+  padding: 8px 4px; text-align: center; display: flex; flex-direction: column; gap: 3px;
+}
+.metric-label { font-size: 9px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.metric-value { font-size: 13px; font-weight: 800; color: var(--text); }
+
+/* 3. Rider Services: All Service Box */
+.services-box {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 8px 10px;
+}
+.all-service-trigger {
+  width: 100%; background: transparent; border: none; color: var(--text);
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  font-size: 13px; font-weight: 700; cursor: pointer;
+}
+.service-summary { font-size: 11px; color: var(--accent); font-weight: 600; flex: 1; text-align: right; }
+.service-dropdown-panel {
+  margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border);
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
+}
+.service-item {
+  display: flex; align-items: center; justify-content: space-between;
+  background: var(--surface-2); padding: 8px 10px; border-radius: 8px; font-size: 13px; cursor: pointer;
+}
+.service-warning {
+  margin-top: 8px; padding: 7px 10px; border-radius: 8px; font-size: 12px;
+  background: rgba(239, 68, 68, 0.16); border: 1px solid var(--red); color: #fecaca;
+}
+
+/* 4. Tactical Radar & Live Order Ticker */
+.radar-section {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 12px;
+  display: flex; flex-direction: column; gap: 10px; align-items: center;
+}
+.tactical-radar {
+  position: relative; width: 220px; height: 220px; border-radius: 50%; overflow: hidden;
+  background: radial-gradient(circle, rgba(16, 185, 129, 0.14) 0%, rgba(2, 6, 23, 0.95) 75%);
+  border: 2px solid rgba(16, 185, 129, 0.55);
+  box-shadow: 0 0 24px rgba(16, 185, 129, 0.2), inset 0 0 24px rgba(16, 185, 129, 0.15);
+}
+.radar-grid {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(16, 185, 129, 0.12) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(16, 185, 129, 0.12) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+.radar-ring {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  border-radius: 50%; border: 1px dashed rgba(16, 185, 129, 0.45);
+}
+.ring-1 { width: 34%; height: 34%; }
+.ring-2 { width: 66%; height: 66%; }
+.ring-3 { width: 94%; height: 94%; }
+.radar-crosshair-h { position: absolute; top: 50%; left: 0; right: 0; height: 1px; background: rgba(16, 185, 129, 0.35); }
+.radar-crosshair-v { position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: rgba(16, 185, 129, 0.35); }
+.radar-sweep {
+  position: absolute; inset: 0; border-radius: 50%;
+  background: conic-gradient(from 0deg, rgba(16, 185, 129, 0.42) 0deg, rgba(16, 185, 129, 0) 65deg);
+  animation: radarSpin 3s linear infinite;
+  animation-play-state: paused;
+}
+.tactical-radar.active .radar-sweep { animation-play-state: running; }
+@keyframes radarSpin { to { transform: rotate(360deg); } }
+.radar-center-dot {
+  position: absolute; top: 50%; left: 50%; width: 10px; height: 10px;
+  transform: translate(-50%, -50%); border-radius: 50%; background: var(--radar-green);
+  box-shadow: 0 0 10px var(--radar-green);
+}
+.radar-blips { position: absolute; inset: 0; }
+.radar-blip {
+  position: absolute; width: 9px; height: 9px; border-radius: 50%; background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+  animation: blipPulse 1.6s ease-out infinite;
+}
+@keyframes blipPulse {
+  0% { transform: scale(0.8); opacity: 1; }
+  70% { transform: scale(1.9); opacity: 0.2; }
+  100% { transform: scale(0.8); opacity: 1; }
+}
+.radar-status-tag {
+  position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);
+  font-size: 9px; font-weight: 800; letter-spacing: 0.7px; padding: 2px 8px;
+  border-radius: 999px; background: rgba(2, 6, 23, 0.85); border: 1px solid rgba(16, 185, 129, 0.5);
+  color: #6ee7b7; white-space: nowrap;
+}
+
+.order-ticker-bar {
+  width: 100%; display: flex; align-items: center; gap: 8px;
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px;
+}
+.ticker-pill {
+  background: var(--red); color: #fff; font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 4px;
+}
+.ticker-window { flex: 1; overflow: hidden; white-space: nowrap; }
+.ticker-text { font-size: 12px; color: var(--text); animation: vegaMarquee 15s linear infinite; display: inline-block; padding-left: 100%; }
+
+/* 6. Multi-Order Queue */
+.orders-queue-section, .active-delivery-section {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 12px;
+}
+.section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.section-head h2 { font-size: 15px; font-weight: 800; }
+.queue-count { font-size: 12px; font-weight: 700; color: var(--accent); }
+.orders-queue-list {
+  display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px;
+}
+.order-card {
+  min-width: 270px; max-width: 290px; scroll-snap-align: start;
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px;
+  padding: 12px; display: flex; flex-direction: column; gap: 8px;
+}
+.order-card-top { display: flex; justify-content: space-between; align-items: center; }
+.order-service-tag { font-size: 11px; font-weight: 800; color: var(--accent); }
+.pay-badge { font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 6px; background: #0f172a; border: 1px solid var(--border); }
+.order-earnings { font-size: 20px; font-weight: 900; color: var(--green); }
+.order-route { font-size: 12px; color: var(--muted); line-height: 1.4; }
+
+/* 7. 5-Step Delivery Flow & Stacking */
+.active-order-meta { font-size: 12px; color: var(--muted); margin-bottom: 10px; line-height: 1.45; }
+.delivery-stepper { list-style: none; display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+.step-item {
+  padding: 8px 10px; border-radius: 8px; font-size: 13px; font-weight: 600;
+  background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
+}
+.step-item.done { border-color: var(--green); color: #86efac; background: rgba(34, 197, 94, 0.14); }
+.step-item.current { border-color: var(--accent); color: var(--text); background: rgba(245, 158, 11, 0.15); }
+.otp-verify-box { display: flex; gap: 8px; margin-bottom: 10px; }
+.otp-verify-box input {
+  flex: 1; padding: 10px; border-radius: 8px; border: 1px solid var(--border);
+  background: #0f172a; color: var(--text); font-size: 15px; letter-spacing: 3px; text-align: center;
+}
+
+.stacking-section {
+  margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--accent);
+}
+.stacking-header { font-size: 12px; font-weight: 800; color: var(--accent); margin-bottom: 8px; }
+.stacking-cards { display: flex; flex-direction: column; gap: 8px; }
+.stack-card {
+  background: rgba(245, 158, 11, 0.1); border: 1px solid var(--accent);
+  border-radius: 10px; padding: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+}
+
+/* Buttons & Modals */
+.btn-primary, .btn-secondary, .btn-danger {
+  border: none; border-radius: 10px; padding: 10px 14px; font-size: 13px; font-weight: 800; cursor: pointer;
+}
+.btn-primary { background: var(--green); color: #052e16; }
+.btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+.btn-danger { background: var(--red); color: #fff; }
+.btn-full { width: 100%; }
+
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 60; background: rgba(2, 6, 23, 0.8);
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+}
+.modal-card {
+  width: 100%; max-width: 360px; background: var(--surface); border: 1px solid var(--border);
+  border-radius: 16px; padding: 18px; text-align: center;
+}
+.modal-telugu-msg { font-size: 17px; font-weight: 800; color: var(--accent); margin-bottom: 8px; line-height: 1.4; }
+.modal-sub-msg { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+.modal-actions { display: flex; gap: 10px; }
+.modal-actions button { flex: 1; }
+.drawer-card { text-align: left; max-height: 80vh; overflow-y: auto; }
+.drawer-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.drawer-body { font-size: 13px; color: var(--muted); line-height: 1.5; }
