@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Vega Drop Admin • Maddineni Technologies</title>
+  <link rel="stylesheet" href="admin-app/www/css/app.css" />
+</head>
+<body>
+  <!-- 2-Second Animated Startup Splash Screen -->
+  <div id="vega-splash-screen" style="position:fixed;inset:0;z-index:99999;background:radial-gradient(circle at top,#1e293b 0%,#0b1120 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;transition:opacity 0.45s ease,visibility 0.45s ease;">
+    <style>
+      @keyframes vegaPulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(245,158,11,0.45)}50%{transform:scale(1.06);box-shadow:0 0 32px 6px rgba(245,158,11,0.25)}}
+      @keyframes vegaLoad{0%{width:0%}100%{width:100%}}
+      @keyframes vegaFadeUp{0%{opacity:0;transform:translateY(10px)}100%{opacity:1;transform:translateY(0)}}
+    </style>
+    <div style="width:76px;height:76px;border-radius:22px;background:linear-gradient(135deg,#f59e0b,#d97706);display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:900;color:#0b1120;margin-bottom:20px;animation:vegaPulse 1.6s ease-in-out infinite;">V</div>
+    <div style="font-size:18px;font-weight:800;letter-spacing:1.4px;color:#f8fafc;animation:vegaFadeUp 0.6s ease-out both;">VEGADROP &bull; MADDINENI TECHNOLOGIES</div>
+    <div style="font-size:13px;font-weight:600;color:#f59e0b;margin-top:8px;letter-spacing:0.6px;animation:vegaFadeUp 0.8s ease-out both;">Made in India, Andhra Pradesh</div>
+    <div style="width:180px;height:4px;background:rgba(255,255,255,0.12);border-radius:999px;overflow:hidden;margin-top:26px;">
+      <div style="height:100%;background:linear-gradient(90deg,#f59e0b,#fbbf24);border-radius:999px;animation:vegaLoad 2s linear forwards;"></div>
+    </div>
+  </div>
+  <script>
+    (function(){
+      var splash=document.getElementById('vega-splash-screen');
+      if(!splash)return;
+      setTimeout(function(){
+        splash.style.opacity='0';
+        splash.style.visibility='hidden';
+        setTimeout(function(){if(splash&&splash.parentNode)splash.parentNode.removeChild(splash);},480);
+      },2000);
+    })();
+  </script>
+  <header class="app-header">
+    <div class="logo-banner">
+      <div class="brand-title">VEGA DROP <span class="badge-role">ADMIN</span></div>
+      <div class="ticker-wrap">
+        <div class="ticker-text">Vega Drop • Maddineni Technologies • Made in India, Andhra Pradesh • Live Platform Command</div>
+      </div>
+    </div>
+    <div class="header-controls">
+      <button id="btn-menu" class="hdr-btn" aria-label="Menu">☰</button>
+      <button id="btn-sys-toggle" class="hdr-toggle is-live">System: <span id="sys-status-lbl">LIVE</span></button>
+      <button id="btn-bell" class="hdr-btn" aria-label="Alerts">🔔</button>
+      <button id="btn-help" class="hdr-btn" aria-label="Help">❓</button>
+    </div>
+  </header>
+
+  <section id="auth-view" class="auth-card">
+    <h2>Admin Command Sign In</h2>
+    <p class="brand-sub">Maddineni Technologies • Made in India, Andhra Pradesh</p>
+    <div class="auth-tabs">
+      <button class="tab-btn active" data-auth="otp">OTP Login</button>
+      <button class="tab-btn" data-auth="pass">Password</button>
+    </div>
+    <div id="auth-otp-box">
+      <input id="otp-identifier" type="text" placeholder="Admin Phone or Email" />
+      <button id="btn-send-otp" class="btn-primary">Send OTP</button>
+      <div id="otp-remaining" class="hint">OTPs remaining today: 3 / 3</div>
+      <div id="otp-verify-row" class="hidden">
+        <input id="otp-code" type="text" maxlength="6" placeholder="6-digit OTP" />
+        <button id="btn-verify-otp" class="btn-primary">Verify &amp; Enter</button>
+      </div>
+    </div>
+    <div id="auth-pass-box" class="hidden">
+      <input id="login-user" type="text" placeholder="Admin Username" />
+      <input id="login-pass" type="password" placeholder="Password" />
+      <button id="btn-login-pass" class="btn-primary">Sign In</button>
+    </div>
+    <div id="auth-status" class="status-msg"></div>
+  </section>
+
+  <main id="main-view" class="hidden">
+    <section class="metrics-row">
+      <div class="metric-card"><span>Total Revenue</span><strong id="m-revenue">₹0</strong></div>
+      <div class="metric-card"><span>Active Riders</span><strong id="m-riders">0</strong></div>
+      <div class="metric-card"><span>Live Orders</span><strong id="m-orders">0</strong></div>
+      <div class="metric-card"><span>Total Shops</span><strong id="m-shops">0</strong></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h3>Live Operations Monitor</h3>
+        <button id="btn-sync" class="btn-sm">Sync RTDB</button>
+      </div>
+      <div id="ops-tabs" class="ops-tabs">
+        <button class="ops-tab active" data-ops="orders">Orders</button>
+        <button class="ops-tab" data-ops="riders">Riders</button>
+        <button class="ops-tab" data-ops="shops">Shops</button>
+        <button class="ops-tab" data-ops="customers">Customers</button>
+      </div>
+      <div id="ops-list" class="scroll-list"></div>
+    </section>
+
+    <section class="panel">
+      <h3>KYC &amp; Account Approvals</h3>
+      <div id="kyc-list" class="scroll-list"></div>
+    </section>
+
+    <section class="panel">
+      <h3>Commission &amp; Delivery Fee Settings</h3>
+      <div class="form-grid">
+        <label>Platform Commission (%) <input id="cfg-commission" type="number" step="0.5" placeholder="15" /></label>
+        <label>Base Delivery Fee (₹) <input id="cfg-base-fee" type="number" step="1" placeholder="25" /></label>
+        <label>Per-KM Rate (₹) <input id="cfg-per-km" type="number" step="1" placeholder="8" /></label>
+        <button id="btn-save-fees" class="btn-primary">Save Fee Settings</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h3>Wallet Credit / Debit Adjustment</h3>
+      <div class="form-grid">
+        <select id="wal-role"><option value="riders">Rider</option><option value="shops">Shop</option><option value="customers">Customer</option></select>
+        <input id="wal-uid" type="text" placeholder="Account ID" />
+        <select id="wal-type"><option value="credit">Credit (+)</option><option value="debit">Debit (-)</option></select>
+        <input id="wal-amount" type="number" placeholder="Amount (₹)" />
+        <input id="wal-note" type="text" placeholder="Reason / Reference" />
+        <button id="btn-wal-apply" class="btn-primary">Apply Adjustment</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h3>Referral Terms Configuration</h3>
+      <div class="form-grid">
+        <label>Referral Bonus (₹) <input id="ref-bonus" type="number" placeholder="50" /></label>
+        <label>Min Order Value (₹) <input id="ref-min-order" type="number" placeholder="199" /></label>
+        <textarea id="ref-terms" rows="2" placeholder="Referral program terms..."></textarea>
+        <button id="btn-save-ref" class="btn-primary">Save Referral Terms</button>
+      </div>
+    </section>
+  </main>
+
+  <div id="side-drawer" class="drawer hidden">
+    <div class="drawer-header"><strong>Admin Menu</strong><button id="btn-close-drawer" class="hdr-btn">✕</button></div>
+    <button id="btn-reset-demo" class="drawer-item">Reset Demo Data</button>
+    <button id="btn-logout" class="drawer-item danger">Sign Out</button>
+  </div>
+  <div id="modal-overlay" class="modal-overlay hidden"><div id="modal-box" class="modal-box"></div></div>
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="admin-app/www/js/permissions.js"></script>
+  <script src="admin-app/www/js/vega-core.js"></script>
+  <script src="admin-app/www/js/ui-controller.js"></script>
+</body>
+</html>
