@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b1120" />
+    <title>Vega Drop Rider</title>
+    <link rel="stylesheet" href="css/app.css" />
+  </head>
+  <body>
+    <!-- 2-Second Animated Startup Splash Screen -->
+    <div id="vega-splash-screen" style="position:fixed;inset:0;z-index:99999;background:radial-gradient(circle at top,#1e293b 0%,#0b1120 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;transition:opacity 0.45s ease,visibility 0.45s ease;">
+      <style>
+        @keyframes vegaPulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(245,158,11,0.45)}50%{transform:scale(1.06);box-shadow:0 0 32px 6px rgba(245,158,11,0.25)}}
+        @keyframes vegaLoad{0%{width:0%}100%{width:100%}}
+        @keyframes vegaFadeUp{0%{opacity:0;transform:translateY(10px)}100%{opacity:1;transform:translateY(0)}}
+      </style>
+      <div style="width:76px;height:76px;border-radius:22px;background:linear-gradient(135deg,#f59e0b,#d97706);display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:900;color:#0b1120;margin-bottom:20px;animation:vegaPulse 1.6s ease-in-out infinite;">V</div>
+      <div style="font-size:18px;font-weight:800;letter-spacing:1.4px;color:#f8fafc;animation:vegaFadeUp 0.6s ease-out both;">VEGADROP &bull; MADDINENI TECHNOLOGIES</div>
+      <div style="font-size:13px;font-weight:600;color:#f59e0b;margin-top:8px;letter-spacing:0.6px;animation:vegaFadeUp 0.8s ease-out both;">Made in India, Andhra Pradesh</div>
+      <div style="width:180px;height:4px;background:rgba(255,255,255,0.12);border-radius:999px;overflow:hidden;margin-top:26px;">
+        <div style="height:100%;background:linear-gradient(90deg,#f59e0b,#fbbf24);border-radius:999px;animation:vegaLoad 2s linear forwards;"></div>
+      </div>
+    </div>
+    <script>
+      (function(){
+        var splash=document.getElementById('vega-splash-screen');
+        if(!splash)return;
+        setTimeout(function(){
+          splash.style.opacity='0';
+          splash.style.visibility='hidden';
+          setTimeout(function(){if(splash&&splash.parentNode)splash.parentNode.removeChild(splash);},480);
+        },2000);
+      })();
+    </script>
+
+    <div id="appShell" class="app-shell">
+      <!-- 1. Branding & Header -->
+      <header class="top-header">
+        <div class="brand-banner">
+          <div class="brand-logo-row">
+            <span class="brand-mark">⚡</span>
+            <span class="brand-title">VEGA DROP</span>
+            <span class="brand-badge">RIDER</span>
+          </div>
+          <div class="marquee-wrap" aria-label="Live Rider Announcements">
+            <div id="marqueeText" class="marquee-track">
+              ⚡ VEGA DROP RIDER • LIVE MULTI-SERVICE DISPATCH • HIGH EARNINGS ZONE ACTIVE • INSTANT UPI &amp; COD SETTLEMENT
+            </div>
+          </div>
+        </div>
+
+        <!-- Strictly limited header controls: Menu (☰), Duty ON/OFF toggle, Bell (🔔), Help (?) -->
+        <div class="header-controls">
+          <button id="btnMenu" class="hdr-btn" type="button" aria-label="Menu">☰</button>
+
+          <label class="duty-switch-wrap" for="dutyToggle">
+            <input id="dutyToggle" type="checkbox" />
+            <span class="duty-slider">
+              <span id="dutyStatusLabel" class="duty-label">DUTY OFF</span>
+            </span>
+          </label>
+
+          <button id="btnBell" class="hdr-btn" type="button" aria-label="Notifications">
+            🔔<span id="bellBadge" class="hdr-badge hidden">0</span>
+          </button>
+
+          <button id="btnHelp" class="hdr-btn" type="button" aria-label="Help">❓</button>
+        </div>
+      </header>
+
+      <!-- Main Dashboard -->
+      <main class="main-content">
+        <!-- 2. Dashboard Metrics: Dedicated single-line row with exactly 4 metrics -->
+        <section class="metrics-row" aria-label="Rider Metrics">
+          <div class="metric-card">
+            <span class="metric-label">Today's Earnings</span>
+            <strong id="metricTodayEarnings" class="metric-value">₹0</strong>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Wallet Balance</span>
+            <strong id="metricWalletBalance" class="metric-value">₹0</strong>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Trips History</span>
+            <strong id="metricTripsHistory" class="metric-value">0</strong>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Total Kilometers</span>
+            <strong id="metricTotalKm" class="metric-value">0 km</strong>
+          </div>
+        </section>
+
+        <!-- 3. Rider Services: Single "All Service" box between Wallet and Radar -->
+        <section class="services-box" aria-label="Rider Services">
+          <button id="allServiceToggle" class="all-service-trigger" type="button" aria-expanded="false">
+            <span>All Service</span>
+            <span id="activeServiceSummary" class="service-summary">Bike • Food • Grocery • Parcel</span>
+            <span class="chevron">▾</span>
+          </button>
+          <div id="serviceDropdownPanel" class="service-dropdown-panel hidden">
+            <label class="service-item">
+              <span>🏍️ Bike</span>
+              <input type="checkbox" class="service-checkbox" data-service="BIKE" checked />
+            </label>
+            <label class="service-item">
+              <span>🍔 Food</span>
+              <input type="checkbox" class="service-checkbox" data-service="FOOD" checked />
+            </label>
+            <label class="service-item">
+              <span>🛒 Grocery</span>
+              <input type="checkbox" class="service-checkbox" data-service="GROCERY" checked />
+            </label>
+            <label class="service-item">
+              <span>📦 Parcel</span>
+              <input type="checkbox" class="service-checkbox" data-service="PARCEL" checked />
+            </label>
+          </div>
+          <div id="serviceWarningToast" class="service-warning hidden" role="alert">
+            Turn ON at least one service (Bike, Food, Grocery, or Parcel) to go DUTY ON.
+          </div>
+        </section>
+
+        <!-- 4. Tactical Radar & Live Restaurant Order Ticker -->
+        <section id="radarSection" class="radar-section">
+          <div class="tactical-radar" id="tacticalRadar">
+            <div class="radar-grid"></div>
+            <div class="radar-ring ring-1"></div>
+            <div class="radar-ring ring-2"></div>
+            <div class="radar-ring ring-3"></div>
+            <div class="radar-crosshair-h"></div>
+            <div class="radar-crosshair-v"></div>
+            <div class="radar-sweep"></div>
+            <div id="radarBlips" class="radar-blips"></div>
+            <div class="radar-center-dot"></div>
+            <div id="radarStatusTag" class="radar-status-tag">STANDBY • DUTY OFF</div>
+          </div>
+
+          <div class="order-ticker-bar">
+            <span class="ticker-pill">LIVE</span>
+            <div class="ticker-window">
+              <div id="liveOrderTicker" class="ticker-text">
+                Go DUTY ON to scan nearby restaurant, grocery &amp; parcel dispatches...
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. Multi-Order Queue (Visible ONLY when DUTY ON) -->
+        <section id="ordersQueueSection" class="orders-queue-section hidden" aria-label="Incoming Orders Queue">
+          <div class="section-head">
+            <h2>Incoming Orders</h2>
+            <span id="ordersCountBadge" class="count-badge">0</span>
+          </div>
+          <div id="ordersQueueList" class="orders-queue-list"></div>
+        </section>
+
+        <!-- Active Trip View (Shown when an order is ACCEPTED) -->
+        <section id="activeTripSection" class="active-trip-section hidden" aria-label="Active Trip">
+          <div class="active-trip-card">
+            <div class="trip-head">
+              <span id="activeTripBadge" class="trip-service-badge">FOOD</span>
+              <span id="activeTripId" class="trip-id">#VG0000</span>
+            </div>
+            <h3 id="activeTripTitle" class="trip-title">Pickup &rarr; Drop</h3>
+            <p id="activeTripAddress" class="trip-address">Address details</p>
+            <div class="trip-meta-row">
+              <span id="activeTripPayment" class="trip-meta-pill">UPI</span>
+              <span id="activeTripPayout" class="trip-meta-pill">₹0</span>
+              <span id="activeTripDistance" class="trip-meta-pill">0 km</span>
+            </div>
+            <div id="activeTripActionRow" class="trip-action-row"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Navigation Side Drawer (Opened via ☰) -->
+    <div id="menuBackdrop" class="drawer-backdrop hidden"></div>
+    <aside id="sideDrawer" class="side-drawer hidden" aria-label="Rider Menu">
+      <div class="drawer-header">
+        <div>
+          <div id="drawerRiderName" class="drawer-title">Rider Partner</div>
+          <div id="drawerRiderMeta" class="drawer-sub">ID: VG-RIDER • ONLINE</div>
+        </div>
+        <button id="btnCloseDrawer" class="icon-close" type="button" aria-label="Close Menu">✕</button>
+      </div>
+      <nav class="drawer-nav">
+        <button class="drawer-item" data-modal="profile" type="button">👤 Profile &amp; Vehicle</button>
+        <button class="drawer-item" data-modal="earnings" type="button">💰 Earnings &amp; Payouts</button>
+        <button class="drawer-item" data-modal="history" type="button">🧾 Trip History</button>
+        <button class="drawer-item" data-modal="permissions" type="button">🛡️ Device Permissions</button>
+        <button class="drawer-item" data-modal="settings" type="button">⚙️ App Settings</button>
+        <button id="btnDrawerLogout" class="drawer-item danger" type="button">🚪 Logout</button>
+      </nav>
+    </aside>
+
+    <!-- Reusable Modal Overlay (Profile, Notifications, Help, History, Permissions, Login) -->
+    <div id="modalOverlay" class="modal-overlay hidden" role="dialog" aria-modal="true">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3 id="modalTitle">Modal</h3>
+          <button id="btnCloseModal" class="icon-close" type="button" aria-label="Close">✕</button>
+        </div>
+        <div id="modalBody" class="modal-body"></div>
+      </div>
+    </div>
+
+    <!-- 5. Persistent Bottom Action Bar (Always accessible: Cash Out / UPI, Support, SOS) -->
+    <footer class="bottom-action-bar">
+      <button id="btnCashOut" class="bottom-btn cashout" type="button">💳 Cash Out / UPI</button>
+      <button id="btnSupport" class="bottom-btn support" type="button">🎧 Support</button>
+      <button id="btnSOS" class="bottom-btn sos" type="button">🚨 SOS</button>
+    </footer>
+
+    <!-- Capacitor bridge (auto-loaded in native runtime; safe no-op in browser) -->
+    <script src="capacitor.js" onerror="window.__capBrowserFallback=true"></script>
+    <script src="js/permissions.js"></script>
+    <script src="js/vega-core.js"></script>
+    <script src="js/ui-controller.js"></script>
+  </body>
+</html>
