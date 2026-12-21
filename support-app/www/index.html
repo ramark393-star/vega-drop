@@ -7,6 +7,31 @@
   <link rel="stylesheet" href="css/app.css" />
 </head>
 <body>
+  <!-- 2-Second Animated Startup Splash Screen -->
+  <div id="vega-splash-screen" style="position:fixed;inset:0;z-index:99999;background:radial-gradient(circle at top,#1e293b 0%,#0b1120 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;transition:opacity 0.45s ease,visibility 0.45s ease;">
+    <style>
+      @keyframes vegaPulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(245,158,11,0.45)}50%{transform:scale(1.06);box-shadow:0 0 32px 6px rgba(245,158,11,0.25)}}
+      @keyframes vegaLoad{0%{width:0%}100%{width:100%}}
+      @keyframes vegaFadeUp{0%{opacity:0;transform:translateY(10px)}100%{opacity:1;transform:translateY(0)}}
+    </style>
+    <div style="width:76px;height:76px;border-radius:22px;background:linear-gradient(135deg,#f59e0b,#d97706);display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:900;color:#0b1120;margin-bottom:20px;animation:vegaPulse 1.6s ease-in-out infinite;">V</div>
+    <div style="font-size:18px;font-weight:800;letter-spacing:1.4px;color:#f8fafc;animation:vegaFadeUp 0.6s ease-out both;">VEGADROP &bull; MADDINENI TECHNOLOGIES</div>
+    <div style="font-size:13px;font-weight:600;color:#f59e0b;margin-top:8px;letter-spacing:0.6px;animation:vegaFadeUp 0.8s ease-out both;">Made in India, Andhra Pradesh</div>
+    <div style="width:180px;height:4px;background:rgba(255,255,255,0.12);border-radius:999px;overflow:hidden;margin-top:26px;">
+      <div style="height:100%;background:linear-gradient(90deg,#f59e0b,#fbbf24);border-radius:999px;animation:vegaLoad 2s linear forwards;"></div>
+    </div>
+  </div>
+  <script>
+    (function(){
+      var splash=document.getElementById('vega-splash-screen');
+      if(!splash)return;
+      setTimeout(function(){
+        splash.style.opacity='0';
+        splash.style.visibility='hidden';
+        setTimeout(function(){if(splash&&splash.parentNode)splash.parentNode.removeChild(splash);},480);
+      },2000);
+    })();
+  </script>
   <header class="app-header">
     <div class="logo-banner">
       <div class="brand-title">VEGA DROP <span class="badge-role">SUPPORT</span></div>
@@ -63,41 +88,35 @@
     </section>
 
     <section class="panel">
-      <h3>Live Order / Trip Lookup</h3>
-      <div class="lookup-row">
-        <input id="lookup-id" type="text" placeholder="Enter Order ID or Trip ID" />
-        <button id="btn-lookup" class="btn-primary">Lookup</button>
-      </div>
-      <div id="lookup-result" class="lookup-box"></div>
+      <h3>Active Ticket Workspace</h3>
+      <div id="ticket-detail" class="detail-box hint">Select a ticket from the queue above to inspect, reply, or escalate.</div>
     </section>
 
     <section class="panel">
-      <h3>Resolution &amp; Refund Action</h3>
+      <h3>Escalations &amp; Disputes</h3>
+      <div id="escalation-list" class="scroll-list"></div>
+    </section>
+
+    <section class="panel">
+      <h3>Quick Issue Refund</h3>
       <div class="form-grid">
-        <input id="res-ticket-id" type="text" placeholder="Ticket ID (CMP-...)" />
-        <input id="res-refund" type="number" placeholder="Refund Amount (₹, 0 if none)" />
-        <textarea id="res-note" rows="2" placeholder="Resolution note..."></textarea>
-        <div class="btn-row">
-          <button id="btn-resolve-ticket" class="btn-ok">Resolve &amp; Sync</button>
-          <button id="btn-escalate-ticket" class="btn-danger">Escalate</button>
-        </div>
+        <input id="ref-order-id" type="text" placeholder="Order ID (e.g. ORD-101)" />
+        <input id="ref-cust-id" type="text" placeholder="Customer ID (e.g. CUST-1)" />
+        <input id="ref-amount" type="number" placeholder="Refund Amount (₹)" />
+        <input id="ref-reason" type="text" placeholder="Reason for refund" />
+        <button id="btn-issue-refund" class="btn-primary">Credit Wallet Refund</button>
       </div>
-    </section>
-
-    <section class="panel">
-      <h3>Ticket History</h3>
-      <div id="ticket-history" class="scroll-list"></div>
     </section>
   </main>
 
-  <div id="modal-backdrop" class="modal-backdrop hidden">
-    <div class="modal-card">
-      <div class="modal-head"><strong id="modal-title">Info</strong><button id="btn-modal-close">✕</button></div>
-      <div id="modal-body" class="modal-body"></div>
-    </div>
+  <div id="side-drawer" class="drawer hidden">
+    <div class="drawer-header"><strong>Support Menu</strong><button id="btn-close-drawer" class="hdr-btn">✕</button></div>
+    <button id="btn-reset-demo" class="drawer-item">Reset Demo Data</button>
+    <button id="btn-logout" class="drawer-item danger">Sign Out</button>
   </div>
+  <div id="modal-overlay" class="modal-overlay hidden"><div id="modal-box" class="modal-box"></div></div>
+  <div id="toast" class="toast hidden"></div>
 
-  <footer class="app-footer">Vega Drop • Maddineni Technologies • Made in India, Andhra Pradesh</footer>
   <script src="js/permissions.js"></script>
   <script src="js/vega-core.js"></script>
   <script src="js/ui-controller.js"></script>
