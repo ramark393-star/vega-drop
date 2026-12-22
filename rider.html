@@ -1,17 +1,660 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="te">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>VegaDrop Rider — Maddineni Technologies</title>
+  <title>Vega Drop Rider • వేగ డ్రాప్ రైడర్</title>
+  <style>
+    :root {
+      --bg: #0B0F19;
+      --card: #131A2B;
+      --card-2: #192238;
+      --border: #263248;
+      --orange: #FF6B00;
+      --green: #10B981;
+      --red: #EF4444;
+      --amber: #F59E0B;
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg); color: var(--text);
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      overflow-x: hidden !important; max-width: 100vw !important;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body.is-logged-out .post-login-only { display: none !important; }
+    body.is-logged-in .pre-login-only { display: none !important; }
+
+    .shell { width: 100%; max-width: 480px; min-height: 100vh; margin: 0 auto; padding: 12px 12px 84px; }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 10px 12px; margin-bottom: 12px;
+      position: sticky; top: 8px; z-index: 30;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .logo {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: #080C14; border: 1px solid rgba(255, 107, 0, 0.55);
+      display: grid; place-items: center; flex-shrink: 0;
+      box-shadow: 0 0 0 1px rgba(255, 107, 0, 0.15) inset;
+    }
+    .logo svg { width: 26px; height: 26px; display: block; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 14px; margin-bottom: 12px;
+    }
+    .row { display: flex; gap: 8px; align-items: center; }
+    .between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
+
+    .pill {
+      display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px;
+      border-radius: 999px; font-size: 11px; font-weight: 700;
+      background: rgba(255, 107, 0, 0.14); color: var(--orange); border: 1px solid rgba(255, 107, 0, 0.35);
+    }
+    .pill-green { background: rgba(16, 185, 129, 0.15); color: var(--green); border-color: rgba(16, 185, 129, 0.4); }
+    .pill-amber { background: rgba(245, 158, 11, 0.15); color: var(--amber); border-color: rgba(245, 158, 11, 0.4); }
+
+    .input, .select {
+      width: 100%; padding: 11px; border-radius: 12px;
+      border: 1px solid var(--border); background: #080C14; color: var(--text);
+      font-size: 13px; margin-bottom: 8px; outline: none;
+    }
+    .btn {
+      width: 100%; padding: 12px; border-radius: 12px; border: 0;
+      background: var(--orange); color: #0B0F19; font-weight: 800; font-size: 13px; cursor: pointer;
+    }
+    .btn-green { background: var(--green); color: #052e16; }
+    .btn-sec { background: var(--card-2); color: var(--text); border: 1px solid var(--border); font-weight: 600; }
+    .btn-danger { background: rgba(239, 68, 68, 0.15); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+    .btn-sm { width: auto; padding: 7px 11px; font-size: 12px; border-radius: 10px; }
+
+    .chip {
+      padding: 8px 6px; border-radius: 10px; border: 1px solid var(--border);
+      background: #080C14; color: var(--muted); font-size: 11px; font-weight: 700; text-align: center; cursor: pointer;
+    }
+    .chip.active { border-color: var(--orange); color: var(--text); background: rgba(255, 107, 0, 0.14); }
+
+    .doc-box {
+      background: #080C14; border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px; margin-bottom: 8px;
+    }
+    .doc-preview {
+      width: 100%; max-height: 110px; object-fit: cover; border-radius: 8px;
+      margin-top: 6px; display: none; border: 1px solid var(--border);
+    }
+    .doc-preview.has-img { display: block; }
+
+    .drawer-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72);
+      display: none; z-index: 60;
+    }
+    .drawer-backdrop.open { display: block; }
+    .drawer {
+      position: fixed; top: 0; right: 0; width: 86%; max-width: 360px; height: 100vh;
+      background: var(--card); border-left: 1px solid var(--border); padding: 16px;
+      overflow-y: auto; z-index: 70; transform: translateX(100%); transition: transform .2s ease;
+    }
+    .drawer.open { transform: translateX(0); }
+
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 100%; max-width: 480px; background: #0E1422; border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(3, 1fr); padding: 6px 4px; z-index: 40;
+    }
+    .nav-btn {
+      background: transparent; border: 0; color: var(--muted); font-size: 11px; font-weight: 700;
+      padding: 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px;
+    }
+    .nav-btn.active { color: var(--orange); }
+    .msg { font-size: 12px; margin-top: 6px; }
+    .ok { color: var(--green); }
+    .err { color: #fca5a5; }
+    .warn { color: var(--amber); }
+  </style>
 </head>
-<body style="background:#0b1120;color:#f8fafc;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;">
-  <div>Loading VegaDrop Rider...</div>
+<body class="is-logged-out">
+  <div class="shell">
+    <!-- Top Header (No mute/sound toggle in UI) -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo" aria-label="Vega Drop Logo">
+          <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M21.5 4.5L26.5 9.5M24 4.5H26.5V7" stroke="#FF6B00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M18.5 7.5L24.5 13.5" stroke="#FF6B00" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="8.5" cy="22.5" r="3.2" stroke="#FF6B00" stroke-width="2.2"/>
+            <circle cx="22.5" cy="22.5" r="3.2" stroke="#FF6B00" stroke-width="2.2"/>
+            <path d="M11.7 22.5H19.3M10.5 15.5H17.2L20.5 22.5M14.2 15.5L16.5 12H20" stroke="#FF6B00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div style="min-width:0;">
+          <div style="font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Vega Drop Rider • రైడర్</div>
+          <div id="rider-gps-status" style="font-size:11px;color:var(--green);">Auto-GPS Sync</div>
+        </div>
+      </div>
+      <button id="btn-menu" class="btn btn-sec btn-sm post-login-only">☰ Menu</button>
+    </header>
+
+    <!-- PRE-LOGIN: WhatsApp OTP -->
+    <section id="auth-view" class="pre-login-only">
+      <div class="card">
+        <div class="pill">Rider Partner • భాగస్వామి లాగిన్</div>
+        <h2 style="margin-top:10px;">WhatsApp OTP Login<br><span style="font-size:15px;color:#cbd5e1;">వాట్సాప్ OTP ద్వారా ప్రవేశం</span></h2>
+        <div class="between" style="font-size:12px;color:var(--muted);margin-bottom:8px;">
+          <span>Daily OTP Limit • నేటి పరిమితి</span>
+          <strong id="otp-left" style="color:var(--green);">2 / 2 left</strong>
+        </div>
+        <input id="rider-phone" class="input" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit mobile • 10 అంకెల నంబర్" />
+        <button id="btn-send-otp" class="btn">Send WhatsApp OTP • OTP పంపండి</button>
+
+        <div id="otp-step" style="display:none;margin-top:10px;">
+          <input id="rider-otp" class="input" type="text" inputmode="numeric" maxlength="6" placeholder="6-digit OTP • 6 అంకెల OTP" />
+          <button id="btn-verify-otp" class="btn btn-green">Verify & Enter • ధృవీకరించండి</button>
+        </div>
+        <div id="auth-msg" class="msg warn"></div>
+      </div>
+    </section>
+
+    <!-- POST-LOGIN: Rider App -->
+    <main id="rider-app" class="post-login-only">
+      <!-- KYC Gate / Status Banner -->
+      <div class="card" id="kyc-banner">
+        <div class="between">
+          <div>
+            <div style="font-size:12px;color:var(--muted);">Government & RTO KYC Status</div>
+            <strong id="kyc-status-text">LOADING...</strong>
+          </div>
+          <span id="kyc-pill" class="pill pill-amber">PENDING</span>
+        </div>
+        <div id="kyc-note" class="msg warn"></div>
+      </div>
+
+      <!-- TAB 1: DUTY & RADAR -->
+      <section id="tab-duty">
+        <div class="card">
+          <div class="between" style="margin-bottom:10px;">
+            <div>
+              <div style="font-size:11px;color:var(--muted);">Auto-GPS Zone (Locked)</div>
+              <strong id="zone-label">Detecting GPS...</strong>
+            </div>
+            <button id="btn-duty-toggle" class="btn btn-green btn-sm">GO ONLINE • ఆన్‌లైన్</button>
+          </div>
+
+          <div class="grid-5" id="svc-chips">
+            <div class="chip active" data-svc="bike">Bike</div>
+            <div class="chip active" data-svc="parcel">Parcel</div>
+            <div class="chip active" data-svc="food">Food</div>
+            <div class="chip active" data-svc="grocery">Grocery</div>
+            <div class="chip active" data-svc="shop">Shop</div>
+            <div class="chip active" data-svc="delivery">Delivery</div>
+          </div>
+          <div id="duty-msg" class="msg warn"></div>
+        </div>
+
+        <!-- Incoming / Active Order Card -->
+        <div class="card" id="order-card">
+          <div class="between" style="margin-bottom:6px;">
+            <strong>Order Radar • ఆర్డర్ రాడార్</strong>
+            <span class="pill" id="order-status-pill">WAITING</span>
+          </div>
+          <div id="order-body" style="font-size:13px;color:var(--muted);">
+            ఆన్‌లైన్‌లో ఉన్నప్పుడు కొత్త ఆర్డర్లు ఇక్కడ కనిపిస్తాయి.
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: FULL RTO & GOV KYC (Permanent Storage) -->
+      <section id="tab-kyc" style="display:none;">
+        <div class="card">
+          <h3>Full Government & RTO KYC</h3>
+          <p style="font-size:12px;color:var(--muted);margin-top:0;">
+            ఒకసారి సేవ్ అయ్యాక శాశ్వతంగా నిల్వ ఉంటాయి. EXPIRED లేదా REJECTED తప్ప మళ్ళీ అడగదు.
+          </p>
+
+          <input id="kyc-name" class="input" placeholder="Full Name (as per Aadhaar/PAN) • పూర్తి పేరు" />
+          <div class="grid-2">
+            <input id="kyc-dob" class="input" type="date" />
+            <select id="kyc-veh-type" class="select">
+              <option value="OWNED">Owned Vehicle • సొంత వాహనం</option>
+              <option value="RENTED">Rented / Leased • అద్దె వాహనం</option>
+            </select>
+          </div>
+          <input id="kyc-aadhaar-no" class="input" maxlength="12" placeholder="Aadhaar Number (12 digits) • ఆధార్ నంబర్" />
+          <input id="kyc-pan-no" class="input" maxlength="10" placeholder="PAN Number • పాన్ నంబర్" />
+          <input id="kyc-dl-no" class="input" placeholder="Driving Licence No & Expiry • DL నంబర్" />
+          <input id="kyc-rc-no" class="input" placeholder="Vehicle Registration (RC) No • వాహన నంబర్" />
+          <input id="kyc-ins-no" class="input" placeholder="Insurance Policy No & Expiry • ఇన్సూరెన్స్" />
+          <input id="kyc-puc-no" class="input" placeholder="PUC Certificate No & Expiry • PUC" />
+
+          <div class="grid-2">
+            <input id="kyc-bank-acc" class="input" placeholder="Bank Account No • బ్యాంక్ ఖాతా" />
+            <input id="kyc-bank-ifsc" class="input" placeholder="IFSC Code • IFSC" />
+          </div>
+          <input id="kyc-upi" class="input" placeholder="UPI ID (optional) • యూపీఐ ID" />
+
+          <div id="doc-upload-list"></div>
+
+          <button id="btn-save-kyc" class="btn btn-green" style="margin-top:8px;">
+            Save Full KYC Permanently • శాశ్వతంగా సేవ్ చేయండి
+          </button>
+          <div id="kyc-save-msg" class="msg"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: WALLET & EARNINGS -->
+      <section id="tab-wallet" style="display:none;">
+        <div class="card">
+          <div style="font-size:12px;color:var(--muted);">Earnings & Wallet • సంపాదన & వాలెట్</div>
+          <h2 id="wallet-balance" style="color:var(--green);margin:6px 0;">₹0</h2>
+          <div style="font-size:12px;color:var(--muted);">COD Cash Held: <strong id="cod-held">₹0</strong></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Nav -->
+    <nav class="bottom-nav post-login-only">
+      <button class="nav-btn active" data-tab="duty"><span>🛵</span><span>Duty</span></button>
+      <button class="nav-btn" data-tab="kyc"><span>🪪</span><span>Full KYC</span></button>
+      <button class="nav-btn" data-tab="wallet"><span>💰</span><span>Wallet</span></button>
+    </nav>
+  </div>
+
+  <!-- Slide Drawer -->
+  <div id="drawer-backdrop" class="drawer-backdrop"></div>
+  <aside id="drawer" class="drawer">
+    <div class="between" style="margin-bottom:12px;">
+      <strong>Rider Menu • మెనూ</strong>
+      <button id="btn-close-drawer" class="btn btn-sec btn-sm">✕</button>
+    </div>
+    <div class="card" style="padding:10px;">
+      <div style="font-size:12px;color:var(--muted);">Digital Rider ID</div>
+      <strong id="drawer-rider-id">-</strong>
+      <div id="drawer-phone" style="font-size:12px;color:var(--muted);"></div>
+    </div>
+    <a class="btn btn-danger" href="tel:112" style="text-decoration:none;margin-bottom:8px;">🚨 SOS Emergency (112)</a>
+    <button id="btn-privacy" class="btn btn-sec" style="margin-bottom:8px;">Privacy & Terms • నిబంధనలు</button>
+    <button id="btn-delete-account" class="btn btn-danger" style="margin-bottom:8px;">Delete Account • ఖాతా తొలగించు</button>
+    <button id="btn-logout" class="btn btn-sec">Logout • లాగ్అవుట్</button>
+    <div id="drawer-msg" class="msg warn"></div>
+  </aside>
+
   <script>
-    fetch("www/index.html?v=" + Date.now())
-      .then(r => r.text())
-      .then(html => { document.open(); document.write(html); document.close(); })
-      .catch(() => { location.replace("www/index.html"); });
+    (function () {
+      'use strict';
+
+      const CONFIG = {
+        FIREBASE_RTDB_URL: 'https://vega-drop-e5448-default-rtdb.firebaseio.com',
+        APPS_SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbywwOix5cNRRnPjva_9z4wv66Liv7u4Lsv2NILdXMf1RXHE3NWayib6Us46DNrJwRrag/exec',
+        OTP_TTL_MS: 5 * 60 * 1000,
+        SESSION_TTL_MS: 24 * 60 * 60 * 1000,
+        MAX_DAILY_OTPS: 2
+      };
+
+      const BackendAlertEngine = {
+        ring() {
+          try {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return;
+            const ctx = new Ctx();
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.value = 880;
+            gain.gain.value = 0.25;
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start();
+            setTimeout(() => { osc.stop(); ctx.close(); }, 600);
+            if (navigator.vibrate) navigator.vibrate([300, 150, 300]);
+          } catch (_) {}
+        }
+      };
+
+      const DOC_FIELDS = [
+        { key: 'selfie', label: 'Live Selfie • లైవ్ సెల్ఫీ' },
+        { key: 'aadhaarFront', label: 'Aadhaar Front • ఆధార్ ముందు' },
+        { key: 'aadhaarBack', label: 'Aadhaar Back • ఆధార్ వెనుక' },
+        { key: 'panFront', label: 'PAN Card • పాన్ కార్డు' },
+        { key: 'bankProof', label: 'Bank Passbook / Cheque • బ్యాంక్ రుజువు' },
+        { key: 'dlFront', label: 'Driving Licence Front • DL ముందు' },
+        { key: 'dlBack', label: 'Driving Licence Back • DL వెనుక' },
+        { key: 'rcFront', label: 'RC Front • RC ముందు' },
+        { key: 'rcBack', label: 'RC Back • RC వెనుక' },
+        { key: 'insurance', label: 'Vehicle Insurance • ఇన్సూరెన్స్' },
+        { key: 'puc', label: 'PUC Certificate • PUC సర్టిఫికేట్' },
+        { key: 'vehicleFront', label: 'Vehicle Front Photo • వాహనం ముందు' },
+        { key: 'vehicleBack', label: 'Vehicle Back Photo • వాహనం వెనుక' }
+      ];
+
+      let state = {
+        session: null,
+        zone: null,
+        online: false,
+        kyc: { status: 'PENDING', docs: {} },
+        activeOrder: null,
+        poll: null
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      async function rtdbGet(path) {
+        const r = await fetch(`${CONFIG.FIREBASE_RTDB_URL}${path}.json`);
+        return r.ok ? r.json() : null;
+      }
+      async function rtdbPut(path, data) {
+        const r = await fetch(`${CONFIG.FIREBASE_RTDB_URL}${path}.json`, {
+          method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data)
+        });
+        return r.json();
+      }
+      async function rtdbPatch(path, data) {
+        const r = await fetch(`${CONFIG.FIREBASE_RTDB_URL}${path}.json`, {
+          method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data)
+        });
+        return r.json();
+      }
+
+      function getOtpCount() {
+        const k = 'vega_rider_otp_' + new Date().toISOString().slice(0, 10);
+        return Number(localStorage.getItem(k) || 0);
+      }
+      function updateOtpQuota() {
+        $('otp-left').textContent = `${Math.max(0, CONFIG.MAX_DAILY_OTPS - getOtpCount())} / ${CONFIG.MAX_DAILY_OTPS} left`;
+      }
+
+      async function sendOtp(phone) {
+        const clean = String(phone || '').replace(/\D/g, '').slice(-10);
+        if (!/^[6-9]\d{9}$/.test(clean)) throw new Error('Enter valid 10-digit mobile');
+        if (getOtpCount() >= CONFIG.MAX_DAILY_OTPS) throw new Error('Daily 2 OTP limit reached');
+        const code = String(Math.floor(100000 + Math.random() * 900000));
+        await rtdbPut(`/otp_sessions/${clean}`, { phone: clean, code, portal: 'rider', verified: false, expiresAt: Date.now() + CONFIG.OTP_TTL_MS });
+        const resp = await fetch(CONFIG.APPS_SCRIPT_URL, {
+          method: 'POST', redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'sendWhatsAppOtp', appId: 'rider', portal: 'rider', phone: clean, code })
+        });
+        const data = JSON.parse(await resp.text());
+        if (!data.ok) throw new Error(data.error || 'OTP failed');
+        localStorage.setItem('vega_rider_otp_' + new Date().toISOString().slice(0, 10), String(getOtpCount() + 1));
+        updateOtpQuota();
+      }
+
+      async function verifyOtp(phone, code) {
+        const clean = String(phone || '').replace(/\D/g, '').slice(-10);
+        const rec = await rtdbGet(`/otp_sessions/${clean}`);
+        if (!rec || Date.now() > Number(rec.expiresAt || 0) || String(rec.code) !== String(code).trim()) {
+          throw new Error('Invalid or expired OTP');
+        }
+        await rtdbPatch(`/otp_sessions/${clean}`, { verified: true, verifiedAt: Date.now() });
+        return { phone: clean, verified: true, expiresAt: Date.now() + CONFIG.SESSION_TTL_MS };
+      }
+
+      function renderDocUploaders() {
+        $('doc-upload-list').innerHTML = DOC_FIELDS.map(d => {
+          const existing = state.kyc.docs && state.kyc.docs[d.key];
+          const docStatus = (existing && existing.status) || (existing ? 'SAVED' : 'MISSING');
+          const needsUpload = !existing || docStatus === 'EXPIRED' || docStatus === 'REJECTED';
+          return `
+            <div class="doc-box">
+              <div class="between">
+                <strong style="font-size:12px;">${d.label}</strong>
+                <span class="pill ${docStatus === 'APPROVED' || docStatus === 'SAVED' ? 'pill-green' : 'pill-amber'}">${docStatus}</span>
+              </div>
+              ${needsUpload ? `<input type="file" accept="image/*" ${d.key === 'selfie' ? 'capture="user"' : 'capture="environment"'} data-doc="${d.key}" class="input doc-file" style="margin-top:6px;margin-bottom:0;" />` : `<div style="font-size:11px;color:var(--green);margin-top:4px;">Stored permanently • శాశ్వతంగా సేవ్ అయింది</div>`}
+              <img id="prev-${d.key}" class="doc-preview ${existing && existing.dataUrl ? 'has-img' : ''}" src="${existing && existing.dataUrl ? existing.dataUrl : ''}" />
+            </div>
+          `;
+        }).join('');
+
+        document.querySelectorAll('.doc-file').forEach(inp => {
+          inp.onchange = () => {
+            const file = inp.files && inp.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+              const key = inp.dataset.doc;
+              state.kyc.docs[key] = { dataUrl: reader.result, status: 'SAVED', savedAt: Date.now() };
+              const img = $('prev-' + key);
+              img.src = reader.result;
+              img.classList.add('has-img');
+            };
+            reader.readAsDataURL(file);
+          };
+        });
+      }
+
+      async function loadRiderProfile() {
+        const riderId = 'R-' + state.session.phone;
+        $('drawer-rider-id').textContent = riderId;
+        $('drawer-phone').textContent = '+91 ' + state.session.phone;
+
+        const saved = await rtdbGet(`/riders/${riderId}`);
+        if (saved && saved.kyc) {
+          state.kyc = Object.assign({ status: 'PENDING', docs: {} }, saved.kyc);
+          $('kyc-name').value = saved.kyc.name || '';
+          $('kyc-dob').value = saved.kyc.dob || '';
+          $('kyc-veh-type').value = saved.kyc.vehicleType || 'OWNED';
+          $('kyc-aadhaar-no').value = saved.kyc.aadhaarNo || '';
+          $('kyc-pan-no').value = saved.kyc.panNo || '';
+          $('kyc-dl-no').value = saved.kyc.dlNo || '';
+          $('kyc-rc-no').value = saved.kyc.rcNo || '';
+          $('kyc-ins-no').value = saved.kyc.insuranceNo || '';
+          $('kyc-puc-no').value = saved.kyc.pucNo || '';
+          $('kyc-bank-acc').value = saved.kyc.bankAccount || '';
+          $('kyc-bank-ifsc').value = saved.kyc.bankIfsc || '';
+          $('kyc-upi').value = saved.kyc.upiId || '';
+          $('wallet-balance').textContent = '₹' + Number(saved.walletBalance || 0);
+          $('cod-held').textContent = '₹' + Number(saved.codHeld || 0);
+        }
+        syncKycBanner();
+        renderDocUploaders();
+      }
+
+      function syncKycBanner() {
+        const st = state.kyc.status || 'PENDING';
+        $('kyc-status-text').textContent = st;
+        const pill = $('kyc-pill');
+        pill.textContent = st;
+        pill.className = 'pill ' + (st === 'APPROVED' ? 'pill-green' : 'pill-amber');
+        $('kyc-note').textContent = st === 'APPROVED'
+          ? 'KYC Approved • మీరు ఆన్‌లైన్ డ్యూటీ చేయవచ్చు.'
+          : 'Full KYC & RTO documents pending approval • అడ్మిన్ ఆమోదం తర్వాత ఆన్‌లైన్ డ్యూటీ.';
+      }
+
+      async function saveFullKyc() {
+        const riderId = 'R-' + state.session.phone;
+        const kycPayload = {
+          name: $('kyc-name').value.trim(),
+          dob: $('kyc-dob').value,
+          vehicleType: $('kyc-veh-type').value,
+          aadhaarNo: $('kyc-aadhaar-no').value.trim(),
+          panNo: $('kyc-pan-no').value.trim().toUpperCase(),
+          dlNo: $('kyc-dl-no').value.trim().toUpperCase(),
+          rcNo: $('kyc-rc-no').value.trim().toUpperCase(),
+          insuranceNo: $('kyc-ins-no').value.trim(),
+          pucNo: $('kyc-puc-no').value.trim(),
+          bankAccount: $('kyc-bank-acc').value.trim(),
+          bankIfsc: $('kyc-bank-ifsc').value.trim().toUpperCase(),
+          upiId: $('kyc-upi').value.trim(),
+          docs: state.kyc.docs || {},
+          status: state.kyc.status === 'APPROVED' ? 'APPROVED' : 'PENDING_APPROVAL',
+          updatedAt: Date.now()
+        };
+        state.kyc = kycPayload;
+        await rtdbPatch(`/riders/${riderId}`, {
+          id: riderId,
+          phone: state.session.phone,
+          name: kycPayload.name,
+          kycStatus: kycPayload.status,
+          kyc: kycPayload,
+          zoneId: state.zone ? state.zone.zoneId : ''
+        });
+        syncKycBanner();
+        renderDocUploaders();
+        $('kyc-save-msg').className = 'msg ok';
+        $('kyc-save-msg').textContent = 'Full KYC saved permanently • KYC శాశ్వతంగా సేవ్ అయింది';
+      }
+
+      function syncAutoGps() {
+        if (!navigator.geolocation) return;
+        navigator.geolocation.getCurrentPosition(async (pos) => {
+          const { latitude, longitude } = pos.coords;
+          try {
+            const r = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=en`);
+            const g = await r.json();
+            const city = g.city || g.locality || 'India';
+            const area = g.locality || g.principalSubdivision || 'Zone';
+            state.zone = { zoneId: `${city}-${area}`.toLowerCase().replace(/[^a-z0-9]+/g, '-'), city, area, lat: latitude, lng: longitude };
+            $('zone-label').textContent = `${area}, ${city}`;
+            $('rider-gps-status').textContent = `GPS Locked • ${city}`;
+          } catch (_) {
+            $('zone-label').textContent = `${latitude.toFixed(3)}, ${longitude.toFixed(3)}`;
+          }
+        }, () => {
+          $('zone-label').textContent = 'Enable GPS for Duty • GPS ఆన్ చేయండి';
+        }, { enableHighAccuracy: true });
+      }
+
+      async function pollOrders() {
+        if (!state.online || !state.session) return;
+        const ordersObj = (await rtdbGet('/orders')) || {};
+        const riderId = 'R-' + state.session.phone;
+        const mine = Object.values(ordersObj).find(o => o && o.riderId === riderId && !['DELIVERED', 'CANCELLED'].includes(o.status));
+        const candidate = mine || Object.values(ordersObj).find(o => o && o.status === 'PLACED');
+
+        if (!candidate) {
+          $('order-body').textContent = 'Waiting for new orders in your GPS zone...';
+          $('order-status-pill').textContent = 'ONLINE';
+          return;
+        }
+
+        if (!state.activeOrder || state.activeOrder.id !== candidate.id) {
+          BackendAlertEngine.ring();
+        }
+        state.activeOrder = candidate;
+        $('order-status-pill').textContent = candidate.status;
+
+        $('order-body').innerHTML = `
+          <div><strong>${candidate.id}</strong> • ₹${candidate.amount || 0} • ${candidate.paymentMethod || 'COD'}</div>
+          <div style="margin:4px 0;">Pickup: ${candidate.pickupAddress || '-'}</div>
+          <div style="margin-bottom:8px;">Drop: ${candidate.dropAddress || '-'}</div>
+          <div class="row" style="margin-bottom:8px;">
+            <button class="btn btn-green btn-sm" onclick="acceptOrder('${candidate.id}')">Accept • అంగీకరించు</button>
+            <button class="btn btn-danger btn-sm" onclick="declineOrder('${candidate.id}')">Decline • తిరస్కరించు</button>
+            <a class="btn btn-sec btn-sm" style="text-decoration:none;" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(candidate.dropAddress || '')}">Navigate</a>
+          </div>
+          <div class="row">
+            <input id="handoff-otp-input" class="input" style="margin-bottom:0;" maxlength="4" placeholder="4-digit Delivery OTP" />
+            <button class="btn btn-sm" onclick="completeDelivery('${candidate.id}', '${candidate.handoffOtp || ''}')">Complete</button>
+          </div>
+        `;
+      }
+
+      window.acceptOrder = async (id) => {
+        const riderId = 'R-' + state.session.phone;
+        await rtdbPatch(`/orders/${id}`, { status: 'PREPARING', riderId, riderPhone: state.session.phone, riderName: state.kyc.name || riderId });
+        pollOrders();
+      };
+      window.declineOrder = async (id) => {
+        await rtdbPatch(`/orders/${id}`, { status: 'PLACED', riderId: null });
+        pollOrders();
+      };
+      window.completeDelivery = async (id, expectedOtp) => {
+        const entered = ($('handoff-otp-input') && $('handoff-otp-input').value || '').trim();
+        if (expectedOtp && entered !== String(expectedOtp)) {
+          alert('Wrong Delivery OTP • తప్పు డెలివరీ OTP');
+          return;
+        }
+        await rtdbPatch(`/orders/${id}`, { status: 'DELIVERED', deliveredAt: Date.now() });
+        state.activeOrder = null;
+        pollOrders();
+      };
+
+      function switchTab(name) {
+        ['duty', 'kyc', 'wallet'].forEach(t => { $('tab-' + t).style.display = t === name ? 'block' : 'none'; });
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+      }
+
+      function setLoggedIn(sess) {
+        state.session = sess;
+        if (sess) localStorage.setItem('vega_rider_session', JSON.stringify(sess));
+        else localStorage.removeItem('vega_rider_session');
+        const ok = Boolean(sess && sess.verified);
+        document.body.classList.toggle('is-logged-out', !ok);
+        document.body.classList.toggle('is-logged-in', ok);
+        if (ok) {
+          syncAutoGps();
+          loadRiderProfile();
+          state.poll = setInterval(pollOrders, 5000);
+        } else if (state.poll) {
+          clearInterval(state.poll);
+        }
+      }
+
+      function init() {
+        updateOtpQuota();
+        $('btn-send-otp').onclick = async () => {
+          $('auth-msg').className = 'msg warn';
+          $('auth-msg').textContent = 'Sending OTP...';
+          try {
+            await sendOtp($('rider-phone').value);
+            $('otp-step').style.display = 'block';
+            $('auth-msg').className = 'msg ok';
+            $('auth-msg').textContent = 'OTP sent on WhatsApp';
+          } catch (e) {
+            $('auth-msg').className = 'msg err';
+            $('auth-msg').textContent = e.message;
+          }
+        };
+        $('btn-verify-otp').onclick = async () => {
+          try {
+            const sess = await verifyOtp($('rider-phone').value, $('rider-otp').value);
+            setLoggedIn(sess);
+          } catch (e) {
+            $('auth-msg').className = 'msg err';
+            $('auth-msg').textContent = e.message;
+          }
+        };
+        $('btn-duty-toggle').onclick = () => {
+          if (state.kyc.status !== 'APPROVED') {
+            $('duty-msg').className = 'msg err';
+            $('duty-msg').textContent = 'KYC must be APPROVED before going online • ముందు KYC ఆమోదం అవసరం';
+            return;
+          }
+          state.online = !state.online;
+          $('btn-duty-toggle').textContent = state.online ? 'ONLINE • ఆన్‌లైన్' : 'GO ONLINE • ఆన్‌లైన్';
+          $('duty-msg').className = 'msg ok';
+          $('duty-msg').textContent = state.online ? 'Active in GPS zone' : 'Offline';
+          if (state.online) pollOrders();
+        };
+        document.querySelectorAll('.chip').forEach(ch => ch.onclick = () => ch.classList.toggle('active'));
+        $('btn-save-kyc').onclick = saveFullKyc;
+        document.querySelectorAll('.nav-btn').forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+
+        $('btn-menu').onclick = () => { $('drawer').classList.add('open'); $('drawer-backdrop').classList.add('open'); };
+        $('btn-close-drawer').onclick = $('drawer-backdrop').onclick = () => { $('drawer').classList.remove('open'); $('drawer-backdrop').classList.remove('open'); };
+        $('btn-privacy').onclick = () => { $('drawer-msg').textContent = 'Vega Drop • Maddineni Technologies Privacy & RTO Policy active.'; };
+        $('btn-delete-account').onclick = async () => {
+          if (!confirm('Permanently delete rider account? • ఖాతా శాశ్వతంగా తొలగించాలా?')) return;
+          await rtdbPut(`/riders/R-${state.session.phone}`, null);
+          setLoggedIn(null);
+        };
+        $('btn-logout').onclick = () => setLoggedIn(null);
+
+        try {
+          const saved = JSON.parse(localStorage.getItem('vega_rider_session') || 'null');
+          if (saved && saved.verified && Date.now() < Number(saved.expiresAt || 0)) setLoggedIn(saved);
+        } catch (_) {}
+      }
+
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+      else init();
+    })();
   </script>
 </body>
 </html>
