@@ -1,5 +1,5 @@
 /**
- * Vega Drop - Sync Bridge (Firebase RTDB + Apps Script OTP + Order Splits)
+ * Vega Drop - Sync Bridge v27 (Firebase RTDB + Apps Script OTP + Order Splits)
  * Made in India, Andhra Pradesh
  */
 (function (global) {
@@ -8,7 +8,8 @@
   const FIREBASE_RTDB_URL = 'https://vega-drop-e5448-default-rtdb.' + 'firebaseio.com';
   const FIREBASE_RTDB_FALLBACK_URL = 'https://vega-drop-e5448-default-rtdb.' + 'asia-southeast1.firebasedatabase.app';
   let activeRtdbUrl = FIREBASE_RTDB_URL;
-  const APPS_SCRIPT_URL = 'https://script.google.' + 'com/macros/s/AKfycbywwOix5cNRRnPjva_9z4wv66Liv7u4Lsv2NILdXMf1RXHE3NWayib6Us46DNrJwRrag/exec';
+  const GAS_OTP_URL = 'https://script.google.com/macros/s/AKfycbzIz4TD_PXgunT6bIB8hqxWHfcOmJuS7ac76DCibt8GZcboM0P6O7KmU65z4tRBqJgF9w/exec';
+  const APPS_SCRIPT_URL = GAS_OTP_URL;
 
   function normalizePath(path) {
     const clean = String(path || '').replace(/^\/+/, '').replace(/\.json$/, '');
@@ -46,7 +47,7 @@
   function dbPatch(path, data) { return rtdbRequest('PATCH', path, data); }
 
   async function callAppsScript(payload) {
-    const res = await fetch(APPS_SCRIPT_URL, {
+    const res = await fetch(GAS_OTP_URL, {
       method: 'POST',
       redirect: 'follow',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -72,24 +73,29 @@
       expiresAt: now + 5 * 60 * 1000
     };
     try {
-      await dbPut('/otp_sessions/' + cleanPhone, sessionData);
-    } catch (e) {
-      console.warn('RTDB OTP session save fallback:', e);
-      try {
-        global.localStorage.setItem('vega_otp_session_' + cleanPhone, JSON.stringify(sessionData));
-      } catch (lsErr) {}
-    }
-    try {
-      await callAppsScript({
-        action: 'sendWhatsAppOtp',
+      global.localStorage.setItem('vega_otp_session_' + cleanPhone, JSON.stringify(sessionData));
+    } catch (lsErr) {}
+    const res = await callAppsScript({
+      action: 'sendWhatsAppOtp',
+      phone: cleanPhone,
+      portal: portalId || 'customer',
+      otp: otp
+    });
+    if (res && res.ok === true) {
+      if (res.otp) {
+        sessionData.otp = String(res.otp);
+        try {
+          global.localStorage.setItem('vega_otp_session_' + cleanPhone, JSON.stringify(sessionData));
+        } catch (lsErr) {}
+      }
+      return Object.assign({
+        ok: true,
         phone: cleanPhone,
         portal: portalId || 'customer',
-        otp: otp
-      });
-    } catch (err) {
-      console.warn('Apps Script OTP notice:', err);
+        otp: sessionData.otp
+      }, res);
     }
-    return { ok: true, phone: cleanPhone, portal: portalId || 'customer' };
+    return res || { ok: false, error: 'OTP service unavailable' };
   }
 
   async function verifyWhatsAppOtp(phone, code, portalId) {
@@ -100,16 +106,9 @@
     }
     let session = null;
     try {
-      session = await dbGet('/otp_sessions/' + cleanPhone);
-    } catch (e) {
-      session = null;
-    }
-    if (!session || !session.otp) {
-      try {
-        const raw = global.localStorage.getItem('vega_otp_session_' + cleanPhone);
-        if (raw) session = JSON.parse(raw);
-      } catch (lsErr) {}
-    }
+      const raw = global.localStorage.getItem('vega_otp_session_' + cleanPhone);
+      if (raw) session = JSON.parse(raw);
+    } catch (lsErr) {}
     if (!session || !session.otp) {
       return { ok: false, error: 'OTP session not found. Please resend OTP.' };
     }
@@ -122,13 +121,6 @@
     const portal = portalId || session.portal || 'customer';
     const verifiedAt = new Date().toISOString();
     try {
-      await dbPatch('/otp_sessions/' + cleanPhone, {
-        verified: true,
-        portal: portal,
-        verifiedAt: verifiedAt
-      });
-    } catch (e) {}
-    try {
       const updatedSession = Object.assign({}, session, {
         verified: true,
         portal: portal,
@@ -139,45 +131,96 @@
     return { ok: true, verified: true, phone: cleanPhone, portal: portal };
   }
 
-  function calculateOrderSplits(totalAmount, options) {
-    const opts = options || {};
-    const total = Math.max(0, Math.round(Number(totalAmount || 0)));
-    const deliveryFee = opts.deliveryFee !== undefined ? Number(opts.deliveryFee) : Math.min(45, Math.max(20, Math.round(total * 0.12)));
-    const platformFee = opts.platformFee !== undefined ? Number(opts.platformFee) : Math.max(5, Math.round(total * 0.05));
-    const subtotal = Math.max(0, total - deliveryFee - platformFee);
-    const commission = Math.round(subtotal * 0.12) + platformFee;
-    const shopPayout = Math.max(0, subtotal - Math.round(subtotal * 0.12));
-    const riderPayout = deliveryFee;
-    return {
-      total: total,
+  async function placeOrder(orderData) {
+    const orderId = 'VD-' + Date.now().toString().slice(-6);
+    const deliveryOtp = String(Math.floor(100000 + Math.random() * 900000));
+    const subtotal = Number(orderData.subtotal || 0);
+    const deliveryFee = Number(orderData.deliveryFee || 25);
+    const platformFee = Number(orderData.platformFee || 5);
+    const total = subtotal + deliveryFee + platformFee;
+    const order = Object.assign({}, orderData, {
+      id: orderId,
+      deliveryOtp: deliveryOtp,
+      status: 'PLACED',
       subtotal: subtotal,
       deliveryFee: deliveryFee,
       platformFee: platformFee,
-      commission: commission,
-      shopPayout: shopPayout,
-      riderPayout: riderPayout,
-      paymentMethod: opts.paymentMethod || 'UPI_QR'
-    };
-  }
-
-  async function upsertOrder(orderId, orderData) {
-    const id = String(orderId || ('VG-' + Date.now()));
-    const payload = Object.assign({ id: id, updatedAt: new Date().toISOString() }, orderData || {});
-    await dbPatch('/orders/' + id, payload);
-    return payload;
+      total: total,
+      shopShare: Math.round(subtotal * 0.9),
+      riderShare: deliveryFee,
+      platformShare: Math.round(subtotal * 0.1) + platformFee,
+      createdAt: new Date().toISOString()
+    });
+    await dbPut('/orders/' + orderId, order);
+    try {
+      await callAppsScript({ action: 'placeOrder', order: order });
+    } catch (e) {}
+    return { ok: true, order: order };
   }
 
   async function updateOrderStatus(orderId, status, extra) {
     const patch = Object.assign({ status: status, updatedAt: new Date().toISOString() }, extra || {});
-    return dbPatch('/orders/' + String(orderId), patch);
+    await dbPatch('/orders/' + orderId, patch);
+    try {
+      await callAppsScript({ action: 'updateOrderStatus', orderId: orderId, status: status, extra: extra || {} });
+    } catch (e) {}
+    return { ok: true, orderId: orderId, status: status };
   }
 
-  function getPortalState(portalId) { return dbGet('/portal_state/' + String(portalId || 'customer')); }
-  function setPortalState(portalId, state) { return dbPatch('/portal_state/' + String(portalId || 'customer'), state || {}); }
+  async function getOrder(orderId) {
+    return dbGet('/orders/' + orderId);
+  }
 
-  const bridge = {
-    FIREBASE_RTDB_URL: FIREBASE_RTDB_URL,
-    APPS_SCRIPT_URL: APPS_SCRIPT_URL,
+  async function listOrders() {
+    const data = await dbGet('/orders');
+    if (!data) return [];
+    return Object.keys(data).map((k) => data[k]).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+  }
+
+  async function verifyDeliveryOtp(orderId, otp) {
+    const order = await getOrder(orderId);
+    if (!order) return { ok: false, error: 'Order not found' };
+    if (String(order.deliveryOtp) !== String(otp).trim()) {
+      return { ok: false, error: 'Invalid delivery OTP' };
+    }
+    await updateOrderStatus(orderId, 'DELIVERED', { deliveredAt: new Date().toISOString() });
+    return { ok: true, orderId: orderId };
+  }
+
+  async function getWalletSummary(phone) {
+    const cleanPhone = normalizePhone(phone);
+    return (await dbGet('/wallets/' + cleanPhone)) || { balance: 0, pendingPayout: 0, totalEarned: 0 };
+  }
+
+  async function requestPayout(phone, amount, upiId) {
+    const cleanPhone = normalizePhone(phone);
+    const reqId = 'PAY-' + Date.now().toString().slice(-6);
+    const payout = {
+      id: reqId,
+      phone: cleanPhone,
+      amount: Number(amount),
+      upiId: upiId,
+      status: 'REQUESTED',
+      createdAt: new Date().toISOString()
+    };
+    await dbPut('/payouts/' + reqId, payout);
+    return { ok: true, payout: payout };
+  }
+
+  async function saveRiderKyc(phone, kycData) {
+    const cleanPhone = normalizePhone(phone);
+    const data = Object.assign({}, kycData, { phone: cleanPhone, updatedAt: new Date().toISOString() });
+    await dbPut('/riders/' + cleanPhone + '/kyc', data);
+    return { ok: true, kyc: data };
+  }
+
+  async function getRiderKyc(phone) {
+    const cleanPhone = normalizePhone(phone);
+    return dbGet('/riders/' + cleanPhone + '/kyc');
+  }
+
+  const VegaSyncBridge = {
+    GAS_OTP_URL: GAS_OTP_URL,
     normalizePhone: normalizePhone,
     dbGet: dbGet,
     dbPut: dbPut,
@@ -185,14 +228,16 @@
     callAppsScript: callAppsScript,
     sendWhatsAppOtp: sendWhatsAppOtp,
     verifyWhatsAppOtp: verifyWhatsAppOtp,
-    calculateOrderSplits: calculateOrderSplits,
-    upsertOrder: upsertOrder,
+    placeOrder: placeOrder,
     updateOrderStatus: updateOrderStatus,
-    getPortalState: getPortalState,
-    setPortalState: setPortalState
+    getOrder: getOrder,
+    listOrders: listOrders,
+    verifyDeliveryOtp: verifyDeliveryOtp,
+    getWalletSummary: getWalletSummary,
+    requestPayout: requestPayout,
+    saveRiderKyc: saveRiderKyc,
+    getRiderKyc: getRiderKyc
   };
 
-  global.VegaSyncBridge = bridge;
-  global.VegaBridge = bridge;
-  global.sendWhatsAppOtp = sendWhatsAppOtp;
+  global.VegaSyncBridge = VegaSyncBridge;
 })(window);
