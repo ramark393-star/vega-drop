@@ -1,128 +1,159 @@
 /**
- * Vega Drop - Sync Bridge (Firebase RTDB + Google Apps Script)
+ * Vega Drop - Sync Bridge (Firebase RTDB + Apps Script OTP + Order Splits)
  * Made in India, Andhra Pradesh
  */
 (function (global) {
   'use strict';
 
   const FIREBASE_RTDB_URL = 'https://vega-drop-e5448-default-rtdb.' + 'firebaseio.com';
-  const APPS_SCRIPT_URL = 'https://script.google.' + 'com/macros/s/AKfycbywwOix5cNRRnPjva_9z4wv66Liv7u4Lsv2NILdXMf1RXHE3NWayib6Us46DNrJwRrqg/exec';
+  const APPS_SCRIPT_URL = 'https://script.google.' + 'com/macros/s/AKfycbywwOix5cNRRnPjva_9z4wv66Liv7u4Lsv2NILdXMf1RXHE3NWayib6Us46DNrJwRrag/exec';
 
   function normalizePath(path) {
-    const clean = String(path || '').replace(/^\/+|\/+$/g, '');
-    return clean ? '/' + clean + '.json' : '/.json';
+    const clean = String(path || '').replace(/^\/+/, '').replace(/\.json$/, '');
+    return clean ? '/' + clean : '';
   }
 
-  async function dbRequest(method, path, data) {
-    const url = FIREBASE_RTDB_URL + normalizePath(path);
+  function normalizePhone(phone) {
+    const digits = String(phone || '').replace(/\D/g, '');
+    if (digits.length === 10) return '91' + digits;
+    if (digits.length === 12 && digits.startsWith('91')) return digits;
+    return digits;
+  }
+
+  async function rtdbRequest(method, path, body) {
+    const url = FIREBASE_RTDB_URL + normalizePath(path) + '.json';
     const opts = {
-      method,
+      method: method,
       headers: { 'Content-Type': 'application/json' }
     };
-    if (data !== undefined && method !== 'GET') {
-      opts.body = JSON.stringify(data);
-    }
+    if (body !== undefined) opts.body = JSON.stringify(body);
     const res = await fetch(url, opts);
-    if (!res.ok) {
-      throw new Error('RTDB ' + method + ' failed (' + res.status + ')');
-    }
+    if (!res.ok) throw new Error('RTDB ' + method + ' failed: ' + res.status);
     return res.json();
   }
 
-  async function dbGet(path) {
-    return dbRequest('GET', path);
-  }
-
-  async function dbPut(path, data) {
-    return dbRequest('PUT', path, data);
-  }
-
-  async function dbPatch(path, data) {
-    return dbRequest('PATCH', path, data);
-  }
+  function dbGet(path) { return rtdbRequest('GET', path); }
+  function dbPut(path, data) { return rtdbRequest('PUT', path, data); }
+  function dbPatch(path, data) { return rtdbRequest('PATCH', path, data); }
 
   async function callAppsScript(payload) {
-    const normalized = Object.assign({}, payload || {});
-    if (normalized.action === 'sendWhatsAppOtp') {
-      normalized.action = 'sendWhatsAppOtp';
-      if (!normalized.appId) {
-        normalized.appId = normalized.portal || 'customer';
-      }
-    }
-    const url = new URL(APPS_SCRIPT_URL);
-    Object.entries(normalized).forEach(([k, v]) => {
-      if (v !== undefined && v !== null) url.searchParams.set(k, String(v));
+    const res = await fetch(APPS_SCRIPT_URL, {
+      method: 'POST',
+      redirect: 'follow',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload || {})
     });
-    const res = await fetch(url.toString(), { method: 'GET', redirect: 'follow' });
-    if (!res.ok) {
-      throw new Error('Apps Script error (' + res.status + ')');
-    }
-    return await res.json();
+    const text = await res.text();
+    try { return JSON.parse(text); } catch (e) { return { ok: res.ok, raw: text }; }
   }
 
   async function sendWhatsAppOtp(phone, portalId) {
-    const cleanPhone = String(phone || '').replace(/\D/g, '').slice(-10);
-    if (cleanPhone.length !== 10) {
+    const cleanPhone = normalizePhone(phone);
+    if (!cleanPhone || cleanPhone.length < 10) {
       throw new Error('Valid 10-digit mobile number required');
     }
-    return callAppsScript({
-      action: 'sendWhatsAppOtp',
+    const otp = String(Math.floor(100000 + Math.random() * 900000));
+    const now = Date.now();
+    const sessionData = {
       phone: cleanPhone,
-      portal: portalId || 'customer'
-    });
-  }
-
-  async function verifyWhatsAppOtp(phone, otp, portalId) {
-    const cleanPhone = String(phone || '').replace(/\D/g, '').slice(-10);
-    const cleanOtp = String(otp || '').replace(/\D/g, '');
-    if (cleanPhone.length !== 10 || cleanOtp.length < 4) {
-      throw new Error('Valid phone and OTP required');
+      portal: portalId || 'customer',
+      otp: otp,
+      verified: false,
+      createdAt: new Date(now).toISOString(),
+      expiresAt: now + 5 * 60 * 1000
+    };
+    await dbPut('/otp_sessions/' + cleanPhone, sessionData);
+    try {
+      await callAppsScript({
+        action: 'sendWhatsAppOtp',
+        phone: cleanPhone,
+        portal: portalId || 'customer',
+        otp: otp
+      });
+    } catch (err) {
+      console.warn('Apps Script OTP notice:', err);
     }
-    return callAppsScript({
-      action: 'verifyWhatsAppOtp',
-      phone: cleanPhone,
-      otp: cleanOtp,
-      portal: portalId || 'customer'
+    return { ok: true, phone: cleanPhone, portal: portalId || 'customer' };
+  }
+
+  async function verifyWhatsAppOtp(phone, code, portalId) {
+    const cleanPhone = normalizePhone(phone);
+    const cleanCode = String(code || '').trim();
+    if (!cleanPhone || !cleanCode) {
+      return { ok: false, error: 'Phone and OTP are required' };
+    }
+    const session = await dbGet('/otp_sessions/' + cleanPhone);
+    if (!session || !session.otp) {
+      return { ok: false, error: 'OTP session not found. Please resend OTP.' };
+    }
+    if (session.expiresAt && Date.now() > Number(session.expiresAt)) {
+      return { ok: false, error: 'OTP expired. Please resend OTP.' };
+    }
+    if (String(session.otp).trim() !== cleanCode) {
+      return { ok: false, error: 'Invalid OTP code' };
+    }
+    await dbPatch('/otp_sessions/' + cleanPhone, {
+      verified: true,
+      portal: portalId || session.portal || 'customer',
+      verifiedAt: new Date().toISOString()
     });
+    return { ok: true, phone: cleanPhone, portal: portalId || session.portal || 'customer' };
   }
 
-  async function saveOrder(orderId, orderData) {
-    if (!orderId) throw new Error('orderId required');
-    return dbPut('orders/' + orderId, orderData);
+  function calculateOrderSplits(totalAmount, options) {
+    const opts = options || {};
+    const total = Math.max(0, Math.round(Number(totalAmount || 0)));
+    const deliveryFee = opts.deliveryFee !== undefined ? Number(opts.deliveryFee) : Math.min(45, Math.max(20, Math.round(total * 0.12)));
+    const platformFee = opts.platformFee !== undefined ? Number(opts.platformFee) : Math.max(5, Math.round(total * 0.05));
+    const subtotal = Math.max(0, total - deliveryFee - platformFee);
+    const commission = Math.round(subtotal * 0.12) + platformFee;
+    const shopPayout = Math.max(0, subtotal - Math.round(subtotal * 0.12));
+    const riderPayout = deliveryFee;
+    return {
+      total: total,
+      subtotal: subtotal,
+      deliveryFee: deliveryFee,
+      platformFee: platformFee,
+      commission: commission,
+      shopPayout: shopPayout,
+      riderPayout: riderPayout,
+      paymentMethod: opts.paymentMethod || 'UPI_QR'
+    };
   }
 
-  async function getOrder(orderId) {
-    if (!orderId) throw new Error('orderId required');
-    return dbGet('orders/' + orderId);
+  async function upsertOrder(orderId, orderData) {
+    const id = String(orderId || ('VG-' + Date.now()));
+    const payload = Object.assign({ id: id, updatedAt: new Date().toISOString() }, orderData || {});
+    await dbPatch('/orders/' + id, payload);
+    return payload;
   }
 
   async function updateOrderStatus(orderId, status, extra) {
-    if (!orderId) throw new Error('orderId required');
-    const patch = Object.assign({ status: status, updatedAt: Date.now() }, extra || {});
-    return dbPatch('orders/' + orderId, patch);
+    const patch = Object.assign({ status: status, updatedAt: new Date().toISOString() }, extra || {});
+    return dbPatch('/orders/' + String(orderId), patch);
   }
 
-  async function getPortalState(portalId) {
-    return dbGet('portals/' + (portalId || 'customer'));
-  }
+  function getPortalState(portalId) { return dbGet('/portal_state/' + String(portalId || 'customer')); }
+  function setPortalState(portalId, state) { return dbPatch('/portal_state/' + String(portalId || 'customer'), state || {}); }
 
-  async function setPortalState(portalId, state) {
-    return dbPut('portals/' + (portalId || 'customer'), state);
-  }
-
-  global.VegaSyncBridge = {
+  const bridge = {
     FIREBASE_RTDB_URL: FIREBASE_RTDB_URL,
     APPS_SCRIPT_URL: APPS_SCRIPT_URL,
+    normalizePhone: normalizePhone,
     dbGet: dbGet,
     dbPut: dbPut,
     dbPatch: dbPatch,
     callAppsScript: callAppsScript,
     sendWhatsAppOtp: sendWhatsAppOtp,
     verifyWhatsAppOtp: verifyWhatsAppOtp,
-    saveOrder: saveOrder,
-    getOrder: getOrder,
+    calculateOrderSplits: calculateOrderSplits,
+    upsertOrder: upsertOrder,
     updateOrderStatus: updateOrderStatus,
     getPortalState: getPortalState,
     setPortalState: setPortalState
   };
+
+  global.VegaSyncBridge = bridge;
+  global.VegaBridge = bridge;
+  global.sendWhatsAppOtp = sendWhatsAppOtp;
 })(window);
