@@ -1,27 +1,449 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="te">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Vega Drop - Admin Portal | అడ్మిన్</title>
-  <link rel="stylesheet" href="vega-tactical.css" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Vega Drop Admin • అడ్మిన్ కంట్రోల్</title>
+  <style>
+    :root {
+      --bg: #0B0F19;
+      --card: #131A2B;
+      --card-2: #192238;
+      --border: #263248;
+      --orange: #FF6B00;
+      --green: #10B981;
+      --red: #EF4444;
+      --amber: #F59E0B;
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg); color: var(--text);
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      overflow-x: hidden !important; max-width: 100vw !important;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body.is-logged-out .post-login-only { display: none !important; }
+    body.is-logged-in .pre-login-only { display: none !important; }
+
+    .shell { width: 100%; max-width: 520px; min-height: 100vh; margin: 0 auto; padding: 12px 12px 84px; }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 10px 12px; margin-bottom: 12px;
+      position: sticky; top: 8px; z-index: 30;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .logo {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: #080C14; border: 1px solid rgba(255, 107, 0, 0.55);
+      display: grid; place-items: center; flex-shrink: 0;
+    }
+    .logo svg { width: 26px; height: 26px; display: block; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 14px; margin-bottom: 12px;
+    }
+    .between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+    .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
+    .kpi-val { font-size: 20px; font-weight: 900; color: var(--orange); margin-top: 4px; }
+
+    .pill {
+      display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px;
+      border-radius: 999px; font-size: 11px; font-weight: 700;
+      background: rgba(255, 107, 0, 0.14); color: var(--orange); border: 1px solid rgba(255, 107, 0, 0.35);
+    }
+    .pill-green { background: rgba(16, 185, 129, 0.15); color: var(--green); border-color: rgba(16, 185, 129, 0.4); }
+    .pill-amber { background: rgba(245, 158, 11, 0.15); color: var(--amber); border-color: rgba(245, 158, 11, 0.4); }
+    .pill-red { background: rgba(239, 68, 68, 0.15); color: #fca5a5; border-color: rgba(239, 68, 68, 0.4); }
+
+    .input, .select {
+      width: 100%; padding: 11px; border-radius: 12px;
+      border: 1px solid var(--border); background: #080C14; color: var(--text);
+      font-size: 13px; margin-bottom: 8px; outline: none;
+    }
+    .btn {
+      width: 100%; padding: 11px 12px; border-radius: 12px; border: 0;
+      background: var(--orange); color: #0B0F19; font-weight: 800; font-size: 13px; cursor: pointer;
+    }
+    .btn-green { background: var(--green); color: #052e16; }
+    .btn-sec { background: var(--card-2); color: var(--text); border: 1px solid var(--border); font-weight: 600; }
+    .btn-danger { background: rgba(239, 68, 68, 0.15); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+    .btn-sm { width: auto; padding: 6px 10px; font-size: 12px; border-radius: 9px; }
+
+    .list-item {
+      border-top: 1px solid var(--border); padding: 10px 0;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .list-item:first-child { border-top: 0; }
+
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 100%; max-width: 520px; background: #0E1422; border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px 4px; z-index: 40;
+    }
+    .nav-btn {
+      background: transparent; border: 0; color: var(--muted); font-size: 11px; font-weight: 700;
+      padding: 6px 2px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px;
+    }
+    .nav-btn.active { color: var(--orange); }
+    .msg { font-size: 12px; margin-top: 6px; }
+    .ok { color: var(--green); }
+    .err { color: #fca5a5; }
+    .warn { color: var(--amber); }
+  </style>
 </head>
 <body class="is-logged-out">
-  <header class="topbar">
-    <button id="menuBtn" type="button" aria-label="Menu">☰</button>
-    <span class="brand">Vega Drop</span>
-    <button id="logoutBtn" type="button">Logout</button>
-  </header>
-  <div id="drawerBackdrop"></div>
-  <aside id="sideDrawer">
-    <div id="drawerUserInfo"></div>
-    <button id="drawerLogoutBtn" type="button">Logout</button>
-  </aside>
-  <main class="container" id="appRoot"></main>
-  <footer class="app-footer">🇮🇳 <strong>Made in India, Andhra Pradesh</strong> • Vega Drop</footer>
-  <div id="toastContainer"></div>
-  <script src="vega-sync-bridge.js"></script>
-  <script src="vega-portal-ui.js"></script>
-  <script>initVegaPortal('admin');</script>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo" aria-label="Vega Drop Admin Logo">
+          <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M21.5 4.5L26.5 9.5M24 4.5H26.5V7" stroke="#FF6B00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M18.5 7.5L24.5 13.5" stroke="#FF6B00" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="8.5" cy="22.5" r="3.2" stroke="#FF6B00" stroke-width="2.2"/>
+            <circle cx="22.5" cy="22.5" r="3.2" stroke="#FF6B00" stroke-width="2.2"/>
+            <path d="M11.7 22.5H19.3M10.5 15.5H17.2L20.5 22.5M14.2 15.5L16.5 12H20" stroke="#FF6B00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div style="min-width:0;">
+          <div style="font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Vega Drop Admin • అడ్మిన్ హబ్</div>
+          <div style="font-size:11px;color:var(--green);">Maddineni Technologies • Live Ops</div>
+        </div>
+      </div>
+      <button id="btn-logout" class="btn btn-sec btn-sm post-login-only">Logout</button>
+    </header>
+
+    <!-- PRE-LOGIN: WhatsApp OTP -->
+    <section id="auth-view" class="pre-login-only">
+      <div class="card">
+        <div class="pill">Admin Control • అడ్మిన్ లాగిన్</div>
+        <h2 style="margin-top:10px;">WhatsApp OTP Login<br><span style="font-size:15px;color:#cbd5e1;">వాట్సాప్ OTP ద్వారా ప్రవేశం</span></h2>
+        <div class="between" style="font-size:12px;color:var(--muted);margin-bottom:8px;">
+          <span>Daily OTP Limit • నేటి పరిమితి</span>
+          <strong id="otp-left" style="color:var(--green);">2 / 2 left</strong>
+        </div>
+        <input id="admin-phone" class="input" type="tel" inputmode="numeric" maxlength="10" placeholder="Authorized 10-digit mobile" />
+        <button id="btn-send-otp" class="btn">Send WhatsApp OTP • OTP పంపండి</button>
+
+        <div id="otp-step" style="display:none;margin-top:10px;">
+          <input id="admin-otp" class="input" type="text" inputmode="numeric" maxlength="6" placeholder="6-digit OTP • 6 అంకెల OTP" />
+          <button id="btn-verify-otp" class="btn btn-green">Verify & Enter • ధృవీకరించండి</button>
+        </div>
+        <div id="auth-msg" class="msg warn"></div>
+      </div>
+    </section>
+
+    <!-- POST-LOGIN: Admin Hub -->
+    <main id="admin-app" class="post-login-only">
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div style="font-size:11px;color:var(--muted);">Total GMV • మొత్తం విలువ</div>
+          <div id="kpi-gmv" class="kpi-val">₹0</div>
+        </div>
+        <div class="kpi">
+          <div style="font-size:11px;color:var(--muted);">Active Orders • ఆర్డర్లు</div>
+          <div id="kpi-orders" class="kpi-val" style="color:var(--green);">0</div>
+        </div>
+        <div class="kpi">
+          <div style="font-size:11px;color:var(--muted);">Riders • రైడర్లు</div>
+          <div id="kpi-riders" class="kpi-val">0</div>
+        </div>
+        <div class="kpi">
+          <div style="font-size:11px;color:var(--muted);">Open Tickets • ఫిర్యాదులు</div>
+          <div id="kpi-tickets" class="kpi-val" style="color:var(--amber);">0</div>
+        </div>
+      </div>
+
+      <!-- TAB 1: LIVE OPS -->
+      <section id="tab-ops">
+        <div class="card">
+          <div class="between" style="margin-bottom:8px;">
+            <strong>Live Orders • లైవ్ ఆర్డర్లు</strong>
+            <button id="btn-refresh" class="btn btn-sec btn-sm">Refresh</button>
+          </div>
+          <div id="admin-orders-list">Loading...</div>
+        </div>
+      </section>
+
+      <!-- TAB 2: FULL KYC APPROVALS -->
+      <section id="tab-kyc" style="display:none;">
+        <div class="card">
+          <strong>Rider RTO & Gov KYC Approvals</strong>
+          <div id="admin-riders-list" style="margin-top:8px;">Loading...</div>
+        </div>
+        <div class="card">
+          <strong>Shop Partner KYC Approvals</strong>
+          <div id="admin-shops-list" style="margin-top:8px;">Loading...</div>
+        </div>
+      </section>
+
+      <!-- TAB 3: PAYOUTS & COMMISSION -->
+      <section id="tab-payouts" style="display:none;">
+        <div class="card">
+          <strong>Commission & Settlement Policy</strong>
+          <div style="font-size:13px;margin-top:8px;line-height:1.6;">
+            <div>Platform Commission (Est. 15%): <strong id="set-comm">₹0</strong></div>
+            <div>Shop Payout Pool: <strong id="set-shop">₹0</strong></div>
+            <div>Rider Payout Pool: <strong id="set-rider">₹0</strong></div>
+          </div>
+          <div style="margin-top:10px;">
+            <input id="settle-rider-id" class="input" placeholder="Rider ID (e.g. R-8886081409)" />
+            <input id="settle-amount" class="input" type="number" placeholder="Credit / Settlement Amount (₹)" />
+            <button id="btn-credit-wallet" class="btn btn-green">Credit Rider Wallet • జమ చేయండి</button>
+            <div id="settle-msg" class="msg ok"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: TICKETS & SUPPORT -->
+      <section id="tab-tickets" style="display:none;">
+        <div class="card">
+          <strong>Support Tickets • ఫిర్యాదులు</strong>
+          <div id="admin-tickets-list" style="margin-top:8px;">Loading...</div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav post-login-only">
+      <button class="nav-btn active" data-tab="ops"><span>📦</span><span>Orders</span></button>
+      <button class="nav-btn" data-tab="kyc"><span>🪪</span><span>KYC</span></button>
+      <button class="nav-btn" data-tab="payouts"><span>💰</span><span>Payouts</span></button>
+      <button class="nav-btn" data-tab="tickets"><span>🎧</span><span>Tickets</span></button>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const CONFIG = {
+        FIREBASE_RTDB_URL: 'https://vega-drop-e5448-default-rtdb.firebaseio.com',
+        APPS_SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbywwOix5cNRRnPjva_9z4wv66Liv7u4Lsv2NILdXMf1RXHE3NWayib6Us46DNrJwRrag/exec',
+        OTP_TTL_MS: 5 * 60 * 1000,
+        SESSION_TTL_MS: 24 * 60 * 60 * 1000,
+        MAX_DAILY_OTPS: 2
+      };
+
+      let session = null;
+      let pollTimer = null;
+      const $ = (id) => document.getElementById(id);
+
+      async function rtdbGet(path) {
+        const r = await fetch(`${CONFIG.FIREBASE_RTDB_URL}${path}.json`);
+        return r.ok ? r.json() : null;
+      }
+      async function rtdbPatch(path, data) {
+        const r = await fetch(`${CONFIG.FIREBASE_RTDB_URL}${path}.json`, {
+          method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data)
+        });
+        return r.json();
+      }
+
+      function getOtpCount() {
+        const k = 'vega_admin_otp_' + new Date().toISOString().slice(0, 10);
+        return Number(localStorage.getItem(k) || 0);
+      }
+      function updateOtpQuota() {
+        $('otp-left').textContent = `${Math.max(0, CONFIG.MAX_DAILY_OTPS - getOtpCount())} / ${CONFIG.MAX_DAILY_OTPS} left`;
+      }
+
+      async function sendOtp(phone) {
+        const clean = String(phone || '').replace(/\D/g, '').slice(-10);
+        if (!/^[6-9]\d{9}$/.test(clean)) throw new Error('Enter valid 10-digit mobile');
+        if (getOtpCount() >= CONFIG.MAX_DAILY_OTPS) throw new Error('Daily 2 OTP limit reached');
+        const code = String(Math.floor(100000 + Math.random() * 900000));
+        await fetch(`${CONFIG.FIREBASE_RTDB_URL}/otp_sessions/${clean}.json`, {
+          method: 'PUT', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ phone: clean, code, portal: 'admin', verified: false, expiresAt: Date.now() + CONFIG.OTP_TTL_MS })
+        });
+        const resp = await fetch(CONFIG.APPS_SCRIPT_URL, {
+          method: 'POST', redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'sendWhatsAppOtp', appId: 'admin', portal: 'admin', phone: clean, code })
+        });
+        const data = JSON.parse(await resp.text());
+        if (!data.ok) throw new Error(data.error || 'OTP failed');
+        localStorage.setItem('vega_admin_otp_' + new Date().toISOString().slice(0, 10), String(getOtpCount() + 1));
+        updateOtpQuota();
+      }
+
+      async function verifyOtp(phone, code) {
+        const clean = String(phone || '').replace(/\D/g, '').slice(-10);
+        const rec = await rtdbGet(`/otp_sessions/${clean}`);
+        if (!rec || Date.now() > Number(rec.expiresAt || 0) || String(rec.code) !== String(code).trim()) {
+          throw new Error('Invalid or expired OTP');
+        }
+        await rtdbPatch(`/otp_sessions/${clean}`, { verified: true, verifiedAt: Date.now() });
+        return { phone: clean, verified: true, expiresAt: Date.now() + CONFIG.SESSION_TTL_MS };
+      }
+
+      function badgeClass(st) {
+        if (st === 'APPROVED' || st === 'DELIVERED' || st === 'RESOLVED') return 'pill-green';
+        if (st === 'REJECTED' || st === 'CANCELLED') return 'pill-red';
+        return 'pill-amber';
+      }
+
+      async function loadDashboard() {
+        const [ordersObj, ridersObj, shopsObj, ticketsObj] = await Promise.all([
+          rtdbGet('/orders'), rtdbGet('/riders'), rtdbGet('/shops'), rtdbGet('/tickets')
+        ]);
+        const orders = Object.values(ordersObj || {}).filter(Boolean);
+        const riders = Object.entries(ridersObj || {});
+        const shops = Object.entries(shopsObj || {});
+        const tickets = Object.entries(ticketsObj || {});
+
+        const gmv = orders.reduce((s, o) => s + Number(o.amount || 0), 0);
+        $('kpi-gmv').textContent = '₹' + gmv;
+        $('kpi-orders').textContent = String(orders.length);
+        $('kpi-riders').textContent = String(riders.length);
+        $('kpi-tickets').textContent = String(tickets.filter(([, t]) => t && t.status !== 'RESOLVED').length);
+
+        const comm = Math.round(gmv * 0.15);
+        const riderPool = Math.round(gmv * 0.20);
+        const shopPool = Math.max(0, gmv - comm - riderPool);
+        $('set-comm').textContent = '₹' + comm;
+        $('set-shop').textContent = '₹' + shopPool;
+        $('set-rider').textContent = '₹' + riderPool;
+
+        $('admin-orders-list').innerHTML = orders.length ? orders.slice().reverse().map(o => `
+          <div class="list-item">
+            <div>
+              <strong>${o.id}</strong> • ₹${o.amount || 0} • <span class="pill ${badgeClass(o.status)}">${o.status || 'PLACED'}</span>
+              <div style="font-size:11px;color:var(--muted);">${o.city || ''} • ${o.customerPhone || ''}</div>
+            </div>
+            <div class="row">
+              <button class="btn btn-green btn-sm" onclick="setOrderStatus('${o.id}','DELIVERED')">Deliver</button>
+              <button class="btn btn-danger btn-sm" onclick="setOrderStatus('${o.id}','CANCELLED')">Cancel</button>
+            </div>
+          </div>
+        `).join('') : '<div style="font-size:12px;color:var(--muted);">No orders yet</div>';
+
+        $('admin-riders-list').innerHTML = riders.length ? riders.map(([id, r]) => {
+          const st = (r && (r.kycStatus || (r.kyc && r.kyc.status))) || 'PENDING';
+          const docCount = r && r.kyc && r.kyc.docs ? Object.keys(r.kyc.docs).length : 0;
+          return `
+            <div class="list-item">
+              <div>
+                <strong>${(r && r.name) || id}</strong> (${id})
+                <div style="font-size:11px;color:var(--muted);">Docs: ${docCount}/13 • DL: ${(r && r.kyc && r.kyc.dlNo) || '-'}</div>
+                <span class="pill ${badgeClass(st)}">${st}</span>
+              </div>
+              <div class="row">
+                <button class="btn btn-green btn-sm" onclick="setKyc('riders','${id}','APPROVED')">Approve</button>
+                <button class="btn btn-danger btn-sm" onclick="setKyc('riders','${id}','REJECTED')">Reject</button>
+              </div>
+            </div>
+          `;
+        }).join('') : '<div style="font-size:12px;color:var(--muted);">No riders registered</div>';
+
+        $('admin-shops-list').innerHTML = shops.length ? shops.map(([id, s]) => {
+          const st = (s && s.kycStatus) || 'PENDING';
+          return `
+            <div class="list-item">
+              <div>
+                <strong>${(s && s.name) || id}</strong>
+                <span class="pill ${badgeClass(st)}">${st}</span>
+              </div>
+              <div class="row">
+                <button class="btn btn-green btn-sm" onclick="setKyc('shops','${id}','APPROVED')">Approve</button>
+                <button class="btn btn-danger btn-sm" onclick="setKyc('shops','${id}','REJECTED')">Reject</button>
+              </div>
+            </div>
+          `;
+        }).join('') : '<div style="font-size:12px;color:var(--muted);">No shops registered</div>';
+
+        $('admin-tickets-list').innerHTML = tickets.length ? tickets.map(([id, t]) => `
+          <div class="list-item">
+            <div>
+              <strong>${id}</strong> • ${t.phone || ''} • <span class="pill ${badgeClass(t.status)}">${t.status || 'OPEN'}</span>
+            </div>
+            <button class="btn btn-green btn-sm" onclick="resolveTicket('${id}')">Resolve</button>
+          </div>
+        `).join('') : '<div style="font-size:12px;color:var(--muted);">No tickets</div>';
+      }
+
+      window.setOrderStatus = async (id, status) => { await rtdbPatch(`/orders/${id}`, { status }); loadDashboard(); };
+      window.setKyc = async (group, id, kycStatus) => {
+        await rtdbPatch(`/${group}/${id}`, { kycStatus, 'kyc/status': kycStatus });
+        loadDashboard();
+      };
+      window.resolveTicket = async (id) => {
+        await rtdbPatch(`/tickets/${id}`, { status: 'RESOLVED', resolvedAt: Date.now() });
+        loadDashboard();
+      };
+
+      function switchTab(tab) {
+        ['ops', 'kyc', 'payouts', 'tickets'].forEach(t => { $('tab-' + t).style.display = t === tab ? 'block' : 'none'; });
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      }
+
+      function setSession(sess) {
+        session = sess;
+        if (sess) localStorage.setItem('vega_admin_session', JSON.stringify(sess));
+        else localStorage.removeItem('vega_admin_session');
+        const ok = Boolean(sess && sess.verified);
+        document.body.classList.toggle('is-logged-out', !ok);
+        document.body.classList.toggle('is-logged-in', ok);
+        if (ok) {
+          loadDashboard();
+          pollTimer = setInterval(loadDashboard, 7000);
+        } else if (pollTimer) {
+          clearInterval(pollTimer);
+        }
+      }
+
+      function init() {
+        updateOtpQuota();
+        $('btn-send-otp').onclick = async () => {
+          $('auth-msg').className = 'msg warn';
+          $('auth-msg').textContent = 'Sending OTP...';
+          try {
+            await sendOtp($('admin-phone').value);
+            $('otp-step').style.display = 'block';
+            $('auth-msg').className = 'msg ok';
+            $('auth-msg').textContent = 'OTP sent on WhatsApp';
+          } catch (e) {
+            $('auth-msg').className = 'msg err';
+            $('auth-msg').textContent = e.message;
+          }
+        };
+        $('btn-verify-otp').onclick = async () => {
+          try {
+            const s = await verifyOtp($('admin-phone').value, $('admin-otp').value);
+            setSession(s);
+          } catch (e) {
+            $('auth-msg').className = 'msg err';
+            $('auth-msg').textContent = e.message;
+          }
+        };
+        $('btn-logout').onclick = () => setSession(null);
+        $('btn-refresh').onclick = loadDashboard;
+        $('btn-credit-wallet').onclick = async () => {
+          const rid = $('settle-rider-id').value.trim();
+          const amt = Number($('settle-amount').value || 0);
+          if (!rid || amt <= 0) { $('settle-msg').textContent = 'Enter valid Rider ID & amount'; return; }
+          const cur = await rtdbGet(`/riders/${rid}`);
+          const nextBal = Number((cur && cur.walletBalance) || 0) + amt;
+          await rtdbPatch(`/riders/${rid}`, { walletBalance: nextBal });
+          $('settle-msg').textContent = `Credited ₹${amt} to ${rid} (New: ₹${nextBal})`;
+          loadDashboard();
+        };
+        document.querySelectorAll('.nav-btn').forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+
+        try {
+          const saved = JSON.parse(localStorage.getItem('vega_admin_session') || 'null');
+          if (saved && saved.verified && Date.now() < Number(saved.expiresAt || 0)) setSession(saved);
+        } catch (_) {}
+      }
+
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+      else init();
+    })();
+  </script>
 </body>
 </html>
