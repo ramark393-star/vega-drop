@@ -30,9 +30,25 @@
   <main class="container" id="appRoot"></main>
   <footer class="app-footer">🇮🇳 <strong>Made in India, Andhra Pradesh</strong> • Vega Drop</footer>
   <div id="toastContainer"></div>
-  <script src="vega-sync-bridge.js"></script>
+  <div id="vega-app"></div>
+  <script src="vega-sync-bridge.js?v=20261222"></script>
   <script>window.VegaBridge = window.VegaBridge || window.VegaSyncBridge;</script>
-  <script src="vega-portal-ui.js"></script>
-  <script>initVegaPortal('customer');</script>
+  <script src="vega-portal-ui.js?v=20261222"></script>
+  <script>
+    try {
+      if (typeof initVegaPortal !== 'function') {
+        throw new Error('initVegaPortal is not defined');
+      }
+      initVegaPortal('customer');
+    } catch (err) {
+      console.error('Vega Customer Portal init error:', err);
+      var app = document.getElementById('vega-app') || document.getElementById('appRoot') || document.body;
+      app.innerHTML = '<div style="margin:24px auto;max-width:420px;padding:20px;border-radius:14px;background:#111827;border:1px solid #FF6B00;color:#F9FAFB;font-family:sans-serif;text-align:center;">'
+        + '<h2 style="margin:0 0 8px;color:#FF6B00;font-size:18px;">Unable to load Customer Portal</h2>'
+        + '<p style="margin:0 0 16px;font-size:14px;color:#D1D5DB;">' + (err && err.message ? err.message : 'Initialization error') + '</p>'
+        + '<button type="button" onclick="location.reload()" style="padding:10px 20px;border:none;border-radius:8px;background:#FF6B00;color:#0B0F19;font-weight:700;cursor:pointer;">Retry</button>'
+        + '</div>';
+    }
+  </script>
 </body>
 </html>
