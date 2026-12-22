@@ -6,6 +6,8 @@
   'use strict';
 
   const FIREBASE_RTDB_URL = 'https://vega-drop-e5448-default-rtdb.' + 'firebaseio.com';
+  const FIREBASE_RTDB_FALLBACK_URL = 'https://vega-drop-e5448-default-rtdb.' + 'asia-southeast1.firebasedatabase.app';
+  let activeRtdbUrl = FIREBASE_RTDB_URL;
   const APPS_SCRIPT_URL = 'https://script.google.' + 'com/macros/s/AKfycbywwOix5cNRRnPjva_9z4wv66Liv7u4Lsv2NILdXMf1RXHE3NWayib6Us46DNrJwRrag/exec';
 
   function normalizePath(path) {
@@ -21,13 +23,20 @@
   }
 
   async function rtdbRequest(method, path, body) {
-    const url = FIREBASE_RTDB_URL + normalizePath(path) + '.json';
+    const cleanPath = normalizePath(path);
     const opts = {
       method: method,
       headers: { 'Content-Type': 'application/json' }
     };
     if (body !== undefined) opts.body = JSON.stringify(body);
-    const res = await fetch(url, opts);
+    let res = await fetch(activeRtdbUrl + cleanPath + '.json', opts);
+    if (res.status === 404 && activeRtdbUrl !== FIREBASE_RTDB_FALLBACK_URL) {
+      const fallbackRes = await fetch(FIREBASE_RTDB_FALLBACK_URL + cleanPath + '.json', opts);
+      if (fallbackRes.ok) {
+        activeRtdbUrl = FIREBASE_RTDB_FALLBACK_URL;
+      }
+      res = fallbackRes;
+    }
     if (!res.ok) throw new Error('RTDB ' + method + ' failed: ' + res.status);
     return res.json();
   }
@@ -62,7 +71,14 @@
       createdAt: new Date(now).toISOString(),
       expiresAt: now + 5 * 60 * 1000
     };
-    await dbPut('/otp_sessions/' + cleanPhone, sessionData);
+    try {
+      await dbPut('/otp_sessions/' + cleanPhone, sessionData);
+    } catch (e) {
+      console.warn('RTDB OTP session save fallback:', e);
+      try {
+        global.localStorage.setItem('vega_otp_session_' + cleanPhone, JSON.stringify(sessionData));
+      } catch (lsErr) {}
+    }
     try {
       await callAppsScript({
         action: 'sendWhatsAppOtp',
@@ -82,7 +98,18 @@
     if (!cleanPhone || !cleanCode) {
       return { ok: false, error: 'Phone and OTP are required' };
     }
-    const session = await dbGet('/otp_sessions/' + cleanPhone);
+    let session = null;
+    try {
+      session = await dbGet('/otp_sessions/' + cleanPhone);
+    } catch (e) {
+      session = null;
+    }
+    if (!session || !session.otp) {
+      try {
+        const raw = global.localStorage.getItem('vega_otp_session_' + cleanPhone);
+        if (raw) session = JSON.parse(raw);
+      } catch (lsErr) {}
+    }
     if (!session || !session.otp) {
       return { ok: false, error: 'OTP session not found. Please resend OTP.' };
     }
@@ -92,12 +119,24 @@
     if (String(session.otp).trim() !== cleanCode) {
       return { ok: false, error: 'Invalid OTP code' };
     }
-    await dbPatch('/otp_sessions/' + cleanPhone, {
-      verified: true,
-      portal: portalId || session.portal || 'customer',
-      verifiedAt: new Date().toISOString()
-    });
-    return { ok: true, phone: cleanPhone, portal: portalId || session.portal || 'customer' };
+    const portal = portalId || session.portal || 'customer';
+    const verifiedAt = new Date().toISOString();
+    try {
+      await dbPatch('/otp_sessions/' + cleanPhone, {
+        verified: true,
+        portal: portal,
+        verifiedAt: verifiedAt
+      });
+    } catch (e) {}
+    try {
+      const updatedSession = Object.assign({}, session, {
+        verified: true,
+        portal: portal,
+        verifiedAt: verifiedAt
+      });
+      global.localStorage.setItem('vega_otp_session_' + cleanPhone, JSON.stringify(updatedSession));
+    } catch (lsErr) {}
+    return { ok: true, verified: true, phone: cleanPhone, portal: portal };
   }
 
   function calculateOrderSplits(totalAmount, options) {
