@@ -42,36 +42,22 @@
   }
 
   async function callAppsScript(payload) {
-    try {
-      const res = await fetch(APPS_SCRIPT_URL, {
-        method: 'POST',
-        redirect: 'follow',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(payload)
-      });
-      if (!res.ok) {
-        throw new Error('Apps Script error (' + res.status + ')');
+    const normalized = Object.assign({}, payload || {});
+    if (normalized.action === 'sendWhatsAppOtp') {
+      normalized.action = 'sendWhatsAppOtp';
+      if (!normalized.appId) {
+        normalized.appId = normalized.portal || 'customer';
       }
-      return await res.json();
-    } catch (postErr) {
-      const params = new URLSearchParams();
-      if (payload && typeof payload === 'object') {
-        Object.keys(payload).forEach(function (k) {
-          if (payload[k] !== undefined && payload[k] !== null) {
-            params.append(k, String(payload[k]));
-          }
-        });
-      }
-      const sep = APPS_SCRIPT_URL.indexOf('?') === -1 ? '?' : '&';
-      const getRes = await fetch(APPS_SCRIPT_URL + sep + params.toString(), {
-        method: 'GET',
-        redirect: 'follow'
-      });
-      if (!getRes.ok) {
-        throw new Error('Apps Script error (' + getRes.status + ')');
-      }
-      return await getRes.json();
     }
+    const url = new URL(APPS_SCRIPT_URL);
+    Object.entries(normalized).forEach(([k, v]) => {
+      if (v !== undefined && v !== null) url.searchParams.set(k, String(v));
+    });
+    const res = await fetch(url.toString(), { method: 'GET', redirect: 'follow' });
+    if (!res.ok) {
+      throw new Error('Apps Script error (' + res.status + ')');
+    }
+    return await res.json();
   }
 
   async function sendWhatsAppOtp(phone, portalId) {
@@ -139,4 +125,4 @@
     getPortalState: getPortalState,
     setPortalState: setPortalState
   };
-})(typeof window !== 'undefined' ? window : globalThis);
+})(window);
