@@ -598,6 +598,119 @@
     setLoggedInState(Boolean(savedPhone), pid);
   }
 
+  const _origInjectStyles = typeof injectStyles === 'function' ? injectStyles : function () {};
+  injectStyles = function safeInjectStyles() {
+    try {
+      _origInjectStyles();
+    } catch (e) {
+      console.error('injectStyles error:', e);
+    }
+    try {
+      if (!document.getElementById('vega-portal-patch-css')) {
+        const ps = document.createElement('style');
+        ps.id = 'vega-portal-patch-css';
+        ps.textContent = '#vega-send-otp, #vegaSendOtpBtn { background: #FF6B00 !important; color: #0B0F19 !important; font-weight: 700 !important; }';
+        document.head.appendChild(ps);
+      }
+    } catch (e2) {
+      console.error('patch CSS error:', e2);
+    }
+  };
+
+  function getBridge() {
+    try {
+      return global.VegaBridge || global.VegaSyncBridge || null;
+    } catch (e) {
+      console.error('getBridge error:', e);
+      return null;
+    }
+  }
+
+  function syncUI(portalId) {
+    try {
+      const b = getBridge();
+      if (b && typeof b.sync === 'function') b.sync(portalId);
+    } catch (e) {
+      console.error('syncUI bridge error:', e);
+    }
+    try {
+      if (typeof renderPortalBody === 'function') renderPortalBody(portalId);
+    } catch (e2) {
+      console.error('syncUI render error:', e2);
+    }
+  }
+
+  function initVegaPortal(portalId) {
+    try {
+      injectStyles();
+      const pid = (typeof PORTALS !== 'undefined' && PORTALS[portalId]) ? portalId : (typeof detectPortalId === 'function' ? detectPortalId() : 'customer');
+      init(pid);
+      syncUI(pid);
+      const sendBtn = document.getElementById('vega-send-otp') || document.getElementById('vegaSendOtpBtn');
+      if (sendBtn) {
+        sendBtn.style.setProperty('background', '#FF6B00', 'important');
+        sendBtn.style.setProperty('color', '#0B0F19', 'important');
+        sendBtn.style.setProperty('font-weight', '700', 'important');
+      }
+    } catch (e) {
+      console.error('initVegaPortal error:', e);
+      const root = document.getElementById('vega-app') || document.getElementById('appRoot') || document.body;
+      if (root && !root.innerHTML.trim()) {
+        root.innerHTML = '<div style="margin:24px auto;max-width:420px;padding:20px;border-radius:14px;background:#111827;border:1px solid #FF6B00;color:#F9FAFB;font-family:sans-serif;text-align:center;">'
+          + '<h2 style="margin:0 0 8px;color:#FF6B00;font-size:18px;">Unable to load portal</h2>'
+          + '<p style="margin:0 0 16px;font-size:14px;color:#D1D5DB;">' + (e && e.message ? e.message : 'Initialization error') + '</p>'
+          + '<button type="button" onclick="location.reload()" style="padding:10px 20px;border:none;border-radius:8px;background:#FF6B00;color:#0B0F19;font-weight:700;cursor:pointer;">Retry</button>'
+          + '</div>';
+      }
+    }
+  }
+
+  if (typeof global.sendWhatsAppOtp !== 'function') {
+    global.sendWhatsAppOtp = async function sendWhatsAppOtp(phone, portal = 'customer') {
+      const cleanPhone = String(phone || '').replace(/\D/g, '').slice(-10);
+      const stepOtp = document.getElementById('vega-step-otp') || document.getElementById('vegaOtpRow');
+      try {
+        const b = getBridge();
+        if (b && typeof b.sendWhatsAppOtp === 'function') {
+          const bRes = await b.sendWhatsAppOtp(cleanPhone, portal);
+          if (bRes && bRes.ok === true) {
+            if (stepOtp) stepOtp.style.display = '';
+          } else {
+            if (stepOtp) stepOtp.style.display = 'none';
+          }
+          return bRes;
+        }
+        const appsScriptUrl = (b && b.APPS_SCRIPT_URL) || global.VEGA_APPS_SCRIPT_URL || '';
+        const otp = String(Math.floor(100000 + Math.random() * 900000));
+        if (typeof persistPath === 'function') {
+          await persistPath('otp_sessions/' + cleanPhone, { phone: cleanPhone, otp, portal, createdAt: Date.now() });
+        }
+        if (!appsScriptUrl) return { ok: false, error: 'Missing Apps Script /exec URL' };
+        const resp = await fetch(appsScriptUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          redirect: 'follow',
+          body: JSON.stringify({ action: 'send_otp', phone: cleanPhone, otp, portal })
+        });
+        const res = await resp.json().catch(() => ({ ok: resp.ok }));
+        if (res && res.ok === true) {
+          if (stepOtp) stepOtp.style.display = '';
+        } else {
+          if (stepOtp) stepOtp.style.display = 'none';
+        }
+        return res;
+      } catch (err) {
+        if (stepOtp) stepOtp.style.display = 'none';
+        return { ok: false, error: err && err.message ? err.message : 'OTP send failed' };
+      }
+    };
+  }
+
+  global.injectStyles = injectStyles;
+  global.getBridge = getBridge;
+  global.syncUI = syncUI;
+  global.initVegaPortal = initVegaPortal;
+
   global.VegaPortalUI = { init, PORTALS, renderPortalBody, computeSplits };
 
   if (document.readyState === 'loading') {
