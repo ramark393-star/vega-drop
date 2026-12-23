@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>VEGA DROP - Customer Super App</title>
+  <style>
+    :root{--bg:#0B0F19;--card:#131A2B;--card2:#192238;--border:#263248;--text:#F8FAFC;--muted:#94A3B8;--orange:#FF6B00;--amber:#FFB800;--green:#10B981;--red:#EF4444}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;padding-bottom:84px}
+    .shell{max-width:640px;margin:0 auto;padding:12px 14px}
+    .topbar{display:flex;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:10px 14px;margin-bottom:12px;gap:10px}
+    .brand{display:flex;align-items:center;gap:10px;min-width:0}
+    .loc-pill{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--amber);background:rgba(255,184,0,0.12);border:1px solid rgba(255,184,0,0.3);padding:3px 8px;border-radius:99px;cursor:pointer;max-width:210px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .banner{background:linear-gradient(90deg,rgba(255,107,0,.22),rgba(255,184,0,.2));border:1px solid rgba(255,107,0,.45);border-radius:14px;padding:10px 14px;margin-bottom:12px;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .fallback-note{background:rgba(59,130,246,0.14);border:1px solid rgba(59,130,246,0.4);border-radius:12px;padding:8px 12px;margin-bottom:12px;font-size:12px;color:#93C5FD}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px;margin-bottom:12px}
+    label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px;font-weight:600}
+    input,select,textarea{width:100%;background:var(--card2);border:1px solid var(--border);color:var(--text);padding:10px 12px;border-radius:10px;font-size:14px;margin-bottom:10px;font-family:inherit}
+    .btn{border:none;border-radius:10px;padding:10px 14px;font-weight:700;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+    .btn-primary{background:linear-gradient(90deg,var(--orange),var(--amber));color:#0B0F19;width:100%}
+    .btn-green{background:var(--green);color:#06281E}
+    .btn-red{background:var(--red);color:#fff}
+    .btn-ghost{background:var(--card2);color:var(--text);border:1px solid var(--border)}
+    .btn-sm{padding:7px 10px;font-size:12px;border-radius:8px;width:auto}
+    .btn:disabled{opacity:.45;cursor:not-allowed}
+    .tabs{display:flex;gap:8px;margin-bottom:12px;overflow-x:auto;padding-bottom:2px}
+    .tab{background:var(--card);border:1px solid var(--border);color:var(--muted);padding:8px 13px;border-radius:99px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
+    .tab.active{background:linear-gradient(90deg,var(--orange),var(--amber));color:#0B0F19;border-color:transparent}
+    .grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+    .prod-card{background:var(--card2);border:1px solid var(--border);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+    .prod-img{width:100%;height:126px;object-fit:cover;cursor:pointer;background:#0F172A;display:block}
+    .prod-body{padding:10px;flex:1;display:flex;flex-direction:column;justify-content:space-between}
+    .prod-title{font-size:13px;font-weight:700;margin-bottom:3px;cursor:pointer}
+    .prod-meta{font-size:11px;color:var(--muted);margin-bottom:8px}
+    .prod-foot{display:flex;align-items:center;justify-content:space-between;gap:6px}
+    .row{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px}
+    .hidden{display:none!important}
+    .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:14px;z-index:9990}
+    .modal{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:16px;width:100%;max-width:440px;max-height:90vh;overflow-y:auto}
+    .bottom-nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:8px 6px;z-index:900}
+    .nav-item{background:none;border:none;color:var(--muted);font-size:11px;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+    .nav-item.active{color:var(--amber)}
+    .badge{display:inline-block;padding:3px 8px;border-radius:99px;font-size:11px;font-weight:700;background:rgba(255,107,0,.18);color:var(--amber)}
+    .stars{display:flex;gap:6px;font-size:22px;cursor:pointer}
+    .star{color:#475569}
+    .star.on{color:var(--amber)}
+    .toast{position:fixed;bottom:76px;left:50%;transform:translateX(-50%);background:var(--green);color:#06281E;padding:10px 16px;border-radius:99px;font-weight:700;font-size:13px;z-index:9999;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="topbar">
+      <div class="brand">
+        <div data-vega-logo data-size="38"></div>
+        <div style="min-width:0">
+          <div style="font-weight:800;font-size:15px;">VEGA DROP</div>
+          <div id="gps-area-pill" class="loc-pill" onclick="detectCustomerGPS(true)">India (Detect GPS)</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center">
+        <button id="walletQuickBtn" class="btn btn-ghost btn-sm hidden" onclick="openTab('wallet')">Wallet: Rs.<span id="topWalletBal">0</span></button>
+        <button id="logoutBtn" class="btn btn-ghost btn-sm hidden" onclick="logout()">Logout</button>
+      </div>
+    </div>
+
+    <div id="offer-banner" class="banner hidden"></div>
+    <div id="panindia-fallback" class="fallback-note hidden">Pan-India Open Access Active: 3rd-party partner logistics enabled for your area.</div>
+
+    <!-- Auth View -->
+    <div id="auth-view" class="card">
+      <h2 style="margin:0 0 8px;font-size:18px;">Customer Login (6-Digit OTP)</h2>
+      <p style="margin:0 0 12px;font-size:12px;color:var(--muted);">Pan-India instant delivery, shopping &amp; parcel pickup.</p>
+      <label>Mobile Number (10 digits)</label>
+      <input id="login-phone" type="tel" maxlength="10" placeholder="9876543210" />
+      <div id="otp-box" class="hidden">
+        <label>Enter 6-Digit OTP</label>
+        <input id="login-otp" type="number" maxlength="6" placeholder="6-digit OTP" />
+        <button class="btn btn-primary" onclick="verifyOtpAndLogin()">Verify OTP &amp; Continue</button>
+      </div>
+      <button id="send-otp-btn" class="btn btn-primary" onclick="sendOtp()">Send Real OTP</button>
+    </div>
+
+    <!-- Zero-Repeat Profile Onboarding -->
+    <div id="onboard-view" class="card hidden">
+      <h2 style="margin:0 0 6px;font-size:17px;">Complete Your Profile (One-Time)</h2>
+      <p style="margin:0 0 12px;font-size:12px;color:var(--muted);">Saved permanently for zero-repeat checkout.</p>
+      <div class="grid-2">
+        <div>
+          <label>First Name</label>
+          <input id="ob-fname" placeholder="First Name" />
+        </div>
+        <div>
+          <label>Last Name</label>
+          <input id="ob-lname" placeholder="Last Name" />
+        </div>
+      </div>
+      <label>Address Label</label>
+      <select id="ob-tag">
+        <option value="Home">Home</option>
+        <option value="Work">Work</option>
+        <option value="Other">Other</option>
+      </select>
+      <label>Full Delivery Address &amp; Area</label>
+      <div style="display:flex;gap:8px;margin-bottom:10px">
+        <input id="ob-addr" placeholder="House No, Street, Area, City" style="margin-bottom:0" />
+        <button class="btn btn-ghost btn-sm" type="button" onclick="fillGpsIntoInput('ob-addr')">GPS</button>
+      </div>
+      <button class="btn btn-primary" onclick="saveOnboarding()">Save Profile &amp; Enter App</button>
+    </div>
+
+    <!-- Main Dashboard -->
+    <div id="dash-view" class="hidden">
+      <!-- Catalog Tab -->
+      <div id="tab-shop">
+        <div class="tabs" id="cat-pills">
+          <button class="tab active" onclick="filterCategory('All',this)">All</button>
+          <button class="tab" onclick="filterCategory('Food & Bakery',this)">Food &amp; Bakery</button>
+          <button class="tab" onclick="filterCategory('Groceries',this)">Groceries</button>
+          <button class="tab" onclick="filterCategory('Fancy & Gifts',this)">Fancy &amp; Gifts</button>
+          <button class="tab" onclick="filterCategory('Clothing',this)">Clothing</button>
+          <button class="tab" onclick="filterCategory('Send Parcel',this)">Send Parcel</button>
+        </div>
+
+        <div id="parcel-section" class="card hidden">
+          <h3 style="margin:0 0 8px;font-size:16px;">Send Parcel (Direct Rider Routing)</h3>
+          <p style="margin:0 0 10px;font-size:12px;color:var(--muted);">Non-shop parcel orders go directly to nearby Riders.</p>
+          <label>Pickup Address (GPS)</label>
+          <div style="display:flex;gap:8px;margin-bottom:8px">
+            <input id="p-pickup" placeholder="Pickup street, area, city" style="margin-bottom:0" />
+            <button class="btn btn-ghost btn-sm" type="button" onclick="fillGpsIntoInput('p-pickup')">GPS</button>
+          </div>
+          <label>Drop Address</label>
+          <input id="p-drop" placeholder="Receiver address &amp; landmark" />
+          <label>Receiver Phone</label>
+          <input id="p-phone" type="tel" maxlength="10" placeholder="10-digit receiver mobile" />
+          <label>Parcel Details &amp; Weight</label>
+          <input id="p-desc" placeholder="e.g., Documents / Keys / Box (1.5 kg)" />
+          <label>Payment Mode</label>
+          <select id="p-pay">
+            <option value="Wallet">Vega Wallet</option>
+            <option value="Razorpay">Online (Razorpay)</option>
+            <option value="COD">Cash on Delivery</option>
+          </select>
+          <button class="btn btn-primary" onclick="placeParcelOrder()">Book Direct Rider (Est. Rs.65)</button>
+        </div>
+
+        <div id="catalog-grid" class="grid-2"></div>
+      </div>
+
+      <!-- Cart Tab -->
+      <div id="tab-cart" class="hidden">
+        <div class="card">
+          <h3 style="margin:0 0 10px;font-size:16px;">Your Cart &amp; Billing</h3>
+          <div id="cart-items"></div>
+          <div id="cart-billing" class="hidden">
+            <label>Delivery Address</label>
+            <select id="cart-addr-select"></select>
+            <label>Promo Code (Admin Controlled)</label>
+            <div style="display:flex;gap:8px;margin-bottom:10px">
+              <input id="promo-input" placeholder="Enter promo code" style="margin-bottom:0;text-transform:uppercase" />
+              <button class="btn btn-ghost btn-sm" type="button" onclick="applyPromo()">Apply</button>
+            </div>
+            <div id="promo-msg" style="font-size:12px;color:var(--green);margin-bottom:8px"></div>
+            <div class="row" style="font-size:13px">
+              <div style="display:flex;justify-content:space-between;margin-bottom:4px"><span>Item Subtotal</span><strong id="b-sub">Rs.0</strong></div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:4px;color:var(--green)"><span>Promo Discount</span><strong id="b-disc">-Rs.0</strong></div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:4px"><span>Delivery Fee</span><strong id="b-del">Rs.25</strong></div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:4px"><span>CGST (2.5%)</span><strong id="b-cgst">Rs.0</strong></div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:6px"><span>SGST (2.5%)</span><strong id="b-sgst">Rs.0</strong></div>
+              <div style="border-top:1px solid var(--border);padding-top:6px;display:flex;justify-content:space-between;font-size:15px"><span>Grand Total</span><strong style="color:var(--amber)" id="b-total">Rs.0</strong></div>
+            </div>
+            <label>Payment Method</label>
+            <select id="cart-pay-mode">
+              <option value="Wallet">Vega Wallet</option>
+              <option value="Razorpay">Online (Razorpay)</option>
+              <option value="COD">Cash on Delivery</option>
+            </select>
+            <button class="btn btn-primary" onclick="placeShopOrder()">Place Order</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Orders Tab -->
+      <div id="tab-orders" class="hidden">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+            <h3 style="margin:0;font-size:16px;">My Orders &amp; Live Tracking</h3>
+            <button class="btn btn-ghost btn-sm" onclick="refreshOrders()">Refresh</button>
+          </div>
+          <div id="orders-list"></div>
+        </div>
+      </div>
+
+      <!-- Wallet Tab -->
+      <div id="tab-wallet" class="hidden">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+            <div>
+              <div style="font-size:12px;color:var(--muted)">Vega Wallet Balance</div>
+              <div style="font-size:26px;font-weight:800;color:var(--amber)">Rs.<span id="wallet-balance">0</span></div>
+            </div>
+            <button class="btn btn-ghost btn-sm" onclick="syncWallet()">Sync</button>
+          </div>
+          <div class="grid-2" style="margin-bottom:12px">
+            <button class="btn btn-green" onclick="openAddMoneyModal()">+ Add Money</button>
+            <button class="btn btn-ghost" onclick="openWithdrawModal()">Withdraw to Bank</button>
+          </div>
+          <h4 style="margin:0 0 8px;font-size:14px;">Passbook (incl. Admin Refunds &amp; Deductions)</h4>
+          <div id="passbook-list"></div>
+        </div>
+      </div>
+
+      <!-- Profile Tab -->
+      <div id="tab-profile" class="hidden">
+        <div id="digital-id-box" style="margin-bottom:12px"></div>
+        <div class="card">
+          <h3 style="margin:0 0 8px;font-size:16px;">Saved GPS Addresses</h3>
+          <div id="saved-addresses-list"></div>
+          <h4 style="margin:12px 0 6px;font-size:14px;">Add New Address</h4>
+          <select id="new-addr-tag">
+            <option value="Home">Home</option>
+            <option value="Work">Work</option>
+            <option value="Other">Other</option>
+          </select>
+          <div style="display:flex;gap:8px;margin-bottom:10px">
+            <input id="new-addr-line" placeholder="Flat, Street, Area, City" style="margin-bottom:0" />
+            <button class="btn btn-ghost btn-sm" type="button" onclick="fillGpsIntoInput('new-addr-line')">GPS</button>
+          </div>
+          <button class="btn btn-primary" onclick="addSavedAddress()">Save Address</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <div id="bottom-nav" class="bottom-nav hidden">
+    <button class="nav-item active" data-tab="shop" onclick="openTab('shop',this)"><span>Shop</span></button>
+    <button class="nav-item" data-tab="cart" onclick="openTab('cart',this)"><span>Cart (<span id="cart-count">0</span>)</span></button>
+    <button class="nav-item" data-tab="orders" onclick="openTab('orders',this)"><span>Orders</span></button>
+    <button class="nav-item" data-tab="wallet" onclick="openTab('wallet',this)"><span>Wallet</span></button>
+    <button class="nav-item" data-tab="profile" onclick="openTab('profile',this)"><span>Profile</span></button>
+  </div>
+
+  <!-- Product Detail Modal -->
+  <div id="product-modal" class="modal-bg hidden" onclick="if(event.target===this)closeModal('product-modal')">
+    <div class="modal">
+      <img id="pm-img" src="" alt="" style="width:100%;height:190px;object-fit:cover;border-radius:12px;margin-bottom:10px" />
+      <div class="badge" id="pm-cat" style="margin-bottom:6px"></div>
+      <h3 id="pm-title" style="margin:0 0 4px;font-size:18px"></h3>
+      <div id="pm-shop" style="font-size:12px;color:var(--muted);margin-bottom:8px"></div>
+      <p id="pm-desc" style="font-size:13px;color:#CBD5E1;margin:0 0 12px"></p>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <strong style="font-size:20px;color:var(--amber)" id="pm-price"></strong>
+        <div style="display:flex;align-items:center;gap:8px">
+          <button class="btn btn-ghost btn-sm" onclick="changeModalQty(-1)">-</button>
+          <strong id="pm-qty">1</strong>
+          <button class="btn btn-ghost btn-sm" onclick="changeModalQty(1)">+</button>
+        </div>
+      </div>
+      <div class="grid-2">
+        <button class="btn btn-ghost" onclick="closeModal('product-modal')">Close</button>
+        <button class="btn btn-primary" onclick="addModalToCart()">Add to Cart</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Money Modal -->
+  <div id="addmoney-modal" class="modal-bg hidden" onclick="if(event.target===this)closeModal('addmoney-modal')">
+    <div class="modal">
+      <h3 style="margin:0 0 10px">Add Money to Wallet</h3>
+      <label>Amount (Rs.)</label>
+      <input id="am-amount" type="number" min="10" value="500" />
+      <div class="grid-2">
+        <button class="btn btn-ghost" onclick="closeModal('addmoney-modal')">Cancel</button>
+        <button class="btn btn-green" onclick="confirmAddMoney()">Pay via Razorpay</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Withdraw Modal -->
+  <div id="withdraw-modal" class="modal-bg hidden" onclick="if(event.target===this)closeModal('withdraw-modal')">
+    <div class="modal">
+      <h3 style="margin:0 0 10px">Withdraw to Bank</h3>
+      <label>Account Holder Name</label>
+      <input id="wd-name" placeholder="Full Name" />
+      <label>Bank Account Number</label>
+      <input id="wd-acc" placeholder="Account Number" />
+      <label>IFSC Code</label>
+      <input id="wd-ifsc" placeholder="e.g., SBIN0001234" style="text-transform:uppercase" />
+      <label>Amount (Rs.)</label>
+      <input id="wd-amt" type="number" min="50" placeholder="Amount" />
+      <div class="grid-2">
+        <button class="btn btn-ghost" onclick="closeModal('withdraw-modal')">Cancel</button>
+        <button class="btn btn-primary" onclick="confirmWithdraw()">Submit Withdrawal</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Help & Complaint Modal -->
+  <div id="complaint-modal" class="modal-bg hidden" onclick="if(event.target===this)closeModal('complaint-modal')">
+    <div class="modal">
+      <h3 style="margin:0 0 8px">Help &amp; Order Complaint</h3>
+      <div id="cmp-order-label" style="font-size:12px;color:var(--muted);margin-bottom:10px"></div>
+      <label>Issue Type</label>
+      <select id="cmp-type">
+        <option value="Missing Item">Missing / Wrong Item</option>
+        <option value="Late Delivery">Late Delivery</option>
+        <option value="Rider Behavior">Rider / Shop Behavior</option>
+        <option value="Refund Query">Payment / Refund Query</option>
+        <option value="Other">Other</option>
+      </select>
+      <label>Describe Issue</label>
+      <textarea id="cmp-desc" rows="3" placeholder="Tell us what happened..."></textarea>
+      <div class="grid-2">
+        <button class="btn btn-ghost" onclick="closeModal('complaint-modal')">Close</button>
+        <button class="btn btn-primary" onclick="submitComplaint()">Submit Ticket</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="vega-portal-engine.js"></script>
+  <script>
+    function svgPhoto(label, c1, c2) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="260" viewBox="0 0 400 260"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs><rect width="400" height="260" fill="url(#g)"/><circle cx="200" cy="110" r="46" fill="rgba(255,255,255,0.16)"/><text x="200" y="195" text-anchor="middle" fill="#fff" font-family="Inter,sans-serif" font-size="22" font-weight="700">${label}</text></svg>`;
+      return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+    }
+
+    const DEFAULT_CATALOG = [
+      {id:'p1',title:'Hyderabadi Chicken Biryani',category:'Food & Bakery',price:240,shopId:'shop_spice',shopName:'Spice Hub Kitchen',shopPhone:'9848001122',img:svgPhoto('Biryani','#9A3412','#EA580C'),desc:'Aromatic basmati biryani with raita & salan.'},
+      {id:'p2',title:'Artisan Chocolate Truffle Cake',category:'Food & Bakery',price:380,shopId:'shop_bake',shopName:'Oven Fresh Bakery',shopPhone:'9848002233',img:svgPhoto('Truffle Cake','#4C1D95','#9333EA'),desc:'Rich Belgian dark chocolate 500g cake.'},
+      {id:'p3',title:'Fresh Farm Vegetables Combo',category:'Groceries',price:195,shopId:'shop_mart',shopName:'Vega Fresh Mart',shopPhone:'9848003344',img:svgPhoto('Fresh Veggies','#065F46','#10B981'),desc:'Tomatoes, onions, potatoes & leafy greens (2kg).'},
+      {id:'p4',title:'A2 Cow Milk & Dairy Pack',category:'Groceries',price:140,shopId:'shop_mart',shopName:'Vega Fresh Mart',shopPhone:'9848003344',img:svgPhoto('A2 Dairy Pack','#1E3A8A','#3B82F6'),desc:'Farm-fresh 1L A2 milk & 200g paneer.'},
+      {id:'p5',title:'Luxury Gift Hamper Box',category:'Fancy & Gifts',price:499,shopId:'shop_gift',shopName:'Aura Fancy & Gifts',shopPhone:'9848004455',img:svgPhoto('Gift Hamper','#9D174D','#EC4899'),desc:'Curated chocolates, scented candle & greeting card.'},
+      {id:'p6',title:'Classic Pearl Watch & Bracelet',category:'Fancy & Gifts',price:650,shopId:'shop_gift',shopName:'Aura Fancy & Gifts',shopPhone:'9848004455',img:svgPhoto('Watch & Gift','#854D0E','#EAB308'),desc:'Elegant gift set for birthdays & anniversaries.'},
+      {id:'p7',title:'Pure Cotton Casual Kurta',category:'Clothing',price:799,shopId:'shop_wear',shopName:'Urban Looms',shopPhone:'9848005566',img:svgPhoto('Cotton Kurta','#0F766E','#14B8A6'),desc:'Breathable summer cotton wear, all sizes.'},
+      {id:'p8',title:'Men Slim Fit Denim Jacket',category:'Clothing',price:1199,shopId:'shop_wear',shopName:'Urban Looms',shopPhone:'9848005566',img:svgPhoto('Denim Jacket','#1E293B','#475569'),desc:'All-season washed denim jacket.'}
+    ];
+
+    let currentUser = null;
+    let catalog = [...DEFAULT_CATALOG];
+    let activeCategory = 'All';
+    let cart = [];
+    let activePromo = null;
+    let modalItem = null;
+    let modalQty = 1;
+    let walletState = { balance: 0, transactions: [] };
+    let platformCfg = { baseDeliveryFee: 25, serviceOpen: true };
+    let ordersCache = [];
+    let cancelTicker = null;
+    let complaintOrderId = null;
+
+    function toast(msg, isErr) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.background = isErr ? '#EF4444' : '#10B981';
+      t.style.color = isErr ? '#fff' : '#06281E';
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 2800);
+    }
+
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    async function detectCustomerGPS(force) {
+      const pill = document.getElementById('gps-area-pill');
+      const saved = localStorage.getItem('vega_customer_area');
+      if (saved && !force) { pill.textContent = saved; return saved; }
+      if (!navigator.geolocation) { pill.textContent = saved || 'India (Pan-India)'; return saved || 'India'; }
+      pill.textContent = 'Detecting GPS...';
+      return new Promise((resolve) => {
+        navigator.geolocation.getCurrentPosition(async (pos) => {
+          try {
+            const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${pos.coords.latitude}&lon=${pos.coords.longitude}`);
+            const d = await r.json();
+            const a = d.address || {};
+            const area = a.suburb || a.neighbourhood || a.city || a.town || a.state_district || 'India';
+            localStorage.setItem('vega_customer_area', area);
+            pill.textContent = area;
+            resolve(area);
+          } catch (e) {
+            pill.textContent = saved || 'India (Pan-India)';
+            resolve(saved || 'India');
+          }
+        }, () => {
+          pill.textContent = saved || 'India (Pan-India)';
+          resolve(saved || 'India');
+        }, { timeout: 3500 });
+      });
+    }
+
+    async function fillGpsIntoInput(inputId) {
+      const area = await detectCustomerGPS(true);
+      const el = document.getElementById(inputId);
+      if (el && !el.value.trim()) el.value = area + ', India';
+      else if (el) el.value = area + ' - ' + el.value;
+      toast('GPS Location detected: ' + area);
+    }
+
+    async function sendOtp() {
+      try {
+        const phone = document.getElementById('login-phone').value;
+        await VegaEngine.sendRealOTP(phone, 'customer');
+        document.getElementById('otp-box').classList.remove('hidden');
+        document.getElementById('send-otp-btn').textContent = 'Resend OTP';
+        toast('OTP sent to +91 ' + VegaEngine.normalizePhone(phone));
+      } catch (e) { toast(e.message, true); }
+    }
+
+    async function verifyOtpAndLogin() {
+      const phone = document.getElementById('login-phone').value;
+      const otp = document.getElementById('login-otp').value;
+      const res = await VegaEngine.verifyRealOTP(phone, otp, 'customer');
+      if (!res.ok) return toast(res.error, true);
+      let prof = await VegaEngine.getUserProfile(res.phone, 'customer');
+      if (!prof || !prof.firstName || !prof.addresses || !prof.addresses.length) {
+        currentUser = { phone: res.phone, role: 'customer', ...(prof || {}) };
+        document.getElementById('auth-view').classList.add('hidden');
+        document.getElementById('onboard-view').classList.remove('hidden');
+      } else {
+        await VegaEngine.saveUserProfile(prof);
+        enterPortal(prof);
+      }
+    }
+
+    async function saveOnboarding() {
+      const firstName = document.getElementById('ob-fname').value.trim();
+      const lastName = document.getElementById('ob-lname').value.trim();
+      const tag = document.getElementById('ob-tag').value;
+      const line = document.getElementById('ob-addr').value.trim();
+      if (!firstName || !lastName || !line) return toast('Enter First Name, Last Name & Address', true);
+      const area = localStorage.getItem('vega_customer_area') || 'India';
+      const prof = await VegaEngine.saveUserProfile({
+        phone: currentUser.phone,
+        role: 'customer',
+        firstName,
+        lastName,
+        name: firstName + ' ' + lastName,
+        area,
+        addresses: [{ id: 'addr_' + Date.now(), tag, line, area }]
+      });
+      document.getElementById('onboard-view').classList.add('hidden');
+      enterPortal(prof);
+      toast('Profile saved!');
+    }
+
+    function enterPortal(user) {
+      currentUser = user;
+      document.getElementById('auth-view').classList.add('hidden');
+      document.getElementById('onboard-view').classList.add('hidden');
+      document.getElementById('dash-view').classList.remove('hidden');
+      document.getElementById('bottom-nav').classList.remove('hidden');
+      document.getElementById('logoutBtn').classList.remove('hidden');
+      document.getElementById('walletQuickBtn').classList.remove('hidden');
+      VegaEngine.renderDigitalID('digital-id-box', user);
+      renderSavedAddresses();
+      loadCatalog();
+      syncWallet();
+      refreshOrders();
+    }
+
+    function logout() {
+      VegaEngine.setSessionUser(null);
+      location.reload();
+    }
+
+    function openTab(name, btn) {
+      ['shop','cart','orders','wallet','profile'].forEach(t => document.getElementById('tab-' + t).classList.add('hidden'));
+      document.getElementById('tab-' + name).classList.remove('hidden');
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.tab === name));
+      if (name === 'cart') renderCart();
+      if (name === 'orders') refreshOrders();
+      if (name === 'wallet') syncWallet();
+    }
+
+    async function loadBannersAndSettings(syncData) {
+      const s = (syncData && syncData.settings) || await VegaEngine.getPlatformSettings();
+      platformCfg = s;
+      const fallbackEl = document.getElementById('panindia-fallback');
+      if (s.serviceOpen === false) fallbackEl.classList.remove('hidden');
+      else fallbackEl.classList.add('hidden');
+
+      const banners = await VegaEngine.rtdbFetch('vega_banners');
+      const bEl = document.getElementById('offer-banner');
+      let bannerText = s.bannerMessage || '';
+      if (banners && typeof banners === 'object') {
+        const activeBanners = Object.values(banners).filter(b => b && b.active !== false && b.title);
+        if (activeBanners.length) bannerText = activeBanners.map(b => b.title + (b.code ? ` (Code: ${b.code})` : '')).join(' \u2022 ');
+      }
+      if (bannerText) {
+        bEl.innerHTML = `<span>${bannerText}</span><span class="badge">OFFER</span>`;
+        bEl.classList.remove('hidden');
+      }
+    }
+
+    async function loadCatalog() {
+      const remoteMenu = await VegaEngine.rtdbFetch('vega_shops_menu');
+      let items = [...DEFAULT_CATALOG];
+      if (remoteMenu && typeof remoteMenu === 'object') {
+        const list = Object.values(remoteMenu).filter(i => i && i.title && i.price);
+        if (list.length) items = [...list, ...DEFAULT_CATALOG];
+      }
+      catalog = items;
+      renderCatalog();
+    }
+
+    function filterCategory(cat, btn) {
+      activeCategory = cat;
+      document.querySelectorAll('#cat-pills .tab').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      const parcelSec = document.getElementById('parcel-section');
+      const grid = document.getElementById('catalog-grid');
+      if (cat === 'Send Parcel') {
+        parcelSec.classList.remove('hidden');
+        grid.classList.add('hidden');
+      } else {
+        parcelSec.classList.add('hidden');
+        grid.classList.remove('hidden');
+        renderCatalog();
+      }
+    }
+
+    function renderCatalog() {
+      const grid = document.getElementById('catalog-grid');
+      const filtered = activeCategory === 'All' ? catalog : catalog.filter(i => i.category === activeCategory);
+      grid.innerHTML = filtered.map(item => `
+        <div class="prod-card">
+          <img class="prod-img" src="${item.img || svgPhoto(item.title,'#1E293B','#334155')}" alt="${item.title}" onclick="openProductModal('${item.id}')" />
+          <div class="prod-body">
+            <div>
+              <div class="prod-title" onclick="openProductModal('${item.id}')">${item.title}</div>
+              <div class="prod-meta">${item.shopName || 'Partner Shop'} \u2022 ${item.category}</div>
+            </div>
+            <div class="prod-foot">
+              <strong style="color:var(--amber);font-size:14px">Rs.${item.price}</strong>
+              <button class="btn btn-primary btn-sm" onclick="addToCart('${item.id}',1)">+ Add</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openProductModal(id) {
+      modalItem = catalog.find(i => i.id === id);
+      if (!modalItem) return;
+      modalQty = 1;
+      document.getElementById('pm-img').src = modalItem.img || svgPhoto(modalItem.title,'#1E293B','#334155');
+      document.getElementById('pm-cat').textContent = modalItem.category;
+      document.getElementById('pm-title').textContent = modalItem.title;
+      document.getElementById('pm-shop').textContent = modalItem.shopName || 'Vega Partner';
+      document.getElementById('pm-desc').textContent = modalItem.desc || 'Freshly prepared and packed.';
+      document.getElementById('pm-price').textContent = 'Rs.' + modalItem.price;
+      document.getElementById('pm-qty').textContent = modalQty;
+      openModal('product-modal');
+    }
+
+    function changeModalQty(delta) {
+      modalQty = Math.max(1, modalQty + delta);
+      document.getElementById('pm-qty').textContent = modalQty;
+    }
+
+    function addModalToCart() {
+      if (modalItem) addToCart(modalItem.id, modalQty);
+      closeModal('product-modal');
+    }
+
+    function addToCart(id, qty) {
+      const item = catalog.find(i => i.id === id);
+      if (!item) return;
+      const existing = cart.find(c => c.id === id);
+      if (existing) existing.qty += qty;
+      else cart.push({ ...item, qty });
+      updateCartBadge();
+      toast('Added to cart: ' + item.title);
+    }
+
+    function updateCartBadge() {
+      document.getElementById('cart-count').textContent = cart.reduce((s, i) => s + i.qty, 0);
+    }
+
+    function getBillingTotals() {
+      const sub = cart.reduce((s, i) => s + Number(i.price) * i.qty, 0);
+      let disc = 0;
+      if (activePromo && sub >= (Number(activePromo.minOrder) || 0)) {
+        disc = activePromo.type === 'percent' ? Math.round(sub * (Number(activePromo.value) / 100)) : Number(activePromo.value || 0);
+        disc = Math.min(disc, sub);
+      }
+      const del = sub > 0 ? Number(platformCfg.baseDeliveryFee || 25) : 0;
+      const taxable = Math.max(0, sub - disc);
+      const cgst = +(taxable * 0.025).toFixed(2);
+      const sgst = +(taxable * 0.025).toFixed(2);
+      const total = +(taxable + del + cgst + sgst).toFixed(2);
+      return { sub, disc, del, cgst, sgst, total };
+    }
+
+    function renderCart() {
+      const box = document.getElementById('cart-items');
+      const bill = document.getElementById('cart-billing');
+      if (!cart.length) {
+        box.innerHTML = '<p style="color:var(--muted);font-size:13px">Your cart is empty. Browse items to add.</p>';
+        bill.classList.add('hidden');
+        return;
+      }
+      bill.classList.remove('hidden');
+      box.innerHTML = cart.map((c, idx) => `
+        <div class="row" style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <div style="font-weight:700;font-size:13px">${c.title}</div>
+            <div style="font-size:11px;color:var(--muted)">${c.shopName || 'Partner'} \u2022 Rs.${c.price} x ${c.qty}</div>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center">
+            <button class="btn btn-ghost btn-sm" onclick="updateCartQty(${idx},-1)">-</button>
+            <strong>${c.qty}</strong>
+            <button class="btn btn-ghost btn-sm" onclick="updateCartQty(${idx},1)">+</button>
+          </div>
+        </div>
+      `).join('');
+      const sel = document.getElementById('cart-addr-select');
+      const addrs = (currentUser && currentUser.addresses) || [];
+      sel.innerHTML = addrs.map(a => `<option value="${a.tag}: ${a.line}">${a.tag} - ${a.line}</option>`).join('');
+
+      const t = getBillingTotals();
+      document.getElementById('b-sub').textContent = 'Rs.' + t.sub;
+      document.getElementById('b-disc').textContent = '-Rs.' + t.disc;
+      document.getElementById('b-del').textContent = 'Rs.' + t.del;
+      document.getElementById('b-cgst').textContent = 'Rs.' + t.cgst;
+      document.getElementById('b-sgst').textContent = 'Rs.' + t.sgst;
+      document.getElementById('b-total').textContent = 'Rs.' + t.total;
+    }
+
+    function updateCartQty(idx, delta) {
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) cart.splice(idx, 1);
+      updateCartBadge();
+      renderCart();
+    }
+
+    async function applyPromo() {
+      const code = document.getElementById('promo-input').value.trim().toUpperCase();
+      if (!code) return;
+      const promos = await VegaEngine.rtdbFetch('vega_promos');
+      const list = promos ? Object.values(promos) : [];
+      const found = list.find(p => p && String(p.code || '').toUpperCase() === code && p.active !== false);
+      if (!found) {
+        activePromo = null;
+        document.getElementById('promo-msg').textContent = '';
+        toast('Invalid or expired promo code', true);
+      } else {
+        activePromo = found;
+        document.getElementById('promo-msg').textContent = `Promo ${found.code} applied!`;
+        toast('Promo code applied!');
+      }
+      renderCart();
+    }
+
+    async function createOrderRecord(orderObj) {
+      const orders = JSON.parse(localStorage.getItem(VegaEngine.STORAGE_KEYS.ORDERS) || '{}');
+      orders[orderObj.id] = orderObj;
+      localStorage.setItem(VegaEngine.STORAGE_KEYS.ORDERS, JSON.stringify(orders));
+      await VegaEngine.rtdbFetch(`vega_orders/${orderObj.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(orderObj)
+      });
+    }
+
+    async function placeShopOrder() {
+      if (!cart.length) return;
+      const t = getBillingTotals();
+      const payMode = document.getElementById('cart-pay-mode').value;
+      const address = document.getElementById('cart-addr-select').value || 'Default Address';
+      const firstShop = cart[0];
+      const finalize = async (payRef) => {
+        const orderId = 'ORD-' + Date.now().toString().slice(-6);
+        const pin = String(Math.floor(1000 + Math.random() * 9000));
+        const orderObj = {
+          id: orderId,
+          orderType: 'shop',
+          routeTarget: 'shop',
+          status: 'pending_shop',
+          customerPhone: currentUser.phone,
+          customerName: currentUser.name,
+          address,
+          shopId: firstShop.shopId || 'shop_partner',
+          shopName: firstShop.shopName || 'Partner Store',
+          shopPhone: firstShop.shopPhone || '9848001122',
+          items: cart.map(c => ({ id: c.id, title: c.title, qty: c.qty, price: c.price })),
+          billing: t,
+          total: t.total,
+          payMode,
+          payRef: payRef || payMode,
+          deliveryPin: pin,
+          createdAt: Date.now()
+        };
+        await createOrderRecord(orderObj);
+        cart = [];
+        activePromo = null;
+        updateCartBadge();
+        toast('Order placed! Routed to Shop first.');
+        openTab('orders');
+      };
+
+      if (payMode === 'Wallet') {
+        if (walletState.balance < t.total) return toast('Insufficient Wallet Balance', true);
+        await recordWalletTx(-t.total, 'Order Payment', 'debit');
+        await finalize('WALLET');
+      } else if (payMode === 'Razorpay') {
+        VegaEngine.initRazorpayPayment({
+          amountInRupees: t.total,
+          name: currentUser.name,
+          description: 'Vega Drop Shop Order',
+          phone: currentUser.phone,
+          onSuccess: (r) => finalize(r.razorpay_payment_id),
+          onFailure: (e) => toast(e.message || 'Payment cancelled', true)
+        });
+      } else {
+        await finalize('COD');
+      }
+    }
+
+    async function placeParcelOrder() {
+      const pickup = document.getElementById('p-pickup').value.trim();
+      const drop = document.getElementById('p-drop').value.trim();
+      const rPhone = document.getElementById('p-phone').value.trim();
+      const desc = document.getElementById('p-desc').value.trim();
+      const payMode = document.getElementById('p-pay').value;
+      if (!pickup || !drop || !desc) return toast('Fill pickup, drop & parcel details', true);
+      const fare = 65;
+      const finalize = async (payRef) => {
+        const orderId = 'PCL-' + Date.now().toString().slice(-6);
+        const pin = String(Math.floor(1000 + Math.random() * 9000));
+        const orderObj = {
+          id: orderId,
+          orderType: 'parcel',
+          routeTarget: 'rider',
+          status: 'searching_rider',
+          customerPhone: currentUser.phone,
+          customerName: currentUser.name,
+          pickupAddress: pickup,
+          address: drop,
+          receiverPhone: rPhone,
+          parcelDesc: desc,
+          shopId: null,
+          total: fare,
+          payMode,
+          payRef: payRef || payMode,
+          deliveryPin: pin,
+          createdAt: Date.now()
+        };
+        await createOrderRecord(orderObj);
+        toast('Parcel booked! Sent directly to Riders.');
+        openTab('orders');
+      };
+
+      if (payMode === 'Wallet') {
+        if (walletState.balance < fare) return toast('Insufficient Wallet Balance', true);
+        await recordWalletTx(-fare, 'Parcel Booking', 'debit');
+        await finalize('WALLET');
+      } else if (payMode === 'Razorpay') {
+        VegaEngine.initRazorpayPayment({
+          amountInRupees: fare,
+          name: currentUser.name,
+          description: 'Vega Drop Parcel Delivery',
+          phone: currentUser.phone,
+          onSuccess: (r) => finalize(r.razorpay_payment_id),
+          onFailure: (e) => toast(e.message || 'Payment cancelled', true)
+        });
+      } else {
+        await finalize('COD');
+      }
+    }
+
+    async function refreshOrders() {
+      const local = JSON.parse(localStorage.getItem(VegaEngine.STORAGE_KEYS.ORDERS) || '{}');
+      const remote = await VegaEngine.rtdbFetch('vega_orders');
+      const merged = { ...local, ...(remote || {}) };
+      localStorage.setItem(VegaEngine.STORAGE_KEYS.ORDERS, JSON.stringify(merged));
+      ordersCache = Object.values(merged)
+        .filter(o => o && o.customerPhone === currentUser.phone)
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      renderOrders();
+      if (cancelTicker) clearInterval(cancelTicker);
+      cancelTicker = setInterval(updateCancelTimers, 1000);
+    }
+
+    function renderOrders() {
+      const box = document.getElementById('orders-list');
+      if (!ordersCache.length) {
+        box.innerHTML = '<p style="color:var(--muted);font-size:13px">No orders yet.</p>';
+        return;
+      }
+      box.innerHTML = ordersCache.map(o => {
+        const isActive = !['delivered','cancelled'].includes(o.status);
+        const canShopCall = isActive && o.orderType === 'shop' && o.shopPhone;
+        const hasRider = Boolean(o.riderName || o.riderPhone);
+        const canRate = o.status === 'delivered' && !o.rated;
+        return `
+          <div class="row">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+              <strong>${o.id} \u2022 ${o.orderType === 'parcel' ? 'Direct Parcel' : o.shopName}</strong>
+              <span class="badge">${o.status}</span>
+            </div>
+            <div style="font-size:12px;color:var(--muted);margin-bottom:6px">
+              Route: ${o.routeTarget === 'shop' ? 'Shop -> Rider' : 'Direct Rider'} \u2022 Total: Rs.${o.total} \u2022 ${o.payMode}
+            </div>
+            <div style="background:rgba(255,184,0,0.12);border:1px solid rgba(255,184,0,0.3);border-radius:8px;padding:6px 10px;font-size:12px;margin-bottom:8px;display:flex;justify-content:space-between">
+              <span>4-Digit Delivery PIN</span>
+              <strong style="color:var(--amber);letter-spacing:2px">${o.deliveryPin || '----'}</strong>
+            </div>
+            ${canShopCall ? `<div style="margin-bottom:8px"><a class="btn btn-ghost btn-sm" href="tel:${o.shopPhone}">Call Restaurant / Shop (${o.shopPhone})</a></div>` : ''}
+            ${hasRider ? `
+              <div style="display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:8px;margin-bottom:8px">
+                <img src="${o.riderPhoto || svgPhoto('Rider','#FF6B00','#FFB800')}" alt="Rider" style="width:42px;height:42px;border-radius:50%;object-fit:cover" />
+                <div style="flex:1;font-size:12px">
+                  <div style="font-weight:700">${o.riderName || 'Assigned Rider'}</div>
+                  <div style="color:var(--muted)">${o.riderPhone || ''}</div>
+                </div>
+                ${o.riderPhone ? `<a class="btn btn-green btn-sm" href="tel:${o.riderPhone}">Call Rider</a>` : ''}
+              </div>
+            ` : ''}
+            ${isActive ? `
+              <div id="cancel-wrap-${o.id}" style="margin-bottom:8px"></div>
+            ` : ''}
+            ${canRate ? `
+              <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:8px">
+                <div style="font-size:12px;font-weight:700;margin-bottom:6px">Rate Your Delivery</div>
+                ${o.orderType === 'shop' ? `
+                  <div style="font-size:11px;color:var(--muted)">Restaurant / Shop Rating</div>
+                  <div class="stars" id="rate-shop-${o.id}">${[1,2,3,4,5].map(n => `<span class="star" onclick="setStar('${o.id}','shop',${n})">&#9733;</span>`).join('')}</div>
+                ` : ''}
+                <div style="font-size:11px;color:var(--muted);margin-top:4px">Rider Rating</div>
+                <div class="stars" id="rate-rider-${o.id}">${[1,2,3,4,5].map(n => `<span class="star" onclick="setStar('${o.id}','rider',${n})">&#9733;</span>`).join('')}</div>
+                <button class="btn btn-primary btn-sm" style="margin-top:8px" onclick="submitRating('${o.id}')">Submit Rating</button>
+              </div>
+            ` : ''}
+            <button class="btn btn-ghost btn-sm" onclick="openComplaint('${o.id}')">Help &amp; Complaint</button>
+          </div>
+        `;
+      }).join('');
+      updateCancelTimers();
+    }
+
+    function updateCancelTimers() {
+      const now = Date.now();
+      ordersCache.forEach(o => {
+        const el = document.getElementById('cancel-wrap-' + o.id);
+        if (!el) return;
+        const preDispatch = ['pending_shop','searching_rider'].includes(o.status);
+        const rem = Math.max(0, 60 - Math.floor((now - (o.createdAt || now)) / 1000));
+        if (preDispatch && rem > 0) {
+          el.innerHTML = `<button class="btn btn-red btn-sm" onclick="cancelOrder('${o.id}')">Cancel Order (${rem}s)</button>`;
+        } else {
+          el.innerHTML = `<div style="font-size:11px;color:#FCA5A5;background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.3);padding:6px 8px;border-radius:8px">Zero-Refund Policy: Cancel locked once 60s timer expires or preparation/rider dispatch starts.</div>`;
+        }
+      });
+    }
+
+    async function cancelOrder(orderId) {
+      const o = ordersCache.find(x => x.id === orderId);
+      if (!o) return;
+      const rem = 60 - Math.floor((Date.now() - (o.createdAt || 0)) / 1000);
+      if (!['pending_shop','searching_rider'].includes(o.status) || rem <= 0) {
+        return toast('Zero-Refund Policy: Cancellation window closed', true);
+      }
+      o.status = 'cancelled';
+      await createOrderRecord(o);
+      if (o.payMode === 'Wallet' || o.payMode === 'Razorpay') {
+        await recordWalletTx(Number(o.total), `Cancel Refund (${o.id})`, 'credit');
+      }
+      toast('Order cancelled within window');
+      refreshOrders();
+    }
+
+    const pendingRatings = {};
+    function setStar(orderId, target, val) {
+      pendingRatings[orderId] = pendingRatings[orderId] || {};
+      pendingRatings[orderId][target] = val;
+      const box = document.getElementById(`rate-${target}-${orderId}`);
+      if (box) [...box.children].forEach((s, idx) => s.classList.toggle('on', idx < val));
+    }
+
+    async function submitRating(orderId) {
+      const r = pendingRatings[orderId] || {};
+      const o = ordersCache.find(x => x.id === orderId);
+      if (!o) return;
+      if (!r.rider || (o.orderType === 'shop' && !r.shop)) return toast('Please select stars for both', true);
+      o.rated = true;
+      o.rating = r;
+      await createOrderRecord(o);
+      await VegaEngine.rtdbFetch(`vega_ratings/${orderId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ orderId, customerPhone: currentUser.phone, ...r, createdAt: Date.now() })
+      });
+      toast('Thank you for rating!');
+      refreshOrders();
+    }
+
+    function openComplaint(orderId) {
+      complaintOrderId = orderId;
+      document.getElementById('cmp-order-label').textContent = 'Order: ' + orderId;
+      document.getElementById('cmp-desc').value = '';
+      openModal('complaint-modal');
+    }
+
+    async function submitComplaint() {
+      const type = document.getElementById('cmp-type').value;
+      const desc = document.getElementById('cmp-desc').value.trim();
+      if (!desc) return toast('Describe your issue', true);
+      const id = 'CMP-' + Date.now();
+      await VegaEngine.rtdbFetch(`vega_complaints/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, orderId: complaintOrderId, customerPhone: currentUser.phone, type, desc, status: 'Open', createdAt: Date.now() })
+      });
+      closeModal('complaint-modal');
+      toast('Complaint ticket submitted: ' + id);
+    }
+
+    async function syncWallet() {
+      if (!currentUser) return;
+      const key = 'vega_wallet_customer_' + currentUser.phone;
+      let local = JSON.parse(localStorage.getItem(key) || '{"balance":0,"transactions":[]}');
+      const remote = await VegaEngine.rtdbFetch(`vega_wallets/customer_${currentUser.phone}`);
+      const adminLogs = await VegaEngine.rtdbFetch(`vega_wallet_logs/${currentUser.phone}`);
+      if (remote && typeof remote === 'object') {
+        local = { balance: Number(remote.balance || 0), transactions: Array.isArray(remote.transactions) ? remote.transactions : [] };
+      }
+      if (adminLogs && typeof adminLogs === 'object') {
+        Object.values(adminLogs).forEach(log => {
+          if (log && log.id && !local.transactions.some(t => t.id === log.id)) {
+            local.transactions.unshift(log);
+          }
+        });
+      }
+      walletState = local;
+      localStorage.setItem(key, JSON.stringify(walletState));
+      document.getElementById('wallet-balance').textContent = walletState.balance.toFixed(2);
+      document.getElementById('topWalletBal').textContent = walletState.balance.toFixed(0);
+      renderPassbook();
+    }
+
+    async function recordWalletTx(amount, label, type) {
+      const tx = { id: 'TX-' + Date.now(), amount: Math.abs(amount), label, type, ts: Date.now() };
+      walletState.balance = +(Number(walletState.balance) + Number(amount)).toFixed(2);
+      walletState.transactions.unshift(tx);
+      const key = 'vega_wallet_customer_' + currentUser.phone;
+      localStorage.setItem(key, JSON.stringify(walletState));
+      await VegaEngine.rtdbFetch(`vega_wallets/customer_${currentUser.phone}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(walletState)
+      });
+      syncWallet();
+    }
+
+    function renderPassbook() {
+      const box = document.getElementById('passbook-list');
+      if (!walletState.transactions.length) {
+        box.innerHTML = '<p style="color:var(--muted);font-size:12px">No wallet transactions yet.</p>';
+        return;
+      }
+      box.innerHTML = walletState.transactions.map(tx => `
+        <div class="row" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <div>
+            <div style="font-weight:700;font-size:13px">${tx.label || 'Wallet Tx'}</div>
+            <div style="font-size:11px;color:var(--muted)">${new Date(tx.ts || Date.now()).toLocaleString()}</div>
+          </div>
+          <strong style="color:${tx.type === 'credit' ? 'var(--green)' : 'var(--red)'}">${tx.type === 'credit' ? '+' : '-'}Rs.${tx.amount}</strong>
+        </div>
+      `).join('');
+    }
+
+    function openAddMoneyModal() { openModal('addmoney-modal'); }
+    function confirmAddMoney() {
+      const amt = Number(document.getElementById('am-amount').value);
+      if (!amt || amt < 10) return toast('Enter valid amount (min Rs.10)', true);
+      VegaEngine.initRazorpayPayment({
+        amountInRupees: amt,
+        name: currentUser.name,
+        description: 'Vega Wallet Top-up',
+        phone: currentUser.phone,
+        onSuccess: async () => {
+          await recordWalletTx(amt, 'Wallet Top-up (Razorpay)', 'credit');
+          closeModal('addmoney-modal');
+          toast('Rs.' + amt + ' added to Wallet!');
+        },
+        onFailure: (e) => toast(e.message || 'Top-up cancelled', true)
+      });
+    }
+
+    function openWithdrawModal() { openModal('withdraw-modal'); }
+    async function confirmWithdraw() {
+      const name = document.getElementById('wd-name').value.trim();
+      const acc = document.getElementById('wd-acc').value.trim();
+      const ifsc = document.getElementById('wd-ifsc').value.trim().toUpperCase();
+      const amt = Number(document.getElementById('wd-amt').value);
+      if (!name || !acc || !ifsc || !amt || amt < 50) return toast('Fill all bank details (min Rs.50)', true);
+      if (walletState.balance < amt) return toast('Insufficient wallet balance', true);
+      await recordWalletTx(-amt, `Bank Withdrawal (${ifsc})`, 'debit');
+      await VegaEngine.rtdbFetch(`vega_withdrawals/WD-${Date.now()}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ phone: currentUser.phone, name, acc, ifsc, amount: amt, status: 'Pending', createdAt: Date.now() })
+      });
+      closeModal('withdraw-modal');
+      toast('Withdrawal request submitted!');
+    }
+
+    function renderSavedAddresses() {
+      const box = document.getElementById('saved-addresses-list');
+      const addrs = (currentUser && currentUser.addresses) || [];
+      box.innerHTML = addrs.map((a, idx) => `
+        <div class="row" style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <span class="badge">${a.tag}</span>
+            <div style="font-size:13px;margin-top:4px">${a.line}</div>
+          </div>
+          ${addrs.length > 1 ? `<button class="btn btn-ghost btn-sm" onclick="removeAddress(${idx})">Delete</button>` : ''}
+        </div>
+      `).join('');
+    }
+
+    async function addSavedAddress() {
+      const tag = document.getElementById('new-addr-tag').value;
+      const line = document.getElementById('new-addr-line').value.trim();
+      if (!line) return toast('Enter address details', true);
+      const addrs = [...(currentUser.addresses || []), { id: 'addr_' + Date.now(), tag, line, area: localStorage.getItem('vega_customer_area') || 'India' }];
+      currentUser = await VegaEngine.saveUserProfile({ ...currentUser, addresses: addrs });
+      document.getElementById('new-addr-line').value = '';
+      renderSavedAddresses();
+      toast('Address saved!');
+    }
+
+    async function removeAddress(idx) {
+      const addrs = (currentUser.addresses || []).filter((_, i) => i !== idx);
+      currentUser = await VegaEngine.saveUserProfile({ ...currentUser, addresses: addrs });
+      renderSavedAddresses();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      VegaEngine.injectBrandLogos();
+      VegaEngine.showSplashScreen('VEGA DROP', 'Hyperlocal Super App \u2022 India');
+      detectCustomerGPS(false);
+      VegaEngine.startSystemPulse('customer', (data) => loadBannersAndSettings(data));
+      const s = VegaEngine.getSessionUser();
+      if (s && s.role === 'customer' && s.firstName) enterPortal(s);
+    });
+  </script>
+</body>
+</html>
