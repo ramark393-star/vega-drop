@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Vega Drop • Super App</title>
+  <style>
+    :root{--bg:#0B0F19;--card:#131A2B;--card2:#192238;--border:#263248;--orange:#FF6B00;--amber:#FFB800;--green:#10B981;--red:#EF4444;--text:#F8FAFC;--muted:#94A3B8}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif}
+    .shell{max-width:600px;margin:0 auto;padding:14px 14px 86px}
+    .topbar{display:flex;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:12px 14px;margin-bottom:12px}
+    .brand{display:flex;align-items:center;gap:10px}
+    .banner{background:linear-gradient(90deg,rgba(255,107,0,.2),rgba(255,184,0,.2));border:1px solid rgba(255,107,0,.45);border-radius:12px;padding:10px 12px;font-size:12px;font-weight:700;color:var(--amber);margin-bottom:12px}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:14px}
+    label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px;font-weight:600}
+    input,select{width:100%;background:var(--card2);border:1px solid var(--border);color:var(--text);padding:11px 12px;border-radius:10px;font-size:14px;margin-bottom:10px;outline:none}
+    .btn{border:none;border-radius:10px;padding:11px 14px;font-weight:700;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+    .btn-primary{background:linear-gradient(90deg,var(--orange),var(--amber));color:#0B0F19;width:100%}
+    .btn-green{background:var(--green);color:#06281E}
+    .btn-ghost{background:var(--card2);color:var(--text);border:1px solid var(--border)}
+    .tabs{display:flex;gap:8px;margin-bottom:12px;overflow-x:auto}
+    .tab{background:var(--card);border:1px solid var(--border);color:var(--muted);padding:9px 14px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+    .tab.active{background:linear-gradient(90deg,var(--orange),var(--amber));color:#0B0F19;border-color:transparent}
+    .row{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+    .hidden{display:none!important}
+    .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;padding:16px;z-index:999}
+    .modal{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:18px;width:100%;max-width:440px}
+    .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#10B981;color:#06281E;padding:10px 18px;border-radius:99px;font-weight:800;font-size:13px;z-index:9999;display:none}
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="topbar">
+      <div class="brand">
+        <div data-vega-logo data-size="38"></div>
+        <div>
+          <div style="font-weight:800;font-size:15px;">VEGA DROP • SUPER APP</div>
+          <div style="font-size:11px;color:var(--muted)">10-Min Delivery & Rides • విజయవాడ</div>
+        </div>
+      </div>
+      <button id="logoutBtn" class="btn btn-ghost hidden" onclick="logout()">Logout</button>
+    </div>
+
+    <div id="offer-banner" class="banner hidden"></div>
+
+    <!-- Real OTP Login -->
+    <div id="auth-view" class="card">
+      <h2 style="margin:0 0 10px;font-size:16px;">📱 కస్టమర్ లాగిన్ (Real 6-Digit OTP)</h2>
+      <label>మొబైల్ నంబర్ (10 అంకెలు)</label>
+      <input id="login-phone" type="tel" maxlength="10" placeholder="9876543210" />
+      <div id="otp-box" class="hidden">
+        <label>అసలైన 6-అంకెల OTP నమోదు చేయండి</label>
+        <input id="login-otp" type="number" maxlength="6" placeholder="6-digit OTP" />
+        <button class="btn btn-primary" onclick="verifyOtpAndLogin()">Verify OTP & Enter</button>
+      </div>
+      <button id="send-otp-btn" class="btn btn-primary" onclick="sendOtp()">Send Real OTP</button>
+    </div>
+
+    <!-- Super App Dashboard -->
+    <div id="dash-view" class="hidden">
+      <div class="tabs">
+        <button class="tab active" onclick="switchTab('shop',this)">🛒 10m Shops & Cart</button>
+        <button class="tab" onclick="switchTab('ride',this)">🚕 Bike / Auto / Cab</button>
+        <button class="tab" onclick="switchTab('track',this)">📍 Live Tracking</button>
+        <button class="tab" onclick="switchTab('id',this)">🪪 Digital ID & History</button>
+      </div>
+
+      <!-- Shops & Cart -->
+      <div id="tab-shop" class="tab-panel">
+        <div class="card">
+          <h3 style="margin:0 0 10px;font-size:15px;">🏪 లైవ్ షాపులు & మెనూ</h3>
+          <div id="shops-list">Loading live shops...</div>
+        </div>
+        <div class="card">
+          <h3 style="margin:0 0 10px;font-size:15px;">🛍️ మీ కార్ట్ (<span id="cart-count">0</span>)</h3>
+          <div id="cart-list" style="color:var(--muted);font-size:13px;">Cart is empty.</div>
+          <button id="checkout-btn" class="btn btn-primary hidden" style="margin-top:10px;" onclick="checkoutCart()">Pay via Razorpay / UPI & Order</button>
+        </div>
+      </div>
+
+      <!-- Ride Booking (with Rapido/Uber/Ola/ONDC support) -->
+      <div id="tab-ride" class="tab-panel hidden">
+        <div class="card">
+          <h3 style="margin:0 0 10px;font-size:15px;">🚕 రైడ్ బుక్ చేయండి</h3>
+          <label>పికప్ లొకేషన్ (Pickup)</label>
+          <input id="ride-pickup" placeholder="e.g. Benz Circle, Vijayawada" />
+          <label>డ్రాప్ లొకేషన్ (Drop)</label>
+          <input id="ride-drop" placeholder="e.g. Vijayawada Railway Station" />
+          <label>రైడ్ మోడ్</label>
+          <select id="ride-mode">
+            <option value="Bike">🏍️ Bike Taxi (₹39+)</option>
+            <option value="Auto">🛺 Auto (₹65+)</option>
+            <option value="Cab">🚗 Cab (₹129+)</option>
+          </select>
+          <label>Partner Network (API Synced)</label>
+          <select id="ride-partner">
+            <option value="Vega Direct">Vega Drop Direct Captain</option>
+            <option value="Rapido">Rapido Partner API</option>
+            <option value="Uber">Uber Partner API</option>
+            <option value="Ola">Ola Partner API</option>
+            <option value="ONDC">ONDC Mobility Network</option>
+          </select>
+          <div id="surge-note" style="font-size:12px;color:var(--amber);margin-bottom:10px;"></div>
+          <button class="btn btn-primary" onclick="bookRide()">Pay & Book Ride Now</button>
+        </div>
+      </div>
+
+      <!-- Live GPS / Order Tracking -->
+      <div id="tab-track" class="tab-panel hidden">
+        <div class="card">
+          <h3 style="margin:0 0 10px;font-size:15px;">📍 లైవ్ ఆర్డర్ & GPS ట్రాకింగ్ <button class="btn btn-ghost" style="float:right;padding:4px 10px;" onclick="loadTracking()">↻</button></h3>
+          <div id="track-list">No active orders or rides.</div>
+        </div>
+      </div>
+
+      <!-- Digital ID & History -->
+      <div id="tab-id" class="tab-panel hidden">
+        <div id="digital-id-box" style="margin-bottom:14px;"></div>
+        <div class="card">
+          <h3 style="margin:0 0 8px;font-size:15px;">📜 Order & Ride History</h3>
+          <div id="history-list" style="color:var(--muted);font-size:13px;">No past orders yet.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- New Number Only Registration Modal -->
+  <div id="reg-modal" class="modal-bg hidden">
+    <div class="modal">
+      <h2 style="margin:0 0 6px;font-size:17px;">👋 స్వాగతం! కొత్త కస్టమర్ రిజిస్ట్రేషన్</h2>
+      <p style="margin:0 0 12px;font-size:12px;color:var(--muted);">కొత్త నంబర్ కావడంతో మీ పేరు & డెలివరీ చిరునామా ఇవ్వండి.</p>
+      <label>మీ పేరు</label>
+      <input id="reg-name" placeholder="Full Name" />
+      <label>డెలివరీ చిరునామా (Vijayawada)</label>
+      <input id="reg-addr" placeholder="Door No, Street, Area" />
+      <button class="btn btn-primary" onclick="submitRegistration()">Complete Registration</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script src="vega-sync-bridge.js"></script>
+  <script src="vega-portal-engine.js"></script>
+  <script>
+    let currentUser=null, cart=[], platformCfg={}, partnerAPIs={};
+
+    function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2500);}
+    function switchTab(id,btn){
+      document.querySelectorAll('.tab-panel').forEach(p=>p.classList.add('hidden'));
+      document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+      document.getElementById('tab-'+id).classList.remove('hidden');
+      btn.classList.add('active');
+    }
+
+    async function sendOtp(){
+      try{
+        const res=await VegaEngine.sendRealOTP(document.getElementById('login-phone').value,'customer');
+        document.getElementById('otp-box').classList.remove('hidden');
+        document.getElementById('send-otp-btn').textContent='Resend OTP';
+        toast('OTP పంపబడింది ('+res.channel+')');
+      }catch(e){alert(e.message);}
+    }
+
+    async function verifyOtpAndLogin(){
+      const phone=document.getElementById('login-phone').value;
+      const otp=document.getElementById('login-otp').value;
+      const v=await VegaEngine.verifyRealOTP(phone,otp,'customer');
+      if(!v.ok){alert(v.error);return;}
+      const existing=await VegaEngine.getUserProfile(v.phone,'customer');
+      if(existing){VegaEngine.setSessionUser(existing);enterPortal(existing);}
+      else{document.getElementById('reg-modal').classList.remove('hidden');}
+    }
+
+    async function submitRegistration(){
+      const phone=VegaEngine.normalizePhone(document.getElementById('login-phone').value);
+      const name=document.getElementById('reg-name').value.trim();
+      const address=document.getElementById('reg-addr').value.trim();
+      if(!name||!address){alert('దయచేసి పేరు మరియు చిరునామా ఇవ్వండి');return;}
+      const profile=await VegaEngine.saveUserProfile({phone,role:'customer',name,address,status:'approved'});
+      document.getElementById('reg-modal').classList.add('hidden');
+      enterPortal(profile);
+    }
+
+    async function enterPortal(user){
+      currentUser=user;
+      if(user.blocked){alert('🚫 మీ ID బ్లాక్ చేయబడింది.');return;}
+      document.getElementById('auth-view').classList.add('hidden');
+      document.getElementById('dash-view').classList.remove('hidden');
+      document.getElementById('logoutBtn').classList.remove('hidden');
+      VegaEngine.renderDigitalID(user,'digital-id-box');
+      platformCfg=await VegaEngine.getPlatformSettings();
+      partnerAPIs=await VegaEngine.syncPartnerAPIs();
+      if(platformCfg.offersEnabled&&platformCfg.bannerText){
+        const b=document.getElementById('offer-banner');b.textContent=platformCfg.bannerText;b.classList.remove('hidden');
+      }
+      if(platformCfg.surgeEnabled){
+        document.getElementById('surge-note').textContent=`⚡ Surge Active (${platformCfg.surgeMultiplier}x)`;
+      }
+      loadShops();
+      loadTracking();
+    }
+
+    async function loadShops(){
+      const remote=await VegaEngine.rtdbFetch('vega_shops');
+      const local=JSON.parse(localStorage.getItem(VegaEngine.STORAGE_KEYS.SHOPS_MENU)||'{}');
+      const shops=Object.values(Object.assign({},local,remote||{}));
+      const el=document.getElementById('shops-list');
+      if(!shops.length){el.innerHTML='<div style="color:var(--muted);font-size:13px;">No live shops available yet.</div>';return;}
+      el.innerHTML=shops.map(s=>`<div style="margin-bottom:12px;">
+        <div style="font-weight:800;font-size:14px;color:var(--amber);margin-bottom:6px;">🏪 ${s.shopName||'Shop'} (${s.category||'Store'})</div>
+        ${(s.items||[]).filter(i=>i.inStock).map(i=>`<div class="row">
+          <div><strong>${i.name}</strong><div style="font-size:12px;color:var(--green)">₹${i.price}</div></div>
+          <button class="btn btn-green" onclick="addToCart('${s.phone}','${(s.shopName||'Shop').replace(/'/g,'')}','${i.id}','${i.name.replace(/'/g,'')}',${i.price})">+ Add</button>
+        </div>`).join('')||'<div style="font-size:12px;color:var(--muted)">No items in stock</div>'}
+      </div>`).join('');
+    }
+
+    function addToCart(shopPhone,shopName,id,name,price){
+      cart.push({shopPhone,shopName,id,name,price});
+      renderCart();toast('Added '+name);
+    }
+
+    function renderCart(){
+      document.getElementById('cart-count').textContent=cart.length;
+      const el=document.getElementById('cart-list');
+      const btn=document.getElementById('checkout-btn');
+      if(!cart.length){el.textContent='Cart is empty.';btn.classList.add('hidden');return;}
+      const total=cart.reduce((s,i)=>s+i.price,0);
+      el.innerHTML=cart.map((i,idx)=>`<div class="row"><span>${i.name} (₹${i.price})</span><button class="btn btn-ghost" onclick="cart.splice(${idx},1);renderCart()">✕</button></div>`).join('')+`<div style="font-weight:800;margin-top:6px;">Total: ₹${total}</div>`;
+      btn.classList.remove('hidden');
+    }
+
+    async function checkoutCart(){
+      const total=cart.reduce((s,i)=>s+i.price,0);
+      await VegaEngine.initRazorpayPayment({
+        amountInr:total,name:currentUser.name,phone:currentUser.phone,description:'Vega Drop 10m Order',
+        onSuccess:async(pay)=>{
+          const orderId='ORD'+Date.now().toString().slice(-6);
+          const pickupOtp=String(Math.floor(1000+Math.random()*9000));
+          const order={
+            orderId,customerPhone:currentUser.phone,shopPhone:cart[0].shopPhone,
+            itemsText:cart.map(i=>i.name).join(', '),total,paymentId:pay.paymentId,
+            pickupOtp,status:'placed',createdAt:Date.now()
+          };
+          await VegaEngine.rtdbFetch(`vega_orders/${orderId}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(order)});
+          cart=[];renderCart();toast('✅ Order Placed! Pickup OTP: '+pickupOtp);loadTracking();
+        }
+      });
+    }
+
+    async function bookRide(){
+      const pickup=document.getElementById('ride-pickup').value.trim();
+      const drop=document.getElementById('ride-drop').value.trim();
+      const mode=document.getElementById('ride-mode').value;
+      const partner=document.getElementById('ride-partner').value;
+      if(!pickup||!drop){alert('Pickup & Drop నమోదు చేయండి');return;}
+      const baseFare=mode==='Bike'?39:mode==='Auto'?65:129;
+      const fare=Math.round(baseFare*(platformCfg.surgeEnabled?(platformCfg.surgeMultiplier||1.25):1));
+      await VegaEngine.initRazorpayPayment({
+        amountInr:fare,name:currentUser.name,phone:currentUser.phone,description:`${mode} Ride (${partner})`,
+        onSuccess:async(pay)=>{
+          const rideId='RIDE'+Date.now().toString().slice(-6);
+          const pickupOtp=String(Math.floor(1000+Math.random()*9000));
+          const ride={rideId,customerPhone:currentUser.phone,pickup,drop,mode,partner,fare,pickupOtp,paymentId:pay.paymentId,status:'requested',createdAt:Date.now()};
+          await VegaEngine.rtdbFetch(`vega_rides/${rideId}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(ride)});
+          toast('🚕 Ride Booked via '+partner+'! OTP: '+pickupOtp);loadTracking();
+        }
+      });
+    }
+
+    async function loadTracking(){
+      const orders=Object.values((await VegaEngine.rtdbFetch('vega_orders'))||{}).filter(o=>o.customerPhone===currentUser.phone);
+      const rides=Object.values((await VegaEngine.rtdbFetch('vega_rides'))||{}).filter(r=>r.customerPhone===currentUser.phone);
+      const ridersLive=(await VegaEngine.rtdbFetch('vega_riders_live'))||{};
+      const all=[...orders.map(o=>({...o,kind:'Order',id:o.orderId,title:`📦 ${o.itemsText}`})),...rides.map(r=>({...r,kind:'Ride',id:r.rideId,title:`🚕 ${r.mode}: ${r.pickup} → ${r.drop}`}))];
+      const active=all.filter(x=>x.status!=='delivered'&&x.status!=='completed');
+      const done=all.filter(x=>x.status==='delivered'||x.status==='completed');
+      document.getElementById('track-list').innerHTML=active.length?active.map(x=>{
+        const gps=x.riderPhone&&ridersLive[x.riderPhone]?` • GPS: ${ridersLive[x.riderPhone].coords.lat.toFixed(4)}, ${ridersLive[x.riderPhone].coords.lng.toFixed(4)}`:'';
+        return `<div class="row"><div><strong>${x.title}</strong><div style="font-size:12px;color:var(--amber)">Status: ${x.status} • Pickup OTP: ${x.pickupOtp}${gps}</div></div></div>`;
+      }).join(''):'<div style="color:var(--muted);font-size:13px;">No active orders or rides.</div>';
+      document.getElementById('history-list').innerHTML=done.length?done.map(x=>`<div class="row"><span>${x.title}</span><strong>₹${x.total||x.fare}</strong></div>`).join(''):'No past orders yet.';
+    }
+
+    function logout(){VegaEngine.setSessionUser(null);location.reload();}
+
+    document.addEventListener('DOMContentLoaded',()=>{
+      VegaEngine.injectBrandLogos();
+      VegaEngine.showSplashScreen('VEGA DROP','10-Min Super App • విజయవాడ');
+      VegaEngine.startSystemPulse('customer');
+      const s=VegaEngine.getSessionUser();
+      if(s&&s.role==='customer') enterPortal(s);
+    });
+  </script>
+</body>
+</html>
