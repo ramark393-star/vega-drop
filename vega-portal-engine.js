@@ -77,7 +77,7 @@
       }
       if (detectedArea) {
         subtitle = 'Hyperlocal Super App \u2022 ' + detectedArea;
-      } else if (!subtitle || subtitle.indexOf('\u0C35\u0C3F\u0C1C\u0C2F\u0C35\u0C3E\u0C21') !== -1) {
+      } else if (!subtitle || subtitle.indexOf('\u0C35\u0C1C\u0C2F\u0C35\u0C3E\u0C21') !== -1) {
         subtitle = 'Hyperlocal Super App \u2022 India';
       }
       if (navigator.geolocation && !detectedArea) {
@@ -192,36 +192,26 @@
     return merged;
   }
 
-  // 4. Zero Dummy OTP - Real 6-Digit OTP via WhatsApp Cloud API or Google Apps Script
-  function normalizePhone(phone) {
-    const digits = String(phone || '').replace(/\D/g, '');
-    return digits.length >= 10 ? digits.slice(-10) : digits;
-  }
-
+  // 4. Real 6-Digit OTP Engine (WhatsApp Cloud API + GAS Relay)
   function generateReal6DigitOTP() {
-    if (global.crypto && global.crypto.getRandomValues) {
-      const arr = new Uint32Array(1);
-      global.crypto.getRandomValues(arr);
-      return String(100000 + (arr[0] % 900000));
-    }
     return String(Math.floor(100000 + Math.random() * 900000));
   }
 
-  async function sendRealOTP(rawPhone, role = 'customer') {
-    const phone = normalizePhone(rawPhone);
-    if (phone.length !== 10) throw new Error('Please enter a valid 10-digit mobile number');
+  async function sendRealOTP(phoneInput, role = 'customer') {
+    const phone = String(phoneInput || '').replace(/\D/g, '').slice(-10);
+    if (phone.length !== 10) return { ok: false, error: 'Invalid 10-digit phone number' };
+
     const otp = generateReal6DigitOTP();
+    const record = {
+      phone,
+      role,
+      otp,
+      createdAt: Date.now(),
+      expiresAt: Date.now() + 5 * 60 * 1000
+    };
+    localStorage.setItem(STORAGE_KEYS.OTP_PENDING, JSON.stringify(record));
+
     const apis = await syncPartnerAPIs();
-    const expiresAt = Date.now() + 5 * 60 * 1000;
-
-    const otpRecord = { phone, role, otp, expiresAt, createdAt: Date.now() };
-    localStorage.setItem(STORAGE_KEYS.OTP_PENDING, JSON.stringify(otpRecord));
-    await rtdbFetch(`vega_otps/${role}_${phone}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(otpRecord)
-    });
-
     let channel = 'GAS';
     if (apis.whatsappToken && apis.whatsappPhoneId && apis.whatsappApiUrl) {
       try {
@@ -234,12 +224,40 @@
           body: JSON.stringify({
             messaging_product: 'whatsapp',
             to: `91${phone}`,
-            type: 'text',
-            text: { body: `Vega Drop OTP: ${otp}. Valid for 5 minutes. Do not share.` }
+            type: 'template',
+            template: {
+              name: apis.whatsappTemplateName || 'vegadrop_otp',
+              language: { code: apis.whatsappTemplateLang || 'en_US' },
+              components: [
+                {
+                  type: 'body',
+                  parameters: [{ type: 'text', text: String(otp) }]
+                },
+                {
+                  type: 'button',
+                  sub_type: 'url',
+                  index: '0',
+                  parameters: [{ type: 'text', text: String(otp) }]
+                }
+              ]
+            }
           })
         });
-        if (waRes.ok) channel = 'WhatsApp Cloud API';
-      } catch (e) { /* fallback to GAS */ }
+        if (!waRes.ok) {
+          let apiMsg = `WhatsApp Cloud API error (${waRes.status})`;
+          try {
+            const errData = await waRes.json();
+            if (errData && errData.error && errData.error.message) {
+              apiMsg = errData.error.message;
+            }
+          } catch (_) {}
+          return { ok: false, error: apiMsg, message: apiMsg, channel: 'WhatsApp Cloud API', phone };
+        }
+        channel = 'WhatsApp Cloud API';
+      } catch (e) {
+        const apiMsg = (e && e.message) ? e.message : 'WhatsApp Cloud API request failed';
+        return { ok: false, error: apiMsg, message: apiMsg, channel: 'WhatsApp Cloud API', phone };
+      }
     }
 
     if (channel === 'GAS') {
@@ -250,65 +268,62 @@
             method: 'POST',
             mode: 'no-cors',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'send_otp', phone: `91${phone}`, otp, role, brand: 'Vega Drop' })
+            body: JSON.stringify({ action: 'send_otp', phone, otp, role })
           });
-        } catch (e) {
-          console.warn('GAS OTP dispatch warning:', e);
-        }
-      } else if (global.VegaSyncBridge && typeof global.VegaSyncBridge.sendWhatsAppOtp === 'function') {
-        await global.VegaSyncBridge.sendWhatsAppOtp(`91${phone}`, otp);
+        } catch (e) {}
       }
     }
 
-    return { ok: true, phone, channel, expiresAt };
+    await rtdbFetch(`vega_otp_logs/${phone}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...record, channel })
+    });
+
+    return { ok: true, channel, phone };
   }
 
-  async function verifyRealOTP(rawPhone, enteredOtp, role = 'customer') {
-    const phone = normalizePhone(rawPhone);
-    const cleanOtp = String(enteredOtp || '').trim();
-    if (cleanOtp.length !== 6) return { ok: false, error: 'Please enter the 6-digit OTP' };
+  async function verifyRealOTP(phoneInput, enteredOtp, role = 'customer') {
+    const phone = String(phoneInput || '').replace(/\D/g, '').slice(-10);
+    const code = String(enteredOtp || '').trim();
+    let pending = null;
+    try { pending = JSON.parse(localStorage.getItem(STORAGE_KEYS.OTP_PENDING) || 'null'); } catch (e) {}
 
-    let record = null;
-    try { record = JSON.parse(localStorage.getItem(STORAGE_KEYS.OTP_PENDING) || 'null'); } catch (e) {}
-    if (!record || record.phone !== phone || record.role !== role) {
-      record = await rtdbFetch(`vega_otps/${role}_${phone}`);
+    if (!pending || pending.phone !== phone) {
+      pending = await rtdbFetch(`vega_otp_logs/${phone}`);
     }
-    if (!record) return { ok: false, error: 'OTP not found. Please request a new OTP.' };
-    if (Date.now() > record.expiresAt) return { ok: false, error: 'OTP expired. Please request a new OTP.' };
-    if (String(record.otp) !== cleanOtp) return { ok: false, error: 'Invalid OTP. Please check and try again.' };
+    if (!pending || pending.phone !== phone) {
+      return { ok: false, error: 'No OTP found for this number. Please request a new OTP.' };
+    }
+    if (Date.now() > Number(pending.expiresAt || 0)) {
+      return { ok: false, error: 'OTP expired. Please request a new OTP.' };
+    }
+    if (String(pending.otp) !== code) {
+      return { ok: false, error: 'Invalid OTP. Please check and try again.' };
+    }
 
     localStorage.removeItem(STORAGE_KEYS.OTP_PENDING);
-    await rtdbFetch(`vega_otps/${role}_${phone}`, { method: 'DELETE' });
-    return { ok: true, phone };
+    const user = await saveUserProfile(phone, role, { lastLoginAt: Date.now() });
+    return { ok: true, user };
   }
 
-  // 5. Zero-Repeat Profile & Session Persistence
-  async function getUserProfile(rawPhone, role) {
-    const phone = normalizePhone(rawPhone);
+  // 5. Real User Persistence (Firebase RTDB + Local Cache)
+  async function saveUserProfile(phoneInput, role, profile = {}) {
+    const phone = String(phoneInput || '').replace(/\D/g, '').slice(-10);
     const key = `${role}_${phone}`;
-    let cache = {};
-    try { cache = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS_CACHE) || '{}'); } catch (e) {}
-    const remote = await rtdbFetch(`vega_users/${key}`);
-    if (remote && typeof remote === 'object') {
-      cache[key] = remote;
-      localStorage.setItem(STORAGE_KEYS.USERS_CACHE, JSON.stringify(cache));
-      return remote;
-    }
-    return cache[key] || null;
-  }
-
-  async function saveUserProfile(profile) {
-    const phone = normalizePhone(profile.phone);
-    const role = profile.role || 'customer';
-    const key = `${role}_${phone}`;
-    const existing = (await getUserProfile(phone, role)) || {};
-    const vegaId = existing.vegaId || profile.vegaId || `VD-${role.slice(0, 3).toUpperCase()}-${phone.slice(-4)}-${Math.floor(100 + Math.random() * 900)}`;
+    const existing = (await rtdbFetch(`vega_users/${key}`)) || {};
     const merged = {
-      ...existing,
-      ...profile,
+      id: key,
       phone,
       role,
-      vegaId,
+      name: profile.name || existing.name || `${role.toUpperCase()} ${phone.slice(-4)}`,
+      email: profile.email || existing.email || '',
+      addresses: profile.addresses || existing.addresses || [],
+      vehicleType: profile.vehicleType || existing.vehicleType || '',
+      vehicleNo: profile.vehicleNo || existing.vehicleNo || '',
+      shopName: profile.shopName || existing.shopName || '',
+      shopCategory: profile.shopCategory || existing.shopCategory || '',
+      upiId: profile.upiId || existing.upiId || '',
       kycStatus: profile.kycStatus || existing.kycStatus || (role === 'customer' ? 'Verified' : 'Pending'),
       updatedAt: Date.now()
     };
@@ -316,7 +331,7 @@
     try { cache = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS_CACHE) || '{}'); } catch (e) {}
     cache[key] = merged;
     localStorage.setItem(STORAGE_KEYS.USERS_CACHE, JSON.stringify(cache));
-    setSessionUser(merged);
+    localStorage.setItem(STORAGE_KEYS.SESSION_USER, JSON.stringify(merged));
     await rtdbFetch(`vega_users/${key}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
@@ -326,111 +341,117 @@
   }
 
   function getSessionUser() {
-    try {
-      return JSON.parse(localStorage.getItem(STORAGE_KEYS.SESSION_USER) || 'null');
-    } catch (e) {
-      return null;
-    }
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.SESSION_USER) || 'null'); } catch (e) { return null; }
   }
 
-  function setSessionUser(user) {
-    if (!user) {
-      localStorage.removeItem(STORAGE_KEYS.SESSION_USER);
-      return;
-    }
-    localStorage.setItem(STORAGE_KEYS.SESSION_USER, JSON.stringify(user));
+  function logoutSession() {
+    localStorage.removeItem(STORAGE_KEYS.SESSION_USER);
   }
 
-  // 6. Digital ID Card Renderer
-  function renderDigitalID(containerId, profile) {
-    const el = document.getElementById(containerId);
-    if (!el || !profile) return;
-    const statusColor = profile.kycStatus === 'Verified' || profile.kycStatus === 'Approved' ? '#10B981' : '#F59E0B';
-    el.innerHTML = `
-      <div style="background:linear-gradient(135deg,#0F172A 0%,#1E293B 100%);border:1px solid rgba(255,107,0,0.4);border-radius:18px;padding:16px;color:#fff;position:relative;overflow:hidden;box-shadow:0 12px 28px rgba(0,0,0,0.35);">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-          <div style="display:flex;align-items:center;gap:10px;">
-            ${getBrandLogoSVG(34)}
-            <div>
-              <div style="font-size:12px;font-weight:800;letter-spacing:1px;color:#FFB800;">VEGA DROP DIGITAL ID</div>
-              <div style="font-size:11px;color:#94A3B8;text-transform:uppercase;">${profile.role || 'PARTNER'} PORTAL</div>
-            </div>
-          </div>
-          <span style="background:${statusColor}22;color:${statusColor};border:1px solid ${statusColor}55;padding:3px 9px;border-radius:99px;font-size:11px;font-weight:700;">${profile.kycStatus || 'Verified'}</span>
-        </div>
-        <div style="display:flex;align-items:center;gap:14px;">
-          <img src="${profile.photo || 'https://ui-avatars.com/api/?background=FF6B00&color=fff&name=' + encodeURIComponent(profile.name || 'Vega')}" alt="ID Photo" style="width:58px;height:58px;border-radius:14px;object-fit:cover;border:2px solid #FF6B00;">
-          <div style="flex:1;min-width:0;">
-            <div style="font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${profile.name || 'Vega Member'}</div>
-            <div style="font-size:12px;color:#CBD5E1;margin-top:2px;">ID: <strong style="color:#fff;">${profile.vegaId || 'VD-USER'}</strong></div>
-            <div style="font-size:12px;color:#94A3B8;margin-top:2px;">+91 ${profile.phone || ''} ${profile.vehicleNo ? '\u2022 ' + profile.vehicleNo : ''} ${profile.shopName ? '\u2022 ' + profile.shopName : ''}</div>
-          </div>
-        </div>
-      </div>
-    `;
+  // 6. Orders, Rides & Shops Sync
+  async function getOrders() {
+    const remote = await rtdbFetch('vega_orders');
+    if (remote && typeof remote === 'object') {
+      const list = Object.values(remote).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(list));
+      return list;
+    }
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.ORDERS) || '[]'); } catch (e) { return []; }
   }
 
-  // 7. Live Razorpay Checkout Trigger (using Admin-saved Key ID)
-  async function initRazorpayPayment({ amountInRupees, name, description, phone, onSuccess, onFailure }) {
-    const apis = await syncPartnerAPIs();
-    const keyId = apis.razorpayKeyId;
-    if (!keyId) {
-      if (onFailure) onFailure(new Error('Razorpay Key ID not configured by Admin.'));
-      return;
-    }
-    if (typeof global.Razorpay === 'undefined') {
-      await new Promise((resolve, reject) => {
-        const s = document.createElement('script');
-        s.src = 'https://checkout.razorpay.com/v1/checkout.js';
-        s.onload = resolve;
-        s.onerror = () => reject(new Error('Failed to load Razorpay SDK'));
-        document.head.appendChild(s);
-      }).catch(err => {
-        if (onFailure) onFailure(err);
-      });
-    }
-    if (typeof global.Razorpay === 'undefined') return;
-    const rzp = new global.Razorpay({
-      key: keyId,
-      amount: Math.round(Number(amountInRupees) * 100),
-      currency: 'INR',
-      name: 'VEGA DROP',
-      description: description || 'Vega Drop Order Payment',
-      prefill: { name: name || '', contact: normalizePhone(phone) },
-      theme: { color: '#FF6B00' },
-      handler: function (response) {
-        if (onSuccess) onSuccess(response);
-      },
-      modal: {
-        ondismiss: function () {
-          if (onFailure) onFailure(new Error('Payment cancelled by user'));
-        }
-      }
+  async function saveOrder(order) {
+    const id = order.id || `VD${Date.now()}`;
+    const fullOrder = { ...order, id, updatedAt: Date.now(), createdAt: order.createdAt || Date.now() };
+    let orders = [];
+    try { orders = JSON.parse(localStorage.getItem(STORAGE_KEYS.ORDERS) || '[]'); } catch (e) {}
+    const idx = orders.findIndex(o => o.id === id);
+    if (idx >= 0) orders[idx] = fullOrder; else orders.unshift(fullOrder);
+    localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(orders));
+    await rtdbFetch(`vega_orders/${id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(fullOrder)
     });
-    rzp.open();
+    return fullOrder;
   }
 
-  // 8. 60-Second Self-Healing System Pulse
-  function startSystemPulse(portalName, onSyncCallback) {
-    const runPulse = async () => {
-      try {
-        const apis = await syncPartnerAPIs();
-        const settings = await getPlatformSettings();
-        const pulseEntry = {
-          portal: portalName,
-          timestamp: Date.now(),
-          rtdbConnected: Boolean(getRtdbBase()),
-          serviceOpen: settings.serviceOpen,
-          apiKeysLoaded: Boolean(apis.razorpayKeyId || apis.whatsappToken || apis.gasOtpUrl)
-        };
-        localStorage.setItem(STORAGE_KEYS.PULSE_LOG, JSON.stringify(pulseEntry));
-        if (typeof onSyncCallback === 'function') onSyncCallback({ apis, settings, pulse: pulseEntry });
-      } catch (err) {
-        console.warn('Pulse recovery warning:', err);
-      }
+  async function getRides() {
+    const remote = await rtdbFetch('vega_rides');
+    if (remote && typeof remote === 'object') {
+      const list = Object.values(remote).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      localStorage.setItem(STORAGE_KEYS.RIDES, JSON.stringify(list));
+      return list;
+    }
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.RIDES) || '[]'); } catch (e) { return []; }
+  }
+
+  async function saveRide(ride) {
+    const id = ride.id || `RIDE${Date.now()}`;
+    const fullRide = { ...ride, id, updatedAt: Date.now(), createdAt: ride.createdAt || Date.now() };
+    let rides = [];
+    try { rides = JSON.parse(localStorage.getItem(STORAGE_KEYS.RIDES) || '[]'); } catch (e) {}
+    const idx = rides.findIndex(r => r.id === id);
+    if (idx >= 0) rides[idx] = fullRide; else rides.unshift(fullRide);
+    localStorage.setItem(STORAGE_KEYS.RIDES, JSON.stringify(rides));
+    await rtdbFetch(`vega_rides/${id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(fullRide)
+    });
+    return fullRide;
+  }
+
+  async function getShopsAndMenu() {
+    const remote = await rtdbFetch('vega_shops_menu');
+    if (remote && Array.isArray(remote)) {
+      localStorage.setItem(STORAGE_KEYS.SHOPS_MENU, JSON.stringify(remote));
+      return remote;
+    }
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.SHOPS_MENU) || '[]'); } catch (e) { return []; }
+  }
+
+  async function saveShopsAndMenu(shops) {
+    localStorage.setItem(STORAGE_KEYS.SHOPS_MENU, JSON.stringify(shops));
+    await rtdbFetch('vega_shops_menu', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(shops)
+    });
+    return shops;
+  }
+
+  // 7. Real 1-Minute System Pulse Monitor
+  async function logSystemPulse(portalName, status = 'ONLINE', details = {}) {
+    const pulse = {
+      portal: portalName,
+      status,
+      timestamp: Date.now(),
+      iso: new Date().toISOString(),
+      online: navigator.onLine,
+      ...details
     };
-    runPulse();
-    return setInterval(runPulse, CONFIG.PULSE_INTERVAL_MS);
+    localStorage.setItem(STORAGE_KEYS.PULSE_LOG, JSON.stringify(pulse));
+    await rtdbFetch(`vega_system_pulse/${portalName.toLowerCase().replace(/\s+/g, '_')}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(pulse)
+    });
+    return pulse;
+  }
+
+  function startHeartbeatMonitor(portalName) {
+    logSystemPulse(portalName, 'ONLINE');
+    return setInterval(() => logSystemPulse(portalName, 'ONLINE'), CONFIG.PULSE_INTERVAL_MS);
+  }
+
+  function init(portalTitle, subtitle, portalKey) {
+    injectBrandLogos();
+    showSplashScreen(portalTitle, subtitle);
+    syncPartnerAPIs();
+    if (global.VegaSyncBridge && typeof global.VegaSyncBridge.startCloudSync === 'function') {
+      global.VegaSyncBridge.startCloudSync();
+    }
+    if (portalKey) startHeartbeatMonitor(portalKey);
   }
 
   global.VegaEngine = {
@@ -445,15 +466,20 @@
     savePartnerAPIs,
     getPlatformSettings,
     savePlatformSettings,
-    normalizePhone,
+    generateReal6DigitOTP,
     sendRealOTP,
     verifyRealOTP,
-    getUserProfile,
     saveUserProfile,
     getSessionUser,
-    setSessionUser,
-    renderDigitalID,
-    initRazorpayPayment,
-    startSystemPulse
+    logoutSession,
+    getOrders,
+    saveOrder,
+    getRides,
+    saveRide,
+    getShopsAndMenu,
+    saveShopsAndMenu,
+    logSystemPulse,
+    startHeartbeatMonitor,
+    init
   };
 })(window);
