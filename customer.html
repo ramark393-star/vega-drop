@@ -3,1106 +3,588 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>VEGA DROP — Customer Portal</title>
-  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <title>VEGA DROP • Customer Super App</title>
   <style>
-    :root { --bg: #0b0f19; --card: #131a2a; --card-2: #1b2438; --border: #26324d; --text: #f1f5f9; --muted: #94a3b8; --accent: #f97316; --accent-2: #fb923c; --green: #22c55e; --red: #ef4444; --blue: #3b82f6; --radius: 14px; }
+    :root {
+      --bg: #ffffff;
+      --surface: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --orange: #f97316;
+      --orange-dark: #ea580c;
+      --orange-soft: #fff7ed;
+      --green: #16a34a;
+      --red: #dc2626;
+    }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 84px; }
-    .container { max-width: 960px; margin: 0 auto; padding: 14px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 14px; }
-    .row { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 10px; }
-    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: var(--accent); color: #fff; border: none; border-radius: 10px; padding: 10px 16px; font-size: 14px; font-weight: 600; cursor: pointer; }
-    .btn:disabled { opacity: .55; cursor: not-allowed; }
-    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
-    .btn-green { background: var(--green); color: #052e16; }
-    .btn-red { background: var(--red); }
-    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
-    input, select, textarea { width: 100%; background: var(--card-2); border: 1px solid var(--border); color: var(--text); border-radius: 10px; padding: 10px 12px; font-size: 14px; margin-top: 6px; margin-bottom: 10px; }
-    label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--surface);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 72px;
+    }
+    header {
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand { display: flex; flex-direction: column; }
+    .brand-title { font-size: 15px; font-weight: 800; color: var(--orange-dark); letter-spacing: 0.3px; }
+    .brand-sub { font-size: 11px; color: var(--muted); }
+    .user-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--orange-soft);
+      color: var(--orange-dark);
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid #fed7aa;
+    }
+    .btn-link {
+      background: none;
+      border: none;
+      color: var(--red);
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .container { max-width: 920px; margin: 0 auto; padding: 16px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+      margin-bottom: 16px;
+    }
+    .auth-card { max-width: 420px; margin: 32px auto; }
+    h1, h2, h3 { font-weight: 800; color: var(--text); }
+    h2 { font-size: 18px; margin-bottom: 6px; }
+    p.sub { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+    label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      background: var(--bg);
+      color: var(--text);
+      margin-bottom: 12px;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid #fdba74;
+      border-color: var(--orange);
+    }
+    .btn {
+      width: 100%;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--orange);
+      color: #ffffff;
+      transition: background 0.15s;
+    }
+    .btn:hover { background: var(--orange-dark); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-outline {
+      background: var(--bg);
+      color: var(--orange-dark);
+      border: 1px solid var(--orange);
+    }
+    .btn-outline:hover { background: var(--orange-soft); }
+    .status-msg { font-size: 13px; margin-top: 10px; font-weight: 600; }
+    .status-ok { color: var(--green); }
+    .status-err { color: var(--red); }
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 600px) {
+      .services-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .service-tab {
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .service-tab.active {
+      border-color: var(--orange);
+      background: var(--orange-soft);
+      box-shadow: 0 2px 8px rgba(249, 115, 22, 0.15);
+    }
+    .service-icon { font-size: 24px; margin-bottom: 4px; }
+    .service-name { font-size: 13px; font-weight: 800; }
+    .service-desc { font-size: 11px; color: var(--muted); }
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .item-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .item-title { font-size: 14px; font-weight: 700; }
+    .item-price { font-size: 13px; font-weight: 800; color: var(--orange-dark); }
+    .fare-box {
+      background: var(--orange-soft);
+      border: 1px solid #fed7aa;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+    }
+    .order-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 10px;
+      background: var(--bg);
+    }
+    .order-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      background: var(--orange-soft);
+      color: var(--orange-dark);
+      border: 1px solid #fed7aa;
+    }
+    .badge-green { background: #dcfce7; color: #166534; border-color: #bbf7d0; }
+    .timeline {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+    .timeline span.done { color: var(--orange-dark); font-weight: 800; }
+    footer {
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      padding: 16px;
+    }
     .hidden { display: none !important; }
-    .flex { display: flex; align-items: center; gap: 10px; }
-    .between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
-    .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; background: rgba(249,115,22,.16); color: var(--accent-2); border: 1px solid rgba(249,115,22,.35); }
-    .badge-green { background: rgba(34,197,94,.16); color: #4ade80; border-color: rgba(34,197,94,.35); }
-    header { position: sticky; top: 0; z-index: 40; background: rgba(11,15,25,.94); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); padding: 10px 14px; }
-    nav.bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 45; background: rgba(19,26,42,.96); border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 8px 6px; }
-    nav.bottom-nav button { background: none; border: none; color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; }
-    nav.bottom-nav button.active { color: var(--accent); }
-    #splash-screen { position: fixed; inset: 0; z-index: 100; background: radial-gradient(circle at top, #1e293b, #0b0f19 72%); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; }
-
-    /* Unique Fixed 3D VEGA DROP Logo (Never changes) */
-    .vega-3d-brand { display: inline-flex; align-items: center; gap: 10px; user-select: none; }
-    .vega-3d-cube {
-      width: 38px; height: 38px; border-radius: 11px; flex-shrink: 0;
-      background: linear-gradient(145deg, #fb923c 0%, #ea580c 55%, #9a3412 100%);
-      box-shadow: 0 6px 14px rgba(234,88,12,.45), inset 0 2px 3px rgba(255,255,255,.45), inset 0 -3px 5px rgba(0,0,0,.45);
-      display: flex; align-items: center; justify-content: center;
-      transform: perspective(260px) rotateY(-10deg) rotateX(6deg);
-    }
-    .vega-3d-cube-lg { width: 68px; height: 68px; border-radius: 20px; margin: 0 auto 14px; }
-    .vega-3d-text {
-      font-weight: 900; letter-spacing: 1px;
-      background: linear-gradient(180deg, #ffffff 0%, #fed7aa 55%, #fb923c 100%);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 2px 0 #9a3412) drop-shadow(0 4px 8px rgba(0,0,0,.55));
-    }
-    .vega-3d-brand-lg .vega-3d-text { font-size: 28px; }
-    .otp-err-box { background: rgba(239,68,68,.15); border: 1px solid #ef4444; color: #fecaca; padding: 10px 12px; border-radius: 10px; font-size: 12px; margin-top: 10px; line-height: 1.45; }
-    #send-otp-btn { color: #0B0F19 !important; }
-    .modal-backdrop { position: fixed; inset: 0; z-index: 80; background: rgba(0,0,0,.72); display: flex; align-items: center; justify-content: center; padding: 14px; }
-    .modal { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto; padding: 18px; }
-    #toast { position: fixed; bottom: 88px; left: 50%; transform: translateX(-50%); background: #1e293b; color: #fff; border: 1px solid var(--accent); padding: 10px 16px; border-radius: 10px; font-size: 13px; z-index: 120; max-width: 92vw; text-align: center; }
-    .invoice-paper { background: #fff; color: #0f172a; padding: 18px; border-radius: 10px; font-size: 13px; }
-    .invoice-paper table { width: 100%; border-collapse: collapse; margin: 10px 0; }
-    .invoice-paper th, .invoice-paper td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; }
-    @media print { body * { visibility: hidden; } #gst-invoice-print, #gst-invoice-print * { visibility: visible; } #gst-invoice-print { position: absolute; left: 0; top: 0; width: 100%; } }
   </style>
 </head>
 <body>
-  <!-- Splash Screen with Fixed 3D VEGA DROP Logo -->
-  <div id="splash-screen">
-    <div class="vega-3d-cube vega-3d-cube-lg" data-fixed-3d-logo="true">
-      <svg width="38" height="38" viewBox="0 0 40 40" fill="none">
-        <path d="M8 11L20 31L32 11H25.5L20 20.5L14.5 11H8Z" fill="#FFFFFF"/>
-        <circle cx="20" cy="8" r="3" fill="#FEF08A"/>
-      </svg>
-    </div>
-    <div class="vega-3d-text" style="font-size:30px;margin-bottom:6px;">VEGA DROP</div>
-    <p style="color:var(--muted);font-size:13px;margin-bottom:14px;">Hyperlocal &amp; Express Delivery</p>
-    <div id="splash-gps-status" class="badge badge-green">📍 Detecting your GPS area...</div>
-    <p id="splash-area-name" style="margin-top:10px;font-size:13px;color:var(--text);">Connecting to Live Server...</p>
-  </div>
-
   <header>
-    <div class="container between" style="padding:0;">
-      <div class="flex">
-        <div class="vega-3d-brand" data-fixed-3d-logo="true">
-          <div class="vega-3d-cube">
-            <svg width="22" height="22" viewBox="0 0 40 40" fill="none">
-              <path d="M8 11L20 31L32 11H25.5L20 20.5L14.5 11H8Z" fill="#FFFFFF"/>
-              <circle cx="20" cy="8" r="3" fill="#FEF08A"/>
-            </svg>
-          </div>
-          <span class="vega-3d-text" style="font-size:18px;">VEGA DROP</span>
-        </div>
-        <span id="header-area-badge" class="badge badge-green hidden" onclick="detectUserArea(true)" style="cursor:pointer;">📍 Location</span>
-      </div>
-      <div id="header-controls" class="flex hidden">
-        <button id="hi-vega-btn" data-vega-voice="true" class="btn btn-sm btn-outline" onclick="toggleVoiceAssistant()">🎙️ Hi Vega Drop</button>
-        <select id="voice-lang" style="width:auto;margin:0;padding:5px 8px;font-size:12px;" onchange="setVoiceLang(this.value)">
-          <option value="en-IN">EN</option>
-          <option value="te-IN">తెలుగు</option>
-        </select>
-        <button id="logout-btn" class="btn btn-sm btn-outline hidden" onclick="doLogout()">Logout</button>
-      </div>
+    <div class="brand">
+      <div class="brand-title">VEGA DROP • MADDINENI TECHNOLOGIES</div>
+      <div class="brand-sub">Made in India, Andhra Pradesh • Customer Super App</div>
+    </div>
+    <div id="userBar" class="user-pill hidden">
+      <span id="userPhoneLabel"></span>
+      <button class="btn-link" id="logoutBtn" type="button">Logout</button>
     </div>
   </header>
 
   <main class="container">
-    <!-- Voice Assistant Live Bar -->
-    <div id="voice-bar" class="card hidden" style="border-color:var(--accent);">
-      <div class="between">
-        <div>
-          <strong style="color:var(--accent);">🎙️ Hands-Free Voice Assistant</strong>
-          <p id="voice-transcript" style="font-size:12px;color:var(--muted);margin-top:4px;">Say "Hi Vega Drop" or "హాయ్ వేగా డ్రాప్"...</p>
-        </div>
-        <button class="btn btn-sm btn-red" onclick="toggleVoiceAssistant()">Stop</button>
-      </div>
-    </div>
+    <section id="authSection" class="card auth-card">
+      <h2>Welcome to Vega Drop</h2>
+      <p class="sub">Sign in with your mobile number via Meta WhatsApp OTP.</p>
+      <label for="phoneInput">Mobile Number (10 digits)</label>
+      <input id="phoneInput" type="tel" maxlength="13" placeholder="e.g. 9876543210" />
+      <button id="sendOtpBtn" class="btn" type="button">Send WhatsApp OTP</button>
 
-    <!-- Login Section -->
-    <section id="login-section" class="card" style="max-width:460px;margin:24px auto;">
-      <div style="text-align:center;margin-bottom:14px;">
-        <div class="vega-3d-cube" style="width:52px;height:52px;border-radius:15px;margin:0 auto 10px;" data-fixed-3d-logo="true">
-          <svg width="28" height="28" viewBox="0 0 40 40" fill="none">
-            <path d="M8 11L20 31L32 11H25.5L20 20.5L14.5 11H8Z" fill="#FFFFFF"/>
-            <circle cx="20" cy="8" r="3" fill="#FEF08A"/>
-          </svg>
-        </div>
-        <h2 class="vega-3d-text" style="font-size:22px;margin-bottom:4px;">VEGA DROP</h2>
-        <p style="font-size:13px;color:var(--muted);">Live WhatsApp OTP Verification</p>
+      <div id="otpStep" class="hidden" style="margin-top: 14px;">
+        <label for="otpInput">Enter WhatsApp OTP</label>
+        <input id="otpInput" type="text" inputmode="numeric" maxlength="6" placeholder="Enter 4-6 digit OTP" />
+        <button id="verifyOtpBtn" class="btn" type="button">Verify &amp; Continue</button>
       </div>
-      <label for="login-phone">WhatsApp Mobile Number (10 Digits)</label>
-      <input id="login-phone" type="tel" maxlength="10" placeholder="Enter 10-digit WhatsApp number" />
-      <button id="send-otp-btn" class="btn" style="width:100%;color:#0B0F19 !important;" onclick="doSendOtp()">💬 Send VEGA DROP WhatsApp OTP</button>
-      <div id="otp-error-box" class="otp-err-box hidden"></div>
-      <div id="otp-box" class="hidden" style="margin-top:14px;">
-        <label for="login-otp">Enter 6-Digit VEGA DROP WhatsApp OTP</label>
-        <input id="login-otp" type="tel" maxlength="6" placeholder="Enter 6-Digit VEGA DROP WhatsApp OTP" />
-        <button id="verify-otp-btn" class="btn btn-green" style="width:100%;" onclick="doVerifyOtp()">Verify &amp; Continue</button>
-      </div>
+      <div id="authStatus" class="status-msg"></div>
     </section>
 
-    <!-- Authenticated Portal -->
-    <div id="portal-section" class="hidden">
-      <section id="tab-home">
-        <div id="banners-box" class="card hidden"></div>
-        <div class="card">
-          <div class="between" style="margin-bottom:10px;">
-            <h3>Live Shops &amp; Catalog</h3>
-            <button class="btn btn-sm btn-outline" onclick="refreshAllData()">🔄 Refresh</button>
-          </div>
-          <input id="search-input" type="text" placeholder="Search Biryani, Cake, Groceries, Shops..." oninput="renderCatalog()" />
-          <div id="catalog-grid" class="grid"></div>
+    <section id="appSection" class="hidden">
+      <div class="services-grid">
+        <div class="service-tab active" data-service="ride">
+          <div class="service-icon">🛵</div>
+          <div class="service-name">Ride</div>
+          <div class="service-desc">Bike, Auto, Cab</div>
         </div>
-      </section>
+        <div class="service-tab" data-service="food">
+          <div class="service-icon">🍛</div>
+          <div class="service-name">Food</div>
+          <div class="service-desc">Hot Meals</div>
+        </div>
+        <div class="service-tab" data-service="mart">
+          <div class="service-icon">🛒</div>
+          <div class="service-name">Mart / Grocery</div>
+          <div class="service-desc">Daily Needs</div>
+        </div>
+        <div class="service-tab" data-service="parcel">
+          <div class="service-icon">📦</div>
+          <div class="service-name">Parcel</div>
+          <div class="service-desc">Instant Drop</div>
+        </div>
+      </div>
 
-      <section id="tab-cart" class="hidden">
-        <div class="card">
-          <h3 style="margin-bottom:10px;">Your Cart &amp; Checkout</h3>
-          <div id="cart-items"></div>
-          <div class="row">
-            <label for="checkout-address">Delivery Address</label>
-            <select id="checkout-address"></select>
-            <label for="promo-input">Promo Code</label>
-            <div class="flex">
-              <input id="promo-input" type="text" placeholder="Enter promo code" style="margin:0;" />
-              <button class="btn btn-sm" onclick="applyPromo()">Apply</button>
-            </div>
-            <label for="payment-method" style="display:block;margin-top:10px;">Payment Method</label>
-            <select id="payment-method" onchange="renderCartPaymentQR()">
-              <option value="QR_RAZORPAY">Auto QR Code &amp; Razorpay (UPI / Card / NetBanking)</option>
-              <option value="RAZORPAY">Razorpay Checkout</option>
-              <option value="WALLET">VEGA Wallet</option>
-              <option value="COD">Cash on Delivery (COD)</option>
-            </select>
-          </div>
-          <div class="row">
-            <label>Rider Tip (Optional)</label>
-            <div class="flex" style="flex-wrap:wrap;margin:6px 0 8px;">
-              <button type="button" class="btn btn-sm btn-outline tip-btn btn-green" data-tip="0" onclick="selectRiderTip(0, this)">₹0</button>
-              <button type="button" class="btn btn-sm btn-outline tip-btn" data-tip="10" onclick="selectRiderTip(10, this)">₹10</button>
-              <button type="button" class="btn btn-sm btn-outline tip-btn" data-tip="20" onclick="selectRiderTip(20, this)">₹20</button>
-              <button type="button" class="btn btn-sm btn-outline tip-btn" data-tip="50" onclick="selectRiderTip(50, this)">₹50</button>
-            </div>
-            <input id="custom-tip-input" type="number" min="0" step="1" placeholder="Custom tip amount (₹)" style="margin:0;" oninput="setCustomTip(this.value)" />
-          </div>
-          <div id="cart-summary" class="row" style="font-size:13px;"></div>
-          <div id="vega-qr-payment-box" class="hidden" style="margin-bottom:12px;"></div>
-          <button id="place-order-btn" class="btn btn-green" style="width:100%;" onclick="placeOrder()">Place Order (Manual Tap)</button>
+      <!-- RIDE -->
+      <div id="panel-ride" class="card service-panel">
+        <h2>Book a Ride</h2>
+        <p class="sub">Fast, affordable rides across Andhra Pradesh.</p>
+        <label for="rideVehicle">Vehicle Type</label>
+        <select id="rideVehicle">
+          <option value="Bike" data-rate="10">Bike Taxi (₹10/km)</option>
+          <option value="Auto" data-rate="15">Auto Rickshaw (₹15/km)</option>
+          <option value="Cab" data-rate="22">AC Cab (₹22/km)</option>
+        </select>
+        <label for="ridePickup">Pickup Location</label>
+        <input id="ridePickup" type="text" placeholder="Enter pickup address or landmark" />
+        <label for="rideDrop">Drop Location</label>
+        <input id="rideDrop" type="text" placeholder="Enter drop address" />
+        <label for="rideKm">Estimated Distance (km)</label>
+        <input id="rideKm" type="number" min="1" max="200" value="4" />
+        <div class="fare-box">
+          <span>Estimated Fare</span>
+          <span id="rideFareLabel">₹60</span>
         </div>
-      </section>
+        <button id="bookRideBtn" class="btn" type="button">Confirm Ride</button>
+      </div>
 
-      <section id="tab-orders" class="hidden">
-        <div class="card">
-          <div class="between" style="margin-bottom:10px;">
-            <h3>Order History, Live Tracking &amp; GST Invoices</h3>
-            <button class="btn btn-sm btn-outline" onclick="loadOrders()">🔄 Sync</button>
-          </div>
-          <div id="live-tracking-panel" class="row hidden" style="border-color:var(--green);">
-            <div class="between">
-              <strong>📍 Live Rider Tracking</strong>
-              <button class="btn btn-sm btn-red" onclick="stopRiderTracking()">Stop</button>
-            </div>
-            <p id="live-tracking-info" style="font-size:12px;color:var(--muted);margin-top:6px;">Connecting...</p>
-          </div>
-          <div id="orders-list"></div>
+      <!-- FOOD -->
+      <div id="panel-food" class="card service-panel hidden">
+        <h2>Order Food</h2>
+        <p class="sub">Fresh meals delivered from local kitchens.</p>
+        <div id="foodCatalog" class="catalog-grid"></div>
+        <label for="foodAddress">Delivery Address</label>
+        <input id="foodAddress" type="text" placeholder="House no, street, area" />
+        <div class="fare-box">
+          <span id="foodCartSummary">0 items selected</span>
+          <span id="foodTotalLabel">₹0</span>
         </div>
-      </section>
+        <button id="orderFoodBtn" class="btn" type="button">Place Food Order</button>
+      </div>
 
-      <section id="tab-wallet" class="hidden">
-        <div class="card">
-          <div class="between">
-            <div>
-              <p style="font-size:12px;color:var(--muted);">VEGA Wallet Balance</p>
-              <h2 id="wallet-balance">₹0.00</h2>
-            </div>
-            <span class="badge badge-green">Live Sync</span>
-          </div>
-          <div class="row" style="margin-top:12px;">
-            <label for="add-money-amt">Add Money via Razorpay / QR (₹)</label>
-            <div class="flex">
-              <input id="add-money-amt" type="number" min="10" placeholder="Amount e.g. 500" style="margin:0;" />
-              <button class="btn btn-green" onclick="addWalletMoney()">Add Money</button>
-            </div>
-          </div>
-          <div class="row">
-            <h4 style="margin-bottom:6px;">Bank / UPI Withdrawal (Support → Admin Verified)</h4>
-            <label>Amount (₹)</label>
-            <input id="wd-amt" type="number" min="10" placeholder="Withdrawal amount" />
-            <label>UPI ID or Bank A/C &amp; IFSC</label>
-            <input id="wd-dest" type="text" placeholder="e.g. name@upi or A/C 123456 / IFSC SBIN0001" />
-            <button class="btn btn-outline" style="width:100%;" onclick="requestWithdrawal()">Request Bank Withdrawal</button>
-          </div>
-          <h4 style="margin:10px 0 6px;">Recent Wallet Transactions</h4>
-          <div id="wallet-txns"></div>
+      <!-- MART -->
+      <div id="panel-mart" class="card service-panel hidden">
+        <h2>Mart / Grocery</h2>
+        <p class="sub">Groceries and essentials delivered in minutes.</p>
+        <div id="martCatalog" class="catalog-grid"></div>
+        <label for="martAddress">Delivery Address</label>
+        <input id="martAddress" type="text" placeholder="House no, street, area" />
+        <div class="fare-box">
+          <span id="martCartSummary">0 items selected</span>
+          <span id="martTotalLabel">₹0</span>
         </div>
-      </section>
+        <button id="orderMartBtn" class="btn" type="button">Place Mart Order</button>
+      </div>
 
-      <section id="tab-profile" class="hidden">
-        <div class="card">
-          <h3 style="margin-bottom:10px;">Profile &amp; Multi-Address Book</h3>
-          <div id="profile-info" class="row" style="font-size:13px;"></div>
-          <h4 style="margin:10px 0 6px;">Saved Addresses (Home / Work / Other)</h4>
-          <div id="addresses-list"></div>
-          <div class="row">
-            <label>Address Label</label>
-            <select id="addr-label">
-              <option value="Home">Home</option>
-              <option value="Work">Work</option>
-              <option value="Other">Other</option>
-            </select>
-            <label>Full Address &amp; Landmark</label>
-            <input id="addr-line" type="text" placeholder="House/Flat, Street, Area, City, Pincode" />
-            <button class="btn" style="width:100%;" onclick="saveNewAddress()">+ Save Address</button>
-          </div>
+      <!-- PARCEL -->
+      <div id="panel-parcel" class="card service-panel hidden">
+        <h2>Send a Parcel</h2>
+        <p class="sub">Safe point-to-point package delivery.</p>
+        <label for="parcelPickup">Pickup Address</label>
+        <input id="parcelPickup" type="text" placeholder="Sender address &amp; contact" />
+        <label for="parcelDrop">Drop Address</label>
+        <input id="parcelDrop" type="text" placeholder="Receiver address &amp; contact" />
+        <label for="parcelWeight">Package Size</label>
+        <select id="parcelWeight">
+          <option value="Small (up to 2kg)" data-price="49">Small (up to 2kg) - ₹49</option>
+          <option value="Medium (up to 5kg)" data-price="89">Medium (up to 5kg) - ₹89</option>
+          <option value="Large (up to 15kg)" data-price="149">Large (up to 15kg) - ₹149</option>
+        </select>
+        <label for="parcelNotes">Package Contents</label>
+        <input id="parcelNotes" type="text" placeholder="Documents, keys, box, etc." />
+        <button id="orderParcelBtn" class="btn" type="button">Book Parcel Pickup</button>
+      </div>
+
+      <div id="orderActionStatus" class="status-msg" style="margin-bottom: 14px;"></div>
+
+      <!-- LIVE TRACKING -->
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <h2 style="margin:0;">Live Order Tracking</h2>
+          <button id="refreshOrdersBtn" class="btn btn-outline" style="width:auto; padding:6px 12px;" type="button">Refresh</button>
         </div>
-      </section>
-    </div>
+        <div id="ordersList">
+          <p class="sub" style="margin:0;">Loading your orders...</p>
+        </div>
+      </div>
+    </section>
   </main>
 
-  <nav id="bottom-nav" class="bottom-nav hidden">
-    <button class="active" onclick="switchTab('home', this)"><span>🏠</span>Home</button>
-    <button onclick="switchTab('cart', this)"><span>🛒</span>Cart (<span id="nav-cart-count">0</span>)</button>
-    <button onclick="switchTab('orders', this)"><span>📦</span>Orders</button>
-    <button onclick="switchTab('wallet', this)"><span>💳</span>Wallet</button>
-    <button onclick="switchTab('profile', this)"><span>👤</span>Profile</button>
-  </nav>
+  <footer>VEGA DROP • MADDINENI TECHNOLOGIES • Made in India, Andhra Pradesh</footer>
 
-  <!-- One-Time Profile Onboarding Modal -->
-  <div id="onboard-modal" class="modal-backdrop hidden">
-    <div class="modal">
-      <h3 style="margin-bottom:6px;">Complete Your Profile</h3>
-      <p style="font-size:12px;color:var(--muted);margin-bottom:10px;">One-time setup for fast doorstep deliveries</p>
-      <label>Full Name</label>
-      <input id="ob-name" type="text" placeholder="Your full name" />
-      <label>Email (for GST Bills)</label>
-      <input id="ob-email" type="email" placeholder="you@example.com" />
-      <label>Primary Address Type</label>
-      <select id="ob-label">
-        <option value="Home">Home</option>
-        <option value="Work">Work</option>
-        <option value="Other">Other</option>
-      </select>
-      <label>Delivery Address</label>
-      <input id="ob-address" type="text" placeholder="Flat/House, Street, Area, Pincode" />
-      <button class="btn btn-green" style="width:100%;" onclick="completeOnboarding()">Save &amp; Start Ordering</button>
-    </div>
-  </div>
-
-  <!-- Digital GST Bill / Tax Invoice Modal -->
-  <div id="gst-invoice-modal" class="modal-backdrop hidden">
-    <div class="modal" style="max-width:640px;">
-      <div class="between" style="margin-bottom:10px;">
-        <h3>Digital GST Tax Invoice</h3>
-        <button class="btn btn-sm btn-outline" onclick="closeModal('gst-invoice-modal')">✕</button>
-      </div>
-      <div id="gst-invoice-print" class="invoice-paper"></div>
-      <div class="flex" style="margin-top:12px;justify-content:flex-end;">
-        <button class="btn btn-outline" onclick="downloadGstHtml()">⬇ Download HTML Bill</button>
-        <button class="btn btn-green" onclick="window.print()">🖨 Print / Save PDF</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Rating & Complaint Modal -->
-  <div id="feedback-modal" class="modal-backdrop hidden">
-    <div class="modal">
-      <div class="between" style="margin-bottom:10px;">
-        <h3 id="fb-title">Order Feedback</h3>
-        <button class="btn btn-sm btn-outline" onclick="closeModal('feedback-modal')">✕</button>
-      </div>
-      <div id="fb-rating-wrap">
-        <label>Rating (1 to 5 Stars)</label>
-        <select id="fb-stars">
-          <option value="5">★★★★★ (5 - Excellent)</option>
-          <option value="4">★★★★ (4 - Good)</option>
-          <option value="3">★★★ (3 - Average)</option>
-          <option value="2">★★ (2 - Poor)</option>
-          <option value="1">★ (1 - Bad)</option>
-        </select>
-      </div>
-      <label>Comments / Issue Details</label>
-      <textarea id="fb-text" rows="3" placeholder="Write your review or complaint..."></textarea>
-      <button class="btn" style="width:100%;" onclick="submitFeedback()">Submit</button>
-    </div>
-  </div>
-
-  <div id="toast" class="hidden"></div>
-
-  <!-- Immutable / Locked Modular Core Engines (Do NOT inline or overwrite) -->
-  <script src="vega-portal-engine.js"></script>
+  <script src="vega-config.js"></script>
   <script src="vega-otp.js"></script>
-  <script src="vega-payments.js"></script>
-  <script src="vega-gps.js"></script>
-  <script src="core/vega-voice.js"></script>
-
+  <script src="vega-sync-bridge.js"></script>
   <script>
-    let currentUser = null;
-    let shopsMap = {};
-    let catalogItems = [];
-    let promosList = [];
-    let appliedPromo = null;
-    let riderTip = 0;
-    let cart = JSON.parse(localStorage.getItem('vega_cart') || '[]');
-    let walletData = { balance: 0, txns: [] };
-    let ordersList = [];
-    let currentInvoiceHtml = '';
-    let currentInvoiceId = '';
-    let fbState = { type: 'rating', orderId: '' };
-    let voiceRec = null;
-    let voiceActive = false;
-    let voiceLang = localStorage.getItem('vega_voice_lang') || 'en-IN';
-    let unsubscribeRiderGPS = null;
+    (function () {
+      var currentSession = null;
+      var foodItems = [
+        { id: 'f1', name: 'Andhra Chicken Biryani', price: 220 },
+        { id: 'f2', name: 'Special Veg Meals', price: 140 },
+        { id: 'f3', name: 'Ghee Masala Dosa', price: 85 },
+        { id: 'f4', name: 'Paneer Butter Masala', price: 190 }
+      ];
+      var martItems = [
+        { id: 'm1', name: 'Fresh Milk (1L)', price: 62 },
+        { id: 'm2', name: 'Sona Masoori Rice (5kg)', price: 310 },
+        { id: 'm3', name: 'Farm Eggs (12 pcs)', price: 84 },
+        { id: 'm4', name: 'Fresh Vegetables Pack', price: 120 }
+      ];
+      var foodCart = {};
+      var martCart = {};
 
-    function toast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.remove('hidden');
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3600);
-    }
+      function el(id) { return document.getElementById(id); }
 
-    async function rtdbWrite(path, data, method = 'PUT') {
-      if (window.VegaEngine && VegaEngine.rtdbFetch) {
-        return VegaEngine.rtdbFetch(path, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+      function setMsg(id, msg, ok) {
+        var node = el(id);
+        node.textContent = msg || '';
+        node.className = 'status-msg ' + (msg ? (ok ? 'status-ok' : 'status-err') : '');
       }
-      throw new Error('RTDB unavailable');
-    }
 
-    async function syncWhatsAppConfigFromRTDB() {
-      try {
-        const remoteApis = await VegaEngine.rtdbFetch('vega_partner_apis').catch(() => null);
-        if (remoteApis && typeof remoteApis === 'object') {
-          const localApis = JSON.parse(localStorage.getItem('vega_partner_apis_v1') || '{}');
-          const merged = {
-            ...localApis,
-            ...remoteApis,
-            whatsappApiUrl: remoteApis.whatsappApiUrl || localApis.whatsappApiUrl || 'https://graph.facebook.com/v21.0',
-            whatsappTemplateName: remoteApis.whatsappTemplateName || localApis.whatsappTemplateName || 'vegadrop_otp'
+      function renderCatalog(items, cart, containerId, summaryId, totalId) {
+        var root = el(containerId);
+        root.innerHTML = '';
+        items.forEach(function (item) {
+          var qty = cart[item.id] || 0;
+          var card = document.createElement('div');
+          card.className = 'item-card';
+          card.innerHTML =
+            '<div><div class="item-title">' + item.name + '</div><div class="item-price">₹' + item.price + '</div></div>' +
+            '<div style="display:flex; gap:6px; align-items:center;">' +
+            '<button class="btn btn-outline" style="padding:6px;" data-act="dec" data-id="' + item.id + '" type="button">-</button>' +
+            '<span style="font-weight:800; min-width:20px; text-align:center;">' + qty + '</span>' +
+            '<button class="btn" style="padding:6px;" data-act="inc" data-id="' + item.id + '" type="button">+</button>' +
+            '</div>';
+          card.querySelector('[data-act="dec"]').onclick = function () {
+            if ((cart[item.id] || 0) > 0) cart[item.id]--;
+            renderCatalog(items, cart, containerId, summaryId, totalId);
           };
-          localStorage.setItem('vega_partner_apis_v1', JSON.stringify(merged));
-          return merged;
-        }
-      } catch (_) {}
-      return JSON.parse(localStorage.getItem('vega_partner_apis_v1') || '{}');
-    }
+          card.querySelector('[data-act="inc"]').onclick = function () {
+            cart[item.id] = (cart[item.id] || 0) + 1;
+            renderCatalog(items, cart, containerId, summaryId, totalId);
+          };
+          root.appendChild(card);
+        });
+        var count = 0, total = 0;
+        items.forEach(function (it) {
+          var q = cart[it.id] || 0;
+          count += q;
+          total += q * it.price;
+        });
+        el(summaryId).textContent = count + ' item(s) selected';
+        el(totalId).textContent = '₹' + total;
+      }
 
-    async function detectUserArea(manual = false) {
-      const badge = document.getElementById('header-area-badge');
-      const splashStatus = document.getElementById('splash-gps-status');
-      const splashArea = document.getElementById('splash-area-name');
-      const savedArea = localStorage.getItem('vega_area');
-      if (savedArea && !manual) {
-        badge.textContent = '📍 ' + savedArea;
-        if (splashArea) splashArea.textContent = 'Area: ' + savedArea;
+      function updateRideFare() {
+        var sel = el('rideVehicle');
+        var rate = Number(sel.options[sel.selectedIndex].getAttribute('data-rate')) || 10;
+        var km = Math.max(1, Number(el('rideKm').value) || 1);
+        var fare = 20 + rate * km;
+        el('rideFareLabel').textContent = '₹' + fare;
+        return fare;
       }
-      try {
-        if (window.VegaGPS && typeof VegaGPS.getPinLocation === 'function') {
-          const pin = await VegaGPS.getPinLocation();
-          const area = pin.area || pin.landmark || 'Local Area';
-          localStorage.setItem('vega_area', area);
-          if (pin.lat && pin.lng) localStorage.setItem('vega_customer_pin', JSON.stringify({ lat: pin.lat, lng: pin.lng }));
-          badge.textContent = '📍 ' + area;
-          if (splashStatus) splashStatus.textContent = '📍 Area: ' + area;
-          if (splashArea) splashArea.textContent = 'Delivering in ' + area;
-          if (manual) toast('Location updated: ' + area);
-          return;
-        }
-      } catch (_) {}
-      if (!navigator.geolocation) {
-        if (splashStatus) splashStatus.textContent = '📍 Location Ready';
-        return;
+
+      function showApp(session) {
+        currentSession = session;
+        el('authSection').classList.add('hidden');
+        el('appSection').classList.remove('hidden');
+        el('userBar').classList.remove('hidden');
+        el('userPhoneLabel').textContent = session.e164 || ('+' + session.phone);
+        renderCatalog(foodItems, foodCart, 'foodCatalog', 'foodCartSummary', 'foodTotalLabel');
+        renderCatalog(martItems, martCart, 'martCatalog', 'martCartSummary', 'martTotalLabel');
+        updateRideFare();
+        loadMyOrders();
       }
-      navigator.geolocation.getCurrentPosition(async (pos) => {
+
+      function showAuth() {
+        currentSession = null;
+        el('authSection').classList.remove('hidden');
+        el('appSection').classList.add('hidden');
+        el('userBar').classList.add('hidden');
+      }
+
+      async function loadMyOrders() {
+        if (!currentSession) return;
         try {
-          const { latitude, longitude } = pos.coords;
-          const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`);
-          const d = await r.json();
-          const addr = d.address || {};
-          const area = addr.suburb || addr.city || addr.town || addr.village || addr.state_district || 'Local Area';
-          localStorage.setItem('vega_area', area);
-          badge.textContent = '📍 ' + area;
-          if (splashStatus) splashStatus.textContent = '📍 Area: ' + area;
-          if (splashArea) splashArea.textContent = 'Delivering in ' + area;
-          if (manual) toast('Location updated: ' + area);
-        } catch (e) {
-          if (splashStatus) splashStatus.textContent = '📍 Location Ready';
-        }
-      }, () => {
-        if (splashStatus) splashStatus.textContent = '📍 Location Ready';
-      }, { timeout: 5000 });
-    }
-
-    async function doSendOtp() {
-      const rawPhone = document.getElementById('login-phone').value.trim();
-      const phone = (window.VegaOTP && VegaOTP.normalizePhone ? VegaOTP.normalizePhone(rawPhone) : (VegaEngine.normalizePhone ? VegaEngine.normalizePhone(rawPhone) : rawPhone.replace(/\D/g, '').slice(-10)));
-      const errBox = document.getElementById('otp-error-box');
-      errBox.classList.add('hidden');
-      errBox.textContent = '';
-
-      if (phone.length !== 10) return toast('Enter a valid 10-digit WhatsApp mobile number');
-      const btn = document.getElementById('send-otp-btn');
-      btn.disabled = true;
-      btn.textContent = 'Sending VEGA DROP WhatsApp OTP...';
-      try {
-        await syncWhatsAppConfigFromRTDB();
-        const res = (window.VegaOTP && typeof VegaOTP.sendOTP === 'function')
-          ? await VegaOTP.sendOTP(phone, 'customer')
-          : await VegaEngine.sendRealOTP(phone, 'customer');
-        if (res && (res.ok || res.success)) {
-          document.getElementById('otp-box').classList.remove('hidden');
-          toast('VEGA DROP WhatsApp OTP sent to +91 ' + phone);
-        } else {
-          const errMsg = (res && (res.error || res.message)) || 'Failed to send WhatsApp OTP';
-          errBox.textContent = '⚠️ WhatsApp OTP Error: ' + errMsg;
-          errBox.classList.remove('hidden');
-          toast(errMsg);
-        }
-      } catch (e) {
-        const errMsg = e.message || String(e);
-        errBox.textContent = '⚠️ OTP Error: ' + errMsg;
-        errBox.classList.remove('hidden');
-        toast('OTP error: ' + errMsg);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = '💬 Send VEGA DROP WhatsApp OTP';
-      }
-    }
-
-    async function doVerifyOtp() {
-      const rawPhone = document.getElementById('login-phone').value.trim();
-      const phone = (window.VegaOTP && VegaOTP.normalizePhone ? VegaOTP.normalizePhone(rawPhone) : (VegaEngine.normalizePhone ? VegaEngine.normalizePhone(rawPhone) : rawPhone.replace(/\D/g, '').slice(-10)));
-      const otp = document.getElementById('login-otp').value.trim();
-      if (otp.length !== 6) return toast('Enter 6-digit VEGA DROP WhatsApp OTP');
-      const btn = document.getElementById('verify-otp-btn');
-      btn.disabled = true;
-      btn.textContent = 'Verifying...';
-      try {
-        const res = (window.VegaOTP && typeof VegaOTP.verifyOTP === 'function')
-          ? await VegaOTP.verifyOTP(phone, otp, 'customer')
-          : await VegaEngine.verifyRealOTP(phone, otp, 'customer');
-        if (res && (res.ok || res.success)) {
-          await loginSuccess(phone);
-        } else {
-          toast((res && (res.error || res.message)) || 'Invalid VEGA DROP OTP');
-        }
-      } catch (e) {
-        toast('Verification failed: ' + (e.message || e));
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Verify & Continue';
-      }
-    }
-
-    async function loginSuccess(phone) {
-      let profile = await VegaEngine.rtdbFetch(`vega_users/customer_${phone}`).catch(() => null);
-      if (!profile) {
-        profile = { phone, name: '', email: '', addresses: [], onboarded: false, createdAt: Date.now() };
-      }
-      if (!Array.isArray(profile.addresses)) profile.addresses = [];
-      currentUser = profile;
-      localStorage.setItem('vega_customer_session', JSON.stringify(currentUser));
-      localStorage.setItem('vega_session_user_v1', JSON.stringify({ phone, role: 'customer', name: profile.name || '' }));
-      enterPortal();
-      if (!currentUser.onboarded || !currentUser.name) {
-        document.getElementById('onboard-modal').classList.remove('hidden');
-      }
-    }
-
-    async function completeOnboarding() {
-      const name = document.getElementById('ob-name').value.trim();
-      const email = document.getElementById('ob-email').value.trim();
-      const label = document.getElementById('ob-label').value;
-      const line = document.getElementById('ob-address').value.trim();
-      if (!name || !line) return toast('Please enter name and delivery address');
-      currentUser.name = name;
-      currentUser.email = email;
-      currentUser.onboarded = true;
-      currentUser.addresses = currentUser.addresses || [];
-      currentUser.addresses.push({ id: 'addr_' + Date.now(), label, line });
-      await rtdbWrite(`vega_users/customer_${currentUser.phone}`, currentUser);
-      localStorage.setItem('vega_customer_session', JSON.stringify(currentUser));
-      closeModal('onboard-modal');
-      renderProfile();
-      populateCheckoutAddresses();
-      toast('Profile saved!');
-    }
-
-    function enterPortal() {
-      document.getElementById('login-section').classList.add('hidden');
-      document.getElementById('portal-section').classList.remove('hidden');
-      document.getElementById('bottom-nav').classList.remove('hidden');
-      document.getElementById('logout-btn').classList.remove('hidden');
-      const areaBadge = document.getElementById('header-area-badge');
-      if (areaBadge) areaBadge.classList.remove('hidden');
-      const headerControls = document.getElementById('header-controls');
-      if (headerControls) headerControls.classList.remove('hidden');
-      if (window.VegaVoice && typeof VegaVoice.init === 'function') {
-        try { VegaVoice.init('customer'); } catch (_) {}
-      }
-      renderProfile();
-      populateCheckoutAddresses();
-      renderCart();
-      refreshAllData();
-    }
-
-    function doLogout() {
-      stopRiderTracking();
-      localStorage.removeItem('vega_customer_session');
-      localStorage.removeItem('vega_session_user_v1');
-      location.reload();
-    }
-
-    async function refreshAllData() {
-      await Promise.all([loadCatalog(), loadBanners(), loadPromos(), loadWallet(), loadOrders()]);
-    }
-
-    async function loadCatalog() {
-      try {
-        const [shops, menu] = await Promise.all([
-          VegaEngine.rtdbFetch('vega_shops').catch(() => ({})),
-          VegaEngine.rtdbFetch('vega_shops_menu').catch(() => ({}))
-        ]);
-        shopsMap = shops || {};
-        catalogItems = [];
-        if (menu && typeof menu === 'object') {
-          Object.entries(menu).forEach(([shopId, items]) => {
-            const shopName = (shopsMap[shopId] && shopsMap[shopId].name) || shopId;
-            if (items && typeof items === 'object') {
-              Object.entries(items).forEach(([itemId, item]) => {
-                if (item && item.name) {
-                  catalogItems.push({ id: itemId, shopId, shopName, ...item });
-                }
-              });
-            }
+          var all = await VegaSyncBridge.listOrders();
+          var mine = all.filter(function (o) {
+            return o.customerPhone === currentSession.phone;
           });
-        }
-        renderCatalog();
-      } catch (e) {
-        toast('Error loading catalog');
-      }
-    }
-
-    function renderCatalog() {
-      const q = (document.getElementById('search-input').value || '').toLowerCase();
-      const grid = document.getElementById('catalog-grid');
-      const filtered = catalogItems.filter(it =>
-        it.name.toLowerCase().includes(q) || (it.shopName || '').toLowerCase().includes(q)
-      );
-      if (!filtered.length) {
-        grid.innerHTML = '<p style="color:var(--muted);font-size:13px;">No live items found in catalog yet.</p>';
-        return;
-      }
-      grid.innerHTML = filtered.map(it => `
-        <div class="row" style="margin:0;display:flex;flex-direction:column;justify-content:space-between;">
-          <div>
-            <span class="badge">${it.shopName}</span>
-            <h4 style="margin:8px 0 4px;">${it.name}</h4>
-            <p style="font-size:12px;color:var(--muted);">${it.category || 'Fresh'} • GST ${it.gst || 5}%</p>
-          </div>
-          <div class="between" style="margin-top:10px;">
-            <strong>₹${Number(it.price || 0).toFixed(2)}</strong>
-            <button class="btn btn-sm" onclick="addToCart('${it.id}')">+ Add</button>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    async function loadBanners() {
-      const box = document.getElementById('banners-box');
-      const banners = await VegaEngine.rtdbFetch('vega_banners').catch(() => null);
-      if (!banners || !Object.keys(banners).length) { box.classList.add('hidden'); return; }
-      const list = Object.values(banners).filter(b => b && b.title);
-      if (!list.length) { box.classList.add('hidden'); return; }
-      box.classList.remove('hidden');
-      box.innerHTML = list.map(b => `<div class="row" style="margin-bottom:6px;"><strong>🔥 ${b.title}</strong><p style="font-size:12px;color:var(--muted);">${b.subtitle || ''}</p></div>`).join('');
-    }
-
-    async function loadPromos() {
-      const p = await VegaEngine.rtdbFetch('vega_promos').catch(() => ({}));
-      promosList = p ? Object.values(p) : [];
-    }
-
-    function addToCart(itemId) {
-      const item = catalogItems.find(x => x.id === itemId);
-      if (!item) return;
-      const existing = cart.find(c => c.id === itemId);
-      if (existing) existing.qty += 1;
-      else cart.push({ ...item, qty: 1 });
-      localStorage.setItem('vega_cart', JSON.stringify(cart));
-      renderCart();
-      toast(`Added ${item.name} to cart`);
-    }
-
-    function updateQty(itemId, delta) {
-      const idx = cart.findIndex(c => c.id === itemId);
-      if (idx === -1) return;
-      cart[idx].qty += delta;
-      if (cart[idx].qty <= 0) cart.splice(idx, 1);
-      localStorage.setItem('vega_cart', JSON.stringify(cart));
-      renderCart();
-    }
-
-    function applyPromo() {
-      const code = document.getElementById('promo-input').value.trim().toUpperCase();
-      const found = promosList.find(p => p && (p.code || '').toUpperCase() === code && p.active !== false);
-      if (!found) return toast('Invalid or expired promo code');
-      appliedPromo = found;
-      renderCart();
-      toast(`Promo ${code} applied!`);
-    }
-
-    function selectRiderTip(amount, btn) {
-      riderTip = Math.max(0, Number(amount) || 0);
-      const inp = document.getElementById('custom-tip-input');
-      if (inp) inp.value = riderTip ? String(riderTip) : '';
-      document.querySelectorAll('.tip-btn').forEach(b => b.classList.remove('btn-green'));
-      if (btn) btn.classList.add('btn-green');
-      renderCart();
-    }
-
-    function setCustomTip(val) {
-      riderTip = Math.max(0, Number(val) || 0);
-      document.querySelectorAll('.tip-btn').forEach(b => {
-        b.classList.toggle('btn-green', Number(b.dataset.tip) === riderTip);
-      });
-      renderCart();
-    }
-
-    function calcTotals() {
-      const subtotal = cart.reduce((s, c) => s + Number(c.price || 0) * c.qty, 0);
-      const cgst = +(subtotal * 0.025).toFixed(2);
-      const sgst = +(subtotal * 0.025).toFixed(2);
-      const delivery = subtotal > 0 ? 25 : 0;
-      const tip = subtotal > 0 ? Math.max(0, Number(riderTip) || 0) : 0;
-      let discount = 0;
-      if (appliedPromo && subtotal >= Number(appliedPromo.minOrder || 0)) {
-        discount = appliedPromo.type === 'percent'
-          ? Math.min(subtotal * (Number(appliedPromo.value || 0) / 100), Number(appliedPromo.maxDiscount || 9999))
-          : Number(appliedPromo.value || 0);
-      }
-      const total = Math.max(0, +(subtotal + cgst + sgst + delivery + tip - discount).toFixed(2));
-      return { subtotal, cgst, sgst, delivery, tip, discount: +discount.toFixed(2), total };
-    }
-
-    function renderCartPaymentQR() {
-      const box = document.getElementById('vega-qr-payment-box');
-      const method = document.getElementById('payment-method').value;
-      const t = calcTotals();
-      if (!cart.length || t.total <= 0 || method !== 'QR_RAZORPAY') {
-        box.classList.add('hidden');
-        box.innerHTML = '';
-        return;
-      }
-      box.classList.remove('hidden');
-      if (window.VegaPayments && typeof VegaPayments.renderAutoPaymentBox === 'function') {
-        VegaPayments.renderAutoPaymentBox(box, {
-          amountInRupees: t.total,
-          phone: currentUser ? currentUser.phone : '',
-          customerName: currentUser ? currentUser.name : 'Customer',
-          onComplete: (payInfo) => {
-            window._vegaLastQrPaymentRef = (payInfo && (payInfo.referenceId || payInfo.orderId)) || 'QR_PAID';
-            toast('Payment recorded! Tap "Place Order (Manual Tap)" to finalize.');
+          var root = el('ordersList');
+          if (!mine.length) {
+            root.innerHTML = '<p class="sub" style="margin:0;">No orders yet. Book a Ride, Food, Mart, or Parcel above.</p>';
+            return;
           }
-        });
+          root.innerHTML = '';
+          mine.slice(0, 15).forEach(function (o) {
+            var st = o.status || 'PENDING';
+            var isDone = st === 'DELIVERED';
+            var div = document.createElement('div');
+            div.className = 'order-card';
+            div.innerHTML =
+              '<div class="order-top">' +
+                '<strong>' + (o.service || 'ORDER').toUpperCase() + ' • ' + o.id + '</strong>' +
+                '<span class="badge ' + (isDone ? 'badge-green' : '') + '">' + st + '</span>' +
+              '</div>' +
+              '<div style="font-size:13px; color:#334155;">' + (o.summary || '') + '</div>' +
+              '<div style="font-size:12px; color:#64748b; margin-top:4px;">Total: ₹' + (o.amount || 0) + ' • Delivery OTP: <strong>' + (o.deliveryOtp || '----') + '</strong>' + (o.riderPhone ? ' • Rider: +' + o.riderPhone : '') + '</div>' +
+              '<div class="timeline">' +
+                '<span class="done">Placed</span>' +
+                '<span class="' + (['ACCEPTED','PICKED_UP','DELIVERED'].indexOf(st) >= 0 ? 'done' : '') + '">Accepted</span>' +
+                '<span class="' + (['PICKED_UP','DELIVERED'].indexOf(st) >= 0 ? 'done' : '') + '">On the Way</span>' +
+                '<span class="' + (st === 'DELIVERED' ? 'done' : '') + '">Delivered</span>' +
+              '</div>';
+            root.appendChild(div);
+          });
+        } catch (err) {
+          el('ordersList').innerHTML = '<p class="status-err">Unable to load orders right now.</p>';
+        }
       }
-    }
 
-    function renderCart() {
-      document.getElementById('nav-cart-count').textContent = cart.reduce((s, c) => s + c.qty, 0);
-      const el = document.getElementById('cart-items');
-      const sum = document.getElementById('cart-summary');
-      if (!cart.length) {
-        el.innerHTML = '<p style="color:var(--muted);font-size:13px;margin-bottom:10px;">Your cart is empty.</p>';
-        sum.innerHTML = '';
-        renderCartPaymentQR();
-        return;
-      }
-      el.innerHTML = cart.map(c => `
-        <div class="row between">
-          <div><strong>${c.name}</strong><div style="font-size:12px;color:var(--muted);">₹${c.price} × ${c.qty}</div></div>
-          <div class="flex">
-            <button class="btn btn-sm btn-outline" onclick="updateQty('${c.id}', -1)">-</button>
-            <span>${c.qty}</span>
-            <button class="btn btn-sm btn-outline" onclick="updateQty('${c.id}', 1)">+</button>
-          </div>
-        </div>
-      `).join('');
-      const t = calcTotals();
-      sum.innerHTML = `
-        <div class="between"><span>Subtotal</span><span>₹${t.subtotal.toFixed(2)}</span></div>
-        <div class="between"><span>CGST (2.5%)</span><span>₹${t.cgst.toFixed(2)}</span></div>
-        <div class="between"><span>SGST (2.5%)</span><span>₹${t.sgst.toFixed(2)}</span></div>
-        <div class="between"><span>Delivery Fee</span><span>₹${t.delivery.toFixed(2)}</span></div>
-        ${t.tip ? `<div class="between"><span>Rider Tip</span><span>₹${t.tip.toFixed(2)}</span></div>` : ''}
-        ${t.discount ? `<div class="between" style="color:var(--green);"><span>Promo Discount</span><span>-₹${t.discount.toFixed(2)}</span></div>` : ''}
-        <hr style="border-color:var(--border);margin:6px 0;" />
-        <div class="between" style="font-size:15px;"><strong>Grand Total</strong><strong>₹${t.total.toFixed(2)}</strong></div>
-      `;
-      renderCartPaymentQR();
-    }
-
-    async function placeOrder() {
-      if (!cart.length) return toast('Cart is empty');
-      const address = document.getElementById('checkout-address').value;
-      if (!address) return toast('Please add a delivery address in Profile');
-      const method = document.getElementById('payment-method').value;
-      const totals = calcTotals();
-      if (method === 'WALLET' && walletData.balance < totals.total) {
-        return toast('Insufficient VEGA Wallet balance');
-      }
-      const createOrderInRTDB = async (paymentRef = 'COD') => {
-        const orderId = 'VD' + Date.now();
-        const order = {
-          orderId, customerPhone: currentUser.phone, customerName: currentUser.name,
-          address, items: cart, ...totals, tipAmount: totals.tip, paymentMethod: method, paymentRef,
-          status: 'PLACED', area: localStorage.getItem('vega_area') || 'Local Area', createdAt: Date.now()
+      document.querySelectorAll('.service-tab').forEach(function (tab) {
+        tab.onclick = function () {
+          document.querySelectorAll('.service-tab').forEach(function (t) { t.classList.remove('active'); });
+          document.querySelectorAll('.service-panel').forEach(function (p) { p.classList.add('hidden'); });
+          tab.classList.add('active');
+          el('panel-' + tab.getAttribute('data-service')).classList.remove('hidden');
         };
-        await rtdbWrite(`vega_orders/${orderId}`, order);
-        if (window.VegaPayments && typeof VegaPayments.logIncomingPayment === 'function') {
-          try {
-            await VegaPayments.logIncomingPayment({
-              orderId,
-              phone: currentUser.phone,
-              amountInRupees: totals.total,
-              method,
-              status: method === 'COD' ? 'COD_CONFIRMED' : 'PAID',
-              referenceId: paymentRef
-            });
-          } catch (_) {}
+      });
+
+      el('rideVehicle').onchange = updateRideFare;
+      el('rideKm').oninput = updateRideFare;
+
+      el('sendOtpBtn').onclick = async function () {
+        setMsg('authStatus', 'Sending WhatsApp OTP...', true);
+        el('sendOtpBtn').disabled = true;
+        var res = await VegaOTP.sendOTP(el('phoneInput').value, 'customer');
+        el('sendOtpBtn').disabled = false;
+        if (res.ok) {
+          el('otpStep').classList.remove('hidden');
+          setMsg('authStatus', 'OTP sent to your WhatsApp. Enter it below.', true);
+        } else {
+          setMsg('authStatus', res.error || 'Failed to send OTP.', false);
         }
-        if (method === 'WALLET') {
-          await adjustWallet(-totals.total, `Order ${orderId}`);
-        }
-        cart = [];
-        appliedPromo = null;
-        riderTip = 0;
-        const tipInput = document.getElementById('custom-tip-input');
-        if (tipInput) tipInput.value = '';
-        document.querySelectorAll('.tip-btn').forEach(b => b.classList.toggle('btn-green', Number(b.dataset.tip) === 0));
-        window._vegaLastQrPaymentRef = '';
-        localStorage.setItem('vega_cart', '[]');
-        renderCart();
-        await loadOrders();
-        toast(`Order ${orderId} placed!`);
-        switchTab('orders', document.querySelectorAll('#bottom-nav button')[2]);
       };
 
-      if (method === 'QR_RAZORPAY') {
-        await createOrderInRTDB(window._vegaLastQrPaymentRef || 'QR_INITIATED');
-      } else if (method === 'RAZORPAY') {
-        VegaEngine.initRazorpayPayment({
-          amountInRupees: totals.total, name: currentUser.name, description: 'VEGA DROP Order Payment', phone: currentUser.phone,
-          onSuccess: (resp) => createOrderInRTDB(resp.razorpay_payment_id || 'RZP_PAID'),
-          onFailure: (err) => toast(err.message || 'Payment cancelled')
-        });
-      } else {
-        await createOrderInRTDB(method);
-      }
-    }
-
-    async function loadWallet() {
-      const w = await VegaEngine.rtdbFetch(`vega_wallets/${currentUser.phone}`).catch(() => null);
-      walletData = w || { balance: 0, txns: [] };
-      if (!Array.isArray(walletData.txns)) walletData.txns = Object.values(walletData.txns || {});
-      document.getElementById('wallet-balance').textContent = `₹${Number(walletData.balance || 0).toFixed(2)}`;
-      document.getElementById('wallet-txns').innerHTML = walletData.txns.length
-        ? walletData.txns.slice().reverse().map(t => `<div class="row between"><span>${t.note}</span><strong style="color:${t.amount >= 0 ? 'var(--green)' : 'var(--red)'};">${t.amount >= 0 ? '+' : ''}₹${Number(t.amount).toFixed(2)}</strong></div>`).join('')
-        : '<p style="color:var(--muted);font-size:13px;">No wallet transactions yet.</p>';
-    }
-
-    async function adjustWallet(amount, note) {
-      walletData.balance = +(Number(walletData.balance || 0) + Number(amount)).toFixed(2);
-      walletData.txns = walletData.txns || [];
-      walletData.txns.push({ amount, note, ts: Date.now() });
-      await rtdbWrite(`vega_wallets/${currentUser.phone}`, walletData);
-      await loadWallet();
-    }
-
-    function addWalletMoney() {
-      const amt = Number(document.getElementById('add-money-amt').value);
-      if (!amt || amt < 10) return toast('Enter minimum ₹10');
-      VegaEngine.initRazorpayPayment({
-        amountInRupees: amt, name: currentUser.name, description: 'VEGA Wallet Top-Up', phone: currentUser.phone,
-        onSuccess: async (resp) => {
-          await adjustWallet(amt, `Razorpay Top-Up (${resp.razorpay_payment_id || 'RZP'})`);
-          toast(`₹${amt} added to wallet!`);
-        },
-        onFailure: (err) => toast(err.message || 'Top-up cancelled')
-      });
-    }
-
-    async function requestWithdrawal() {
-      const amt = Number(document.getElementById('wd-amt').value);
-      const dest = document.getElementById('wd-dest').value.trim();
-      if (!amt || amt < 10 || !dest) return toast('Enter valid amount and bank/UPI details');
-      if (amt > walletData.balance) return toast('Insufficient wallet balance');
-      const wdId = 'WD' + Date.now();
-      if (window.VegaPayments && typeof VegaPayments.saveBeneficiaryAccount === 'function') {
-        try {
-          await VegaPayments.saveBeneficiaryAccount({
-            role: 'customer',
-            phone: currentUser.phone,
-            holderName: currentUser.name || 'Customer',
-            payoutMethod: dest.includes('@') ? 'UPI' : 'BANK',
-            upiId: dest.includes('@') ? dest : '',
-            bankAccountNo: dest.includes('@') ? '' : dest
-          });
-        } catch (_) {}
-      }
-      await rtdbWrite(`vega_withdrawals/${wdId}`, { wdId, phone: currentUser.phone, amount: amt, destination: dest, status: 'PENDING_SUPPORT_REVIEW', createdAt: Date.now() });
-      await adjustWallet(-amt, `Bank Withdrawal (${wdId})`);
-      toast('Withdrawal request sent for Support → Admin verification!');
-    }
-
-    async function loadOrders() {
-      const all = await VegaEngine.rtdbFetch('vega_orders').catch(() => ({}));
-      ordersList = Object.values(all || {})
-        .filter(o => o && o.customerPhone === currentUser.phone)
-        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-      const el = document.getElementById('orders-list');
-      if (!ordersList.length) {
-        el.innerHTML = '<p style="color:var(--muted);font-size:13px;">No orders placed yet.</p>';
-        return;
-      }
-      el.innerHTML = ordersList.map(o => `
-        <div class="row">
-          <div class="between">
-            <strong>#${o.orderId}</strong>
-            <span class="badge">${o.status}</span>
-          </div>
-          <p style="font-size:12px;color:var(--muted);margin:4px 0;">${new Date(o.createdAt).toLocaleString()} • ${o.paymentMethod} • ₹${Number(o.total).toFixed(2)}${o.tipAmount ? ` (Tip ₹${Number(o.tipAmount).toFixed(2)})` : ''}</p>
-          <p style="font-size:12px;margin-bottom:8px;">${(o.items || []).map(i => `${i.name} × ${i.qty}`).join(', ')}</p>
-          <div class="flex" style="flex-wrap:wrap;">
-            ${o.riderPhone ? `<button class="btn btn-sm" onclick="trackRider('${o.riderPhone}')">📍 Track Rider</button>` : ''}
-            <button class="btn btn-sm btn-green" onclick="openGstInvoice('${o.orderId}')">📄 GST Tax Invoice / PDF</button>
-            <button class="btn btn-sm btn-outline" onclick="openFeedback('rating','${o.orderId}')">⭐ Rate</button>
-            <button class="btn btn-sm btn-outline" onclick="openFeedback('complaint','${o.orderId}')">⚠️ Complaint</button>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    function trackRider(riderPhone) {
-      stopRiderTracking();
-      const panel = document.getElementById('live-tracking-panel');
-      const info = document.getElementById('live-tracking-info');
-      panel.classList.remove('hidden');
-      info.textContent = `Subscribing to rider ${riderPhone}...`;
-      if (window.VegaGPS && typeof VegaGPS.subscribeLiveLocation === 'function') {
-        unsubscribeRiderGPS = VegaGPS.subscribeLiveLocation('rider', riderPhone, (loc) => {
-          if (!loc || !loc.lat) return;
-          info.innerHTML = `Lat: ${Number(loc.lat).toFixed(5)}, Lng: ${Number(loc.lng).toFixed(5)} • Accuracy: ±${Math.round(loc.accuracy || 0)}m <a href="https://www.google.com/maps/dir/?api=1&destination=${loc.lat},${loc.lng}&travelmode=driving" target="_blank" style="color:var(--accent-2);margin-left:8px;">Open Route</a>`;
-        });
-      }
-    }
-
-    function stopRiderTracking() {
-      if (typeof unsubscribeRiderGPS === 'function') {
-        try { unsubscribeRiderGPS(); } catch (_) {}
-        unsubscribeRiderGPS = null;
-      }
-      const panel = document.getElementById('live-tracking-panel');
-      if (panel) panel.classList.add('hidden');
-    }
-
-    function openGstInvoice(orderId) {
-      const o = ordersList.find(x => x.orderId === orderId);
-      if (!o) return;
-      currentInvoiceId = orderId;
-      const rows = (o.items || []).map((i, idx) => `<tr><td>${idx + 1}</td><td>${i.name}</td><td>${i.qty}</td><td>₹${Number(i.price).toFixed(2)}</td><td>₹${(i.price * i.qty).toFixed(2)}</td></tr>`).join('');
-      currentInvoiceHtml = `
-        <div style="display:flex;justify-content:space-between;border-bottom:2px solid #0f172a;padding-bottom:8px;margin-bottom:10px;">
-          <div><h2 style="margin:0;color:#f97316;">VEGA DROP</h2><small>Tax Invoice (MADDINENI TECHNOLOGIES)</small></div>
-          <div style="text-align:right;"><strong>Invoice #${o.orderId}</strong><br/><small>${new Date(o.createdAt).toLocaleString()}</small></div>
-        </div>
-        <p><strong>Billed To:</strong> ${o.customerName || currentUser.name} (+91 ${o.customerPhone})<br/>
-        <strong>Delivery Address:</strong> ${o.address}</p>
-        <table><thead><tr><th>#</th><th>Item</th><th>Qty</th><th>Rate</th><th>Amount</th></tr></thead><tbody>${rows}</tbody></table>
-        <div style="text-align:right;">
-          <div>Subtotal: ₹${Number(o.subtotal || 0).toFixed(2)}</div>
-          <div>CGST (2.5%): ₹${Number(o.cgst || 0).toFixed(2)}</div>
-          <div>SGST (2.5%): ₹${Number(o.sgst || 0).toFixed(2)}</div>
-          <div>Delivery: ₹${Number(o.delivery || 0).toFixed(2)}</div>
-          ${o.tipAmount ? `<div>Rider Tip: ₹${Number(o.tipAmount).toFixed(2)}</div>` : ''}
-          ${o.discount ? `<div>Discount: -₹${Number(o.discount).toFixed(2)}</div>` : ''}
-          <h3 style="margin-top:6px;">Grand Total: ₹${Number(o.total || 0).toFixed(2)}</h3>
-        </div>
-      `;
-      document.getElementById('gst-invoice-print').innerHTML = currentInvoiceHtml;
-      document.getElementById('gst-invoice-modal').classList.remove('hidden');
-    }
-
-    function downloadGstHtml() {
-      const blob = new Blob([`<!DOCTYPE html><html><body style="font-family:sans-serif;padding:24px;">${currentInvoiceHtml}</body></html>`], { type: 'text/html' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `VEGA_DROP_GST_Invoice_${currentInvoiceId}.html`;
-      a.click();
-    }
-
-    function openFeedback(type, orderId) {
-      fbState = { type, orderId };
-      document.getElementById('fb-title').textContent = type === 'rating' ? `Rate Order #${orderId}` : `Raise Complaint #${orderId}`;
-      document.getElementById('fb-rating-wrap').classList.toggle('hidden', type !== 'rating');
-      document.getElementById('fb-text').value = '';
-      document.getElementById('feedback-modal').classList.remove('hidden');
-    }
-
-    async function submitFeedback() {
-      const text = document.getElementById('fb-text').value.trim();
-      const id = (fbState.type === 'rating' ? 'RAT' : 'CMP') + Date.now();
-      const path = fbState.type === 'rating' ? `vega_ratings/${id}` : `vega_complaints/${id}`;
-      await rtdbWrite(path, {
-        id, orderId: fbState.orderId, phone: currentUser.phone,
-        stars: fbState.type === 'rating' ? Number(document.getElementById('fb-stars').value) : null,
-        message: text, createdAt: Date.now()
-      });
-      if (fbState.type === 'complaint' && window.VegaPayments && typeof VegaPayments.raisePaymentTicket === 'function') {
-        try {
-          await VegaPayments.raisePaymentTicket({
-            type: 'CUSTOMER_COMPLAINT',
-            orderId: fbState.orderId,
-            targetRole: 'customer',
-            targetPhone: currentUser.phone,
-            customerNote: text
-          });
-        } catch (_) {}
-      }
-      closeModal('feedback-modal');
-      toast(fbState.type === 'rating' ? 'Thank you for rating!' : 'Complaint registered for Support review!');
-    }
-
-    function renderProfile() {
-      if (!currentUser) return;
-      document.getElementById('profile-info').innerHTML = `<strong>${currentUser.name || 'Customer'}</strong><br/>📞 +91 ${currentUser.phone}<br/>✉️ ${currentUser.email || 'No email set'}`;
-      const list = document.getElementById('addresses-list');
-      list.innerHTML = (currentUser.addresses || []).map((a, idx) => `
-        <div class="row between">
-          <div><span class="badge">${a.label}</span> <span style="font-size:13px;">${a.line}</span></div>
-          <button class="btn btn-sm btn-red" onclick="deleteAddress(${idx})">✕</button>
-        </div>
-      `).join('') || '<p style="color:var(--muted);font-size:13px;">No saved addresses.</p>';
-    }
-
-    function populateCheckoutAddresses() {
-      const sel = document.getElementById('checkout-address');
-      const addrs = (currentUser && currentUser.addresses) || [];
-      sel.innerHTML = addrs.length
-        ? addrs.map(a => `<option value="${a.label}: ${a.line}">${a.label} - ${a.line}</option>`).join('')
-        : '<option value="">No saved address</option>';
-    }
-
-    async function saveNewAddress() {
-      const label = document.getElementById('addr-label').value;
-      const line = document.getElementById('addr-line').value.trim();
-      if (!line) return toast('Enter address details');
-      currentUser.addresses = currentUser.addresses || [];
-      currentUser.addresses.push({ id: 'addr_' + Date.now(), label, line });
-      await rtdbWrite(`vega_users/customer_${currentUser.phone}`, currentUser);
-      localStorage.setItem('vega_customer_session', JSON.stringify(currentUser));
-      document.getElementById('addr-line').value = '';
-      renderProfile();
-      populateCheckoutAddresses();
-      toast('Address saved!');
-    }
-
-    async function deleteAddress(idx) {
-      currentUser.addresses.splice(idx, 1);
-      await rtdbWrite(`vega_users/customer_${currentUser.phone}`, currentUser);
-      localStorage.setItem('vega_customer_session', JSON.stringify(currentUser));
-      renderProfile();
-      populateCheckoutAddresses();
-    }
-
-    function switchTab(tab, btn) {
-      ['home', 'cart', 'orders', 'wallet', 'profile'].forEach(t => document.getElementById('tab-' + t).classList.add('hidden'));
-      document.getElementById('tab-' + tab).classList.remove('hidden');
-      document.querySelectorAll('#bottom-nav button').forEach(b => b.classList.remove('active'));
-      if (btn) btn.classList.add('active');
-      if (tab === 'cart') renderCartPaymentQR();
-    }
-
-    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
-
-    function setVoiceLang(lang) {
-      voiceLang = lang;
-      localStorage.setItem('vega_voice_lang', lang);
-      if (voiceActive) { toggleVoiceAssistant(); toggleVoiceAssistant(); }
-    }
-
-    function speakText(txt) {
-      if (window.VegaVoice && typeof VegaVoice.speak === 'function') {
-        try { VegaVoice.speak(txt, voiceLang); return; } catch (_) {}
-      }
-      if (!window.speechSynthesis) return;
-      const u = new SpeechSynthesisUtterance(txt);
-      u.lang = voiceLang;
-      window.speechSynthesis.speak(u);
-    }
-
-    function toggleVoiceAssistant() {
-      if (window.VegaVoice && typeof VegaVoice.listen === 'function') {
-        try {
-          document.getElementById('voice-bar').classList.remove('hidden');
-          VegaVoice.listen();
-          return;
-        } catch (_) {}
-      }
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) return toast('Voice Assistant not supported in this browser');
-      if (voiceActive && voiceRec) {
-        voiceActive = false;
-        voiceRec.stop();
-        document.getElementById('voice-bar').classList.add('hidden');
-        return;
-      }
-      voiceRec = new SR();
-      voiceRec.lang = voiceLang;
-      voiceRec.continuous = true;
-      voiceRec.interimResults = false;
-      voiceActive = true;
-      document.getElementById('voice-bar').classList.remove('hidden');
-      voiceRec.onresult = (ev) => {
-        const spoken = ev.results[ev.results.length - 1][0].transcript.trim();
-        document.getElementById('voice-transcript').textContent = 'Heard: ' + spoken;
-        processVoiceCommand(spoken.toLowerCase());
+      el('verifyOtpBtn').onclick = async function () {
+        setMsg('authStatus', 'Verifying OTP...', true);
+        el('verifyOtpBtn').disabled = true;
+        var res = await VegaOTP.verifyOTP(el('phoneInput').value, el('otpInput').value, 'customer');
+        el('verifyOtpBtn').disabled = false;
+        if (res.ok && res.verified === true) {
+          setMsg('authStatus', '', true);
+          showApp(res.session);
+        } else {
+          setMsg('authStatus', res.error || 'Invalid or expired OTP.', false);
+        }
       };
-      voiceRec.onend = () => { if (voiceActive) try { voiceRec.start(); } catch (_) {} };
-      voiceRec.start();
-    }
 
-    function processVoiceCommand(cmd) {
-      if (window.VegaVoice && typeof VegaVoice.routeCommand === 'function') {
-        try { VegaVoice.routeCommand(cmd); return; } catch (_) {}
-      }
-      if (cmd.includes('hi vega drop') || cmd.includes('హాయ్ వేగా డ్రాప్')) {
-        speakText(voiceLang === 'te-IN' ? 'నమస్కారం! వేగా డ్రాప్ సిద్ధంగా ఉంది.' : 'Hi! Vega Drop is listening.');
-        return;
-      }
-      const navBtns = document.querySelectorAll('#bottom-nav button');
-      if (cmd.includes('cart') || cmd.includes('కార్ట్')) switchTab('cart', navBtns[1]);
-      else if (cmd.includes('order') || cmd.includes('ఆర్డర్')) switchTab('orders', navBtns[2]);
-      else if (cmd.includes('wallet') || cmd.includes('వాలెట్')) switchTab('wallet', navBtns[3]);
-      else if (cmd.includes('home') || cmd.includes('హోమ్')) switchTab('home', navBtns[0]);
-      else if (cmd.startsWith('search ') || cmd.startsWith('add ')) {
-        const term = cmd.replace(/^(search|add)\s+/, '');
-        document.getElementById('search-input').value = term;
-        renderCatalog();
-        if (cmd.startsWith('add ')) {
-          const match = catalogItems.find(i => i.name.toLowerCase().includes(term));
-          if (match) addToCart(match.id);
+      el('logoutBtn').onclick = function () {
+        VegaOTP.logout('customer');
+        showAuth();
+      };
+
+      async function submitOrder(service, summary, amount, pickup, drop) {
+        if (!currentSession) return;
+        setMsg('orderActionStatus', 'Placing your order...', true);
+        try {
+          var res = await VegaSyncBridge.placeOrder({
+            service: service,
+            customerPhone: currentSession.phone,
+            summary: summary,
+            amount: amount,
+            pickup: pickup || '',
+            drop: drop || ''
+          });
+          setMsg('orderActionStatus', 'Order placed! ID: ' + res.orderId + ' (Delivery OTP: ' + res.order.deliveryOtp + ')', true);
+          loadMyOrders();
+        } catch (err) {
+          setMsg('orderActionStatus', err.message || 'Failed to place order.', false);
         }
       }
-    }
 
-    window.addEventListener('DOMContentLoaded', () => {
-      document.getElementById('voice-lang').value = voiceLang;
-      if (window.VegaEngine && VegaEngine.startSystemPulse) VegaEngine.startSystemPulse('customer');
-      syncWhatsAppConfigFromRTDB();
-      detectUserArea(false);
-      setTimeout(() => document.getElementById('splash-screen').classList.add('hidden'), 1400);
-      const saved = localStorage.getItem('vega_customer_session');
-      if (saved) {
-        try {
-          currentUser = JSON.parse(saved);
-          if (currentUser && currentUser.phone) enterPortal();
-        } catch (_) {}
-      }
-    });
+      el('bookRideBtn').onclick = function () {
+        var pickup = el('ridePickup').value.trim();
+        var drop = el('rideDrop').value.trim();
+        if (!pickup || !drop) return setMsg('orderActionStatus', 'Please enter pickup and drop locations.', false);
+        var fare = updateRideFare();
+        submitOrder('Ride', el('rideVehicle').value + ': ' + pickup + ' -> ' + drop, fare, pickup, drop);
+      };
+
+      el('orderFoodBtn').onclick = function () {
+        var addr = el('foodAddress').value.trim();
+        var chosen = foodItems.filter(function (i) { return (foodCart[i.id] || 0) > 0; });
+        if (!chosen.length) return setMsg('orderActionStatus', 'Select at least one food item.', false);
+        if (!addr) return setMsg('orderActionStatus', 'Enter your delivery address.', false);
+        var total = chosen.reduce(function (s, i) { return s + i.price * foodCart[i.id]; }, 0);
+        var summary = chosen.map(function (i) { return foodCart[i.id] + 'x ' + i.name; }).join(', ') + ' -> ' + addr;
+        submitOrder('Food', summary, total, 'Partner Kitchen', addr);
+      };
+
+      el('orderMartBtn').onclick = function () {
+        var addr = el('martAddress').value.trim();
+        var chosen = martItems.filter(function (i) { return (martCart[i.id] || 0) > 0; });
+        if (!chosen.length) return setMsg('orderActionStatus', 'Select at least one grocery item.', false);
+        if (!addr) return setMsg('orderActionStatus', 'Enter your delivery address.', false);
+        var total = chosen.reduce(function (s, i) { return s + i.price * martCart[i.id]; }, 0);
+        var summary = chosen.map(function (i) { return martCart[i.id] + 'x ' + i.name; }).join(', ') + ' -> ' + addr;
+        submitOrder('Mart', summary, total, 'Vega Mart Hub', addr);
+      };
+
+      el('orderParcelBtn').onclick = function () {
+        var p = el('parcelPickup').value.trim();
+        var d = el('parcelDrop').value.trim();
+        if (!p || !d) return setMsg('orderActionStatus', 'Enter parcel pickup and drop addresses.', false);
+        var sel = el('parcelWeight');
+        var price = Number(sel.options[sel.selectedIndex].getAttribute('data-price')) || 49;
+        var notes = el('parcelNotes').value.trim() || 'Parcel';
+        submitOrder('Parcel', sel.value + ' (' + notes + '): ' + p + ' -> ' + d, price, p, d);
+      };
+
+      el('refreshOrdersBtn').onclick = loadMyOrders;
+
+      var existing = VegaOTP.getSession('customer');
+      if (existing) showApp(existing);
+      setInterval(function () { if (currentSession) loadMyOrders(); }, 8000);
+    })();
   </script>
 </body>
 </html>
