@@ -16,7 +16,7 @@
     input,select{width:100%;background:var(--card2);border:1px solid var(--border);color:var(--text);padding:11px 12px;border-radius:10px;font-size:14px;margin-bottom:10px;outline:none}
     .btn{border:none;border-radius:10px;padding:11px 14px;font-weight:700;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
     .btn-primary{background:linear-gradient(90deg,var(--orange),var(--amber));color:#0B0F19;width:100%}
-    #send-otp-btn,#verify-otp-btn,.btn-otp-yellow{color:#0B0F19!important}
+    #send-otp-btn,#verify-otp-btn,.btn-otp-yellow{color:#0B0F19 !important}
     .btn-green{background:var(--green);color:#06281E}
     .btn-red{background:var(--red);color:#fff}
     .btn-ghost{background:var(--card2);color:var(--text);border:1px solid var(--border)}
@@ -31,160 +31,187 @@
   </style>
 </head>
 <body>
-  <div class="shell">
-    <div class="topbar">
-      <div class="brand">
-        <div data-vega-logo data-size="38" data-fixed-3d-logo="true"></div>
-        <div>
-          <div style="font-weight:800;font-size:15px;">VEGA DROP • CAPTAIN PRO</div>
-          <div style="font-size:11px;color:var(--muted)">0% Commission • రైడర్ / డెలివరీ యాప్</div>
-        </div>
-      </div>
-      <div id="header-controls" class="hidden" style="display:flex;align-items:center;gap:6px;">
-        <span id="header-area-badge" class="hidden" style="font-size:11px;background:rgba(16,185,129,.15);color:var(--green);padding:4px 8px;border-radius:99px;font-weight:700;">📍 Location</span>
-        <button class="btn btn-red" style="padding:8px 10px;" onclick="triggerSOS()">🆘 SOS</button>
-        <button id="logoutBtn" class="btn btn-ghost hidden" style="padding:8px 10px;" onclick="logout()">Exit</button>
+<div class="shell">
+  <div class="topbar">
+    <div class="brand">
+      <div data-vega-logo data-size="38" data-fixed-3d-logo="true"></div>
+      <div>
+        <div style="font-weight:800;font-size:15px;">VEGA DROP • CAPTAIN PRO</div>
+        <div style="font-size:11px;color:var(--muted)">0% Commission • రైడర్ / డెలివరీ యాప్</div>
       </div>
     </div>
-
-    <!-- Real OTP Login -->
-    <div id="auth-view" class="card">
-      <h2 style="margin:0 0 10px;font-size:16px;">🛵 కెప్టెన్ లాగిన్ (Real 6-Digit OTP)</h2>
-      <label>మొబైల్ నంబర్ (10 అంకెలు)</label>
-      <input id="login-phone" type="tel" maxlength="10" placeholder="9876543210" />
-      <div id="otp-box" class="hidden">
-        <label>అసలైన 6-అంకెల OTP నమోదు చేయండి</label>
-        <input id="login-otp" type="number" maxlength="6" placeholder="6-digit OTP" />
-        <button id="verify-otp-btn" class="btn btn-primary btn-otp-yellow" onclick="verifyOtpAndLogin()">Verify OTP & Enter</button>
-      </div>
-      <button id="send-otp-btn" class="btn btn-primary btn-otp-yellow" onclick="sendOtp()">Send Real OTP</button>
-    </div>
-
-    <!-- Owner Approval Gate -->
-    <div id="gate-view" class="card hidden" style="text-align:center;">
-      <div style="font-size:36px;margin-bottom:8px;">⏳</div>
-      <h2 style="margin:0 0 6px;">Owner Approval Pending</h2>
-      <p style="color:var(--muted);font-size:13px;margin:0 0 14px;">మీ కెప్టెన్ KYC ఓనర్ పరిశీలనలో ఉంది. అనుమతి వచ్చిన వెంటనే డ్యూటీ ఆన్ చేయవచ్చు.</p>
-      <button class="btn btn-primary" onclick="refreshApproval()">↻ Check Approval Status</button>
-    </div>
-
-    <!-- Captain Dashboard -->
-    <div id="dash-view" class="hidden">
-      <div class="card">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
-          <div>
-            <div style="font-weight:800;font-size:15px;" id="duty-label">OFF DUTY</div>
-            <div style="font-size:12px;color:var(--muted)" id="gps-status">GPS: Waiting...</div>
-          </div>
-          <button id="duty-btn" class="btn btn-green" onclick="toggleDuty()">GO ON DUTY</button>
-        </div>
-        <label>Service Mode (బైక్ / ఆటో / క్యాబ్ / డెలివరీ)</label>
-        <select id="service-mode" onchange="saveMode()">
-          <option value="All">All Modes (Rides + Delivery)</option>
-          <option value="Bike">Bike Taxi</option>
-          <option value="Auto">Auto</option>
-          <option value="Cab">Cab</option>
-          <option value="Delivery">10-Min Delivery</option>
-        </select>
-      </div>
-
-      <div class="tabs">
-        <button class="tab active" onclick="switchTab('jobs',this)">🚦 Live Rides & Orders</button>
-        <button class="tab" onclick="switchTab('wallet',this)">💰 Wallet (0% Comm)</button>
-        <button class="tab" onclick="switchTab('id',this)">🪪 Digital ID & History</button>
-      </div>
-
-      <div id="tab-jobs" class="tab-panel">
-        <div class="card">
-          <div style="font-weight:700;margin-bottom:8px;">అందుబాటులో ఉన్న రైడ్లు & ఆర్డర్లు</div>
-          <div id="jobs-list">Loading...</div>
-        </div>
-      </div>
-
-      <div id="tab-wallet" class="tab-panel hidden">
-        <div class="card">
-          <h3 style="margin:0 0 8px;">💰 0% Commission Wallet</h3>
-          <div style="font-size:28px;font-weight:800;color:var(--green);margin-bottom:10px;" id="wallet-bal">₹0</div>
-          <label>Withdraw Amount (₹)</label>
-          <input id="wd-amt" type="number" placeholder="500" />
-          <label>UPI ID</label>
-          <input id="wd-upi" placeholder="captain@upi" />
-          <button class="btn btn-primary" onclick="requestWithdraw()">Withdraw to Bank / UPI</button>
-          <div id="wd-history" style="margin-top:12px;"></div>
-        </div>
-      </div>
-
-      <div id="tab-id" class="tab-panel hidden">
-        <div class="card" id="id-card-box"></div>
-        <div class="card">
-          <h3 style="margin:0 0 8px;">📜 Completed Trips</h3>
-          <div id="trip-history">No trips yet.</div>
-        </div>
-      </div>
+    <div id="header-controls" class="hidden" style="display:flex;align-items:center;gap:6px;">
+      <span id="header-area-badge" class="hidden" style="font-size:11px;background:rgba(16,185,129,.15);color:var(--green);padding:4px 8px;border-radius:99px;font-weight:700;">📍 Location</span>
+      <button class="btn btn-red" style="padding:8px 10px;" onclick="triggerSOS()">🆘 SOS</button>
+      <button id="logoutBtn" class="btn btn-ghost hidden" style="padding:8px 10px;" onclick="logout()">Exit</button>
     </div>
   </div>
 
-  <!-- RTO KYC Modal -->
-  <div id="kyc-modal" class="modal-bg hidden">
-    <div class="modal">
-      <h3 style="margin:0 0 8px;">🪪 Captain RTO KYC (ఒక్కసారి మాత్రమే)</h3>
-      <label>పూర్తి పేరు</label>
-      <input id="k-name" placeholder="ఉదా: రమేష్ కుమార్" />
-      <label>Vehicle Type</label>
-      <select id="k-veh">
-        <option value="Bike">Bike</option>
+  <!-- Real OTP Login -->
+  <div id="auth-view" class="card">
+    <h2 style="margin:0 0 10px;font-size:16px;">🛵 కెప్టెన్ లాగిన్ (Real 6-Digit OTP)</h2>
+    <label>మొబైల్ నంబర్ (10 అంకెలు)</label>
+    <input id="login-phone" type="tel" maxlength="10" placeholder="9876543210" />
+    <div id="otp-box" class="hidden">
+      <label>అసలైన 6-అంకెల OTP నమోదు చేయండి</label>
+      <input id="login-otp" type="number" maxlength="6" placeholder="6-digit OTP" />
+      <button id="verify-otp-btn" class="btn btn-primary btn-otp-yellow" onclick="verifyOtpAndLogin()">Verify OTP &amp; Enter</button>
+    </div>
+    <button id="send-otp-btn" class="btn btn-primary btn-otp-yellow" onclick="sendOtp()">Send Real OTP</button>
+  </div>
+
+  <!-- Owner Approval Gate -->
+  <div id="gate-view" class="card hidden" style="text-align:center;">
+    <div style="font-size:36px;margin-bottom:8px;">⏳</div>
+    <h2 style="margin:0 0 6px;">Owner Approval Pending</h2>
+    <p style="color:var(--muted);font-size:13px;margin:0 0 14px;">మీ కెప్టెన్ KYC ఓనర్ పరిశీలనలో ఉంది. అనుమతి వచ్చిన వెంటనే డ్యూటీ ఆన్ చేయవచ్చు.</p>
+    <button class="btn btn-primary" onclick="refreshApproval()">↻ Check Approval Status</button>
+  </div>
+
+  <!-- Captain Dashboard -->
+  <div id="dash-view" class="hidden">
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
+        <div>
+          <div style="font-weight:800;font-size:15px;" id="duty-label">OFF DUTY</div>
+          <div style="font-size:12px;color:var(--muted)" id="gps-status">GPS: Waiting...</div>
+        </div>
+        <button id="duty-btn" class="btn btn-green" onclick="toggleDuty()">GO ON DUTY</button>
+      </div>
+      <label>Service Mode (బైక్ / ఆటో / క్యాబ్ / డెలివరీ)</label>
+      <select id="service-mode" onchange="saveMode()">
+        <option value="All">All Modes (Rides + Delivery)</option>
+        <option value="Bike">Bike Taxi</option>
         <option value="Auto">Auto</option>
         <option value="Cab">Cab</option>
-        <option value="EV Scooter">EV Scooter</option>
+        <option value="Delivery">10-Min Delivery</option>
       </select>
-      <label>RC Number</label>
-      <input id="k-rc" placeholder="AP16AB1234" />
-      <label>Driving License Number</label>
-      <input id="k-dl" placeholder="AP1620200012345" />
-      <label>Aadhaar Last 4 Digits</label>
-      <input id="k-aadhaar" maxlength="4" placeholder="1234" />
-      <button class="btn btn-primary" onclick="submitKYC()">Submit KYC for Approval</button>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('jobs',this)">🚦 Live Rides &amp; Orders</button>
+      <button class="tab" onclick="switchTab('wallet',this)">💰 Wallet (0% Comm)</button>
+      <button class="tab" onclick="switchTab('id',this)">🪪 Digital ID &amp; History</button>
+    </div>
+
+    <div id="tab-jobs" class="tab-panel">
+      <div class="card">
+        <div style="font-weight:700;margin-bottom:8px;">అందుబాటులో ఉన్న రైడ్లు &amp; ఆర్డర్లు</div>
+        <div id="jobs-list">Loading...</div>
+      </div>
+    </div>
+
+    <div id="tab-wallet" class="tab-panel hidden">
+      <div class="card">
+        <h3 style="margin:0 0 8px;">💰 0% Commission Wallet</h3>
+        <div style="font-size:28px;font-weight:800;color:var(--green);margin-bottom:10px;" id="wallet-bal">₹0</div>
+        <label>Withdraw Amount (₹)</label>
+        <input id="wd-amt" type="number" placeholder="500" />
+        <label>UPI ID</label>
+        <input id="wd-upi" placeholder="captain@upi" />
+        <button class="btn btn-primary" onclick="requestWithdraw()">Withdraw to Bank / UPI</button>
+        <div id="wd-history" style="margin-top:12px;"></div>
+      </div>
+    </div>
+
+    <div id="tab-id" class="tab-panel hidden">
+      <div class="card" id="id-card-box"></div>
+      <div class="card">
+        <h3 style="margin:0 0 8px;">📜 Completed Trips</h3>
+        <div id="trip-history">No trips yet.</div>
+      </div>
     </div>
   </div>
+</div>
 
-  <div id="toast" class="toast"></div>
+<!-- RTO KYC Modal -->
+<div id="kyc-modal" class="modal-bg hidden">
+  <div class="modal">
+    <h3 style="margin:0 0 8px;">🪪 Captain RTO KYC (ఒక్కసారి మాత్రమే)</h3>
+    <label>పూర్తి పేరు</label>
+    <input id="k-name" placeholder="ఉదా: రమేష్ కుమార్" />
+    <label>Vehicle Type</label>
+    <select id="k-veh">
+      <option value="Bike">Bike</option>
+      <option value="Auto">Auto</option>
+      <option value="Cab">Cab</option>
+      <option value="EV Scooter">EV Scooter</option>
+    </select>
+    <label>RC Number</label>
+    <input id="k-rc" placeholder="AP16AB1234" />
+    <label>Driving License Number</label>
+    <input id="k-dl" placeholder="AP1620200012345" />
+    <label>Aadhaar Last 4 Digits</label>
+    <input id="k-aadhaar" maxlength="4" placeholder="1234" />
+    <button class="btn btn-primary" onclick="submitKYC()">Submit KYC for Approval</button>
+  </div>
+</div>
 
-  <script src="vega-sync-bridge.js"></script>
-  <script src="vega-portal-engine.js"></script>
-  <script>
-    const SESSION_KEY = 'vega_rider_session_v1';
-    let currentUser = null;
-    let dutyOn = false;
-    let gpsWatch = null;
+<div id="toast" class="toast"></div>
 
-    function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2800);}
+<script src="vega-sync-bridge.js"></script>
+<script src="vega-portal-engine.js"></script>
+<script src="vega-otp.js"></script>
+<script src="vega-payments.js"></script>
+<script src="vega-gps.js"></script>
+<script>
+  const SESSION_KEY = 'vega_rider_session_v1';
+  let currentUser = null, dutyOn = false, gpsWatch = null;
+  function toast(m) { const t = document.getElementById('toast'); t.textContent = m; t.style.display = 'block'; setTimeout(()=>t.style.display='none', 2800); }
 
-    document.addEventListener('DOMContentLoaded', () => {
-      VegaEngine.injectBrandLogos();
-      VegaEngine.showSplashScreen('Vega Drop Captain','0% Commission Rider App');
-      if (VegaEngine.syncPartnerAPIs) VegaEngine.syncPartnerAPIs();
-      VegaEngine.startSystemPulse('rider', () => { if (currentUser && currentUser.status === 'approved') loadJobs(); });
+  window.addEventListener('DOMContentLoaded', () => {
+    try {
+      if (window.VegaEngine) {
+        VegaEngine.injectBrandLogos();
+        VegaEngine.showSplashScreen('Vega Drop Captain','0% Commission Rider App');
+        if (VegaEngine.syncPartnerAPIs) VegaEngine.syncPartnerAPIs();
+        VegaEngine.startSystemPulse('rider', () => { if (currentUser && currentUser.status === 'approved') loadJobs(); });
+      }
       const s = localStorage.getItem(SESSION_KEY);
       if (s) { currentUser = JSON.parse(s); enterPortal(currentUser); }
-    });
+    } catch (err) {
+      console.error(err);
+    }
+  });
 
-    async function sendOtp() {
+  async function sendOtp() {
+    const btn = document.getElementById('send-otp-btn');
+    try {
       const phone = document.getElementById('login-phone').value.trim();
       if (!/^\d{10}$/.test(phone)) return alert('10 అంకెల మొబైల్ నంబర్ నమోదు చేయండి.');
-      const btn = document.getElementById('send-otp-btn');
-      btn.disabled = true; btn.textContent = 'Sending...';
-      const res = await VegaEngine.sendRealOTP(phone);
-      btn.disabled = false; btn.textContent = 'Send Real OTP';
-      if (!res.ok) return alert(res.error);
+      btn.disabled = true;
+      btn.textContent = 'Sending...';
+      const otpApi = window.VegaOTP || window.VegaEngine;
+      const sendFn = (window.VegaOTP && (window.VegaOTP.sendRealOTP || window.VegaOTP.sendOTP)) || (window.VegaEngine && window.VegaEngine.sendRealOTP);
+      if (!sendFn) {
+        btn.disabled = false;
+        btn.textContent = 'Send Real OTP';
+        return alert('OTP సేవ ప్రస్తుతం అందుబాటులో లేదు. దయచేసి కాసేపట్లో మళ్లీ ప్రయత్నించండి.');
+      }
+      const res = await sendFn.call(otpApi, phone);
+      btn.disabled = false;
+      btn.textContent = 'Send Real OTP';
+      if (!res || !res.ok) return alert('OTP పంపడంలో సమస్య ఎదురైంది. దయచేసి మళ్లీ ప్రయత్నించండి.');
       document.getElementById('otp-box').classList.remove('hidden');
-      toast('Real 6-digit OTP పంపబడింది (' + res.channel + ')');
+      document.getElementById('send-otp-btn').classList.add('hidden');
+      toast(res.demoMode ? `Demo OTP: ${res.demoOtp}` : 'OTP మీ ఫోన్‌కు పంపబడింది!');
+    } catch (err) {
+      console.error(err);
+      if (btn) { btn.disabled = false; btn.textContent = 'Send Real OTP'; }
+      alert('OTP పంపడంలో సమస్య ఎదురైంది. దయచేసి మళ్లీ ప్రయత్నించండి.');
     }
+  }
 
-    async function verifyOtpAndLogin() {
+  async function verifyOtpAndLogin() {
+    try {
       const phone = document.getElementById('login-phone').value.trim();
       const otp = document.getElementById('login-otp').value.trim();
-      const v = VegaEngine.verifyRealOTP(phone, otp);
-      if (!v.ok) return alert(v.error);
+      if (!phone || !otp) return alert('మొబైల్ నంబర్ మరియు OTP నమోదు చేయండి.');
+      const otpApi = window.VegaOTP || window.VegaEngine;
+      const verifyFn = (window.VegaOTP && (window.VegaOTP.verifyRealOTP || window.VegaOTP.verifyOTP)) || (window.VegaEngine && window.VegaEngine.verifyRealOTP);
+      if (!verifyFn) return alert('OTP ధృవీకరణ సేవ అందుబాటులో లేదు. దయచేసి మళ్లీ ప్రయత్నించండి.');
+      const v = await verifyFn.call(otpApi, phone, otp);
+      if (!v || !v.ok) return alert('సరైన OTP నమోదు చేయండి లేదా మళ్లీ ప్రయత్నించండి.');
 
       let u = await VegaEngine.rtdbFetch('riders/' + phone);
       if (!u) {
@@ -194,23 +221,28 @@
       currentUser = u;
       localStorage.setItem(SESSION_KEY, JSON.stringify(u));
       enterPortal(u);
+    } catch (err) {
+      console.error(err);
+      alert('లాగిన్ చేయడంలో సమస్య ఎదురైంది. దయచేసి మళ్లీ ప్రయత్నించండి.');
     }
+  }
 
-    function enterPortal(u) {
-      document.getElementById('auth-view').classList.add('hidden');
-      document.getElementById('header-controls').classList.remove('hidden');
-      document.getElementById('header-area-badge').classList.remove('hidden');
-      document.getElementById('logoutBtn').classList.remove('hidden');
-      if (u.status === 'kyc_required') { document.getElementById('kyc-modal').classList.remove('hidden'); return; }
-      if (u.status !== 'approved') { document.getElementById('gate-view').classList.remove('hidden'); return; }
-      document.getElementById('gate-view').classList.add('hidden');
-      document.getElementById('dash-view').classList.remove('hidden');
-      renderIDCard();
-      loadJobs();
-      loadWallet();
-    }
+  function enterPortal(u) {
+    document.getElementById('auth-view').classList.add('hidden');
+    document.getElementById('header-controls').classList.remove('hidden');
+    document.getElementById('header-area-badge').classList.remove('hidden');
+    document.getElementById('logoutBtn').classList.remove('hidden');
+    if (u.status === 'kyc_required') { document.getElementById('kyc-modal').classList.remove('hidden'); return; }
+    if (u.status !== 'approved') { document.getElementById('gate-view').classList.remove('hidden'); return; }
+    document.getElementById('gate-view').classList.add('hidden');
+    document.getElementById('dash-view').classList.remove('hidden');
+    renderIDCard();
+    loadJobs();
+    loadWallet();
+  }
 
-    async function submitKYC() {
+  async function submitKYC() {
+    try {
       const name = document.getElementById('k-name').value.trim();
       const veh = document.getElementById('k-veh').value;
       const rc = document.getElementById('k-rc').value.trim();
@@ -224,113 +256,182 @@
       document.getElementById('kyc-modal').classList.add('hidden');
       document.getElementById('gate-view').classList.remove('hidden');
       toast('KYC సమర్పించబడింది! ఓనర్ అనుమతి కోసం వేచి ఉండండి.');
+    } catch (err) {
+      console.error(err);
+      alert('KYC సమర్పించడంలో సమస్య ఎదురైంది. దయచేసి మళ్లీ ప్రయత్నించండి.');
     }
+  }
 
-    async function refreshApproval() {
+  async function refreshApproval() {
+    try {
       const u = await VegaEngine.rtdbFetch('riders/' + currentUser.phone);
       if (u && u.status === 'approved') {
         currentUser = u;
         localStorage.setItem(SESSION_KEY, JSON.stringify(u));
         enterPortal(u);
       } else toast('ఇంకా పెండింగ్‌లో ఉంది...');
+    } catch (err) {
+      console.error(err);
+      toast('అనుమతి స్థితిని తనిఖీ చేయడంలో సమస్య ఎదురైంది.');
     }
+  }
 
-    function toggleDuty() {
-      dutyOn = !dutyOn;
-      document.getElementById('duty-label').textContent = dutyOn ? 'ON DUTY • LIVE' : 'OFF DUTY';
-      document.getElementById('duty-btn').textContent = dutyOn ? 'GO OFF DUTY' : 'GO ON DUTY';
-      document.getElementById('duty-btn').className = dutyOn ? 'btn btn-red' : 'btn btn-green';
-      VegaEngine.rtdbFetch('riders/' + currentUser.phone, 'PATCH', { online: dutyOn });
-      if (dutyOn) startGPS(); else stopGPS();
-    }
+  function toggleDuty() {
+    dutyOn = !dutyOn;
+    document.getElementById('duty-label').textContent = dutyOn ? 'ON DUTY • ACTIVE' : 'OFF DUTY';
+    document.getElementById('duty-btn').textContent = dutyOn ? 'GO OFF DUTY' : 'GO ON DUTY';
+    document.getElementById('duty-btn').className = dutyOn ? 'btn btn-red' : 'btn btn-green';
+    VegaEngine.rtdbFetch('riders/' + currentUser.phone, 'PATCH', { online: dutyOn });
+    if (dutyOn) startGPS(); else stopGPS();
+  }
 
-    function startGPS() {
+  function startGPS() {
+    try {
+      if (window.VegaGPS && typeof window.VegaGPS.startBroadcast === 'function') {
+        window.VegaGPS.startBroadcast(currentUser ? currentUser.phone : '');
+      }
       if (!navigator.geolocation) return;
       gpsWatch = navigator.geolocation.watchPosition(pos => {
-        const coords = { lat: pos.coords.latitude, lng: pos.coords.longitude, updatedAt: Date.now() };
-        document.getElementById('gps-status').textContent = `Live GPS: ${coords.lat.toFixed(4)}, ${coords.lng.toFixed(4)}`;
-        document.getElementById('header-area-badge').textContent = `📍 ${coords.lat.toFixed(2)}, ${coords.lng.toFixed(2)}`;
-        VegaEngine.rtdbFetch('riders/' + currentUser.phone, 'PATCH', { coords });
+        try {
+          const coords = { lat: pos.coords.latitude, lng: pos.coords.longitude, updatedAt: Date.now() };
+          document.getElementById('gps-status').textContent = `Auto-GPS Sync: ${coords.lat.toFixed(4)}, ${coords.lng.toFixed(4)}`;
+          document.getElementById('header-area-badge').textContent = `📍 ${coords.lat.toFixed(2)}, ${coords.lng.toFixed(2)}`;
+          if (window.VegaGPS && typeof window.VegaGPS.broadcastPosition === 'function') {
+            window.VegaGPS.broadcastPosition(currentUser.phone, coords);
+          }
+          VegaEngine.rtdbFetch('riders/' + currentUser.phone, 'PATCH', { coords });
+        } catch (innerErr) {
+          console.error(innerErr);
+        }
       }, () => { document.getElementById('gps-status').textContent = 'GPS Permission Denied'; }, { enableHighAccuracy:true });
+    } catch (err) {
+      console.error(err);
+      document.getElementById('gps-status').textContent = 'GPS: Unavailable';
     }
-    function stopGPS() { if (gpsWatch) navigator.geolocation.clearWatch(gpsWatch); document.getElementById('gps-status').textContent='GPS: Paused'; }
-    function saveMode() { VegaEngine.rtdbFetch('riders/' + currentUser.phone, 'PATCH', { serviceMode: document.getElementById('service-mode').value }); toast('Mode saved'); }
+  }
 
-    async function loadJobs() {
-      const box = document.getElementById('jobs-list');
-      const orders = await VegaEngine.rtdbFetch('orders') || {};
-      const rides = await VegaEngine.rtdbFetch('rides') || {};
-      const all = [...Object.values(orders).map(o=>({...o, kind:'order'})), ...Object.values(rides).map(r=>({...r, kind:'ride'}))];
-      const open = all.filter(j => j.status === 'placed' || j.status === 'requested' || j.riderPhone === currentUser.phone);
-      if (!open.length) { box.innerHTML = '<div style="color:var(--muted);font-size:13px;">ప్రస్తుతం కొత్త రైడ్లు/ఆర్డర్లు లేవు.</div>'; return; }
-      box.innerHTML = open.map(j => {
-        const path = (j.kind === 'ride' ? 'rides/' : 'orders/') + j.id;
-        let actionBtn = '';
-        if (!j.riderPhone) actionBtn = `<button class="btn btn-green" onclick="updateJob('${path}','accepted','${j.id}')">Accept</button>`;
-        else if (j.status === 'accepted') actionBtn = `<button class="btn btn-primary" onclick="updateJob('${path}','picked_up','${j.id}')">Mark Picked Up</button>`;
-        else if (j.status === 'picked_up') actionBtn = `<button class="btn btn-green" onclick="completeJob('${path}',${Number(j.fare||j.total||40)})">Complete & Collect</button>`;
-        return `<div class="row"><div><div style="font-weight:700">${j.kind.toUpperCase()} #${j.id}</div><div style="font-size:12px;color:var(--muted)">${j.pickup || j.address || 'Local Area'} → ${j.drop || 'Customer'} • ₹${j.fare||j.total||40}</div></div>${actionBtn}</div>`;
-      }).join('');
+  function stopGPS() {
+    try {
+      if (window.VegaGPS && typeof window.VegaGPS.stopBroadcast === 'function') {
+        window.VegaGPS.stopBroadcast();
+      }
+      if (gpsWatch) navigator.geolocation.clearWatch(gpsWatch);
+      document.getElementById('gps-status').textContent = 'GPS: Paused';
+    } catch (err) {
+      console.error(err);
     }
+  }
 
-    async function updateJob(path, status) {
-      await VegaEngine.rtdbFetch(path, 'PATCH', { status, riderPhone: currentUser.phone, riderName: currentUser.name });
-      toast('Status updated: ' + status);
-      loadJobs();
+  function openTurnByTurnNav(dest) {
+    try {
+      if (window.VegaGPS && typeof window.VegaGPS.openTurnByTurnNavigation === 'function') {
+        window.VegaGPS.openTurnByTurnNavigation(dest);
+      } else if (window.VegaGPS && typeof window.VegaGPS.navigate === 'function') {
+        window.VegaGPS.navigate(dest);
+      } else {
+        const q = encodeURIComponent(dest || 'Vijayawada');
+        window.open(`https://www.google.com/maps/dir/?api=1&destination=${q}&travelmode=driving`, '_blank');
+      }
+    } catch (err) {
+      console.error(err);
+      toast('నావిగేషన్ ప్రారంభించడంలో సమస్య ఎదురైంది.');
     }
+  }
 
-    async function completeJob(path, earning) {
-      await VegaEngine.rtdbFetch(path, 'PATCH', { status: 'completed', completedAt: Date.now() });
-      currentUser.wallet = Number(currentUser.wallet || 0) + earning;
-      currentUser.trips = Number(currentUser.trips || 0) + 1;
-      await VegaEngine.rtdbFetch('riders/' + currentUser.phone, 'PATCH', { wallet: currentUser.wallet, trips: currentUser.trips });
-      localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
-      toast(`Completed! +₹${earning} (0% Commission)`);
-      loadJobs(); loadWallet(); renderIDCard();
-    }
+  function saveMode() { VegaEngine.rtdbFetch('riders/' + currentUser.phone, 'PATCH', { serviceMode: document.getElementById('service-mode').value }); toast('Mode saved'); }
 
-    async function loadWallet() {
-      document.getElementById('wallet-bal').textContent = '₹' + Number(currentUser.wallet || 0);
-      const wds = await VegaEngine.rtdbFetch('withdrawals') || {};
-      const mine = Object.values(wds).filter(w => w.phone === currentUser.phone);
-      document.getElementById('wd-history').innerHTML = mine.map(w => `<div class="row"><span>₹${w.amount} → ${w.upi}</span><span style="color:var(--amber)">${w.status}</span></div>`).join('');
-    }
+  async function loadJobs() {
+    const box = document.getElementById('jobs-list');
+    const orders = await VegaEngine.rtdbFetch('orders') || {};
+    const rides = await VegaEngine.rtdbFetch('rides') || {};
+    const all = [...Object.values(orders).map(o=>({...o, kind:'order'})), ...Object.values(rides).map(r=>({...r, kind:'ride'}))];
+    const open = all.filter(j => j.status === 'placed' || j.status === 'requested' || j.riderPhone === currentUser.phone);
+    if (!open.length) { box.innerHTML = '<div style="color:var(--muted);font-size:13px;">ప్రస్తుతం కొత్త రైడ్లు/ఆర్డర్లు లేవు.</div>'; return; }
+    box.innerHTML = open.map(j => {
+      const path = (j.kind === 'ride' ? 'rides/' : 'orders/') + j.id;
+      const dest = (j.drop || j.address || j.pickup || 'Customer').replace(/'/g, '');
+      let actionBtn = '';
+      if (!j.riderPhone) actionBtn = `<button class="btn btn-green" onclick="updateJob('${path}','accepted','${j.id}')">Accept</button>`;
+      else if (j.status === 'accepted') actionBtn = `<button class="btn btn-ghost" onclick="openTurnByTurnNav('${dest}')">🧭 Nav</button><button class="btn btn-primary" onclick="updateJob('${path}','picked_up','${j.id}')">Mark Picked Up</button>`;
+      else if (j.status === 'picked_up') actionBtn = `<button class="btn btn-ghost" onclick="openTurnByTurnNav('${dest}')">🧭 Nav</button><button class="btn btn-green" onclick="completeJob('${path}',${Number(j.fare||j.total||40)})">Complete &amp; Collect</button>`;
+      return `<div class="row"><div><div style="font-weight:700">${j.kind.toUpperCase()} #${j.id}</div><div style="font-size:12px;color:var(--muted)">${j.pickup || j.address || 'Local Area'} → ${j.drop || 'Customer'} • ₹${j.fare||j.total||40}</div></div>${actionBtn}</div>`;
+    }).join('');
+  }
 
-    async function requestWithdraw() {
+  async function updateJob(path, status) {
+    await VegaEngine.rtdbFetch(path, 'PATCH', { status, riderPhone: currentUser.phone, riderName: currentUser.name });
+    toast('Status updated: ' + status);
+    loadJobs();
+  }
+
+  async function completeJob(path, earning) {
+    await VegaEngine.rtdbFetch(path, 'PATCH', { status: 'completed', completedAt: Date.now() });
+    currentUser.wallet = Number(currentUser.wallet || 0) + earning;
+    currentUser.trips = Number(currentUser.trips || 0) + 1;
+    await VegaEngine.rtdbFetch('riders/' + currentUser.phone, 'PATCH', { wallet: currentUser.wallet, trips: currentUser.trips });
+    localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
+    toast(`Completed! +₹${earning} (0% Commission)`);
+    loadJobs(); loadWallet(); renderIDCard();
+  }
+
+  async function loadWallet() {
+    document.getElementById('wallet-bal').textContent = '₹' + Number(currentUser.wallet || 0);
+    const wds = await VegaEngine.rtdbFetch('withdrawals') || {};
+    const list = Object.values(wds).filter(w => w.phone === currentUser.phone).reverse();
+    document.getElementById('wd-history').innerHTML = list.length ? list.map(w => `<div class="row"><div><b>₹${w.amount}</b> • ${w.upi || 'Bank'}</div><span class="badge ${w.status==='paid'?'b-green':'b-amber'}">${w.status.toUpperCase()}</span></div>`).join('') : '<div style="color:var(--muted);font-size:13px;">ఇంకా విత్‌డ్రాలు లేవు.</div>';
+  }
+
+  async function requestWithdraw() {
+    try {
       const amt = Number(document.getElementById('wd-amt').value);
       const upi = document.getElementById('wd-upi').value.trim();
-      if (!amt || amt > Number(currentUser.wallet || 0) || !upi) return alert('సరైన మొత్తం మరియు UPI ID నమోదు చేయండి.');
+      if (!amt || amt < 100) return alert('కనీసం ₹100 విత్‌డ్రా చేయాలి.');
+      if (amt > Number(currentUser.wallet || 0)) return alert('వాలెట్ బ్యాలెన్స్ సరిపోదు.');
+      if (!upi) return alert('UPI ID లేదా బ్యాంక్ వివరాలు నమోదు చేయండి.');
+      if (window.VegaPayments && typeof window.VegaPayments.saveBeneficiaryAccount === 'function') {
+        await window.VegaPayments.saveBeneficiaryAccount({
+          phone: currentUser.phone,
+          name: currentUser.name,
+          upi,
+          amount: amt,
+          role: 'rider',
+          status: 'PENDING_SUPPORT_REVIEW'
+        });
+      }
       const id = 'WD' + Date.now();
-      await VegaEngine.rtdbFetch('withdrawals/' + id, 'PUT', { id, phone: currentUser.phone, role:'rider', amount: amt, upi, status:'pending', createdAt: Date.now() });
-      currentUser.wallet -= amt;
+      await VegaEngine.rtdbFetch('withdrawals/' + id, 'PUT', { id, phone: currentUser.phone, name: currentUser.name, amount: amt, upi, status: 'pending', createdAt: Date.now() });
+      currentUser.wallet = Number(currentUser.wallet || 0) - amt;
       await VegaEngine.rtdbFetch('riders/' + currentUser.phone, 'PATCH', { wallet: currentUser.wallet });
       localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
-      toast('Withdrawal request sent!'); loadWallet();
+      toast('విత్‌డ్రా అభ్యర్థన పంపబడింది!');
+      loadWallet();
+    } catch (err) {
+      console.error(err);
+      alert('పేఅవుట్ అభ్యర్థన సమర్పించడంలో సమస్య ఎదురైంది. దయచేసి మళ్లీ ప్రయత్నించండి.');
     }
+  }
 
-    function renderIDCard() {
-      document.getElementById('id-card-box').innerHTML = `
-        <h3 style="margin:0 0 8px;">🪪 Vega Drop Verified Captain</h3>
-        <div style="font-size:14px;font-weight:800;">${currentUser.name || 'Captain'}</div>
-        <div style="font-size:12px;color:var(--muted);">Vehicle: ${currentUser.vehicleType || '-'} • RC: ${currentUser.rcNumber || '-'}</div>
-        <div style="font-size:12px;color:var(--muted);">DL: ${currentUser.dlNumber || '-'} • Trips: ${currentUser.trips || 0}</div>`;
-    }
+  function renderIDCard() {
+    document.getElementById('id-name').textContent = currentUser.name || 'Rider';
+    document.getElementById('id-phone').textContent = currentUser.phone;
+    document.getElementById('id-veh').textContent = (currentUser.vehicleType || 'EV') + ' • ' + (currentUser.rcNumber || 'RC');
+    document.getElementById('id-trips').textContent = currentUser.trips || 0;
+  }
 
-    async function triggerSOS() {
-      if (!confirm('🆘 అత్యవసర SOS అలర్ట్ ఓనర్‌కు పంపాలా?')) return;
-      const id = 'SOS' + Date.now();
-      await VegaEngine.rtdbFetch('sos_alerts/' + id, 'PUT', { id, phone: currentUser ? currentUser.phone : 'unknown', name: currentUser ? currentUser.name : 'Rider', time: Date.now() });
-      toast('🆘 SOS Alert Sent to Owner!');
-    }
+  function triggerSOS() {
+    const id = 'SOS' + Date.now();
+    VegaEngine.rtdbFetch('sos_alerts/' + id, 'PUT', { id, phone: currentUser ? currentUser.phone : 'unknown', name: currentUser ? currentUser.name : 'Rider', time: Date.now() });
+    toast('🆘 SOS Alert Sent to Owner!');
+  }
 
-    function switchTab(id, el) {
-      document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
-      document.querySelectorAll('.tab-panel').forEach(p=>p.classList.add('hidden'));
-      el.classList.add('active');
-      document.getElementById('tab-' + id).classList.remove('hidden');
-    }
+  function switchTab(id, el) {
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p=>p.classList.add('hidden'));
+    el.classList.add('active');
+    document.getElementById('tab-' + id).classList.remove('hidden');
+  }
 
-    function logout() { stopGPS(); localStorage.removeItem(SESSION_KEY); location.reload(); }
-  </script>
+  function logout() { stopGPS(); localStorage.removeItem(SESSION_KEY); location.reload(); }
+</script>
 </body>
 </html>
