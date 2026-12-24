@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Vega Drop Shop • Multi-User Business Portal</title>
+  <style>
+    :root{--bg:#0B0F19;--card:#131A2B;--card2:#192238;--border:#263248;--orange:#FF6B00;--amber:#FFB800;--green:#10B981;--red:#EF4444;--text:#F8FAFC;--muted:#94A3B8}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif}
+    .shell{max-width:680px;margin:0 auto;padding:14px 14px 80px}
+    .topbar{display:flex;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:12px 14px;margin-bottom:14px}
+    .brand{display:flex;align-items:center;gap:10px}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:14px}
+    label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px;font-weight:600}
+    input,select{width:100%;background:var(--card2);border:1px solid var(--border);color:var(--text);padding:11px 12px;border-radius:10px;font-size:14px;margin-bottom:10px;outline:none}
+    .btn{border:none;border-radius:10px;padding:11px 14px;font-weight:700;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+    .btn-primary{background:linear-gradient(90deg,var(--orange),var(--amber));color:#0B0F19;width:100%}
+    .btn-green{background:var(--green);color:#06281E}
+    .btn-red{background:var(--red);color:#fff}
+    .btn-ghost{background:var(--card2);color:var(--text);border:1px solid var(--border)}
+    .tabs{display:flex;gap:8px;margin-bottom:12px;overflow-x:auto}
+    .tab{background:var(--card);border:1px solid var(--border);color:var(--muted);padding:9px 14px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+    .tab.active{background:linear-gradient(90deg,var(--orange),var(--amber));color:#0B0F19;border-color:transparent}
+    .row{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+    .hidden{display:none!important}
+    .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;padding:16px;z-index:999}
+    .modal{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:18px;width:100%;max-width:440px}
+    .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#10B981;color:#06281E;padding:10px 18px;border-radius:99px;font-weight:800;font-size:13px;z-index:9999;display:none}
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="topbar">
+      <div class="brand">
+        <div data-vega-logo data-size="38"></div>
+        <div>
+          <div style="font-weight:800;font-size:15px;">VEGA DROP • SHOP PORTAL</div>
+          <div style="font-size:11px;color:var(--muted)">0% Commission • మీ షాప్ మీ నియంత్రణలో</div>
+        </div>
+      </div>
+      <button id="logoutBtn" class="btn btn-ghost hidden" onclick="logout()">Logout</button>
+    </div>
+
+    <!-- Real OTP Login -->
+    <div id="auth-view" class="card">
+      <h2 style="margin:0 0 10px;font-size:16px;">📱 షాప్ లాగిన్ (Real 6-Digit OTP)</h2>
+      <label>మొబైల్ నంబర్ (10 అంకెలు)</label>
+      <input id="login-phone" type="tel" maxlength="10" placeholder="9876543210" />
+      <div id="otp-box" class="hidden">
+        <label>అసలైన 6-అంకెల OTP నమోదు చేయండి</label>
+        <input id="login-otp" type="number" maxlength="6" placeholder="6-digit OTP" />
+        <button class="btn btn-primary" onclick="verifyOtpAndLogin()">Verify OTP & Enter</button>
+      </div>
+      <button id="send-otp-btn" class="btn btn-primary" onclick="sendOtp()">Send Real OTP</button>
+    </div>
+
+    <!-- Owner Approval Gate -->
+    <div id="gate-view" class="card hidden" style="text-align:center;">
+      <div style="font-size:36px;margin-bottom:8px;">⏳</div>
+      <h2 style="margin:0 0 6px;">Owner Approval Pending</h2>
+      <p style="color:var(--muted);font-size:13px;margin:0 0 14px;">మీ షాప్ KYC ఓనర్ పరిశీలనలో ఉంది. అనుమతి వచ్చిన వెంటనే డాష్‌బోర్డ్ ఓపెన్ అవుతుంది.</p>
+      <button class="btn btn-primary" onclick="refreshApproval()">↻ Check Approval Status</button>
+    </div>
+
+    <!-- Main Shop Dashboard -->
+    <div id="dash-view" class="hidden">
+      <div class="tabs">
+        <button class="tab active" onclick="switchTab('menu',this)">📦 మెనూ మేనేజర్</button>
+        <button class="tab" onclick="switchTab('orders',this)">🔔 లైవ్ ఆర్డర్స్</button>
+        <button class="tab" onclick="switchTab('id',this)">🪪 Digital ID & History</button>
+      </div>
+
+      <!-- Menu Manager -->
+      <div id="tab-menu" class="tab-panel">
+        <div class="card">
+          <h3 style="margin:0 0 10px;font-size:15px;">+ Add Item (కొత్త ఐటెమ్ జోడించండి)</h3>
+          <div style="display:grid;grid-template-columns:2fr 1fr;gap:8px;">
+            <input id="item-name" placeholder="Item Name (e.g. Veg Puff / 1kg Rice)" />
+            <input id="item-price" type="number" placeholder="Price ₹" />
+          </div>
+          <button class="btn btn-primary" onclick="addMenuItem()">+ Add Item to Menu</button>
+        </div>
+        <div class="card">
+          <h3 style="margin:0 0 10px;font-size:15px;">మీ షాప్ మెనూ & స్టాక్</h3>
+          <div id="menu-list"></div>
+        </div>
+      </div>
+
+      <!-- Live Orders -->
+      <div id="tab-orders" class="tab-panel hidden">
+        <div class="card">
+          <h3 style="margin:0 0 10px;font-size:15px;">🔔 లైవ్ కస్టమర్ ఆర్డర్స్</h3>
+          <div id="orders-list">No active orders yet.</div>
+        </div>
+      </div>
+
+      <!-- Digital ID & History -->
+      <div id="tab-id" class="tab-panel hidden">
+        <div id="digital-id-box" style="margin-bottom:14px;"></div>
+        <div class="card">
+          <h3 style="margin:0 0 8px;font-size:15px;">📜 Completed Orders History (0% Commission)</h3>
+          <div id="history-list" style="color:var(--muted);font-size:13px;">No completed orders yet.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- New Number Only Registration & KYC Modal -->
+  <div id="kyc-modal" class="modal-bg hidden">
+    <div class="modal">
+      <h2 style="margin:0 0 6px;font-size:17px;">🏪 కొత్త షాప్ రిజిస్ట్రేషన్ & KYC</h2>
+      <p style="margin:0 0 12px;font-size:12px;color:var(--muted);">కొత్త నంబర్ కావడంతో దయచేసి మీ వ్యాపార వివరాలు ఇవ్వండి.</p>
+      <label>షాప్ / వ్యాపారం పేరు</label>
+      <input id="reg-shopName" placeholder="e.g. Sri Sai Bakery & Kirana" />
+      <label>ఓనర్ పేరు</label>
+      <input id="reg-ownerName" placeholder="Your Full Name" />
+      <label>వ్యాపార వర్గం (Business Category)</label>
+      <select id="reg-category">
+        <option value="Bakery">బేకరీ (Bakery)</option>
+        <option value="Kirana & Grocery">కిరాణా & గ్రాసరీ (Kirana & Grocery)</option>
+        <option value="Restaurant & Food">రెస్టారెంట్ / ఫుడ్ (Restaurant)</option>
+        <option value="Clothing & Fashion">బట్టల కొట్టు (Clothing)</option>
+        <option value="Electronics">ఎలక్ట్రానిక్స్ (Electronics)</option>
+        <option value="Medical & Pharmacy">మెడికల్ షాప్ (Medical)</option>
+        <option value="Other Business">ఇతర వ్యాపారం (Any Business)</option>
+      </select>
+      <label>KYC డాక్యుమెంట్ (Aadhaar / GST / Trade License No)</label>
+      <input id="reg-kyc" placeholder="Enter Document Number" />
+      <button class="btn btn-primary" onclick="submitRegistration()">Submit KYC & Request Approval</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script src="vega-sync-bridge.js"></script>
+  <script src="vega-portal-engine.js"></script>
+  <script>
+    let currentUser = null;
+    let menuItems = [];
+
+    function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2500);}
+    function switchTab(id,btn){
+      document.querySelectorAll('.tab-panel').forEach(p=>p.classList.add('hidden'));
+      document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+      document.getElementById('tab-'+id).classList.remove('hidden');
+      btn.classList.add('active');
+    }
+
+    async function sendOtp(){
+      try{
+        const phone=document.getElementById('login-phone').value;
+        const res=await VegaEngine.sendRealOTP(phone,'shop');
+        document.getElementById('otp-box').classList.remove('hidden');
+        document.getElementById('send-otp-btn').textContent='Resend OTP';
+        toast('OTP పంపబడింది ('+res.channel+')');
+      }catch(e){alert(e.message);}
+    }
+
+    async function verifyOtpAndLogin(){
+      const phone=document.getElementById('login-phone').value;
+      const otp=document.getElementById('login-otp').value;
+      const v=await VegaEngine.verifyRealOTP(phone,otp,'shop');
+      if(!v.ok){alert(v.error);return;}
+      const existing=await VegaEngine.getUserProfile(v.phone,'shop');
+      if(existing){
+        VegaEngine.setSessionUser(existing);
+        enterPortal(existing);
+      }else{
+        document.getElementById('kyc-modal').classList.remove('hidden');
+      }
+    }
+
+    async function submitRegistration(){
+      const phone=VegaEngine.normalizePhone(document.getElementById('login-phone').value);
+      const shopName=document.getElementById('reg-shopName').value.trim();
+      const name=document.getElementById('reg-ownerName').value.trim();
+      const category=document.getElementById('reg-category').value;
+      const kycDoc=document.getElementById('reg-kyc').value.trim();
+      if(!shopName||!name||!kycDoc){alert('దయచేసి అన్ని వివరాలు నమోదు చేయండి');return;}
+      const profile=await VegaEngine.saveUserProfile({phone,role:'shop',shopName,name,category,kycDoc,status:'pending'});
+      document.getElementById('kyc-modal').classList.add('hidden');
+      enterPortal(profile);
+    }
+
+    async function refreshApproval(){
+      if(!currentUser)return;
+      const fresh=await VegaEngine.getUserProfile(currentUser.phone,'shop');
+      if(fresh){VegaEngine.setSessionUser(fresh);enterPortal(fresh);}
+    }
+
+    function enterPortal(user){
+      currentUser=user;
+      document.getElementById('auth-view').classList.add('hidden');
+      document.getElementById('logoutBtn').classList.remove('hidden');
+      if(user.blocked){
+        document.getElementById('gate-view').classList.remove('hidden');
+        document.getElementById('gate-view').innerHTML='<h2 style="color:var(--red)">🚫 Account Blocked</h2><p style="color:var(--muted)">దయచేసి Vega Drop ఓనర్‌ను సంప్రదించండి.</p>';
+        return;
+      }
+      if(user.status!=='approved'){
+        document.getElementById('gate-view').classList.remove('hidden');
+        document.getElementById('dash-view').classList.add('hidden');
+        return;
+      }
+      document.getElementById('gate-view').classList.add('hidden');
+      document.getElementById('dash-view').classList.remove('hidden');
+      VegaEngine.renderDigitalID(user,'digital-id-box');
+      loadMenu();
+      loadOrders();
+    }
+
+    async function loadMenu(){
+      const remote=await VegaEngine.rtdbFetch(`vega_shops/${currentUser.phone}/menu`);
+      const localAll=JSON.parse(localStorage.getItem(VegaEngine.STORAGE_KEYS.SHOPS_MENU)||'{}');
+      menuItems=Array.isArray(remote)?remote:(localAll[currentUser.phone]?.items||[]);
+      renderMenu();
+    }
+
+    async function saveMenu(){
+      const localAll=JSON.parse(localStorage.getItem(VegaEngine.STORAGE_KEYS.SHOPS_MENU)||'{}');
+      localAll[currentUser.phone]={shopName:currentUser.shopName,category:currentUser.category,phone:currentUser.phone,items:menuItems};
+      localStorage.setItem(VegaEngine.STORAGE_KEYS.SHOPS_MENU,JSON.stringify(localAll));
+      await VegaEngine.rtdbFetch(`vega_shops/${currentUser.phone}`,{
+        method:'PUT',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify(localAll[currentUser.phone])
+      });
+    }
+
+    function addMenuItem(){
+      const name=document.getElementById('item-name').value.trim();
+      const price=parseFloat(document.getElementById('item-price').value);
+      if(!name||isNaN(price)||price<=0){alert('సరైన పేరు మరియు ధర ఇవ్వండి');return;}
+      menuItems.push({id:'ITM_'+Date.now(),name,price,inStock:true});
+      document.getElementById('item-name').value='';
+      document.getElementById('item-price').value='';
+      saveMenu();renderMenu();toast('ఐటెమ్ జోడించబడింది!');
+    }
+
+    function toggleStock(id){
+      const it=menuItems.find(x=>x.id===id);
+      if(it){it.inStock=!it.inStock;saveMenu();renderMenu();}
+    }
+
+    function editPrice(id){
+      const it=menuItems.find(x=>x.id===id);
+      if(!it)return;
+      const np=prompt('కొత్త ధర (₹):',it.price);
+      if(np!==null&&!isNaN(parseFloat(np))){it.price=parseFloat(np);saveMenu();renderMenu();toast('ధర అప్‌డేట్ అయింది');}
+    }
+
+    function renderMenu(){
+      const el=document.getElementById('menu-list');
+      if(!menuItems.length){el.innerHTML='<div style="color:var(--muted);font-size:13px;">మెనూ ఖాళీగా ఉంది. + Add Item నొక్కండి.</div>';return;}
+      el.innerHTML=menuItems.map(it=>`<div class="row">
+        <div><strong>${it.name}</strong><div style="font-size:13px;color:var(--amber)">₹${it.price}</div></div>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-ghost" onclick="editPrice('${it.id}')">✏️ Price</button>
+          <button class="btn ${it.inStock?'btn-green':'btn-red'}" onclick="toggleStock('${it.id}')">${it.inStock?'Stock ON':'Stock OFF'}</button>
+        </div>
+      </div>`).join('');
+    }
+
+    async function loadOrders(){
+      const remote=await VegaEngine.rtdbFetch('vega_orders');
+      const local=JSON.parse(localStorage.getItem(VegaEngine.STORAGE_KEYS.ORDERS)||'{}');
+      const all=Object.values(Object.assign({},local,remote||{})).filter(o=>o.shopPhone===currentUser.phone);
+      const active=all.filter(o=>o.status!=='delivered');
+      const done=all.filter(o=>o.status==='delivered');
+      document.getElementById('orders-list').innerHTML=active.length?active.map(o=>`<div class="row">
+        <div><strong>#${o.orderId}</strong> • ₹${o.total}<div style="font-size:12px;color:var(--muted)">${o.itemsText||''} • Pickup OTP: ${o.pickupOtp||'-'}</div></div>
+        <button class="btn btn-green" onclick="markReady('${o.orderId}')">${o.status==='placed'?'Accept & Prepare':'Ready for Pickup'}</button>
+      </div>`).join(''):'<div style="color:var(--muted);font-size:13px;">No live orders.</div>';
+      document.getElementById('history-list').innerHTML=done.length?done.map(o=>`<div class="row"><span>#${o.orderId}</span><strong>₹${o.total} (0% Comm)</strong></div>`).join(''):'No completed orders yet.';
+    }
+
+    async function markReady(orderId){
+      const o=await VegaEngine.rtdbFetch(`vega_orders/${orderId}`);
+      if(o){o.status=o.status==='placed'?'preparing':'ready';await VegaEngine.rtdbFetch(`vega_orders/${orderId}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)});toast('Order updated!');loadOrders();}
+    }
+
+    function logout(){VegaEngine.setSessionUser(null);location.reload();}
+
+    document.addEventListener('DOMContentLoaded',()=>{
+      VegaEngine.injectBrandLogos();
+      VegaEngine.showSplashScreen('VEGA DROP SHOP','Multi-User Business Portal • వ్యాపార పోర్టల్');
+      VegaEngine.startSystemPulse('shop');
+      const s=VegaEngine.getSessionUser();
+      if(s&&s.role==='shop') enterPortal(s);
+    });
+  </script>
+</body>
+</html>
