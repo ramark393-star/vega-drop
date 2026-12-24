@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>VEGA DROP — Customer Portal</title>
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <style>
+    :root { --bg: #0b0f19; --card: #131a2a; --card-2: #1b2438; --border: #26324d; --text: #f1f5f9; --muted: #94a3b8; --accent: #f97316; --accent-2: #fb923c; --green: #22c55e; --red: #ef4444; --blue: #3b82f6; --radius: 14px; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 84px; }
+    .container { max-width: 960px; margin: 0 auto; padding: 14px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 14px; }
+    .row { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: var(--accent); color: #fff; border: none; border-radius: 10px; padding: 10px 16px; font-size: 14px; font-weight: 600; cursor: pointer; }
+    .btn:disabled { opacity: .55; cursor: not-allowed; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .btn-green { background: var(--green); color: #052e16; }
+    .btn-red { background: var(--red); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    input, select, textarea { width: 100%; background: var(--card-2); border: 1px solid var(--border); color: var(--text); border-radius: 10px; padding: 10px 12px; font-size: 14px; margin-top: 6px; margin-bottom: 10px; }
+    label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .hidden { display: none !important; }
+    .flex { display: flex; align-items: center; gap: 10px; }
+    .between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; background: rgba(249,115,22,.16); color: var(--accent-2); border: 1px solid rgba(249,115,22,.35); }
+    .badge-green { background: rgba(34,197,94,.16); color: #4ade80; border-color: rgba(34,197,94,.35); }
+    header { position: sticky; top: 0; z-index: 40; background: rgba(11,15,25,.94); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); padding: 10px 14px; }
+    nav.bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 45; background: rgba(19,26,42,.96); border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 8px 6px; }
+    nav.bottom-nav button { background: none; border: none; color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+    nav.bottom-nav button.active { color: var(--accent); }
+    #splash-screen { position: fixed; inset: 0; z-index: 100; background: radial-gradient(circle at top, #1e293b, #0b0f19 72%); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; }
+
+    /* Unique Fixed 3D VEGA DROP Logo (Never changes) */
+    .vega-3d-brand { display: inline-flex; align-items: center; gap: 10px; user-select: none; }
+    .vega-3d-cube {
+      width: 38px; height: 38px; border-radius: 11px; flex-shrink: 0;
+      background: linear-gradient(145deg, #fb923c 0%, #ea580c 55%, #9a3412 100%);
+      box-shadow: 0 6px 14px rgba(234,88,12,.45), inset 0 2px 3px rgba(255,255,255,.45), inset 0 -3px 5px rgba(0,0,0,.45);
+      display: flex; align-items: center; justify-content: center;
+      transform: perspective(260px) rotateY(-10deg) rotateX(6deg);
+    }
+    .vega-3d-cube-lg { width: 68px; height: 68px; border-radius: 20px; margin: 0 auto 14px; }
+    .vega-3d-text {
+      font-weight: 900; letter-spacing: 1px;
+      background: linear-gradient(180deg, #ffffff 0%, #fed7aa 55%, #fb923c 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 0 #9a3412) drop-shadow(0 4px 8px rgba(0,0,0,.55));
+    }
+    .otp-err-box { background: rgba(239,68,68,.15); border: 1px solid #ef4444; color: #fecaca; padding: 10px 12px; border-radius: 10px; font-size: 12px; margin-top: 10px; line-height: 1.45; }
+
+    .modal-backdrop { position: fixed; inset: 0; z-index: 80; background: rgba(0,0,0,.72); display: flex; align-items: center; justify-content: center; padding: 14px; }
+    .modal { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto; padding: 18px; }
+    #toast { position: fixed; bottom: 88px; left: 50%; transform: translateX(-50%); background: #1e293b; color: #fff; border: 1px solid var(--accent); padding: 10px 16px; border-radius: 10px; font-size: 13px; z-index: 120; max-width: 92vw; text-align: center; }
+    .invoice-paper { background: #fff; color: #0f172a; padding: 18px; border-radius: 10px; font-size: 13px; }
+    .invoice-paper table { width: 100%; border-collapse: collapse; margin: 10px 0; }
+    .invoice-paper th, .invoice-paper td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; }
+    @media print { body * { visibility: hidden; } #gst-invoice-print, #gst-invoice-print * { visibility: visible; } #gst-invoice-print { position: absolute; left: 0; top: 0; width: 100%; } }
+  </style>
+</head>
+<body>
+  <!-- Splash Screen with Fixed 3D VEGA DROP Logo -->
+  <div id="splash-screen">
+    <div class="vega-3d-cube vega-3d-cube-lg" data-fixed-3d-logo="true">
+      <svg width="38" height="38" viewBox="0 0 40 40" fill="none">
+        <path d="M8 11L20 31L32 11H25.5L20 20.5L14.5 11H8Z" fill="#FFFFFF"/>
+        <circle cx="20" cy="8" r="3" fill="#FEF08A"/>
+      </svg>
+    </div>
+    <div class="vega-3d-text" style="font-size:30px;margin-bottom:6px;">VEGA DROP</div>
+    <p style="color:var(--muted);font-size:13px;margin-bottom:14px;">Hyperlocal &amp; Express Delivery</p>
+    <div id="splash-gps-status" class="badge badge-green">📍 Detecting your GPS area...</div>
+    <p id="splash-area-name" style="margin-top:10px;font-size:13px;color:var(--text);">Connecting to Live Server...</p>
+  </div>
+
+  <header>
+    <div class="container between" style="padding:0;">
+      <div class="flex">
+        <div class="vega-3d-brand" data-fixed-3d-logo="true">
+          <div class="vega-3d-cube">
+            <svg width="22" height="22" viewBox="0 0 40 40" fill="none">
+              <path d="M8 11L20 31L32 11H25.5L20 20.5L14.5 11H8Z" fill="#FFFFFF"/>
+              <circle cx="20" cy="8" r="3" fill="#FEF08A"/>
+            </svg>
+          </div>
+          <span class="vega-3d-text" style="font-size:18px;">VEGA DROP</span>
+        </div>
+        <span id="header-area-badge" class="badge badge-green" onclick="detectUserArea(true)" style="cursor:pointer;">📍 Live GPS</span>
+      </div>
+      <div class="flex">
+        <button id="voice-toggle-btn" class="btn btn-sm btn-outline" onclick="toggleVoiceAssistant()">🎙️ Hi Vega Drop</button>
+        <select id="voice-lang" style="width:auto;margin:0;padding:5px 8px;font-size:12px;" onchange="setVoiceLang(this.value)">
+          <option value="en-IN">EN</option>
+          <option value="te-IN">తెలుగు</option>
+        </select>
+        <button id="logout-btn" class="btn btn-sm btn-outline hidden" onclick="doLogout()">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Voice Assistant Live Bar -->
+    <div id="voice-bar" class="card hidden" style="border-color:var(--accent);">
+      <div class="between">
+        <div>
+          <strong style="color:var(--accent);">🎙️ Hands-Free Voice Assistant</strong>
+          <p id="voice-transcript" style="font-size:12px;color:var(--muted);margin-top:4px;">Say "Hi Vega Drop" or "హాయ్ వేగా డ్రాప్"...</p>
+        </div>
+        <button class="btn btn-sm btn-red" onclick="toggleVoiceAssistant()">Stop</button>
+      </div>
+    </div>
+
+    <!-- Login Section -->
+    <section id="login-section" class="card" style="max-width:460px;margin:24px auto;">
+      <div style="text-align:center;margin-bottom:14px;">
+        <div class="vega-3d-cube" style="width:52px;height:52px;border-radius:15px;margin:0 auto 10px;" data-fixed-3d-logo="true">
+          <svg width="28" height="28" viewBox="0 0 40 40" fill="none">
+            <path d="M8 11L20 31L32 11H25.5L20 20.5L14.5 11H8Z" fill="#FFFFFF"/>
+            <circle cx="20" cy="8" r="3" fill="#FEF08A"/>
+          </svg>
+        </div>
+        <h2 class="vega-3d-text" style="font-size:22px;margin-bottom:4px;">VEGA DROP</h2>
+        <p style="font-size:13px;color:var(--muted);">Live WhatsApp OTP Verification</p>
+      </div>
+      <label for="login-phone">WhatsApp Mobile Number (10 Digits)</label>
+      <input id="login-phone" type="tel" maxlength="10" placeholder="Enter 10-digit WhatsApp number" />
+      <button id="send-otp-btn" class="btn" style="width:100%;" onclick="doSendOtp()">💬 Send VEGA DROP WhatsApp OTP</button>
+      <div id="otp-error-box" class="otp-err-box hidden"></div>
+      <div id="otp-box" class="hidden" style="margin-top:14px;">
+        <label for="login-otp">Enter 6-Digit VEGA DROP WhatsApp OTP</label>
+        <input id="login-otp" type="tel" maxlength="6" placeholder="Enter 6-Digit VEGA DROP WhatsApp OTP" />
+        <button id="verify-otp-btn" class="btn btn-green" style="width:100%;" onclick="doVerifyOtp()">Verify &amp; Continue</button>
+      </div>
+    </section>
+
+    <!-- Authenticated Portal -->
+    <div id="portal-section" class="hidden">
+      <section id="tab-home">
+        <div id="banners-box" class="card hidden"></div>
+        <div class="card">
+          <div class="between" style="margin-bottom:10px;">
+            <h3>Live Shops &amp; Catalog</h3>
+            <button class="btn btn-sm btn-outline" onclick="refreshAllData()">🔄 Refresh</button>
+          </div>
+          <input id="search-input" type="text" placeholder="Search Biryani, Cake, Groceries, Shops..." oninput="renderCatalog()" />
+          <div id="catalog-grid" class="grid"></div>
+        </div>
+      </section>
+
+      <section id="tab-cart" class="hidden">
+        <div class="card">
+          <h3 style="margin-bottom:10px;">Your Cart &amp; Checkout</h3>
+          <div id="cart-items"></div>
+          <div class="row">
+            <label for="checkout-address">Delivery Address</label>
+            <select id="checkout-address"></select>
+            <label for="promo-input">Promo Code</label>
+            <div class="flex">
+              <input id="promo-input" type="text" placeholder="Enter promo code" style="margin:0;" />
+              <button class="btn btn-sm" onclick="applyPromo()">Apply</button>
+            </div>
+            <label for="payment-method" style="display:block;margin-top:10px;">Payment Method</label>
+            <select id="payment-method">
+              <option value="RAZORPAY">Razorpay (UPI / Card / NetBanking)</option>
+              <option value="WALLET">VEGA Wallet</option>
+              <option value="COD">Cash on Delivery (COD)</option>
+            </select>
+          </div>
+          <div id="cart-summary" class="row" style="font-size:13px;"></div>
+          <button id="place-order-btn" class="btn btn-green" style="width:100%;" onclick="placeOrder()">Place Order</button>
+        </div>
+      </section>
+
+      <section id="tab-orders" class="hidden">
+        <div class="card">
+          <div class="between" style="margin-bottom:10px;">
+            <h3>Order History &amp; Digital GST Invoices</h3>
+            <button class="btn btn-sm btn-outline" onclick="loadOrders()">🔄 Sync</button>
+          </div>
+          <div id="orders-list"></div>
+        </div>
+      </section>
+
+      <section id="tab-wallet" class="hidden">
+        <div class="card">
+          <div class="between">
+            <div>
+              <p style="font-size:12px;color:var(--muted);">VEGA Wallet Balance</p>
+              <h2 id="wallet-balance">₹0.00</h2>
+            </div>
+            <span class="badge badge-green">Live Sync</span>
+          </div>
+          <div class="row" style="margin-top:12px;">
+            <label for="add-money-amt">Add Money via Razorpay (₹)</label>
+            <div class="flex">
+              <input id="add-money-amt" type="number" min="10" placeholder="Amount e.g. 500" style="margin:0;" />
+              <button class="btn btn-green" onclick="addWalletMoney()">Add Money</button>
+            </div>
+          </div>
+          <div class="row">
+            <h4 style="margin-bottom:6px;">Bank / UPI Withdrawal</h4>
+            <label>Amount (₹)</label>
+            <input id="wd-amt" type="number" min="10" placeholder="Withdrawal amount" />
+            <label>UPI ID or Bank A/C &amp; IFSC</label>
+            <input id="wd-dest" type="text" placeholder="e.g. name@upi or A/C 123456 / IFSC SBIN0001" />
+            <button class="btn btn-outline" style="width:100%;" onclick="requestWithdrawal()">Request Bank Withdrawal</button>
+          </div>
+          <h4 style="margin:10px 0 6px;">Recent Wallet Transactions</h4>
+          <div id="wallet-txns"></div>
+        </div>
+      </section>
+
+      <section id="tab-profile" class="hidden">
+        <div class="card">
+          <h3 style="margin-bottom:10px;">Profile &amp; Multi-Address Book</h3>
+          <div id="profile-info" class="row" style="font-size:13px;"></div>
+          <h4 style="margin:10px 0 6px;">Saved Addresses (Home / Work / Other)</h4>
+          <div id="addresses-list"></div>
+          <div class="row">
+            <label>Address Label</label>
+            <select id="addr-label">
+              <option value="Home">Home</option>
+              <option value="Work">Work</option>
+              <option value="Other">Other</option>
+            </select>
+            <label>Full Address &amp; Landmark</label>
+            <input id="addr-line" type="text" placeholder="House/Flat, Street, Area, City, Pincode" />
+            <button class="btn" style="width:100%;" onclick="saveNewAddress()">+ Save Address</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <nav id="bottom-nav" class="bottom-nav hidden">
+    <button class="active" onclick="switchTab('home', this)"><span>🏠</span>Home</button>
+    <button onclick="switchTab('cart', this)"><span>🛒</span>Cart (<span id="nav-cart-count">0</span>)</button>
+    <button onclick="switchTab('orders', this)"><span>📦</span>Orders</button>
+    <button onclick="switchTab('wallet', this)"><span>💳</span>Wallet</button>
+    <button onclick="switchTab('profile', this)"><span>👤</span>Profile</button>
+  </nav>
+
+  <!-- One-Time Profile Onboarding Modal -->
+  <div id="onboard-modal" class="modal-backdrop hidden">
+    <div class="modal">
+      <h3 style="margin-bottom:6px;">Complete Your Profile</h3>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:10px;">One-time setup for fast doorstep deliveries</p>
+      <label>Full Name</label>
+      <input id="ob-name" type="text" placeholder="Your full name" />
+      <label>Email (for GST Bills)</label>
+      <input id="ob-email" type="email" placeholder="you@example.com" />
+      <label>Primary Address Type</label>
+      <select id="ob-label">
+        <option value="Home">Home</option>
+        <option value="Work">Work</option>
+        <option value="Other">Other</option>
+      </select>
+      <label>Delivery Address</label>
+      <input id="ob-address" type="text" placeholder="Flat/House, Street, Area, Pincode" />
+      <button class="btn btn-green" style="width:100%;" onclick="completeOnboarding()">Save &amp; Start Ordering</button>
+    </div>
+  </div>
+
+  <!-- Digital GST Bill / Tax Invoice Modal -->
+  <div id="gst-invoice-modal" class="modal-backdrop hidden">
+    <div class="modal" style="max-width:640px;">
+      <div class="between" style="margin-bottom:10px;">
+        <h3>Digital GST Tax Invoice</h3>
+        <button class="btn btn-sm btn-outline" onclick="closeModal('gst-invoice-modal')">✕</button>
+      </div>
+      <div id="gst-invoice-print" class="invoice-paper"></div>
+      <div class="flex" style="margin-top:12px;justify-content:flex-end;">
+        <button class="btn btn-outline" onclick="downloadGstHtml()">⬇ Download HTML Bill</button>
+        <button class="btn btn-green" onclick="window.print()">🖨 Print / Save PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rating & Complaint Modal -->
+  <div id="feedback-modal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="between" style="margin-bottom:10px;">
+        <h3 id="fb-title">Order Feedback</h3>
+        <button class="btn btn-sm btn-outline" onclick="closeModal('feedback-modal')">✕</button>
+      </div>
+      <div id="fb-rating-wrap">
+        <label>Rating (1 to 5 Stars)</label>
+        <select id="fb-stars">
+          <option value="5">★★★★★ (5 - Excellent)</option>
+          <option value="4">★★★★ (4 - Good)</option>
+          <option value="3">★★★ (3 - Average)</option>
+          <option value="2">★★ (2 - Poor)</option>
+          <option value="1">★ (1 - Bad)</option>
+        </select>
+      </div>
+      <label>Comments / Issue Details</label>
+      <textarea id="fb-text" rows="3" placeholder="Write your review or complaint..."></textarea>
+      <button class="btn" style="width:100%;" onclick="submitFeedback()">Submit</button>
+    </div>
+  </div>
+
+  <div id="toast" class="hidden"></div>
+
+  <script src="vega-portal-engine.js"></script>
+  <script>
+    let currentUser = null;
+    let shopsMap = {};
+    let catalogItems = [];
+    let promosList = [];
+    let appliedPromo = null;
+    let cart = JSON.parse(localStorage.getItem('vega_cart') || '[]');
+    let walletData = { balance: 0, txns: [] };
+    let ordersList = [];
+    let currentInvoiceHtml = '';
+    let currentInvoiceId = '';
+    let fbState = { type: 'rating', orderId: '' };
+    let voiceRec = null;
+    let voiceActive = false;
+    let voiceLang = localStorage.getItem('vega_voice_lang') || 'en-IN';
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3600);
+    }
+
+    async function rtdbWrite(path, data, method = 'PUT') {
+      if (window.VegaEngine && VegaEngine.rtdbFetch) {
+        return VegaEngine.rtdbFetch(path, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+      }
+      throw new Error('RTDB unavailable');
+    }
+
+    // Sync WhatsApp Cloud API credentials saved in Admin Portal into localStorage before sending OTP
+    async function syncWhatsAppConfigFromRTDB() {
+      try {
+        const remoteApis = await VegaEngine.rtdbFetch('vega_partner_apis').catch(() => null);
+        if (remoteApis && typeof remoteApis === 'object') {
+          const localApis = JSON.parse(localStorage.getItem('vega_partner_apis_v1') || '{}');
+          const merged = {
+            ...localApis,
+            ...remoteApis,
+            whatsappTemplateName: remoteApis.whatsappTemplateName || localApis.whatsappTemplateName || 'vegadrop_otp'
+          };
+          localStorage.setItem('vega_partner_apis_v1', JSON.stringify(merged));
+          return merged;
+        }
+      } catch (_) {}
+      return JSON.parse(localStorage.getItem('vega_partner_apis_v1') || '{}');
+    }
+
+    async function detectUserArea(manual = false) {
+      const badge = document.getElementById('header-area-badge');
+      const splashStatus = document.getElementById('splash-gps-status');
+      const splashArea = document.getElementById('splash-area-name');
+      const savedArea = localStorage.getItem('vega_area');
+      if (savedArea && !manual) {
+        badge.textContent = '📍 ' + savedArea;
+        if (splashArea) splashArea.textContent = 'Area: ' + savedArea;
+      }
+      if (!navigator.geolocation) {
+        if (splashStatus) splashStatus.textContent = '📍 Location Ready';
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(async (pos) => {
+        try {
+          const { latitude, longitude } = pos.coords;
+          const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`);
+          const d = await r.json();
+          const addr = d.address || {};
+          const area = addr.suburb || addr.city || addr.town || addr.village || addr.state_district || 'Live GPS';
+          localStorage.setItem('vega_area', area);
+          badge.textContent = '📍 ' + area;
+          if (splashStatus) splashStatus.textContent = '📍 Live GPS: ' + area;
+          if (splashArea) splashArea.textContent = 'Delivering in ' + area;
+          if (manual) toast('Location updated: ' + area);
+        } catch (e) {
+          if (splashStatus) splashStatus.textContent = '📍 Location Ready';
+        }
+      }, () => {
+        if (splashStatus) splashStatus.textContent = '📍 Location Ready';
+      }, { timeout: 5000 });
+    }
+
+    async function doSendOtp() {
+      const rawPhone = document.getElementById('login-phone').value.trim();
+      const phone = (VegaEngine.normalizePhone ? VegaEngine.normalizePhone(rawPhone) : rawPhone.replace(/\D/g, '').slice(-10));
+      const errBox = document.getElementById('otp-error-box');
+      errBox.classList.add('hidden');
+      errBox.textContent = '';
+
+      if (phone.length !== 10) return toast('Enter a valid 10-digit WhatsApp mobile number');
+      const btn = document.getElementById('send-otp-btn');
+      btn.disabled = true;
+      btn.textContent = 'Sending VEGA DROP WhatsApp OTP...';
+      try {
+        const apis = await syncWhatsAppConfigFromRTDB();
+        if (!apis.whatsappToken || !apis.whatsappPhoneId) {
+          const msg = 'WhatsApp API Token or Phone Number ID not configured in Admin Portal -> API Settings.';
+          errBox.textContent = '⚠️ ' + msg;
+          errBox.classList.remove('hidden');
+          toast(msg);
+          return;
+        }
+        const res = await VegaEngine.sendRealOTP(phone, 'customer');
+        if (res && (res.ok || res.success)) {
+          document.getElementById('otp-box').classList.remove('hidden');
+          toast('VEGA DROP WhatsApp OTP sent to +91 ' + phone);
+        } else {
+          const errMsg = (res && (res.error || res.message)) || 'Failed to send WhatsApp OTP';
+          errBox.textContent = '⚠️ WhatsApp OTP Error: ' + errMsg;
+          errBox.classList.remove('hidden');
+          toast(errMsg);
+        }
+      } catch (e) {
+        const errMsg = e.message || String(e);
+        errBox.textContent = '⚠️ OTP Error: ' + errMsg;
+        errBox.classList.remove('hidden');
+        toast('OTP error: ' + errMsg);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '💬 Send VEGA DROP WhatsApp OTP';
+      }
+    }
+
+    async function doVerifyOtp() {
+      const rawPhone = document.getElementById('login-phone').value.trim();
+      const phone = (VegaEngine.normalizePhone ? VegaEngine.normalizePhone(rawPhone) : rawPhone.replace(/\D/g, '').slice(-10));
+      const otp = document.getElementById('login-otp').value.trim();
+      if (otp.length !== 6) return toast('Enter 6-digit VEGA DROP WhatsApp OTP');
+      const btn = document.getElementById('verify-otp-btn');
+      btn.disabled = true;
+      btn.textContent = 'Verifying...';
+      try {
+        const res = await VegaEngine.verifyRealOTP(phone, otp, 'customer');
+        if (res && (res.ok || res.success)) {
+          await loginSuccess(phone);
+        } else {
+          toast((res && (res.error || res.message)) || 'Invalid VEGA DROP OTP');
+        }
+      } catch (e) {
+        toast('Verification failed: ' + (e.message || e));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Verify & Continue';
+      }
+    }
+
+    async function loginSuccess(phone) {
+      let profile = await VegaEngine.rtdbFetch(`vega_users/customer_${phone}`).catch(() => null);
+      if (!profile) {
+        profile = { phone, name: '', email: '', addresses: [], onboarded: false, createdAt: Date.now() };
+      }
+      if (!Array.isArray(profile.addresses)) profile.addresses = [];
+      currentUser = profile;
+      localStorage.setItem('vega_customer_session', JSON.stringify(currentUser));
+      enterPortal();
+      if (!currentUser.onboarded || !currentUser.name) {
+        document.getElementById('onboard-modal').classList.remove('hidden');
+      }
+    }
+
+    async function completeOnboarding() {
+      const name = document.getElementById('ob-name').value.trim();
+      const email = document.getElementById('ob-email').value.trim();
+      const label = document.getElementById('ob-label').value;
+      const line = document.getElementById('ob-address').value.trim();
+      if (!name || !line) return toast('Please enter name and delivery address');
+      currentUser.name = name;
+      currentUser.email = email;
+      currentUser.onboarded = true;
+      currentUser.addresses = currentUser.addresses || [];
+      currentUser.addresses.push({ id: 'addr_' + Date.now(), label, line });
+      await rtdbWrite(`vega_users/customer_${currentUser.phone}`, currentUser);
+      localStorage.setItem('vega_customer_session', JSON.stringify(currentUser));
+      closeModal('onboard-modal');
+      renderProfile();
+      populateCheckoutAddresses();
+      toast('Profile saved!');
+    }
+
+    function enterPortal() {
+      document.getElementById('login-section').classList.add('hidden');
+      document.getElementById('portal-section').classList.remove('hidden');
+      document.getElementById('bottom-nav').classList.remove('hidden');
+      document.getElementById('logout-btn').classList.remove('hidden');
+      renderProfile();
+      populateCheckoutAddresses();
+      renderCart();
+      refreshAllData();
+    }
+
+    function doLogout() {
+      localStorage.removeItem('vega_customer_session');
+      location.reload();
+    }
+
+    async function refreshAllData() {
+      await Promise.all([loadCatalog(), loadBanners(), loadPromos(), loadWallet(), loadOrders()]);
+    }
+
+    async function loadCatalog() {
+      try {
+        const [shops, menu] = await Promise.all([
+          VegaEngine.rtdbFetch('vega_shops').catch(() => ({})),
+          VegaEngine.rtdbFetch('vega_shops_menu').catch(() => ({}))
+        ]);
+        shopsMap = shops || {};
+        catalogItems = [];
+        if (menu && typeof menu === 'object') {
+          Object.entries(menu).forEach(([shopId, items]) => {
+            const shopName = (shopsMap[shopId] && shopsMap[shopId].name) || shopId;
+            if (items && typeof items === 'object') {
+              Object.entries(items).forEach(([itemId, item]) => {
+                if (item && item.name) {
+                  catalogItems.push({ id: itemId, shopId, shopName, ...item });
+                }
+              });
+            }
+          });
+        }
+        renderCatalog();
+      } catch (e) {
+        toast('Error loading catalog');
+      }
+    }
+
+    function renderCatalog() {
+      const q = (document.getElementById('search-input').value || '').toLowerCase();
+      const grid = document.getElementById('catalog-grid');
+      const filtered = catalogItems.filter(it =>
+        it.name.toLowerCase().includes(q) || (it.shopName || '').toLowerCase().includes(q)
+      );
+      if (!filtered.length) {
+        grid.innerHTML = '<p style="color:var(--muted);font-size:13px;">No live items found in catalog yet.</p>';
+        return;
+      }
+      grid.innerHTML = filtered.map(it => `
+        <div class="row" style="margin:0;display:flex;flex-direction:column;justify-content:space-between;">
+          <div>
+            <span class="badge">${it.shopName}</span>
+            <h4 style="margin:8px 0 4px;">${it.name}</h4>
+            <p style="font-size:12px;color:var(--muted);">${it.category || 'Fresh'} • GST ${it.gst || 5}%</p>
+          </div>
+          <div class="between" style="margin-top:10px;">
+            <strong>₹${Number(it.price || 0).toFixed(2)}</strong>
+            <button class="btn btn-sm" onclick="addToCart('${it.id}')">+ Add</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function loadBanners() {
+      const box = document.getElementById('banners-box');
+      const banners = await VegaEngine.rtdbFetch('vega_banners').catch(() => null);
+      if (!banners || !Object.keys(banners).length) { box.classList.add('hidden'); return; }
+      const list = Object.values(banners).filter(b => b && b.title);
+      if (!list.length) { box.classList.add('hidden'); return; }
+      box.classList.remove('hidden');
+      box.innerHTML = list.map(b => `<div class="row" style="margin-bottom:6px;"><strong>🔥 ${b.title}</strong><p style="font-size:12px;color:var(--muted);">${b.subtitle || ''}</p></div>`).join('');
+    }
+
+    async function loadPromos() {
+      const p = await VegaEngine.rtdbFetch('vega_promos').catch(() => ({}));
+      promosList = p ? Object.values(p) : [];
+    }
+
+    function addToCart(itemId) {
+      const item = catalogItems.find(x => x.id === itemId);
+      if (!item) return;
+      const existing = cart.find(c => c.id === itemId);
+      if (existing) existing.qty += 1;
+      else cart.push({ ...item, qty: 1 });
+      localStorage.setItem('vega_cart', JSON.stringify(cart));
+      renderCart();
+      toast(`Added ${item.name} to cart`);
+    }
+
+    function updateQty(itemId, delta) {
+      const idx = cart.findIndex(c => c.id === itemId);
+      if (idx === -1) return;
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) cart.splice(idx, 1);
+      localStorage.setItem('vega_cart', JSON.stringify(cart));
+      renderCart();
+    }
+
+    function applyPromo() {
+      const code = document.getElementById('promo-input').value.trim().toUpperCase();
+      const found = promosList.find(p => p && (p.code || '').toUpperCase() === code && p.active !== false);
+      if (!found) return toast('Invalid or expired promo code');
+      appliedPromo = found;
+      renderCart();
+      toast(`Promo ${code} applied!`);
+    }
+
+    function calcTotals() {
+      const subtotal = cart.reduce((s, c) => s + Number(c.price || 0) * c.qty, 0);
+      const cgst = +(subtotal * 0.025).toFixed(2);
+      const sgst = +(subtotal * 0.025).toFixed(2);
+      const delivery = subtotal > 0 ? 25 : 0;
+      let discount = 0;
+      if (appliedPromo && subtotal >= Number(appliedPromo.minOrder || 0)) {
+        discount = appliedPromo.type === 'percent'
+          ? Math.min(subtotal * (Number(appliedPromo.value || 0) / 100), Number(appliedPromo.maxDiscount || 9999))
+          : Number(appliedPromo.value || 0);
+      }
+      const total = Math.max(0, +(subtotal + cgst + sgst + delivery - discount).toFixed(2));
+      return { subtotal, cgst, sgst, delivery, discount: +discount.toFixed(2), total };
+    }
+
+    function renderCart() {
+      document.getElementById('nav-cart-count').textContent = cart.reduce((s, c) => s + c.qty, 0);
+      const el = document.getElementById('cart-items');
+      const sum = document.getElementById('cart-summary');
+      if (!cart.length) {
+        el.innerHTML = '<p style="color:var(--muted);font-size:13px;margin-bottom:10px;">Your cart is empty.</p>';
+        sum.innerHTML = '';
+        return;
+      }
+      el.innerHTML = cart.map(c => `
+        <div class="row between">
+          <div><strong>${c.name}</strong><div style="font-size:12px;color:var(--muted);">₹${c.price} × ${c.qty}</div></div>
+          <div class="flex">
+            <button class="btn btn-sm btn-outline" onclick="updateQty('${c.id}', -1)">-</button>
+            <span>${c.qty}</span>
+            <button class="btn btn-sm btn-outline" onclick="updateQty('${c.id}', 1)">+</button>
+          </div>
+        </div>
+      `).join('');
+      const t = calcTotals();
+      sum.innerHTML = `
+        <div class="between"><span>Subtotal</span><span>₹${t.subtotal.toFixed(2)}</span></div>
+        <div class="between"><span>CGST (2.5%)</span><span>₹${t.cgst.toFixed(2)}</span></div>
+        <div class="between"><span>SGST (2.5%)</span><span>₹${t.sgst.toFixed(2)}</span></div>
+        <div class="between"><span>Delivery Fee</span><span>₹${t.delivery.toFixed(2)}</span></div>
+        ${t.discount ? `<div class="between" style="color:var(--green);"><span>Promo Discount</span><span>-₹${t.discount.toFixed(2)}</span></div>` : ''}
+        <hr style="border-color:var(--border);margin:6px 0;" />
+        <div class="between" style="font-size:15px;"><strong>Grand Total</strong><strong>₹${t.total.toFixed(2)}</strong></div>
+      `;
+    }
+
+    async function placeOrder() {
+      if (!cart.length) return toast('Cart is empty');
+      const address = document.getElementById('checkout-address').value;
+      if (!address) return toast('Please add a delivery address in Profile');
+      const method = document.getElementById('payment-method').value;
+      const totals = calcTotals();
+      if (method === 'WALLET' && walletData.balance < totals.total) {
+        return toast('Insufficient VEGA Wallet balance');
+      }
+      const createOrderInRTDB = async (paymentRef = 'COD') => {
+        const orderId = 'VD' + Date.now();
+        const order = {
+          orderId, customerPhone: currentUser.phone, customerName: currentUser.name,
+          address, items: cart, ...totals, paymentMethod: method, paymentRef,
+          status: 'PLACED', area: localStorage.getItem('vega_area') || 'Live GPS', createdAt: Date.now()
+        };
+        await rtdbWrite(`vega_orders/${orderId}`, order);
+        if (method === 'WALLET') {
+          await adjustWallet(-totals.total, `Order ${orderId}`);
+        }
+        cart = [];
+        appliedPromo = null;
+        localStorage.setItem('vega_cart', '[]');
+        renderCart();
+        await loadOrders();
+        toast(`Order ${orderId} placed!`);
+        switchTab('orders', document.querySelectorAll('#bottom-nav button')[2]);
+      };
+
+      if (method === 'RAZORPAY') {
+        VegaEngine.initRazorpayPayment({
+          amountInRupees: totals.total, name: currentUser.name, description: 'VEGA DROP Order Payment', phone: currentUser.phone,
+          onSuccess: (resp) => createOrderInRTDB(resp.razorpay_payment_id || 'RZP_PAID'),
+          onFailure: (err) => toast(err.message || 'Payment cancelled')
+        });
+      } else {
+        await createOrderInRTDB(method);
+      }
+    }
+
+    async function loadWallet() {
+      const w = await VegaEngine.rtdbFetch(`vega_wallets/${currentUser.phone}`).catch(() => null);
+      walletData = w || { balance: 0, txns: [] };
+      if (!Array.isArray(walletData.txns)) walletData.txns = Object.values(walletData.txns || {});
+      document.getElementById('wallet-balance').textContent = `₹${Number(walletData.balance || 0).toFixed(2)}`;
+      document.getElementById('wallet-txns').innerHTML = walletData.txns.length
+        ? walletData.txns.slice().reverse().map(t => `<div class="row between"><span>${t.note}</span><strong style="color:${t.amount >= 0 ? 'var(--green)' : 'var(--red)'};">${t.amount >= 0 ? '+' : ''}₹${Number(t.amount).toFixed(2)}</strong></div>`).join('')
+        : '<p style="color:var(--muted);font-size:13px;">No wallet transactions yet.</p>';
+    }
+
+    async function adjustWallet(amount, note) {
+      walletData.balance = +(Number(walletData.balance || 0) + Number(amount)).toFixed(2);
+      walletData.txns = walletData.txns || [];
+      walletData.txns.push({ amount, note, ts: Date.now() });
+      await rtdbWrite(`vega_wallets/${currentUser.phone}`, walletData);
+      await loadWallet();
+    }
+
+    function addWalletMoney() {
+      const amt = Number(document.getElementById('add-money-amt').value);
+      if (!amt || amt < 10) return toast('Enter minimum ₹10');
+      VegaEngine.initRazorpayPayment({
+        amountInRupees: amt, name: currentUser.name, description: 'VEGA Wallet Top-Up', phone: currentUser.phone,
+        onSuccess: async (resp) => {
+          await adjustWallet(amt, `Razorpay Top-Up (${resp.razorpay_payment_id || 'RZP'})`);
+          toast(`₹${amt} added to wallet!`);
+        },
+        onFailure: (err) => toast(err.message || 'Top-up cancelled')
+      });
+    }
+
+    async function requestWithdrawal() {
+      const amt = Number(document.getElementById('wd-amt').value);
+      const dest = document.getElementById('wd-dest').value.trim();
+      if (!amt || amt < 10 || !dest) return toast('Enter valid amount and bank/UPI details');
+      if (amt > walletData.balance) return toast('Insufficient wallet balance');
+      const wdId = 'WD' + Date.now();
+      await rtdbWrite(`vega_withdrawals/${wdId}`, { wdId, phone: currentUser.phone, amount: amt, destination: dest, status: 'PENDING', createdAt: Date.now() });
+      await adjustWallet(-amt, `Bank Withdrawal (${wdId})`);
+      toast('Withdrawal request submitted!');
+    }
+
+    async function loadOrders() {
+      const all = await VegaEngine.rtdbFetch('vega_orders').catch(() => ({}));
+      ordersList = Object.values(all || {})
+        .filter(o => o && o.customerPhone === currentUser.phone)
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      const el = document.getElementById('orders-list');
+      if (!ordersList.length) {
+        el.innerHTML = '<p style="color:var(--muted);font-size:13px;">No orders placed yet.</p>';
+        return;
+      }
+      el.innerHTML = ordersList.map(o => `
+        <div class="row">
+          <div class="between">
+            <strong>#${o.orderId}</strong>
+            <span class="badge">${o.status}</span>
+          </div>
+          <p style="font-size:12px;color:var(--muted);margin:4px 0;">${new Date(o.createdAt).toLocaleString()} • ${o.paymentMethod} • ₹${Number(o.total).toFixed(2)}</p>
+          <p style="font-size:12px;margin-bottom:8px;">${(o.items || []).map(i => `${i.name} × ${i.qty}`).join(', ')}</p>
+          <div class="flex" style="flex-wrap:wrap;">
+            <button class="btn btn-sm btn-green" onclick="openGstInvoice('${o.orderId}')">🧾 GST Tax Invoice / PDF</button>
+            <button class="btn btn-sm btn-outline" onclick="openFeedback('rating','${o.orderId}')">⭐ Rate</button>
+            <button class="btn btn-sm btn-outline" onclick="openFeedback('complaint','${o.orderId}')">⚠ Complaint</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openGstInvoice(orderId) {
+      const o = ordersList.find(x => x.orderId === orderId);
+      if (!o) return;
+      currentInvoiceId = orderId;
+      const rows = (o.items || []).map((i, idx) => `<tr><td>${idx + 1}</td><td>${i.name}</td><td>${i.qty}</td><td>₹${Number(i.price).toFixed(2)}</td><td>₹${(i.price * i.qty).toFixed(2)}</td></tr>`).join('');
+      currentInvoiceHtml = `
+        <div style="display:flex;justify-content:space-between;border-bottom:2px solid #0f172a;padding-bottom:8px;margin-bottom:10px;">
+          <div><h2 style="margin:0;color:#f97316;">VEGA DROP</h2><small>Tax Invoice (MADDINENI TECHNOLOGIES)</small></div>
+          <div style="text-align:right;"><strong>Invoice #${o.orderId}</strong><br/><small>${new Date(o.createdAt).toLocaleString()}</small></div>
+        </div>
+        <p><strong>Billed To:</strong> ${o.customerName || currentUser.name} (+91 ${o.customerPhone})<br/><strong>Delivery Address:</strong> ${o.address}</p>
+        <table><thead><tr><th>#</th><th>Item</th><th>Qty</th><th>Rate</th><th>Amount</th></tr></thead><tbody>${rows}</tbody></table>
+        <div style="text-align:right;">
+          <div>Subtotal: ₹${Number(o.subtotal || 0).toFixed(2)}</div>
+          <div>CGST (2.5%): ₹${Number(o.cgst || 0).toFixed(2)}</div>
+          <div>SGST (2.5%): ₹${Number(o.sgst || 0).toFixed(2)}</div>
+          <div>Delivery: ₹${Number(o.delivery || 0).toFixed(2)}</div>
+          ${o.discount ? `<div>Discount: -₹${Number(o.discount).toFixed(2)}</div>` : ''}
+          <h3 style="margin-top:6px;">Grand Total: ₹${Number(o.total || 0).toFixed(2)}</h3>
+        </div>
+      `;
+      document.getElementById('gst-invoice-print').innerHTML = currentInvoiceHtml;
+      document.getElementById('gst-invoice-modal').classList.remove('hidden');
+    }
+
+    function downloadGstHtml() {
+      const blob = new Blob([`<!DOCTYPE html><html><body style="font-family:sans-serif;padding:24px;">${currentInvoiceHtml}</body></html>`], { type: 'text/html' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `VEGA_DROP_GST_Invoice_${currentInvoiceId}.html`;
+      a.click();
+    }
+
+    function openFeedback(type, orderId) {
+      fbState = { type, orderId };
+      document.getElementById('fb-title').textContent = type === 'rating' ? `Rate Order #${orderId}` : `Raise Complaint #${orderId}`;
+      document.getElementById('fb-rating-wrap').classList.toggle('hidden', type !== 'rating');
+      document.getElementById('fb-text').value = '';
+      document.getElementById('feedback-modal').classList.remove('hidden');
+    }
+
+    async function submitFeedback() {
+      const text = document.getElementById('fb-text').value.trim();
+      const id = (fbState.type === 'rating' ? 'RAT' : 'CMP') + Date.now();
+      const path = fbState.type === 'rating' ? `vega_ratings/${id}` : `vega_complaints/${id}`;
+      await rtdbWrite(path, {
+        id, orderId: fbState.orderId, phone: currentUser.phone,
+        stars: fbState.type === 'rating' ? Number(document.getElementById('fb-stars').value) : null,
+        message: text, createdAt: Date.now()
+      });
+      closeModal('feedback-modal');
+      toast(fbState.type === 'rating' ? 'Thank you for rating!' : 'Complaint registered!');
+    }
+
+    function renderProfile() {
+      if (!currentUser) return;
+      document.getElementById('profile-info').innerHTML = `<strong>${currentUser.name || 'Customer'}</strong><br/>📞 +91 ${currentUser.phone}<br/>✉️ ${currentUser.email || 'No email set'}`;
+      const list = document.getElementById('addresses-list');
+      list.innerHTML = (currentUser.addresses || []).map((a, idx) => `
+        <div class="row between">
+          <div><span class="badge">${a.label}</span> <span style="font-size:13px;">${a.line}</span></div>
+          <button class="btn btn-sm btn-red" onclick="deleteAddress(${idx})">✕</button>
+        </div>
+      `).join('') || '<p style="color:var(--muted);font-size:13px;">No saved addresses.</p>';
+    }
+
+    function populateCheckoutAddresses() {
+      const sel = document.getElementById('checkout-address');
+      const addrs = (currentUser && currentUser.addresses) || [];
+      sel.innerHTML = addrs.length
+        ? addrs.map(a => `<option value="${a.label}: ${a.line}">${a.label} — ${a.line}</option>`).join('')
+        : '<option value="">No saved address</option>';
+    }
+
+    async function saveNewAddress() {
+      const label = document.getElementById('addr-label').value;
+      const line = document.getElementById('addr-line').value.trim();
+      if (!line) return toast('Enter address details');
+      currentUser.addresses = currentUser.addresses || [];
+      currentUser.addresses.push({ id: 'addr_' + Date.now(), label, line });
+      await rtdbWrite(`vega_users/customer_${currentUser.phone}`, currentUser);
+      localStorage.setItem('vega_customer_session', JSON.stringify(currentUser));
+      document.getElementById('addr-line').value = '';
+      renderProfile();
+      populateCheckoutAddresses();
+      toast('Address saved!');
+    }
+
+    async function deleteAddress(idx) {
+      currentUser.addresses.splice(idx, 1);
+      await rtdbWrite(`vega_users/customer_${currentUser.phone}`, currentUser);
+      localStorage.setItem('vega_customer_session', JSON.stringify(currentUser));
+      renderProfile();
+      populateCheckoutAddresses();
+    }
+
+    function switchTab(tab, btn) {
+      ['home', 'cart', 'orders', 'wallet', 'profile'].forEach(t => document.getElementById('tab-' + t).classList.add('hidden'));
+      document.getElementById('tab-' + tab).classList.remove('hidden');
+      document.querySelectorAll('#bottom-nav button').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+    }
+
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    function setVoiceLang(lang) {
+      voiceLang = lang;
+      localStorage.setItem('vega_voice_lang', lang);
+      if (voiceActive) { toggleVoiceAssistant(); toggleVoiceAssistant(); }
+    }
+
+    function speakText(txt) {
+      if (!window.speechSynthesis) return;
+      const u = new SpeechSynthesisUtterance(txt);
+      u.lang = voiceLang;
+      window.speechSynthesis.speak(u);
+    }
+
+    function toggleVoiceAssistant() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) return toast('Voice Assistant not supported in this browser');
+      if (voiceActive && voiceRec) {
+        voiceActive = false;
+        voiceRec.stop();
+        document.getElementById('voice-bar').classList.add('hidden');
+        return;
+      }
+      voiceRec = new SR();
+      voiceRec.lang = voiceLang;
+      voiceRec.continuous = true;
+      voiceRec.interimResults = false;
+      voiceActive = true;
+      document.getElementById('voice-bar').classList.remove('hidden');
+      voiceRec.onresult = (ev) => {
+        const spoken = ev.results[ev.results.length - 1][0].transcript.trim();
+        document.getElementById('voice-transcript').textContent = 'Heard: ' + spoken;
+        processVoiceCommand(spoken.toLowerCase());
+      };
+      voiceRec.onend = () => { if (voiceActive) try { voiceRec.start(); } catch (_) {} };
+      voiceRec.start();
+    }
+
+    function processVoiceCommand(cmd) {
+      if (cmd.includes('hi vega drop') || cmd.includes('హాయ్ వేగా డ్రాప్')) {
+        speakText(voiceLang === 'te-IN' ? 'నమస్కారం! వేగా డ్రాప్ సిద్ధంగా ఉంది.' : 'Hi! Vega Drop is listening.');
+        return;
+      }
+      const navBtns = document.querySelectorAll('#bottom-nav button');
+      if (cmd.includes('cart') || cmd.includes('కార్ట్')) switchTab('cart', navBtns[1]);
+      else if (cmd.includes('order') || cmd.includes('ఆర్డర్')) switchTab('orders', navBtns[2]);
+      else if (cmd.includes('wallet') || cmd.includes('వాలెట్')) switchTab('wallet', navBtns[3]);
+      else if (cmd.includes('home') || cmd.includes('హోమ్')) switchTab('home', navBtns[0]);
+      else if (cmd.startsWith('search ') || cmd.startsWith('add ')) {
+        const term = cmd.replace(/^(search|add)\s+/, '');
+        document.getElementById('search-input').value = term;
+        renderCatalog();
+        if (cmd.startsWith('add ')) {
+          const match = catalogItems.find(i => i.name.toLowerCase().includes(term));
+          if (match) addToCart(match.id);
+        }
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('voice-lang').value = voiceLang;
+      // Note: Do NOT call VegaEngine.injectBrandLogos() so the custom 3D VEGA DROP logo stays permanent and never changes
+      if (window.VegaEngine && VegaEngine.startSystemPulse) VegaEngine.startSystemPulse('customer');
+      syncWhatsAppConfigFromRTDB();
+      detectUserArea(false);
+      setTimeout(() => document.getElementById('splash-screen').classList.add('hidden'), 1400);
+      const saved = localStorage.getItem('vega_customer_session');
+      if (saved) {
+        try {
+          currentUser = JSON.parse(saved);
+          if (currentUser && currentUser.phone) enterPortal();
+        } catch (_) {}
+      }
+    });
+  </script>
+</body>
+</html>
