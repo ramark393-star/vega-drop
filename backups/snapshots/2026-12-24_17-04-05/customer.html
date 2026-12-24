@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>VEGA DROP • Customer Super App</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --orange: #f97316;
+      --orange-dark: #ea580c;
+      --orange-soft: #fff7ed;
+      --green: #16a34a;
+      --red: #dc2626;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--surface);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 72px;
+    }
+    header {
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand { display: flex; flex-direction: column; }
+    .brand-title { font-size: 15px; font-weight: 800; color: var(--orange-dark); letter-spacing: 0.3px; }
+    .brand-sub { font-size: 11px; color: var(--muted); }
+    .user-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--orange-soft);
+      color: var(--orange-dark);
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid #fed7aa;
+    }
+    .btn-link {
+      background: none;
+      border: none;
+      color: var(--red);
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .container { max-width: 920px; margin: 0 auto; padding: 16px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+      margin-bottom: 16px;
+    }
+    .auth-card { max-width: 420px; margin: 32px auto; }
+    h1, h2, h3 { font-weight: 800; color: var(--text); }
+    h2 { font-size: 18px; margin-bottom: 6px; }
+    p.sub { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+    label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      background: var(--bg);
+      color: var(--text);
+      margin-bottom: 12px;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid #fdba74;
+      border-color: var(--orange);
+    }
+    .btn {
+      width: 100%;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--orange);
+      color: #ffffff;
+      transition: background 0.15s;
+    }
+    .btn:hover { background: var(--orange-dark); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-outline {
+      background: var(--bg);
+      color: var(--orange-dark);
+      border: 1px solid var(--orange);
+    }
+    .btn-outline:hover { background: var(--orange-soft); }
+    .status-msg { font-size: 13px; margin-top: 10px; font-weight: 600; }
+    .status-ok { color: var(--green); }
+    .status-err { color: var(--red); }
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 600px) {
+      .services-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .service-tab {
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .service-tab.active {
+      border-color: var(--orange);
+      background: var(--orange-soft);
+      box-shadow: 0 2px 8px rgba(249, 115, 22, 0.15);
+    }
+    .service-icon { font-size: 24px; margin-bottom: 4px; }
+    .service-name { font-size: 13px; font-weight: 800; }
+    .service-desc { font-size: 11px; color: var(--muted); }
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .item-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .item-title { font-size: 14px; font-weight: 700; }
+    .item-price { font-size: 13px; font-weight: 800; color: var(--orange-dark); }
+    .fare-box {
+      background: var(--orange-soft);
+      border: 1px solid #fed7aa;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+    }
+    .order-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 10px;
+      background: var(--bg);
+    }
+    .order-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      background: var(--orange-soft);
+      color: var(--orange-dark);
+      border: 1px solid #fed7aa;
+    }
+    .badge-green { background: #dcfce7; color: #166534; border-color: #bbf7d0; }
+    .timeline {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+    .timeline span.done { color: var(--orange-dark); font-weight: 800; }
+    footer {
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      padding: 16px;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-title">VEGA DROP • MADDINENI TECHNOLOGIES</div>
+      <div class="brand-sub">Made in India, Andhra Pradesh • Customer Super App</div>
+    </div>
+    <div id="userBar" class="user-pill hidden">
+      <span id="userPhoneLabel"></span>
+      <button class="btn-link" id="logoutBtn" type="button">Logout</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="authSection" class="card auth-card">
+      <h2>Welcome to Vega Drop</h2>
+      <p class="sub">Sign in with your mobile number via Meta WhatsApp OTP.</p>
+      <label for="phoneInput">Mobile Number (10 digits)</label>
+      <input id="phoneInput" type="tel" maxlength="13" placeholder="e.g. 9876543210" />
+      <button id="sendOtpBtn" class="btn" type="button">Send WhatsApp OTP</button>
+
+      <div id="otpStep" class="hidden" style="margin-top: 14px;">
+        <label for="otpInput">Enter WhatsApp OTP</label>
+        <input id="otpInput" type="text" inputmode="numeric" maxlength="6" placeholder="Enter 4-6 digit OTP" />
+        <button id="verifyOtpBtn" class="btn" type="button">Verify &amp; Continue</button>
+      </div>
+      <div id="authStatus" class="status-msg"></div>
+    </section>
+
+    <section id="appSection" class="hidden">
+      <div class="services-grid">
+        <div class="service-tab active" data-service="ride">
+          <div class="service-icon">🛵</div>
+          <div class="service-name">Ride</div>
+          <div class="service-desc">Bike, Auto, Cab</div>
+        </div>
+        <div class="service-tab" data-service="food">
+          <div class="service-icon">🍛</div>
+          <div class="service-name">Food</div>
+          <div class="service-desc">Hot Meals</div>
+        </div>
+        <div class="service-tab" data-service="mart">
+          <div class="service-icon">🛒</div>
+          <div class="service-name">Mart / Grocery</div>
+          <div class="service-desc">Daily Needs</div>
+        </div>
+        <div class="service-tab" data-service="parcel">
+          <div class="service-icon">📦</div>
+          <div class="service-name">Parcel</div>
+          <div class="service-desc">Instant Drop</div>
+        </div>
+      </div>
+
+      <!-- RIDE -->
+      <div id="panel-ride" class="card service-panel">
+        <h2>Book a Ride</h2>
+        <p class="sub">Fast, affordable rides across Andhra Pradesh.</p>
+        <label for="rideVehicle">Vehicle Type</label>
+        <select id="rideVehicle">
+          <option value="Bike" data-rate="10">Bike Taxi (₹10/km)</option>
+          <option value="Auto" data-rate="15">Auto Rickshaw (₹15/km)</option>
+          <option value="Cab" data-rate="22">AC Cab (₹22/km)</option>
+        </select>
+        <label for="ridePickup">Pickup Location</label>
+        <input id="ridePickup" type="text" placeholder="Enter pickup address or landmark" />
+        <label for="rideDrop">Drop Location</label>
+        <input id="rideDrop" type="text" placeholder="Enter drop address" />
+        <label for="rideKm">Estimated Distance (km)</label>
+        <input id="rideKm" type="number" min="1" max="200" value="4" />
+        <div class="fare-box">
+          <span>Estimated Fare</span>
+          <span id="rideFareLabel">₹60</span>
+        </div>
+        <button id="bookRideBtn" class="btn" type="button">Confirm Ride</button>
+      </div>
+
+      <!-- FOOD -->
+      <div id="panel-food" class="card service-panel hidden">
+        <h2>Order Food</h2>
+        <p class="sub">Fresh meals delivered from local kitchens.</p>
+        <div id="foodCatalog" class="catalog-grid"></div>
+        <label for="foodAddress">Delivery Address</label>
+        <input id="foodAddress" type="text" placeholder="House no, street, area" />
+        <div class="fare-box">
+          <span id="foodCartSummary">0 items selected</span>
+          <span id="foodTotalLabel">₹0</span>
+        </div>
+        <button id="orderFoodBtn" class="btn" type="button">Place Food Order</button>
+      </div>
+
+      <!-- MART -->
+      <div id="panel-mart" class="card service-panel hidden">
+        <h2>Mart / Grocery</h2>
+        <p class="sub">Groceries and essentials delivered in minutes.</p>
+        <div id="martCatalog" class="catalog-grid"></div>
+        <label for="martAddress">Delivery Address</label>
+        <input id="martAddress" type="text" placeholder="House no, street, area" />
+        <div class="fare-box">
+          <span id="martCartSummary">0 items selected</span>
+          <span id="martTotalLabel">₹0</span>
+        </div>
+        <button id="orderMartBtn" class="btn" type="button">Place Mart Order</button>
+      </div>
+
+      <!-- PARCEL -->
+      <div id="panel-parcel" class="card service-panel hidden">
+        <h2>Send a Parcel</h2>
+        <p class="sub">Safe point-to-point package delivery.</p>
+        <label for="parcelPickup">Pickup Address</label>
+        <input id="parcelPickup" type="text" placeholder="Sender address &amp; contact" />
+        <label for="parcelDrop">Drop Address</label>
+        <input id="parcelDrop" type="text" placeholder="Receiver address &amp; contact" />
+        <label for="parcelWeight">Package Size</label>
+        <select id="parcelWeight">
+          <option value="Small (up to 2kg)" data-price="49">Small (up to 2kg) - ₹49</option>
+          <option value="Medium (up to 5kg)" data-price="89">Medium (up to 5kg) - ₹89</option>
+          <option value="Large (up to 15kg)" data-price="149">Large (up to 15kg) - ₹149</option>
+        </select>
+        <label for="parcelNotes">Package Contents</label>
+        <input id="parcelNotes" type="text" placeholder="Documents, keys, box, etc." />
+        <button id="orderParcelBtn" class="btn" type="button">Book Parcel Pickup</button>
+      </div>
+
+      <div id="orderActionStatus" class="status-msg" style="margin-bottom: 14px;"></div>
+
+      <!-- LIVE TRACKING -->
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <h2 style="margin:0;">Live Order Tracking</h2>
+          <button id="refreshOrdersBtn" class="btn btn-outline" style="width:auto; padding:6px 12px;" type="button">Refresh</button>
+        </div>
+        <div id="ordersList">
+          <p class="sub" style="margin:0;">Loading your orders...</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>VEGA DROP • MADDINENI TECHNOLOGIES • Made in India, Andhra Pradesh</footer>
+
+  <script src="vega-config.js"></script>
+  <script src="vega-otp.js"></script>
+  <script src="vega-sync-bridge.js"></script>
+  <script>
+    (function () {
+      var currentSession = null;
+      var foodItems = [
+        { id: 'f1', name: 'Andhra Chicken Biryani', price: 220 },
+        { id: 'f2', name: 'Special Veg Meals', price: 140 },
+        { id: 'f3', name: 'Ghee Masala Dosa', price: 85 },
+        { id: 'f4', name: 'Paneer Butter Masala', price: 190 }
+      ];
+      var martItems = [
+        { id: 'm1', name: 'Fresh Milk (1L)', price: 62 },
+        { id: 'm2', name: 'Sona Masoori Rice (5kg)', price: 310 },
+        { id: 'm3', name: 'Farm Eggs (12 pcs)', price: 84 },
+        { id: 'm4', name: 'Fresh Vegetables Pack', price: 120 }
+      ];
+      var foodCart = {};
+      var martCart = {};
+
+      function el(id) { return document.getElementById(id); }
+
+      function setMsg(id, msg, ok) {
+        var node = el(id);
+        node.textContent = msg || '';
+        node.className = 'status-msg ' + (msg ? (ok ? 'status-ok' : 'status-err') : '');
+      }
+
+      function renderCatalog(items, cart, containerId, summaryId, totalId) {
+        var root = el(containerId);
+        root.innerHTML = '';
+        items.forEach(function (item) {
+          var qty = cart[item.id] || 0;
+          var card = document.createElement('div');
+          card.className = 'item-card';
+          card.innerHTML =
+            '<div><div class="item-title">' + item.name + '</div><div class="item-price">₹' + item.price + '</div></div>' +
+            '<div style="display:flex; gap:6px; align-items:center;">' +
+            '<button class="btn btn-outline" style="padding:6px;" data-act="dec" data-id="' + item.id + '" type="button">-</button>' +
+            '<span style="font-weight:800; min-width:20px; text-align:center;">' + qty + '</span>' +
+            '<button class="btn" style="padding:6px;" data-act="inc" data-id="' + item.id + '" type="button">+</button>' +
+            '</div>';
+          card.querySelector('[data-act="dec"]').onclick = function () {
+            if ((cart[item.id] || 0) > 0) cart[item.id]--;
+            renderCatalog(items, cart, containerId, summaryId, totalId);
+          };
+          card.querySelector('[data-act="inc"]').onclick = function () {
+            cart[item.id] = (cart[item.id] || 0) + 1;
+            renderCatalog(items, cart, containerId, summaryId, totalId);
+          };
+          root.appendChild(card);
+        });
+        var count = 0, total = 0;
+        items.forEach(function (it) {
+          var q = cart[it.id] || 0;
+          count += q;
+          total += q * it.price;
+        });
+        el(summaryId).textContent = count + ' item(s) selected';
+        el(totalId).textContent = '₹' + total;
+      }
+
+      function updateRideFare() {
+        var sel = el('rideVehicle');
+        var rate = Number(sel.options[sel.selectedIndex].getAttribute('data-rate')) || 10;
+        var km = Math.max(1, Number(el('rideKm').value) || 1);
+        var fare = 20 + rate * km;
+        el('rideFareLabel').textContent = '₹' + fare;
+        return fare;
+      }
+
+      function showApp(session) {
+        currentSession = session;
+        el('authSection').classList.add('hidden');
+        el('appSection').classList.remove('hidden');
+        el('userBar').classList.remove('hidden');
+        el('userPhoneLabel').textContent = session.e164 || ('+' + session.phone);
+        renderCatalog(foodItems, foodCart, 'foodCatalog', 'foodCartSummary', 'foodTotalLabel');
+        renderCatalog(martItems, martCart, 'martCatalog', 'martCartSummary', 'martTotalLabel');
+        updateRideFare();
+        loadMyOrders();
+      }
+
+      function showAuth() {
+        currentSession = null;
+        el('authSection').classList.remove('hidden');
+        el('appSection').classList.add('hidden');
+        el('userBar').classList.add('hidden');
+      }
+
+      async function loadMyOrders() {
+        if (!currentSession) return;
+        try {
+          var all = await VegaSyncBridge.listOrders();
+          var mine = all.filter(function (o) {
+            return o.customerPhone === currentSession.phone;
+          });
+          var root = el('ordersList');
+          if (!mine.length) {
+            root.innerHTML = '<p class="sub" style="margin:0;">No orders yet. Book a Ride, Food, Mart, or Parcel above.</p>';
+            return;
+          }
+          root.innerHTML = '';
+          mine.slice(0, 15).forEach(function (o) {
+            var st = o.status || 'PENDING';
+            var isDone = st === 'DELIVERED';
+            var div = document.createElement('div');
+            div.className = 'order-card';
+            div.innerHTML =
+              '<div class="order-top">' +
+                '<strong>' + (o.service || 'ORDER').toUpperCase() + ' • ' + o.id + '</strong>' +
+                '<span class="badge ' + (isDone ? 'badge-green' : '') + '">' + st + '</span>' +
+              '</div>' +
+              '<div style="font-size:13px; color:#334155;">' + (o.summary || '') + '</div>' +
+              '<div style="font-size:12px; color:#64748b; margin-top:4px;">Total: ₹' + (o.amount || 0) + ' • Delivery OTP: <strong>' + (o.deliveryOtp || '----') + '</strong>' + (o.riderPhone ? ' • Rider: +' + o.riderPhone : '') + '</div>' +
+              '<div class="timeline">' +
+                '<span class="done">Placed</span>' +
+                '<span class="' + (['ACCEPTED','PICKED_UP','DELIVERED'].indexOf(st) >= 0 ? 'done' : '') + '">Accepted</span>' +
+                '<span class="' + (['PICKED_UP','DELIVERED'].indexOf(st) >= 0 ? 'done' : '') + '">On the Way</span>' +
+                '<span class="' + (st === 'DELIVERED' ? 'done' : '') + '">Delivered</span>' +
+              '</div>';
+            root.appendChild(div);
+          });
+        } catch (err) {
+          el('ordersList').innerHTML = '<p class="status-err">Unable to load orders right now.</p>';
+        }
+      }
+
+      document.querySelectorAll('.service-tab').forEach(function (tab) {
+        tab.onclick = function () {
+          document.querySelectorAll('.service-tab').forEach(function (t) { t.classList.remove('active'); });
+          document.querySelectorAll('.service-panel').forEach(function (p) { p.classList.add('hidden'); });
+          tab.classList.add('active');
+          el('panel-' + tab.getAttribute('data-service')).classList.remove('hidden');
+        };
+      });
+
+      el('rideVehicle').onchange = updateRideFare;
+      el('rideKm').oninput = updateRideFare;
+
+      el('sendOtpBtn').onclick = async function () {
+        setMsg('authStatus', 'Sending WhatsApp OTP...', true);
+        el('sendOtpBtn').disabled = true;
+        var res = await VegaOTP.sendOTP(el('phoneInput').value, 'customer');
+        el('sendOtpBtn').disabled = false;
+        if (res.ok) {
+          el('otpStep').classList.remove('hidden');
+          setMsg('authStatus', 'OTP sent to your WhatsApp. Enter it below.', true);
+        } else {
+          setMsg('authStatus', res.error || 'Failed to send OTP.', false);
+        }
+      };
+
+      el('verifyOtpBtn').onclick = async function () {
+        setMsg('authStatus', 'Verifying OTP...', true);
+        el('verifyOtpBtn').disabled = true;
+        var res = await VegaOTP.verifyOTP(el('phoneInput').value, el('otpInput').value, 'customer');
+        el('verifyOtpBtn').disabled = false;
+        if (res.ok && res.verified === true) {
+          setMsg('authStatus', '', true);
+          showApp(res.session);
+        } else {
+          setMsg('authStatus', res.error || 'Invalid or expired OTP.', false);
+        }
+      };
+
+      el('logoutBtn').onclick = function () {
+        VegaOTP.logout('customer');
+        showAuth();
+      };
+
+      async function submitOrder(service, summary, amount, pickup, drop) {
+        if (!currentSession) return;
+        setMsg('orderActionStatus', 'Placing your order...', true);
+        try {
+          var res = await VegaSyncBridge.placeOrder({
+            service: service,
+            customerPhone: currentSession.phone,
+            summary: summary,
+            amount: amount,
+            pickup: pickup || '',
+            drop: drop || ''
+          });
+          setMsg('orderActionStatus', 'Order placed! ID: ' + res.orderId + ' (Delivery OTP: ' + res.order.deliveryOtp + ')', true);
+          loadMyOrders();
+        } catch (err) {
+          setMsg('orderActionStatus', err.message || 'Failed to place order.', false);
+        }
+      }
+
+      el('bookRideBtn').onclick = function () {
+        var pickup = el('ridePickup').value.trim();
+        var drop = el('rideDrop').value.trim();
+        if (!pickup || !drop) return setMsg('orderActionStatus', 'Please enter pickup and drop locations.', false);
+        var fare = updateRideFare();
+        submitOrder('Ride', el('rideVehicle').value + ': ' + pickup + ' -> ' + drop, fare, pickup, drop);
+      };
+
+      el('orderFoodBtn').onclick = function () {
+        var addr = el('foodAddress').value.trim();
+        var chosen = foodItems.filter(function (i) { return (foodCart[i.id] || 0) > 0; });
+        if (!chosen.length) return setMsg('orderActionStatus', 'Select at least one food item.', false);
+        if (!addr) return setMsg('orderActionStatus', 'Enter your delivery address.', false);
+        var total = chosen.reduce(function (s, i) { return s + i.price * foodCart[i.id]; }, 0);
+        var summary = chosen.map(function (i) { return foodCart[i.id] + 'x ' + i.name; }).join(', ') + ' -> ' + addr;
+        submitOrder('Food', summary, total, 'Partner Kitchen', addr);
+      };
+
+      el('orderMartBtn').onclick = function () {
+        var addr = el('martAddress').value.trim();
+        var chosen = martItems.filter(function (i) { return (martCart[i.id] || 0) > 0; });
+        if (!chosen.length) return setMsg('orderActionStatus', 'Select at least one grocery item.', false);
+        if (!addr) return setMsg('orderActionStatus', 'Enter your delivery address.', false);
+        var total = chosen.reduce(function (s, i) { return s + i.price * martCart[i.id]; }, 0);
+        var summary = chosen.map(function (i) { return martCart[i.id] + 'x ' + i.name; }).join(', ') + ' -> ' + addr;
+        submitOrder('Mart', summary, total, 'Vega Mart Hub', addr);
+      };
+
+      el('orderParcelBtn').onclick = function () {
+        var p = el('parcelPickup').value.trim();
+        var d = el('parcelDrop').value.trim();
+        if (!p || !d) return setMsg('orderActionStatus', 'Enter parcel pickup and drop addresses.', false);
+        var sel = el('parcelWeight');
+        var price = Number(sel.options[sel.selectedIndex].getAttribute('data-price')) || 49;
+        var notes = el('parcelNotes').value.trim() || 'Parcel';
+        submitOrder('Parcel', sel.value + ' (' + notes + '): ' + p + ' -> ' + d, price, p, d);
+      };
+
+      el('refreshOrdersBtn').onclick = loadMyOrders;
+
+      var existing = VegaOTP.getSession('customer');
+      if (existing) showApp(existing);
+      setInterval(function () { if (currentSession) loadMyOrders(); }, 8000);
+    })();
+  </script>
+</body>
+</html>
