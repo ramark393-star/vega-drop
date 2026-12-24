@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Vega Drop Admin - Owner Master Control</title>
+  <style>
+    :root {
+      --bg:#0B0F19; --card:#131A2B; --card-2:#192238; --border:#263248;
+      --orange:#FF6B00; --amber:#FFB800; --green:#10B981; --red:#EF4444;
+      --text:#F8FAFC; --muted:#94A3B8;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,sans-serif}
+    .shell{max-width:760px;margin:0 auto;padding:14px 14px 90px}
+    .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:12px 14px;margin-bottom:14px;position:sticky;top:8px;z-index:30}
+    .brand{display:flex;align-items:center;gap:10px}
+    .title{font-weight:800;font-size:16px}
+    .sub{font-size:11px;color:var(--muted)}
+    .pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:700;background:rgba(16,185,129,.15);color:var(--green);border:1px solid rgba(16,185,129,.35)}
+    .tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px}
+    .tab{background:var(--card);border:1px solid var(--border);color:var(--muted);padding:9px 14px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+    .tab.active{background:linear-gradient(90deg,var(--orange),var(--amber));color:#0B0F19;border-color:transparent}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:14px}
+    .card h2{margin:0 0 12px;font-size:15px;display:flex;align-items:center;justify-content:space-between}
+    .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+    label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px;font-weight:600}
+    input,select,textarea{width:100%;background:var(--card-2);border:1px solid var(--border);color:var(--text);padding:10px 12px;border-radius:10px;font-size:13px;outline:none}
+    input:focus{border-color:var(--orange)}
+    .btn{border:none;border-radius:10px;padding:10px 14px;font-weight:700;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+    .btn-primary{background:linear-gradient(90deg,var(--orange),var(--amber));color:#0B0F19}
+    .btn-green{background:var(--green);color:#06281E}
+    .btn-red{background:var(--red);color:#fff}
+    .btn-ghost{background:var(--card-2);color:var(--text);border:1px solid var(--border)}
+    .item-row{background:var(--card-2);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+    .badge{padding:3px 8px;border-radius:999px;font-size:11px;font-weight:700}
+    .b-ok{background:rgba(16,185,129,.2);color:#6EE7B7}
+    .b-pend{background:rgba(245,158,11,.2);color:#FCD34D}
+    .b-blk{background:rgba(239,68,68,.2);color:#FCA5A5}
+    .switch-row{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--card-2);border:1px solid var(--border);border-radius:12px;margin-bottom:10px}
+    .hidden{display:none}
+    .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#10B981;color:#06281E;padding:10px 18px;border-radius:99px;font-weight:800;font-size:13px;z-index:9999;display:none}
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="topbar">
+      <div class="brand">
+        <div data-vega-logo data-size="40"></div>
+        <div>
+          <div class="title">VEGA DROP • OWNER MASTER</div>
+          <div class="sub">విజయవాడ హైపర్‌లోకల్ కంట్రోల్ సెంటర్</div>
+        </div>
+      </div>
+      <span class="pill" id="pulse-indicator">• LIVE PULSE</span>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('pulse',this)">⚡ System Pulse</button>
+      <button class="tab" onclick="switchTab('kyc',this)">✅ KYC & ID Control</button>
+      <button class="tab" onclick="switchTab('apis',this)">🔑 Partner APIs</button>
+      <button class="tab" onclick="switchTab('settings',this)">💰 Commission & Offers</button>
+    </div>
+
+    <!-- 1. Every-Minute Live System Pulse -->
+    <div id="tab-pulse" class="tab-panel">
+      <div class="card">
+        <h2>
+          <span>📡 Every-Minute Live System Pulse</span>
+          <button class="btn btn-ghost" onclick="loadPulse()">🔄 Refresh</button>
+        </h2>
+        <div id="pulse-list">Loading live telemetry...</div>
+      </div>
+    </div>
+
+    <!-- 2. KYC Approvals & ID Block/Unblock -->
+    <div id="tab-kyc" class="tab-panel hidden">
+      <div class="card">
+        <h2>
+          <span>🏪 Shops & 🛵 Riders KYC Approvals</span>
+          <button class="btn btn-ghost" onclick="loadUsers()">🔄 Sync</button>
+        </h2>
+        <div style="margin-bottom:10px;">
+          <input id="kyc-search" placeholder="Search by phone, name or ID..." oninput="renderUsers()" />
+        </div>
+        <div id="users-list">Loading partners...</div>
+      </div>
+    </div>
+
+    <!-- 3. 3rd-Party Partner APIs & Access Codes Manager -->
+    <div id="tab-apis" class="tab-panel hidden">
+      <div class="card">
+        <h2>🔑 Partner APIs & Access Codes (All-Portal Sync)</h2>
+        <div class="grid2">
+          <div><label>Google Apps Script OTP URL</label><input id="api-gasOtpUrl" placeholder="Apps Script /exec URL" /></div>
+          <div><label>WhatsApp Cloud API Base URL</label><input id="api-whatsappApiUrl" placeholder="https://graph.facebook.com/v21.0" /></div>
+          <div><label>WhatsApp Access Token</label><input id="api-whatsappToken" type="password" placeholder="EAAG..." /></div>
+          <div><label>WhatsApp Phone Number ID</label><input id="api-whatsappPhoneId" placeholder="1059..." /></div>
+          <div><label>WhatsApp OTP Template Name</label><input id="api-whatsappTemplateName" placeholder="vegadrop_otp" value="vegadrop_otp" /></div>
+          <div><label>Razorpay Key ID</label><input id="api-razorpayKeyId" placeholder="rzp_live_..." /></div>
+          <div><label>Razorpay Key Secret</label><input id="api-razorpaySecret" type="password" placeholder="Secret" /></div>
+          <div><label>Rapido Partner API Key</label><input id="api-rapidoApiKey" placeholder="Rapido Key" /></div>
+          <div><label>Rapido Access Code</label><input id="api-rapidoCode" placeholder="Rapido Code" /></div>
+          <div><label>Uber Client ID</label><input id="api-uberClientId" placeholder="Uber Client ID" /></div>
+          <div><label>Uber Server Token</label><input id="api-uberServerToken" type="password" placeholder="Uber Token" /></div>
+          <div><label>Ola Partner API Key</label><input id="api-olaApiKey" placeholder="Ola Key" /></div>
+          <div><label>ONDC Subscriber ID</label><input id="api-ondcSubscriberId" placeholder="ondc.vegadrop.in" /></div>
+          <div><label>ONDC Gateway URL</label><input id="api-ondcGatewayUrl" placeholder="Gateway URL" /></div>
+          <div><label>Logistics Partner & API Key</label><input id="api-logisticsApiKey" placeholder="Shadowfax / Porter Key" /></div>
+        </div>
+        <div style="margin-top:14px;">
+          <button class="btn btn-primary" onclick="saveAPIs()">💾 Save & Sync APIs to All Portals</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. Private Commission & Offers/Surge -->
+    <div id="tab-settings" class="tab-panel hidden">
+      <div class="card">
+        <h2>💰 Private Commission & Offers Control</h2>
+        <div class="grid2">
+          <div><label>Platform Commission (%)</label><input id="set-commission" type="number" step="0.5" /></div>
+          <div><label>Rider Base Pay (₹)</label><input id="set-riderBase" type="number" /></div>
+          <div><label>Rider Per KM Pay (₹)</label><input id="set-riderKm" type="number" /></div>
+          <div><label>Free Delivery Above (₹)</label><input id="set-freeAbove" type="number" /></div>
+          <div><label>Global Promo Banner Text</label><input id="set-promoBanner" placeholder="FLAT ₹50 OFF ON 1ST ORDER" /></div>
+          <div><label>Max Promo Discount (₹)</label><input id="set-promoDiscount" type="number" /></div>
+          <div><label>Surge Multiplier (1.0 = Normal)</label><input id="set-surgeMultiplier" type="number" step="0.1" /></div>
+        </div>
+        <div style="margin-top:12px;">
+          <div class="switch-row">
+            <div>
+              <strong>🎁 Show Promo Offer Publicly</strong><br/>
+              <small style="color:var(--muted)">Customer & Shop portals లో చూపించు</small>
+            </div>
+            <input id="set-promoActive" type="checkbox" style="width:20px;height:20px;" />
+          </div>
+          <div class="switch-row">
+            <div>
+              <strong>⚡ Enable Surge Pricing</strong><br/>
+              <small style="color:var(--muted)">అధిక డిమాండ్ సమయంలో సర్జ్ ఆన్ చేయండి</small>
+            </div>
+            <input id="set-surgeActive" type="checkbox" style="width:20px;height:20px;" />
+          </div>
+          <button class="btn btn-primary" onclick="saveSettings()">💾 Save & Broadcast Settings</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+  <script src="./vega-portal-engine.js"></script>
+  <script>
+    let allUsers = [];
+
+    function toast(msg, err) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.background = err ? '#EF4444' : '#10B981';
+      el.style.color = err ? '#fff' : '#06281E';
+      el.style.display = 'block';
+      setTimeout(() => el.style.display = 'none', 2800);
+    }
+
+    function switchTab(name, btn) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      btn.classList.add('active');
+      document.getElementById('tab-' + name).classList.remove('hidden');
+    }
+
+    async function loadPulse() {
+      const list = document.getElementById('pulse-list');
+      const logs = await VegaEngine.getSystemPulse();
+      const orders = await VegaEngine.getOrders();
+      const pill = document.getElementById('pulse-indicator');
+      pill.textContent = `• LIVE PULSE (${orders.length} orders)`;
+
+      const recent = logs.slice(-25).reverse();
+      if (!recent.length) {
+        list.innerHTML = '<div style="color:var(--muted);font-size:13px;">No telemetry events yet. Portals auto-emit heartbeats every 60s.</div>';
+        return;
+      }
+      list.innerHTML = recent.map(l => `
+        <div class="item-row">
+          <div>
+            <strong>[${(l.portal || 'SYS').toUpperCase()}] ${l.event || 'HEARTBEAT'}</strong>
+            <div style="font-size:12px;color:var(--muted)">${l.detail || ''}</div>
+          </div>
+          <div style="font-size:11px;color:var(--muted)">${new Date(l.ts).toLocaleTimeString()}</div>
+        </div>
+      `).join('');
+    }
+
+    async function loadUsers() {
+      const roles = ['shop', 'rider'];
+      const merged = [];
+      for (const r of roles) {
+        const remote = await VegaEngine.rtdbFetch('vega_users_' + r);
+        if (remote && typeof remote === 'object') {
+          Object.values(remote).forEach(u => merged.push({ ...u, role: r }));
+        }
+        const local = JSON.parse(localStorage.getItem('vega_users_' + r + '_v1') || '{}');
+        Object.values(local).forEach(u => {
+          if (!merged.find(x => x.id === u.id)) merged.push({ ...u, role: r });
+        });
+      }
+      allUsers = merged;
+      renderUsers();
+    }
+
+    function renderUsers() {
+      const q = (document.getElementById('kyc-search').value || '').toLowerCase();
+      const el = document.getElementById('users-list');
+      const filtered = allUsers.filter(u =>
+        (u.phone || '').includes(q) || (u.name || '').toLowerCase().includes(q) || (u.id || '').toLowerCase().includes(q)
+      );
+      if (!filtered.length) {
+        el.innerHTML = '<div style="color:var(--muted);font-size:13px;">No registered Shops or Riders found yet.</div>';
+        return;
+      }
+      el.innerHTML = filtered.map(u => {
+        const status = u.blocked ? 'BLOCKED' : (u.kycStatus || 'PENDING');
+        const badgeClass = u.blocked ? 'b-blk' : (status === 'APPROVED' ? 'b-ok' : 'b-pend');
+        return `
+          <div class="item-row">
+            <div>
+              <strong>${u.role === 'shop' ? '🏪' : '🛵'} ${u.name || 'Partner'}</strong>
+              <span class="badge ${badgeClass}">${status}</span>
+              <div style="font-size:12px;color:var(--muted)">ID: ${u.id || '-'} • 📞 ${u.phone || '-'}</div>
+            </div>
+            <div style="display:flex;gap:6px;">
+              ${status !== 'APPROVED' && !u.blocked ? `<button class="btn btn-green" onclick="updatePartner('${u.role}','${u.id}',{kycStatus:'APPROVED',blocked:false})">Approve KYC</button>` : ''}
+              ${!u.blocked
+                ? `<button class="btn btn-red" onclick="updatePartner('${u.role}','${u.id}',{blocked:true})">Block ID</button>`
+                : `<button class="btn btn-ghost" onclick="updatePartner('${u.role}','${u.id}',{blocked:false})">Unblock</button>`}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function updatePartner(role, id, patch) {
+      const key = 'vega_users_' + role + '_v1';
+      const local = JSON.parse(localStorage.getItem(key) || '{}');
+      const existing = Object.values(local).find(u => u.id === id) || allUsers.find(u => u.id === id) || { id, role };
+      const updated = { ...existing, ...patch, updatedAt: new Date().toISOString() };
+      local[updated.phone || id] = updated;
+      localStorage.setItem(key, JSON.stringify(local));
+      await VegaEngine.rtdbFetch(`vega_users_${role}/${updated.phone || id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(updated)
+      });
+      await VegaEngine.logPulse('admin', 'PARTNER_UPDATE', `${role.toUpperCase()} ${id} -> ${JSON.stringify(patch)}`);
+      toast('Partner status updated!');
+      loadUsers();
+    }
+
+    async function loadAPIs() {
+      const apis = await VegaEngine.syncPartnerAPIs();
+      Object.keys(apis).forEach(k => {
+        const el = document.getElementById('api-' + k);
+        if (el) el.value = apis[k] || '';
+      });
+      const tplEl = document.getElementById('api-whatsappTemplateName');
+      if (tplEl && !tplEl.value.trim()) tplEl.value = 'vegadrop_otp';
+      const waUrlEl = document.getElementById('api-whatsappApiUrl');
+      if (waUrlEl && !waUrlEl.value.trim()) waUrlEl.value = 'https://graph.facebook.com/v21.0';
+    }
+
+    async function saveAPIs() {
+      const cfg = { ...VegaEngine.getPartnerAPIs() };
+      document.querySelectorAll('[id^="api-"]').forEach(el => {
+        const k = el.id.slice(4);
+        if (k) cfg[k] = el.value.trim();
+      });
+      if (!cfg.whatsappTemplateName) cfg.whatsappTemplateName = 'vegadrop_otp';
+      if (!cfg.whatsappApiUrl) cfg.whatsappApiUrl = 'https://graph.facebook.com/v21.0';
+      await VegaEngine.savePartnerAPIs(cfg);
+      toast('Partner APIs synced to all portals!');
+    }
+
+    async function loadSettings() {
+      const s = await VegaEngine.syncSettings();
+      document.getElementById('set-commission').value = s.commissionPct;
+      document.getElementById('set-riderBase').value = s.riderBasePay;
+      document.getElementById('set-riderKm').value = s.riderPerKmPay;
+      document.getElementById('set-freeAbove').value = s.freeDeliveryAbove;
+      document.getElementById('set-promoBanner').value = s.promoBanner || '';
+      document.getElementById('set-promoDiscount').value = s.promoDiscount || 0;
+      document.getElementById('set-surgeMultiplier').value = s.surgeMultiplier || 1;
+      document.getElementById('set-promoActive').checked = !!s.promoActive;
+      document.getElementById('set-surgeActive').checked = !!s.surgeActive;
+    }
+
+    async function saveSettings() {
+      const s = await VegaEngine.saveSettings({
+        commissionPct: parseFloat(document.getElementById('set-commission').value) || 15,
+        riderBasePay: parseFloat(document.getElementById('set-riderBase').value) || 25,
+        riderPerKmPay: parseFloat(document.getElementById('set-riderKm').value) || 8,
+        freeDeliveryAbove: parseFloat(document.getElementById('set-freeAbove').value) || 299,
+        promoBanner: document.getElementById('set-promoBanner').value.trim(),
+        promoDiscount: parseFloat(document.getElementById('set-promoDiscount').value) || 0,
+        surgeMultiplier: parseFloat(document.getElementById('set-surgeMultiplier').value) || 1,
+        promoActive: document.getElementById('set-promoActive').checked,
+        surgeActive: document.getElementById('set-surgeActive').checked
+      });
+      toast('Commission & Surge settings broadcasted!');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadPulse();
+      loadUsers();
+      loadAPIs();
+      loadSettings();
+      setInterval(loadPulse, 60000);
+    });
+  </script>
+</body>
+</html>
