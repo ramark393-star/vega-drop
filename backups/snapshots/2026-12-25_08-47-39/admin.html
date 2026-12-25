@@ -1,0 +1,719 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VEGA DROP — Admin Control Panel</title>
+  <script src="vega-sync-bridge.js"></script>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --navy: #0f172a;
+      --green: #16a34a;
+      --red: #dc2626;
+      --amber: #d97706;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    header {
+      background: var(--navy);
+      color: #ffffff;
+      padding: 14px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand-title { font-size: 17px; font-weight: 800; letter-spacing: 0.4px; }
+    .brand-sub { font-size: 11px; color: #94a3b8; }
+    .container { max-width: 1140px; margin: 0 auto; padding: 18px 16px 40px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+    }
+    .auth-card { max-width: 420px; margin: 36px auto; }
+    h2 { font-size: 17px; font-weight: 800; margin-bottom: 6px; }
+    p.sub { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+    label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      margin-bottom: 12px;
+      background: #ffffff;
+      color: var(--text);
+      font-family: inherit;
+    }
+    .btn {
+      padding: 10px 14px;
+      border: none;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--navy);
+      color: #ffffff;
+    }
+    .btn:hover { opacity: 0.92; }
+    .btn-full { width: 100%; padding: 12px; font-size: 14px; }
+    .btn-green { background: var(--green); }
+    .btn-red { background: var(--red); }
+    .btn-outline { background: #ffffff; color: var(--navy); border: 1px solid var(--border); }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 680px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .kpi-val { font-size: 22px; font-weight: 800; color: var(--navy); }
+    .kpi-lbl { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .tab-btn {
+      padding: 9px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--muted);
+    }
+    .tab-btn.active { background: var(--navy); color: #ffffff; border-color: var(--navy); }
+    .list-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #f8fafc;
+    }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      background: #e2e8f0;
+      color: #334155;
+    }
+    .badge-green { background: #dcfce7; color: #166534; }
+    .badge-amber { background: #fef3c7; color: #92400e; }
+    .badge-red { background: #fee2e2; color: #991b1b; }
+    .badge-blue { background: #dbeafe; color: #1e40af; }
+    .rates-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 10px;
+    }
+    .security-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+      align-items: start;
+    }
+    .security-panel {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .security-panel h3 {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 12px;
+    }
+    .pwd-wrap { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; }
+    .pwd-wrap input { flex: 1; margin-bottom: 0; }
+    .pwd-toggle {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #ffffff;
+      color: var(--navy);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .sec-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    .sec-table th, .sec-table td {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+      word-break: break-word;
+    }
+    .sec-table th { color: var(--muted); font-weight: 700; background: #f1f5f9; }
+    .sec-table tr:last-child th, .sec-table tr:last-child td { border-bottom: none; }
+    .pill-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .pill {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      color: var(--navy);
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-family: monospace;
+      font-weight: 600;
+    }
+    .sec-links { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 8px; }
+    .sec-links a { color: #2563eb; font-size: 13px; font-weight: 600; text-decoration: none; }
+    .sec-links a:hover { text-decoration: underline; }
+    .status-msg { font-size: 13px; margin-top: 8px; font-weight: 600; }
+    .status-ok { color: var(--green); }
+    .status-err { color: var(--red); }
+    footer { text-align: center; font-size: 11px; color: var(--muted); padding: 16px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <div class="brand-title">VEGA DROP &bull; MADDINENI TECHNOLOGIES</div>
+      <div class="brand-sub">Made in India, Andhra Pradesh &bull; Admin Control Panel</div>
+    </div>
+    <div id="adminRight" class="hidden" style="display:flex; align-items:center; gap:8px;">
+      <span id="adminPhoneLabel" style="font-size:12px; color:#cbd5e1;"></span>
+      <button id="logoutBtn" class="btn btn-outline" style="padding:6px 10px; font-size:12px;" type="button">Logout</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="authSection" class="card auth-card">
+      <h2>Admin Control Login</h2>
+      <p class="sub">Sign in with your authorized admin number via Meta WhatsApp OTP.</p>
+      <label for="phoneInput">Admin Mobile Number (10 digits)</label>
+      <input id="phoneInput" type="tel" maxlength="13" placeholder="e.g. 9876543210" />
+      <button id="sendOtpBtn" class="btn btn-full" type="button">Send WhatsApp OTP</button>
+
+      <div id="otpStep" class="hidden" style="margin-top:14px;">
+        <label for="otpInput">Enter WhatsApp OTP</label>
+        <input id="otpInput" type="text" inputmode="numeric" maxlength="6" placeholder="Enter 4-6 digit OTP" />
+        <button id="verifyOtpBtn" class="btn btn-full" type="button">Verify &amp; Open Panel</button>
+      </div>
+      <div id="authStatus" class="status-msg"></div>
+    </section>
+
+    <section id="appSection" class="hidden">
+      <div class="kpi-grid">
+        <div class="kpi"><div class="kpi-val" id="kpiOrders">0</div><div class="kpi-lbl">Total Orders</div></div>
+        <div class="kpi"><div class="kpi-val" id="kpiActive">0</div><div class="kpi-lbl">Active Orders</div></div>
+        <div class="kpi"><div class="kpi-val" id="kpiRiders">0</div><div class="kpi-lbl">Registered Riders</div></div>
+        <div class="kpi"><div class="kpi-val" id="kpiPendingKyc">0</div><div class="kpi-lbl">Pending Rider KYC</div></div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="orders" type="button">Live Orders</button>
+        <button class="tab-btn" data-tab="riders" type="button">Riders &amp; KYC Approvals</button>
+        <button class="tab-btn" data-tab="rates" type="button">Rates Configuration</button>
+        <button class="tab-btn" data-tab="security" type="button">App Security &amp; Vault</button>
+        <button class="tab-btn" data-tab="subscriptions" type="button">Subscription Plans</button>
+      </div>
+
+      <div id="tab-orders" class="card tab-panel">
+        <div class="row" style="margin-bottom:10px;">
+          <h2 style="margin:0;">All Orders</h2>
+          <button id="refreshOrdersBtn" class="btn btn-outline" type="button">Refresh</button>
+        </div>
+        <div id="ordersList"><p class="sub">Loading orders...</p></div>
+      </div>
+
+      <div id="tab-riders" class="card tab-panel hidden">
+        <h2>Rider KYC Approvals</h2>
+        <p class="sub">Approve riders after verifying Aadhar, Driving Licence, and RC.</p>
+        <div id="ridersList"><p class="sub">Loading riders...</p></div>
+      </div>
+
+      <div id="tab-rates" class="card tab-panel hidden">
+        <h2>Platform Delivery Rates</h2>
+        <p class="sub">Updates apply immediately via Firebase Realtime Database.</p>
+        <div class="rates-grid">
+          <div><label for="rateBaseFare">Base Fare (&#8377;)</label><input id="rateBaseFare" type="number" value="25" /></div>
+          <div><label for="ratePerKm">Per KM Rate (&#8377;)</label><input id="ratePerKm" type="number" value="10" /></div>
+          <div><label for="rateMinFee">Minimum Fee (&#8377;)</label><input id="rateMinFee" type="number" value="30" /></div>
+          <div><label for="rateFreeKm">Base Distance (KM)</label><input id="rateFreeKm" type="number" value="2" /></div>
+          <div><label for="ratePlatformFee">Platform Fee (%)</label><input id="ratePlatformFee" type="number" value="5" /></div>
+          <div><label for="rateRiderShare">Rider Payout (%)</label><input id="rateRiderShare" type="number" value="80" /></div>
+        </div>
+        <button id="saveRatesBtn" class="btn btn-green" type="button">Save Rates</button>
+        <div id="ratesMsg" class="status-msg"></div>
+      </div>
+
+      <div id="tab-security" class="card tab-panel hidden">
+        <div class="row" style="margin-bottom:14px;">
+          <div>
+            <h2 style="margin:0;">App Security &amp; Play Store Vault</h2>
+            <p class="sub" style="margin-bottom:0;">యాప్ భద్రత &amp; Play Store వివరాలు &bull; Firebase RTDB (<code>settings/appSecurity</code>)</p>
+          </div>
+          <span class="badge badge-blue">Target SDK 35 (Android 15)</span>
+        </div>
+
+        <div class="security-grid">
+          <!-- Left Column: App Security & Keystore Vault Form -->
+          <div class="security-panel">
+            <h3>App Security &amp; Keystore Vault Form</h3>
+            <label for="secKeystoreFile">Keystore File Name</label>
+            <input id="secKeystoreFile" type="text" value="vegadrop-release.jks" placeholder="vegadrop-release.jks" />
+
+            <label for="secKeyAlias">Key Alias</label>
+            <input id="secKeyAlias" type="text" placeholder="e.g. vegadrop-release-key" />
+
+            <label for="secKeystorePwd">Keystore Password</label>
+            <div class="pwd-wrap">
+              <input id="secKeystorePwd" type="password" placeholder="Enter Keystore Password" autocomplete="new-password" />
+              <button class="pwd-toggle" type="button" data-pwd-target="secKeystorePwd">Show</button>
+            </div>
+
+            <label for="secKeyPwd">Key Password</label>
+            <div class="pwd-wrap">
+              <input id="secKeyPwd" type="password" placeholder="Enter Key Password" autocomplete="new-password" />
+              <button class="pwd-toggle" type="button" data-pwd-target="secKeyPwd">Show</button>
+            </div>
+
+            <label for="secSha256">Release SHA-256 Fingerprint (.well-known/assetlinks.json &amp; Play App Signing)</label>
+            <input id="secSha256" type="text" placeholder="AA:BB:CC:..." />
+
+            <label for="secSupportEmail">Play Console Developer / Support Email</label>
+            <input id="secSupportEmail" type="email" value="mvegadrop@gmail.com" placeholder="mvegadrop@gmail.com" />
+
+            <label for="secBackupNotes">Backup Location &amp; Security Notes (Google Drive / GitHub Secrets KEYSTORE_BASE64)</label>
+            <textarea id="secBackupNotes" rows="3" placeholder="e.g. Google Drive Vault + GitHub Secret KEYSTORE_BASE64"></textarea>
+
+            <button id="saveSecurityBtn" class="btn btn-green btn-full" type="button">Save Security Details</button>
+            <div id="securityMsg" class="status-msg"></div>
+          </div>
+
+          <!-- Right Column: Saved Security Status & Play Store Compliance -->
+          <div class="security-panel">
+            <h3>Saved Security Status &amp; Play Store Compliance</h3>
+            <table class="sec-table">
+              <tbody>
+                <tr><th>Keystore File Name</th><td id="viewSecKeystoreFile">—</td></tr>
+                <tr><th>Key Alias</th><td id="viewSecKeyAlias">—</td></tr>
+                <tr><th>Keystore Password</th><td id="viewSecKeystorePwd">Not saved</td></tr>
+                <tr><th>Key Password</th><td id="viewSecKeyPwd">Not saved</td></tr>
+                <tr><th>Release SHA-256</th><td id="viewSecSha256" style="font-family:monospace;font-size:12px;">—</td></tr>
+                <tr><th>Support Email</th><td id="viewSecEmail">mvegadrop@gmail.com</td></tr>
+                <tr><th>Backup Notes</th><td id="viewSecBackupNotes">—</td></tr>
+                <tr><th>Last Updated</th><td id="viewSecUpdated">—</td></tr>
+              </tbody>
+            </table>
+
+            <h3>Play Store Compliance Links</h3>
+            <div class="sec-links">
+              <a href="privacy-policy.html" target="_blank" rel="noopener">privacy-policy.html</a>
+              <a href="account-deletion.html" target="_blank" rel="noopener">account-deletion.html</a>
+              <a href="terms.html" target="_blank" rel="noopener">terms.html</a>
+            </div>
+            <p class="sub" style="margin-bottom:14px;">Support Email: <a href="mailto:mvegadrop@gmail.com" style="color:#2563eb;font-weight:600;">mvegadrop@gmail.com</a></p>
+
+            <h3>4 Apps Package IDs &amp; SDK Details</h3>
+            <table class="sec-table">
+              <thead>
+                <tr><th>App</th><th>Package ID</th><th>Target SDK</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Customer</td><td><code>in.vegadrop.customer</code></td><td>SDK 35 (Android 15)</td></tr>
+                <tr><td>Rider</td><td><code>in.vegadrop.rider</code></td><td>SDK 35 (Android 15)</td></tr>
+                <tr><td>Shop Partner</td><td><code>in.vegadrop.shop</code></td><td>SDK 35 (Android 15)</td></tr>
+                <tr><td>Admin</td><td><code>in.vegadrop.admin</code></td><td>SDK 35 (Android 15)</td></tr>
+              </tbody>
+            </table>
+
+            <h3>Approved Android Permissions &amp; Data Safety</h3>
+            <div class="pill-list">
+              <span class="pill">INTERNET</span>
+              <span class="pill">ACCESS_NETWORK_STATE</span>
+              <span class="pill">ACCESS_FINE_LOCATION</span>
+              <span class="pill">ACCESS_COARSE_LOCATION</span>
+              <span class="pill">CAMERA</span>
+              <span class="pill">POST_NOTIFICATIONS</span>
+            </div>
+            <div style="margin-top:10px;font-size:12px;color:var(--muted);font-weight:700;">
+              Data Safety Status: <span class="badge badge-green">Declared &amp; Compliant</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-subscriptions" class="card tab-panel hidden">
+        <h2 style="margin-top:0">Subscription &amp; Recharge Plans (పేమెంట్ సబ్‌స్క్రిప్షన్ ప్లాన్స్)</h2>
+        <p style="color:var(--muted);font-size:13px">Domain, Firebase Data, WhatsApp OTPs, Voice Calls మరియు Play Console ప్లాన్‌లు, బ్యాలెన్స్ మరియు డైరెక్ట్ పేమెంట్ లింక్‌లు.</p>
+        <div style="overflow-x:auto;margin-top:12px">
+          <table style="width:100%;border-collapse:collapse;font-size:13px">
+            <thead>
+              <tr style="text-align:left;border-bottom:2px solid var(--border)">
+                <th style="padding:8px">Service Name</th>
+                <th style="padding:8px">Free / Current Limit</th>
+                <th style="padding:8px">Usage, Remaining Balance &amp; Expiry</th>
+                <th style="padding:8px">Payment &amp; Status</th>
+                <th style="padding:8px">Direct Recharge / Billing</th>
+              </tr>
+            </thead>
+            <tbody id="subPlansBody"></tbody>
+          </table>
+        </div>
+
+        <hr style="margin:18px 0;border:none;border-top:1px solid var(--border)" />
+        <h3 style="margin-top:0">Quick Update / Recharge Log Form</h3>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px">
+          <div><label>Service</label><select id="subServiceKey"><option value="domain">Domain &amp; SSL (vegadrop.in)</option><option value="firebase">Firebase / Cloud Data</option><option value="whatsapp">Meta WhatsApp OTPs</option><option value="voice">Voice Calls / IVR &amp; Support</option><option value="play">Google Play Developer Account</option></select></div>
+          <div><label>New Plan / Limit</label><input id="subLimitInput" type="text" placeholder="ఉదా: 1 Year / 1000 OTPs" /></div>
+          <div><label>Current Usage</label><input id="subUsageInput" type="text" placeholder="ఉదా: 250 OTPs used" /></div>
+          <div><label>Remaining Balance</label><input id="subBalanceInput" type="text" placeholder="ఉదా: ₹750 / 11 months" /></div>
+          <div><label>Payment Amount</label><input id="subAmountInput" type="text" placeholder="ఉదా: ₹999/yr లేదా ₹500" /></div>
+          <div><label>Status</label><select id="subStatusInput"><option value="Active">Active</option><option value="Due Soon">Due Soon</option><option value="Recharge Needed">Recharge Needed</option></select></div>
+          <div><label>Next Renewal / Expiry Date</label><input id="subExpiryInput" type="date" /></div>
+          <div><label>Custom Billing / Recharge URL</label><input id="subDomainUrlInput" type="url" placeholder="https://..." /></div>
+        </div>
+        <div style="margin-top:12px;display:flex;align-items:center;gap:12px">
+          <button id="saveSubPlanBtn" class="btn btn-green" type="button">Save / Update Plan</button>
+          <span id="subPlanMsg" class="status-msg"></span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>VEGA DROP &bull; MADDINENI TECHNOLOGIES &bull; Made in India, Andhra Pradesh</footer>
+
+  <script>
+    (function () {
+      var session = null;
+      var securityFormLoaded = false;
+      function el(id) { return document.getElementById(id); }
+
+      function setMsg(id, msg, ok) {
+        var box = el(id);
+        box.textContent = msg || '';
+        box.className = 'status-msg ' + (ok === true ? 'status-ok' : ok === false ? 'status-err' : '');
+      }
+
+      function showApp(s) {
+        session = s;
+        el('authSection').classList.add('hidden');
+        el('appSection').classList.remove('hidden');
+        el('adminRight').classList.remove('hidden');
+        el('adminPhoneLabel').textContent = 'Admin: ' + (s.phone || '');
+        loadAll();
+      }
+
+      function showAuth() {
+        session = null;
+        securityFormLoaded = false;
+        el('appSection').classList.add('hidden');
+        el('adminRight').classList.add('hidden');
+        el('authSection').classList.remove('hidden');
+      }
+
+      var existing = VegaSyncBridge.getSession('admin');
+      if (existing && existing.phone) showApp(existing);
+
+      el('sendOtpBtn').onclick = async function () {
+        var phone = el('phoneInput').value.trim();
+        if (phone.length < 10) return setMsg('authStatus', 'Enter valid 10-digit admin mobile number.', false);
+        setMsg('authStatus', 'Sending WhatsApp OTP...');
+        try {
+          await VegaSyncBridge.sendWhatsappOtp(phone, 'admin');
+          el('otpStep').classList.remove('hidden');
+          setMsg('authStatus', 'OTP sent via Meta WhatsApp.', true);
+        } catch (err) {
+          setMsg('authStatus', err.message || 'Failed to send OTP.', false);
+        }
+      };
+
+      el('verifyOtpBtn').onclick = async function () {
+        var phone = el('phoneInput').value.trim();
+        var otp = el('otpInput').value.trim();
+        if (!otp) return setMsg('authStatus', 'Enter OTP.', false);
+        setMsg('authStatus', 'Verifying OTP...');
+        try {
+          var s = await VegaSyncBridge.verifyWhatsappOtp(phone, otp, 'admin');
+          setMsg('authStatus', 'Admin login successful.', true);
+          showApp(s);
+        } catch (err) {
+          setMsg('authStatus', err.message || 'Invalid OTP.', false);
+        }
+      };
+
+      el('logoutBtn').onclick = function () {
+        VegaSyncBridge.clearSession('admin');
+        showAuth();
+      };
+
+      document.querySelectorAll('.tab-btn').forEach(function (btn) {
+        btn.onclick = function () {
+          document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.remove('active'); });
+          document.querySelectorAll('.tab-panel').forEach(function (p) { p.classList.add('hidden'); });
+          btn.classList.add('active');
+          el('tab-' + btn.getAttribute('data-tab')).classList.remove('hidden');
+        };
+      });
+
+      document.querySelectorAll('.pwd-toggle').forEach(function (btn) {
+        btn.onclick = function () {
+          var target = el(btn.getAttribute('data-pwd-target'));
+          if (!target) return;
+          if (target.type === 'password') {
+            target.type = 'text';
+            btn.textContent = 'Hide';
+          } else {
+            target.type = 'password';
+            btn.textContent = 'Show';
+          }
+        };
+      });
+
+      function maskPwd(val) {
+        if (!val) return 'Not saved';
+        return '•••••••••••• (' + String(val).length + ' chars)';
+      }
+
+      function renderAppSecurity(sec) {
+        sec = sec || {};
+        el('viewSecKeystoreFile').textContent = sec.keystoreFileName || '—';
+        el('viewSecKeyAlias').textContent = sec.keyAlias || '—';
+        el('viewSecKeystorePwd').textContent = maskPwd(sec.keystorePassword);
+        el('viewSecKeyPwd').textContent = maskPwd(sec.keyPassword);
+        el('viewSecSha256').textContent = sec.sha256Fingerprint || '—';
+        el('viewSecEmail').textContent = sec.supportEmail || 'mvegadrop@gmail.com';
+        el('viewSecBackupNotes').textContent = sec.backupNotes || '—';
+        el('viewSecUpdated').textContent = sec.updatedAt ? new Date(sec.updatedAt).toLocaleString() : '—';
+
+        if (!securityFormLoaded) {
+          el('secKeystoreFile').value = sec.keystoreFileName || 'vegadrop-release.jks';
+          el('secKeyAlias').value = sec.keyAlias || '';
+          el('secKeystorePwd').value = sec.keystorePassword || '';
+          el('secKeyPwd').value = sec.keyPassword || '';
+          el('secSha256').value = sec.sha256Fingerprint || '';
+          el('secSupportEmail').value = sec.supportEmail || 'mvegadrop@gmail.com';
+          el('secBackupNotes').value = sec.backupNotes || '';
+          securityFormLoaded = true;
+        }
+      }
+
+      async function loadAll() {
+        try {
+          var ordersObj = await VegaSyncBridge.dbGet('orders');
+          var orders = ordersObj ? Object.values(ordersObj) : [];
+          orders.sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+          el('kpiOrders').textContent = orders.length;
+          el('kpiActive').textContent = orders.filter(function (o) {
+            return o.status !== 'DELIVERED' && o.status !== 'CANCELLED';
+          }).length;
+          renderOrders(orders);
+
+          var ridersObj = await VegaSyncBridge.dbGet('riders');
+          var riders = ridersObj ? Object.values(ridersObj) : [];
+          el('kpiRiders').textContent = riders.length;
+          el('kpiPendingKyc').textContent = riders.filter(function (r) {
+            return !r.kycStatus || r.kycStatus === 'PENDING';
+          }).length;
+          renderRiders(riders);
+
+          var rates = await VegaSyncBridge.dbGet('settings/rates');
+          if (rates) {
+            if (rates.baseFare != null) el('rateBaseFare').value = rates.baseFare;
+            if (rates.perKm != null) el('ratePerKm').value = rates.perKm;
+            if (rates.minFee != null) el('rateMinFee').value = rates.minFee;
+            if (rates.freeKm != null) el('rateFreeKm').value = rates.freeKm;
+            if (rates.platformFee != null) el('ratePlatformFee').value = rates.platformFee;
+            if (rates.riderShare != null) el('rateRiderShare').value = rates.riderShare;
+          }
+
+          var appSec = await VegaSyncBridge.dbGet('settings/appSecurity');
+          renderAppSecurity(appSec || {});
+        } catch (err) {}
+      }
+
+      function renderOrders(orders) {
+        var box = el('ordersList');
+        if (!orders.length) {
+          box.innerHTML = '<p class="sub">No orders placed yet.</p>';
+          return;
+        }
+        box.innerHTML = orders.map(function (o) {
+          var cls = o.status === 'DELIVERED' ? 'badge-green' : o.status === 'CANCELLED' ? 'badge-red' : 'badge-amber';
+          return '<div class="list-item">' +
+            '<div class="row"><strong>' + o.id + '</strong><span class="badge ' + cls + '">' + o.status + '</span></div>' +
+            '<div style="font-size:13px;margin-top:4px;">' + (o.pickup || '') + ' &rarr; ' + (o.drop || '') + '</div>' +
+            '<div style="font-size:12px;color:#64748b;margin-top:4px;">Customer: ' + (o.customerPhone || '-') + ' | Rider: ' + (o.riderPhone || 'Unassigned') + ' | &#8377;' + (o.fare || 0) + '</div>' +
+            '</div>';
+        }).join('');
+      }
+
+      function renderRiders(riders) {
+        var box = el('ridersList');
+        if (!riders.length) {
+          box.innerHTML = '<p class="sub">No riders registered yet.</p>';
+          return;
+        }
+        box.innerHTML = riders.map(function (r) {
+          var st = r.kycStatus || 'PENDING';
+          var cls = st === 'APPROVED' ? 'badge-green' : st === 'REJECTED' ? 'badge-red' : 'badge-amber';
+          return '<div class="list-item">' +
+            '<div class="row"><strong>' + (r.name || r.phone) + ' (' + r.phone + ')</strong><span class="badge ' + cls + '">' + st + '</span></div>' +
+            '<div style="font-size:12px;color:#64748b;margin:4px 0 8px;">Vehicle: ' + (r.vehicleNo || '-') + ' | DL: ' + (r.dlNo || '-') + ' | Aadhar: ' + (r.aadharNo || '-') + '</div>' +
+            '<div style="display:flex;gap:8px;">' +
+            '<button class="btn btn-green" onclick="window.__kycAction(\'' + r.phone + '\', \'APPROVED\')" type="button">Approve KYC</button>' +
+            '<button class="btn btn-red" onclick="window.__kycAction(\'' + r.phone + '\', \'REJECTED\')" type="button">Reject</button>' +
+            '</div>' +
+            '</div>';
+        }).join('');
+      }
+
+      window.__kycAction = async function (phone, status) {
+        try {
+          await VegaSyncBridge.dbPatch('riders/' + phone, {
+            kycStatus: status,
+            kycReviewedAt: Date.now()
+          });
+          loadAll();
+        } catch (err) {
+          alert(err.message || 'Failed to update KYC.');
+        }
+      };
+
+      el('saveRatesBtn').onclick = async function () {
+        setMsg('ratesMsg', 'Saving...');
+        try {
+          await VegaSyncBridge.dbPut('settings/rates', {
+            baseFare: Number(el('rateBaseFare').value || 25),
+            perKm: Number(el('ratePerKm').value || 10),
+            minFee: Number(el('rateMinFee').value || 30),
+            freeKm: Number(el('rateFreeKm').value || 2),
+            platformFee: Number(el('ratePlatformFee').value || 5),
+            riderShare: Number(el('rateRiderShare').value || 80),
+            updatedAt: Date.now()
+          });
+          setMsg('ratesMsg', 'Rates saved to Firebase RTDB.', true);
+        } catch (err) {
+          setMsg('ratesMsg', err.message || 'Failed to save rates.', false);
+        }
+      };
+
+      var SUB_DEFAULTS = {
+        domain: { name: 'Domain & SSL (vegadrop.in)', sub: 'Yearly Renewal', limit: '1 Year Validity', usage: 'Active Domain', balance: '11 Months left', expiry: '', amount: '₹999/yr', status: 'Active', url: 'https://domains.squarespace.com/' },
+        firebase: { name: 'Firebase / Cloud Data (Realtime DB & Hosting)', sub: 'Spark (Free) / Blaze (Pay-as-you-go)', limit: 'Spark Free Tier (1 GB Storage, 10 GB/mo Download, 100 Simultaneous Connections) / Blaze Auto-scale', usage: 'Within Free Tier', balance: 'Free Quota Available', expiry: 'Monthly Reset', amount: '₹0–₹500/mo', status: 'Active', url: 'https://console.firebase.google.com/' },
+        whatsapp: { name: 'Meta WhatsApp OTPs (vegadrop_login_otp)', sub: 'Authentication Conversations (India)', limit: 'Meta Free Tier + ~₹0.12–₹0.15/OTP in India', usage: 'Live OTPs', balance: '₹500 Wallet', expiry: '', amount: '₹500–₹1,000 Recharge', status: 'Active', url: 'https://business.facebook.com/billing_hub' },
+        voice: { name: 'Voice Calls / IVR & Support', sub: 'Cloud Telephony / Recharge Plan', limit: 'Per-minute / Monthly Pack Limit (Editable)', usage: '0 mins used', balance: 'Pack Active', expiry: '', amount: '₹499/mo', status: 'Active', url: '#' },
+        play: { name: 'Google Play Developer Account', sub: 'One-time Registration ($25)', limit: 'Lifetime Console Access', usage: 'Registered', balance: 'Active', expiry: 'One-time', amount: '$25 (One-time)', status: 'Active', url: 'https://play.google.com/console' }
+      };
+      var subPlansState = {};
+
+      function renderSubPlans(data) {
+        subPlansState = Object.assign({}, SUB_DEFAULTS);
+        Object.keys(SUB_DEFAULTS).forEach(function (k) {
+          if (data && data[k]) subPlansState[k] = Object.assign({}, SUB_DEFAULTS[k], data[k]);
+        });
+        var tbody = el('subPlansBody');
+        if (!tbody) return;
+        tbody.innerHTML = Object.keys(subPlansState).map(function (k) {
+          var p = subPlansState[k];
+          var bg = p.status === 'Active' ? '#dcfce7;color:#166534' : (p.status === 'Due Soon' ? '#fef9c3;color:#854d0e' : '#fee2e2;color:#991b1b');
+          var linkHtml = p.url && p.url !== '#' ? '<a href="' + p.url + '" target="_blank" rel="noopener" class="btn" style="padding:5px 10px;font-size:12px;text-decoration:none">Pay / Manage ↗</a>' : '<span style="color:var(--muted);font-size:12px">Set URL below</span>';
+          return '<tr style="border-bottom:1px solid var(--border)">' +
+            '<td style="padding:10px 8px"><strong>' + p.name + '</strong><br><span style="color:var(--muted);font-size:12px">' + p.sub + '</span></td>' +
+            '<td style="padding:10px 8px">' + p.limit + '</td>' +
+            '<td style="padding:10px 8px">Usage: ' + p.usage + '<br>Balance: <strong>' + p.balance + '</strong><br><span style="color:var(--muted);font-size:12px">Expiry: ' + (p.expiry || 'N/A') + '</span></td>' +
+            '<td style="padding:10px 8px"><strong>' + p.amount + '</strong><br><span style="display:inline-block;margin-top:4px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;background:' + bg + '">' + p.status + '</span></td>' +
+            '<td style="padding:10px 8px">' + linkHtml + '</td>' +
+          '</tr>';
+        }).join('');
+      }
+
+      async function loadSubPlans() {
+        try {
+          var saved = await VegaSyncBridge.dbGet('settings/subscriptionPlans');
+          renderSubPlans(saved || {});
+        } catch (e) { renderSubPlans({}); }
+      }
+
+      if (el('saveSubPlanBtn')) {
+        el('saveSubPlanBtn').onclick = async function () {
+          setMsg('subPlanMsg', 'Saving...');
+          try {
+            var k = el('subServiceKey').value;
+            var cur = subPlansState[k] || Object.assign({}, SUB_DEFAULTS[k]);
+            if (el('subLimitInput').value.trim()) cur.limit = el('subLimitInput').value.trim();
+            if (el('subUsageInput').value.trim()) cur.usage = el('subUsageInput').value.trim();
+            if (el('subBalanceInput').value.trim()) cur.balance = el('subBalanceInput').value.trim();
+            if (el('subAmountInput').value.trim()) cur.amount = el('subAmountInput').value.trim();
+            if (el('subExpiryInput').value) cur.expiry = el('subExpiryInput').value;
+            if (el('subDomainUrlInput').value.trim()) cur.url = el('subDomainUrlInput').value.trim();
+            cur.status = el('subStatusInput').value;
+            subPlansState[k] = cur;
+            await VegaSyncBridge.dbPut('settings/subscriptionPlans', subPlansState);
+            renderSubPlans(subPlansState);
+            setMsg('subPlanMsg', 'Saved to Firebase!', true);
+          } catch (err) {
+            setMsg('subPlanMsg', err.message || 'Failed to save subscription plan.', false);
+          }
+        };
+      }
+
+      document.querySelectorAll('.tab-btn[data-tab="subscriptions"]').forEach(function (b) {
+        b.addEventListener('click', loadSubPlans);
+      });
+      loadSubPlans();
+
+      el('saveSecurityBtn').onclick = async function () {
+        setMsg('securityMsg', 'Saving security details...');
+        try {
+          var payload = {
+            keystoreFileName: el('secKeystoreFile').value.trim() || 'vegadrop-release.jks',
+            keyAlias: el('secKeyAlias').value.trim(),
+            keystorePassword: el('secKeystorePwd').value,
+            keyPassword: el('secKeyPwd').value,
+            sha256Fingerprint: el('secSha256').value.trim(),
+            supportEmail: el('secSupportEmail').value.trim() || 'mvegadrop@gmail.com',
+            backupNotes: el('secBackupNotes').value.trim(),
+            updatedAt: Date.now()
+          };
+          await VegaSyncBridge.dbPut('settings/appSecurity', payload);
+          securityFormLoaded = true;
+          renderAppSecurity(payload);
+          setMsg('securityMsg', 'Security details saved to Firebase RTDB.', true);
+        } catch (err) {
+          setMsg('securityMsg', err.message || 'Failed to save security details.', false);
+        }
+      };
+
+      el('refreshOrdersBtn').onclick = loadAll;
+      setInterval(function () { if (session) loadAll(); }, 10000);
+    })();
+  </script>
+</body>
+</html>
