@@ -204,5 +204,5 @@
     requestPayout: requestPayout,
     saveRiderKyc: saveRiderKyc,
     getRiderKyc: getRiderKyc
-  };
+  };(function(){if(typeof document==='undefined')return;if(document.querySelector('script[src*="vega-splash.js"]')||window.__VEGA_SPLASH_INJECTED__)return;window.__VEGA_SPLASH_INJECTED__=true;var s=document.createElement('script');s.src='vega-splash.js';s.async=false;(document.head||document.documentElement).appendChild(s);})();
 })(typeof window !== 'undefined' ? window : this);
