@@ -1,0 +1,68 @@
+name: Run Production Clean Setup
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply production cleanup and Firebase RTDB sync fixes
+        run: |
+          python3 - << 'EOF'
+          import pathlib
+          def read(f): return pathlib.Path(f).read_text(encoding='utf-8')
+          def write(f, s): pathlib.Path(f).write_text(s, encoding='utf-8')
+
+          s = read('vega-sync-bridge.js')
+          s = s.replace("FIREBASE_URL + '/' + STORAGE_KEY + '.json'", "FIREBASE_URL + '/pilotState.json'")
+          s = s.replace("['partnerRequests', 'riderRequests', 'users', 'catalog', 'complaints', 'commissionPct', 'markupPct']", "['partnerRequests', 'riderRequests', 'partners', 'riders', 'users', 'catalog', 'orders', 'complaints', 'commissionPct', 'markupPct', 'policies', 'bills', 'ledger', 'auditLog', 'quarantineQueue', 'deliveryPricing']")
+          s = s.replace("if (req && req.phone && (req.status === 'APPROVED' || req.status === 'PENDING_APPROVAL')) {", "if (req && req.phone && (req.status === 'APPROVED' || req.status === 'VERIFIED' || req.status === 'PENDING_APPROVAL' || req.status === 'PENDING_VERIFY')) {")
+          s = s.replace("next.users[req.phone] = { ...next.users[req.phone], kyc: req.status };", "const normStatus = (req.status === 'VERIFIED' || req.status === 'APPROVED') ? 'APPROVED' : req.status;\n        next.users[req.phone] = { ...(next.users[req.phone] || {}), phone: req.phone, kyc: normStatus };\n        if (normStatus === 'APPROVED') {\n          if (req.shopName) { next.partners = next.partners || {}; next.partners[req.phone] = { ...(next.partners[req.phone] || {}), phone: req.phone, shopName: req.shopName, city: req.city || '', category: req.category || 'ALL', approved: true, status: 'APPROVED', kyc: 'APPROVED' }; }\n          else { next.riders = next.riders || {}; next.riders[req.phone] = { ...(next.riders[req.phone] || {}), phone: req.phone, name: req.name || req.riderName || 'Rider', city: req.city || '', approved: true, status: 'APPROVED', kyc: 'APPROVED' }; }\n        }")
+          if 'window.VegaSyncBridge' not in s:
+            s += "\nwindow.VegaSyncBridge = {\n  endpoint: FIREBASE_URL + '/pilotState.json',\n  resetAllDemoData: async function() {\n    Object.keys(localStorage).forEach(k => { if (k.startsWith('vegadrop_')) localStorage.removeItem(k); });\n    const clean = { users: {}, partners: {}, riders: {}, partnerRequests: [], riderRequests: [], catalog: [], quarantineQueue: [], orders: [], complaints: {}, ledger: [], auditLog: [], policies: {}, bills: [], commissionPct: 10, markupPct: 0 };\n    await fetch(FIREBASE_URL + '/pilotState.json', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(clean) });\n    await fetch(FIREBASE_URL + '/vegadrop_pilot_state_v1.json', { method: 'DELETE' }).catch(() => {});\n    localStorage.setItem(STORAGE_KEY, JSON.stringify(clean));\n    return clean;\n  }\n};\n"
+          write('vega-sync-bridge.js', s)
+
+          c = read('vega-core.js')
+          if 'partnerRequests:' not in c:
+            c = c.replace('catalog: [],', 'partnerRequests: [],\n    riderRequests: [],\n    partners: {},\n    riders: {},\n    commissionPct: 10,\n    markupPct: 0,\n    catalog: [],')
+          write('vega-core.js', c)
+
+          cu = read('customer.html')
+          cu = cu.replace('const DEFAULT_SAVED_PLACES = ["Rk House, Enikepadu, Vijayawada"];', 'const DEFAULT_SAVED_PLACES = [];')
+          write('customer.html', cu)
+
+          sh = read('shop.html')
+          sh = sh.replace('saveState(state);\n      regMsg', 'await saveState(state);\n      regMsg')
+          sh = sh.replace('const rec = state.partners?.[phone];', 'let rec = state.partners?.[phone];\n      if (!rec) {\n        const approvedReq = (state.partnerRequests || []).find((r) => r.phone === phone && (r.status === "APPROVED" || r.status === "VERIFIED"));\n        if (approvedReq) {\n          state.partners = state.partners || {};\n          rec = { phone, shopName: approvedReq.shopName, city: approvedReq.city || "", gstin: approvedReq.gstin || "", fssai: approvedReq.fssai || "", category: approvedReq.category || "ALL", approved: true, status: "APPROVED", kyc: "APPROVED" };\n          state.partners[phone] = rec;\n          state.users = state.users || {};\n          state.users[phone] = { ...(state.users[phone] || {}), id: "PRT-" + phone, phone, role: "PARTNER", name: approvedReq.shopName, kyc: "APPROVED" };\n          await saveState(state);\n        }\n      }', 1)
+          write('shop.html', sh)
+
+          ad = read('admin.html')
+          ad = ad.replace('window.decideShopReq = (reqId, decision) => {\n      const state = loadState();', 'window.decideShopReq = async (reqId, decision) => {\n      const state = await syncFromCloud();')
+          ad = ad.replace('state.users[req.phone] = { id: "PRT-" + req.phone, phone: req.phone, role: "PARTNER", name: req.shopName };', 'state.users[req.phone] = { ...(state.users[req.phone] || {}), id: "PRT-" + req.phone, phone: req.phone, role: "PARTNER", name: req.shopName, kyc: "APPROVED" };')
+          ad = ad.replace('window.decideRiderReq = (reqId, decision) => {\n      const state = loadState();', 'window.decideRiderReq = async (reqId, decision) => {\n      const state = await syncFromCloud();')
+          ad = ad.replace('saveState(state);\n      renderShopPerms', 'await saveState(state);\n      renderShopPerms')
+          ad = ad.replace('saveState(state);\n      renderRiderPerms', 'if (decision === "APPROVE") {\n        state.riders = state.riders || {};\n        state.riders[req.phone] = { phone: req.phone, name: req.name || req.riderName || "Rider", city: req.city || "", vehicle: req.vehicle || "", approved: true, status: "APPROVED", kyc: "APPROVED", approvedAt: new Date().toISOString() };\n        state.users = state.users || {};\n        state.users[req.phone] = { ...(state.users[req.phone] || {}), id: "RDR-" + req.phone, phone: req.phone, role: "RIDER", name: req.name || req.riderName || "Rider", kyc: "APPROVED" };\n      }\n      await saveState(state);\n      renderRiderPerms')
+          if 'resetAllDemoDataBtn' not in ad:
+            btn_html = '<div style="margin:12px 0;padding:12px;border:1px solid #fca5a5;border-radius:10px;background:#fef2f2;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;"><div><strong style="color:#991b1b;">Production Reset</strong><div style="font-size:0.85rem;color:#7f1d1d;">Clear localStorage and reset Firebase RTDB to a clean empty production state.</div></div><button id="resetAllDemoDataBtn" type="button" style="background:#dc2626;color:#fff;border:none;padding:10px 16px;border-radius:8px;font-weight:700;cursor:pointer;">Reset All Demo Data</button></div>'
+            ad = ad.replace('</main>', btn_html + '\n  </main>', 1)
+            reset_js = "const resetBtn = document.getElementById('resetAllDemoDataBtn');\nif (resetBtn) {\n  resetBtn.onclick = async () => {\n    if (typeof loadSession === 'function') { const s = loadSession(); if (!s || s.role !== 'ADMIN') { alert('Admin login required.'); return; } }\n    if (!confirm('Reset all demo/test data in localStorage and Firebase RTDB to a clean empty production state?')) return;\n    resetBtn.disabled = true; resetBtn.textContent = 'Resetting...';\n    try {\n      if (window.VegaSyncBridge && typeof window.VegaSyncBridge.resetAllDemoData === 'function') { await window.VegaSyncBridge.resetAllDemoData(); }\n      else {\n        Object.keys(localStorage).forEach(k => { if (k.startsWith('vegadrop_')) localStorage.removeItem(k); });\n        const clean = { users: {}, partners: {}, riders: {}, partnerRequests: [], riderRequests: [], catalog: [], quarantineQueue: [], orders: [], complaints: {}, ledger: [], auditLog: [], policies: {}, bills: [], commissionPct: 10, markupPct: 0 };\n        await fetch(FIREBASE_DB_URL, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(clean) });\n        await fetch(FIREBASE_DB_URL.replace('pilotState.json', 'vegadrop_pilot_state_v1.json'), { method: 'DELETE' }).catch(() => {});\n      }\n      alert('Production reset complete. All portals now have a clean empty state.');\n      location.reload();\n    } catch (err) { alert('Reset failed: ' + (err && err.message ? err.message : err)); resetBtn.disabled = false; resetBtn.textContent = 'Reset All Demo Data'; }\n  };\n}"
+            ad = ad.replace('</script>\n</body>', reset_js + '\n  </script>\n</body>', 1)
+          write('admin.html', ad)
+          EOF
+      - name: Verify JS syntax, line counts, and diff
+        run: |
+          node --check vega-core.js
+          node --check vega-sync-bridge.js
+          wc -l vega-core.js vega-sync-bridge.js index.html customer.html shop.html rider.html admin.html support.html
+          git status -s
+          git diff --stat
+      - name: Commit and push to main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -f .github/workflows/production-clean.yml || true
+          git add vega-core.js vega-sync-bridge.js customer.html shop.html admin.html
+          git diff --cached --quiet || git commit -m "Configure clean zero-dummy-data production state and Firebase RTDB sync"
+          git push
