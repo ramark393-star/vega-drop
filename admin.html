@@ -47,6 +47,7 @@
     }
     .auth-card { max-width: 420px; margin: 36px auto; }
     h2 { font-size: 17px; font-weight: 800; margin-bottom: 6px; }
+    h3 { font-size: 15px; font-weight: 800; margin-bottom: 8px; }
     p.sub { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
     label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
     input, select, textarea {
@@ -87,7 +88,10 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 14px;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease;
     }
+    .kpi:hover { border-color: #6366f1; transform: translateY(-1px); }
     .kpi-val { font-size: 22px; font-weight: 800; color: var(--navy); }
     .kpi-lbl { font-size: 12px; color: var(--muted); margin-top: 2px; }
     .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
@@ -102,12 +106,46 @@
       color: var(--muted);
     }
     .tab-btn.active { background: var(--navy); color: #ffffff; border-color: var(--navy); }
+    .sub-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0 12px; }
+    .sub-tab {
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--muted);
+    }
+    .sub-tab.active { background: #1e293b; color: #ffffff; border-color: #1e293b; }
     .list-item {
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 12px;
       margin-bottom: 10px;
       background: #f8fafc;
+    }
+    .sl-row {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+      margin-bottom: 8px;
+      background: #f8fafc;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .sl-row:hover { border-color: #6366f1; background: #ffffff; }
+    .sl-badge {
+      display: inline-block;
+      background: #e0e7ff;
+      color: #3730a3;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 800;
     }
     .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     .badge {
@@ -195,6 +233,51 @@
     .status-msg { font-size: 13px; margin-top: 8px; font-weight: 600; }
     .status-ok { color: var(--green); }
     .status-err { color: var(--red); }
+    .kv-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .kv-item {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .kv-item small { display: block; font-size: 11px; color: var(--muted); }
+    .kv-item b { display: block; font-size: 13px; color: var(--navy); margin-top: 2px; word-break: break-word; }
+    .chart-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 12px;
+    }
+    .bar-row { margin-top: 8px; }
+    .bar-lbl { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 3px; }
+    .bar-track { height: 9px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 9999;
+    }
+    .modal-sheet {
+      background: #ffffff;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 680px;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 18px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
+    }
     footer { text-align: center; font-size: 11px; color: var(--muted); padding: 16px; }
     .hidden { display: none !important; }
   </style>
@@ -206,7 +289,6 @@
       <div class="brand-sub">Made in India, Andhra Pradesh &bull; Admin Control Panel</div>
     </div>
     <div id="adminRight" class="hidden" style="display:flex; align-items:center; gap:8px;">
-      <span id="adminPhoneLabel" style="font-size:12px; color:#cbd5e1;"></span>
       <button id="logoutBtn" class="btn btn-outline" style="padding:6px 10px; font-size:12px;" type="button">Logout</button>
     </div>
   </header>
@@ -214,30 +296,37 @@
   <main class="container">
     <section id="authSection" class="card auth-card">
       <h2>Admin Control Login</h2>
-      <p class="sub">Sign in with your authorized admin number via Meta WhatsApp OTP.</p>
-      <label for="phoneInput">Admin Mobile Number (10 digits)</label>
-      <input id="phoneInput" type="tel" maxlength="13" placeholder="e.g. 9876543210" />
-      <button id="sendOtpBtn" class="btn btn-full" type="button">Send WhatsApp OTP</button>
-
-      <div id="otpStep" class="hidden" style="margin-top:14px;">
-        <label for="otpInput">Enter WhatsApp OTP</label>
-        <input id="otpInput" type="text" inputmode="numeric" maxlength="6" placeholder="Enter 4-6 digit OTP" />
-        <button id="verifyOtpBtn" class="btn btn-full" type="button">Verify &amp; Open Panel</button>
+      <p class="sub">Sign in with your Admin Username &amp; Password.</p>
+      <label for="usernameInput">Admin Username</label>
+      <input id="usernameInput" type="text" placeholder="Enter Username" autocomplete="username" />
+      <label for="passwordInput">Admin Password</label>
+      <div class="pwd-wrap">
+        <input id="passwordInput" type="password" placeholder="Enter Password" autocomplete="current-password" />
+        <button class="pwd-toggle" type="button" data-pwd-target="passwordInput">Show</button>
       </div>
+      <button id="loginBtn" class="btn btn-full" type="button">Sign In &amp; Open Panel</button>
       <div id="authStatus" class="status-msg"></div>
     </section>
 
     <section id="appSection" class="hidden">
       <div class="kpi-grid">
-        <div class="kpi"><div class="kpi-val" id="kpiOrders">0</div><div class="kpi-lbl">Total Orders</div></div>
-        <div class="kpi"><div class="kpi-val" id="kpiActive">0</div><div class="kpi-lbl">Active Orders</div></div>
-        <div class="kpi"><div class="kpi-val" id="kpiRiders">0</div><div class="kpi-lbl">Registered Riders</div></div>
-        <div class="kpi"><div class="kpi-val" id="kpiPendingKyc">0</div><div class="kpi-lbl">Pending Rider KYC</div></div>
+        <div class="kpi" onclick="window.__openDashDetail('orders')"><div class="kpi-val" id="kpiOrders">0</div><div class="kpi-lbl">Total Orders (1-Click)</div></div>
+        <div class="kpi" onclick="window.__openDashDetail('activeOrders')"><div class="kpi-val" id="kpiActive">0</div><div class="kpi-lbl">Active Orders (1-Click)</div></div>
+        <div class="kpi" onclick="window.__openDashDetail('riders')"><div class="kpi-val" id="kpiRiders">0</div><div class="kpi-lbl">Riders (1-Click)</div></div>
+        <div class="kpi" onclick="window.__openDashDetail('shops')"><div class="kpi-val" id="kpiShops">0</div><div class="kpi-lbl">Shops (1-Click)</div></div>
+        <div class="kpi" onclick="window.__openDashDetail('customers')"><div class="kpi-val" id="kpiCustomers">0</div><div class="kpi-lbl">Customers (1-Click)</div></div>
+        <div class="kpi" onclick="window.__openDashDetail('support')"><div class="kpi-val" id="kpiSupport">0</div><div class="kpi-lbl">Support &amp; Hiring (1-Click)</div></div>
+        <div class="kpi" onclick="window.__openAllTransactions('all')"><div class="kpi-val" id="kpiTxns">0</div><div class="kpi-lbl">All Transactions (1-Click)</div></div>
+        <div class="kpi" onclick="window.__switchTab('wallet')"><div class="kpi-val" id="kpiMasterWallet">&#8377;0</div><div class="kpi-lbl">Master Wallet (Admin Hand)</div></div>
       </div>
 
       <div class="tabs">
         <button class="tab-btn active" data-tab="orders" type="button">Live Orders</button>
-        <button class="tab-btn" data-tab="riders" type="button">Riders &amp; KYC Approvals</button>
+        <button class="tab-btn" data-tab="riders" type="button">Riders &amp; Complaints</button>
+        <button class="tab-btn" data-tab="shops" type="button">Shops &amp; Complaints</button>
+        <button class="tab-btn" data-tab="customers" type="button">Customers</button>
+        <button class="tab-btn" data-tab="support" type="button">Support &amp; Hiring</button>
+        <button class="tab-btn" data-tab="wallet" type="button">Master Wallet, Charts &amp; Withdraws</button>
         <button class="tab-btn" data-tab="rates" type="button">Rates Configuration</button>
         <button class="tab-btn" data-tab="security" type="button">App Security &amp; Vault</button>
         <button class="tab-btn" data-tab="subscriptions" type="button">Subscription Plans</button>
@@ -246,15 +335,85 @@
       <div id="tab-orders" class="card tab-panel">
         <div class="row" style="margin-bottom:10px;">
           <h2 style="margin:0;">All Orders</h2>
-          <button id="refreshOrdersBtn" class="btn btn-outline" type="button">Refresh</button>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-outline" type="button" onclick="window.__openAllTransactions('all')">All Versions Transactions</button>
+            <button id="refreshOrdersBtn" class="btn btn-outline" type="button">Refresh</button>
+          </div>
         </div>
         <div id="ordersList"><p class="sub">Loading orders...</p></div>
       </div>
 
       <div id="tab-riders" class="card tab-panel hidden">
-        <h2>Rider KYC Approvals</h2>
-        <p class="sub">Approve riders after verifying Aadhar, Driving Licence, and RC.</p>
+        <h2>All Riders (SL &amp; ID Creation Order)</h2>
+        <p class="sub">Click any rider for full details, or approve/reject KYC below.</p>
+        <div id="ridersSlList"></div>
+        <hr style="margin:16px 0;border:none;border-top:1px solid var(--border)" />
+        <h3>Rider Complaints (Pending &amp; Completed with Reason)</h3>
+        <div class="sub-tabs">
+          <button class="sub-tab active" type="button" onclick="window.__filterComp('rider','all',this)">All</button>
+          <button class="sub-tab" type="button" onclick="window.__filterComp('rider','pending',this)">Pending</button>
+          <button class="sub-tab" type="button" onclick="window.__filterComp('rider','completed',this)">Completed</button>
+        </div>
+        <div id="riderComplaintsList"></div>
+        <hr style="margin:16px 0;border:none;border-top:1px solid var(--border)" />
+        <h3>Rider KYC Approvals</h3>
         <div id="ridersList"><p class="sub">Loading riders...</p></div>
+      </div>
+
+      <div id="tab-shops" class="card tab-panel hidden">
+        <h2>All Shops (SL &amp; ID Creation Order)</h2>
+        <p class="sub">Click any shop for 1-click full details.</p>
+        <div id="shopsSlList"></div>
+        <hr style="margin:16px 0;border:none;border-top:1px solid var(--border)" />
+        <h3>Shop Complaints (Pending &amp; Completed with Reason)</h3>
+        <div class="sub-tabs">
+          <button class="sub-tab active" type="button" onclick="window.__filterComp('shop','all',this)">All</button>
+          <button class="sub-tab" type="button" onclick="window.__filterComp('shop','pending',this)">Pending</button>
+          <button class="sub-tab" type="button" onclick="window.__filterComp('shop','completed',this)">Completed</button>
+        </div>
+        <div id="shopComplaintsList"></div>
+      </div>
+
+      <div id="tab-customers" class="card tab-panel hidden">
+        <h2>All Customers (SL &amp; ID Creation Order)</h2>
+        <p class="sub">Click any customer for 1-click full details.</p>
+        <div id="customersSlList"></div>
+      </div>
+
+      <div id="tab-support" class="card tab-panel hidden">
+        <h2>Support &amp; Hiring Team (SL &amp; ID Creation Order)</h2>
+        <p class="sub">Click any Support / Hiring member for 1-click full details.</p>
+        <div id="supportSlList"></div>
+        <hr style="margin:16px 0;border:none;border-top:1px solid var(--border)" />
+        <h3>Support &amp; Hiring Complaints (Pending &amp; Completed with Reason)</h3>
+        <div class="sub-tabs">
+          <button class="sub-tab active" type="button" onclick="window.__filterComp('support','all',this)">All</button>
+          <button class="sub-tab" type="button" onclick="window.__filterComp('support','pending',this)">Pending</button>
+          <button class="sub-tab" type="button" onclick="window.__filterComp('support','completed',this)">Completed</button>
+        </div>
+        <div id="supportComplaintsList"></div>
+      </div>
+
+      <div id="tab-wallet" class="card tab-panel hidden">
+        <div class="row" style="margin-bottom:10px;">
+          <div>
+            <h2 style="margin:0;">All-in-One Master Wallet (All Website Wallets Cash in Admin Hand)</h2>
+            <p class="sub" style="margin-bottom:0;">Combined wallet balance across Customers, Riders, Shops, and Support &amp; Hiring.</p>
+          </div>
+          <button class="btn" type="button" onclick="window.__openAllTransactions('all')">1-Click All Transactions</button>
+        </div>
+        <div id="masterWalletSummary"></div>
+        <div id="revWalletCharts"></div>
+
+        <hr style="margin:18px 0;border:none;border-top:1px solid var(--border)" />
+        <h3>Admin Withdraw Approvals (Every User)</h3>
+        <div class="sub-tabs">
+          <button class="sub-tab active" type="button" onclick="window.__filterWithdraws('all',this)">All</button>
+          <button class="sub-tab" type="button" onclick="window.__filterWithdraws('pending',this)">Pending</button>
+          <button class="sub-tab" type="button" onclick="window.__filterWithdraws('approved',this)">Approved</button>
+          <button class="sub-tab" type="button" onclick="window.__filterWithdraws('rejected',this)">Rejected</button>
+        </div>
+        <div id="withdrawRequestsList"></div>
       </div>
 
       <div id="tab-rates" class="card tab-panel hidden">
@@ -282,7 +441,6 @@
         </div>
 
         <div class="security-grid">
-          <!-- Left Column: App Security & Keystore Vault Form -->
           <div class="security-panel">
             <h3>App Security &amp; Keystore Vault Form</h3>
             <label for="secKeystoreFile">Keystore File Name</label>
@@ -316,7 +474,6 @@
             <div id="securityMsg" class="status-msg"></div>
           </div>
 
-          <!-- Right Column: Saved Security Status & Play Store Compliance -->
           <div class="security-panel">
             <h3>Saved Security Status &amp; Play Store Compliance</h3>
             <table class="sec-table">
@@ -407,16 +564,68 @@
     </section>
   </main>
 
+  <div id="detailModal" class="modal-backdrop hidden" onclick="if(event.target===this)window.__closeDetailModal()">
+    <div class="modal-sheet">
+      <div class="row" style="margin-bottom:12px;">
+        <h2 id="dmTitle" style="margin:0;">Details</h2>
+        <button class="btn btn-outline" type="button" style="padding:6px 10px;" onclick="window.__closeDetailModal()">Close</button>
+      </div>
+      <div id="dmBody"></div>
+    </div>
+  </div>
+
   <footer>VEGA DROP &bull; MADDINENI TECHNOLOGIES &bull; Made in India, Andhra Pradesh</footer>
 
   <script>
     (function () {
       var session = null;
       var securityFormLoaded = false;
+      var admStore = {
+        orders: {},
+        riders: {},
+        shops: {},
+        customers: {},
+        supportAll: {},
+        rides: {},
+        parcels: {},
+        wallets: {},
+        complaints: {},
+        transactions: {},
+        withdrawals: {},
+        rates: {}
+      };
+      var compFilter = { rider: 'all', shop: 'all', support: 'all' };
+      var wdFilter = 'all';
+
       function el(id) { return document.getElementById(id); }
+
+      function esc(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+      }
+
+      function sortSL(obj) {
+        return Object.entries(obj || {}).map(function (entry) {
+          var id = entry[0], v = entry[1];
+          return Object.assign({ id: id }, typeof v === 'object' && v ? v : { value: v });
+        }).sort(function (a, b) {
+          var ta = Number(a.createdAt || a.joinedAt || a.timestamp || a.ts || 0);
+          var tb = Number(b.createdAt || b.joinedAt || b.timestamp || b.ts || 0);
+          return ta !== tb ? ta - tb : String(a.id).localeCompare(String(b.id));
+        });
+      }
+
+      function sumWallets(obj) {
+        return Object.values(obj || {}).reduce(function (s, v) {
+          var val = v ? (v.walletBalance != null ? v.walletBalance : (v.wallet != null ? v.wallet : (v.balance != null ? v.balance : (v.amount != null ? v.amount : 0)))) : 0;
+          return s + (Number(val) || 0);
+        }, 0);
+      }
 
       function setMsg(id, msg, ok) {
         var box = el(id);
+        if (!box) return;
         box.textContent = msg || '';
         box.className = 'status-msg ' + (ok === true ? 'status-ok' : ok === false ? 'status-err' : '');
       }
@@ -426,7 +635,6 @@
         el('authSection').classList.add('hidden');
         el('appSection').classList.remove('hidden');
         el('adminRight').classList.remove('hidden');
-        el('adminPhoneLabel').textContent = 'Admin: ' + (s.phone || '');
         loadAll();
       }
 
@@ -438,47 +646,44 @@
         el('authSection').classList.remove('hidden');
       }
 
-      var existing = VegaSyncBridge.getSession('admin');
-      if (existing && existing.phone) showApp(existing);
+      var savedSession = null;
+      try { savedSession = JSON.parse(localStorage.getItem('vegadrop_admin_auth') || 'null'); } catch (e) {}
+      if (savedSession && savedSession.username === 'ABHIRAM') {
+        showApp(savedSession);
+      }
 
-      el('sendOtpBtn').onclick = async function () {
-        var phone = el('phoneInput').value.trim();
-        if (phone.length < 10) return setMsg('authStatus', 'Enter valid 10-digit admin mobile number.', false);
-        setMsg('authStatus', 'Sending WhatsApp OTP...');
-        try {
-          await VegaSyncBridge.sendWhatsappOtp(phone, 'admin');
-          el('otpStep').classList.remove('hidden');
-          setMsg('authStatus', 'OTP sent via Meta WhatsApp.', true);
-        } catch (err) {
-          setMsg('authStatus', err.message || 'Failed to send OTP.', false);
-        }
-      };
-
-      el('verifyOtpBtn').onclick = async function () {
-        var phone = el('phoneInput').value.trim();
-        var otp = el('otpInput').value.trim();
-        if (!otp) return setMsg('authStatus', 'Enter OTP.', false);
-        setMsg('authStatus', 'Verifying OTP...');
-        try {
-          var s = await VegaSyncBridge.verifyWhatsappOtp(phone, otp, 'admin');
+      el('loginBtn').onclick = function () {
+        var user = el('usernameInput').value.trim();
+        var pass = el('passwordInput').value;
+        if (!user || !pass) return setMsg('authStatus', 'Enter Username and Password.', false);
+        if (user === 'ABHIRAM' && pass === 'Ramadevi@1991') {
+          var s = { username: 'ABHIRAM', loginAt: Date.now() };
+          try { localStorage.setItem('vegadrop_admin_auth', JSON.stringify(s)); } catch (e) {}
           setMsg('authStatus', 'Admin login successful.', true);
           showApp(s);
-        } catch (err) {
-          setMsg('authStatus', err.message || 'Invalid OTP.', false);
+        } else {
+          setMsg('authStatus', 'Invalid Username or Password.', false);
         }
       };
 
       el('logoutBtn').onclick = function () {
-        VegaSyncBridge.clearSession('admin');
+        try { localStorage.removeItem('vegadrop_admin_auth'); } catch (e) {}
+        if (window.VegaSyncBridge && VegaSyncBridge.clearSession) VegaSyncBridge.clearSession('admin');
         showAuth();
+      };
+
+      window.__switchTab = function (tabName) {
+        document.querySelectorAll('.tab-btn').forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-tab') === tabName);
+        });
+        document.querySelectorAll('.tab-panel').forEach(function (p) { p.classList.add('hidden'); });
+        var target = el('tab-' + tabName);
+        if (target) target.classList.remove('hidden');
       };
 
       document.querySelectorAll('.tab-btn').forEach(function (btn) {
         btn.onclick = function () {
-          document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.remove('active'); });
-          document.querySelectorAll('.tab-panel').forEach(function (p) { p.classList.add('hidden'); });
-          btn.classList.add('active');
-          el('tab-' + btn.getAttribute('data-tab')).classList.remove('hidden');
+          window.__switchTab(btn.getAttribute('data-tab'));
         };
       });
 
@@ -524,10 +729,68 @@
         }
       }
 
+      async function safeGet(path) {
+        try { return (await VegaSyncBridge.dbGet(path)) || {}; } catch (e) { return {}; }
+      }
+
       async function loadAll() {
         try {
-          var ordersObj = await VegaSyncBridge.dbGet('orders');
-          var orders = ordersObj ? Object.values(ordersObj) : [];
+          var results = await Promise.all([
+            safeGet('orders'),
+            safeGet('riders'),
+            safeGet('shops'),
+            safeGet('users'),
+            safeGet('customers'),
+            safeGet('support'),
+            safeGet('hiring'),
+            safeGet('staff'),
+            safeGet('rides'),
+            safeGet('parcels'),
+            safeGet('wallets'),
+            safeGet('complaints'),
+            safeGet('transactions'),
+            safeGet('withdrawals'),
+            safeGet('withdrawRequests'),
+            safeGet('settings/rates'),
+            safeGet('settings/appSecurity')
+          ]);
+
+          admStore.orders = results[0];
+          admStore.riders = results[1];
+          admStore.shops = results[2];
+          var usersObj = results[3];
+          var custObj = results[4];
+          admStore.customers = Object.assign({}, usersObj, custObj);
+
+          var supAll = Object.assign({}, results[5], results[6], results[7]);
+          Object.entries(admStore.customers).forEach(function (entry) {
+            var k = entry[0], u = entry[1];
+            if (u && /support|hiring|staff/i.test(String(u.role || ''))) {
+              supAll[k] = u;
+            }
+          });
+          admStore.supportAll = supAll;
+
+          admStore.rides = results[8];
+          admStore.parcels = results[9];
+          admStore.wallets = results[10];
+          admStore.complaints = results[11];
+          admStore.transactions = results[12];
+
+          var wds = {};
+          Object.entries(results[13]).forEach(function (e) {
+            if (e[1]) wds[e[0]] = Object.assign({ _path: 'withdrawals' }, e[1]);
+          });
+          Object.entries(results[14]).forEach(function (e) {
+            if (e[1]) wds[e[0]] = Object.assign({ _path: 'withdrawRequests' }, e[1]);
+          });
+          admStore.withdrawals = wds;
+
+          var rates = results[15];
+          admStore.rates = rates;
+          var appSec = results[16];
+
+          var orders = Object.values(admStore.orders);
           orders.sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
           el('kpiOrders').textContent = orders.length;
           el('kpiActive').textContent = orders.filter(function (o) {
@@ -535,15 +798,28 @@
           }).length;
           renderOrders(orders);
 
-          var ridersObj = await VegaSyncBridge.dbGet('riders');
-          var riders = ridersObj ? Object.values(ridersObj) : [];
+          var riders = Object.values(admStore.riders);
           el('kpiRiders').textContent = riders.length;
-          el('kpiPendingKyc').textContent = riders.filter(function (r) {
-            return !r.kycStatus || r.kycStatus === 'PENDING';
-          }).length;
-          renderRiders(riders);
+          el('kpiShops').textContent = Object.keys(admStore.shops).length;
+          el('kpiCustomers').textContent = Object.keys(admStore.customers).length;
+          el('kpiSupport').textContent = Object.keys(admStore.supportAll).length;
 
-          var rates = await VegaSyncBridge.dbGet('settings/rates');
+          var totalTxns = Object.keys(admStore.transactions).length + orders.length + Object.keys(admStore.rides).length + Object.keys(admStore.parcels).length;
+          el('kpiTxns').textContent = totalTxns;
+
+          renderRiders(riders);
+          renderEntityList('ridersSlList', admStore.riders, 'rider');
+          renderEntityList('shopsSlList', admStore.shops, 'shop');
+          renderEntityList('customersSlList', admStore.customers, 'customer');
+          renderEntityList('supportSlList', admStore.supportAll, 'support');
+
+          renderCompSection('rider');
+          renderCompSection('shop');
+          renderCompSection('support');
+
+          renderWalletAndCharts();
+          renderWithdraws();
+
           if (rates) {
             if (rates.baseFare != null) el('rateBaseFare').value = rates.baseFare;
             if (rates.perKm != null) el('ratePerKm').value = rates.perKm;
@@ -553,10 +829,291 @@
             if (rates.riderShare != null) el('rateRiderShare').value = rates.riderShare;
           }
 
-          var appSec = await VegaSyncBridge.dbGet('settings/appSecurity');
           renderAppSecurity(appSec || {});
         } catch (err) {}
       }
+
+      function renderEntityList(elId, obj, type) {
+        var box = el(elId);
+        if (!box) return;
+        var arr = sortSL(obj);
+        if (!arr.length) {
+          box.innerHTML = '<p class="sub">No records found.</p>';
+          return;
+        }
+        box.innerHTML = arr.map(function (it, i) {
+          var nm = esc(it.name || it.shopName || it.fullName || it.phone || it.id);
+          var ph = esc(it.phone || it.mobile || it.email || '-');
+          var st = esc(it.kycStatus || it.status || it.role || 'ACTIVE');
+          return '<div class="sl-row" onclick="window.__openItemDetail(\'' + esc(type.toUpperCase()) + ' #' + (i + 1) + '\',\'' + esc(type) + '\',\'' + esc(it.id) + '\')">' +
+            '<div><span class="sl-badge">SL #' + (i + 1) + '</span> <strong style="margin-left:6px">' + nm + '</strong>' +
+            '<div style="font-size:12px;color:#64748b;margin-top:3px">ID: ' + esc(it.id) + ' &bull; ' + ph + '</div></div>' +
+            '<span class="badge badge-blue">' + st + ' &rarr;</span>' +
+            '</div>';
+        }).join('');
+      }
+
+      window.__openDashDetail = function (kind) {
+        var activeObj = {};
+        Object.entries(admStore.orders).forEach(function (e) {
+          if (e[1] && e[1].status !== 'DELIVERED' && e[1].status !== 'CANCELLED') activeObj[e[0]] = e[1];
+        });
+        var map = {
+          orders: ['All Orders', admStore.orders, 'order'],
+          activeOrders: ['Active Orders', activeObj, 'order'],
+          riders: ['All Riders', admStore.riders, 'rider'],
+          shops: ['All Shops', admStore.shops, 'shop'],
+          customers: ['All Customers', admStore.customers, 'customer'],
+          support: ['Support & Hiring Team', admStore.supportAll, 'support']
+        };
+        var cfg = map[kind] || ['Details', {}, kind];
+        var arr = sortSL(cfg[1]);
+        el('dmTitle').textContent = cfg[0] + ' (' + arr.length + ')';
+        el('dmBody').innerHTML = arr.length ? arr.map(function (it, i) {
+          var nm = esc(it.name || it.shopName || it.customerName || it.item || it.id);
+          return '<div class="sl-row" onclick="window.__openItemDetail(\'' + esc(cfg[0]) + ' #' + (i + 1) + '\',\'' + esc(cfg[2]) + '\',\'' + esc(it.id) + '\')">' +
+            '<div><span class="sl-badge">SL #' + (i + 1) + '</span> <strong style="margin-left:6px">' + nm + '</strong>' +
+            '<div style="font-size:12px;color:#64748b">ID: ' + esc(it.id) + ' &bull; ' + esc(it.status || it.kycStatus || 'active') + '</div></div>' +
+            '<span style="font-size:12px;color:#2563eb;font-weight:700">Full Details &rarr;</span>' +
+            '</div>';
+        }).join('') : '<p class="sub">No records found.</p>';
+        el('detailModal').classList.remove('hidden');
+      };
+
+      window.__openItemDetail = function (title, type, id) {
+        var srcMap = {
+          rider: admStore.riders,
+          shop: admStore.shops,
+          customer: admStore.customers,
+          support: admStore.supportAll,
+          order: admStore.orders,
+          ride: admStore.rides,
+          parcel: admStore.parcels,
+          txn: admStore.transactions,
+          withdraw: admStore.withdrawals
+        };
+        var src = srcMap[type] || {};
+        var it = src[id] || { id: id };
+        el('dmTitle').textContent = title + ' (' + id + ')';
+        var kvs = Object.entries(it).map(function (entry) {
+          var k = entry[0], v = entry[1];
+          var txt = (typeof v === 'object' && v) ? JSON.stringify(v) : v;
+          return '<div class="kv-item"><small>' + esc(k) + '</small><b>' + esc(txt) + '</b></div>';
+        }).join('');
+        el('dmBody').innerHTML = '<div class="kv-grid">' + kvs + '</div>';
+        el('detailModal').classList.remove('hidden');
+      };
+
+      window.__closeDetailModal = function () {
+        el('detailModal').classList.add('hidden');
+      };
+
+      window.__filterComp = function (type, st, btn) {
+        compFilter[type] = st;
+        if (btn && btn.parentElement) {
+          Array.from(btn.parentElement.children).forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+        }
+        renderCompSection(type);
+      };
+
+      function renderCompSection(type) {
+        var box = el(type + 'ComplaintsList');
+        if (!box) return;
+        var f = compFilter[type] || 'all';
+        var arr = sortSL(admStore.complaints).filter(function (c) {
+          var ct = String(c.type || c.category || c.role || '').toLowerCase();
+          var matchType = type === 'support' ? (/support|hiring|staff/.test(ct) || !ct) : ct.indexOf(type) !== -1;
+          if (!matchType) return false;
+          var isDone = /complete|resolved|closed/i.test(String(c.status || ''));
+          if (f === 'pending') return !isDone;
+          if (f === 'completed') return isDone;
+          return true;
+        });
+        if (!arr.length) {
+          box.innerHTML = '<p class="sub">No ' + esc(f) + ' complaints.</p>';
+          return;
+        }
+        box.innerHTML = arr.map(function (c, i) {
+          var isDone = /complete|resolved|closed/i.test(String(c.status || ''));
+          var res = c.resolutionReason || c.reason || c.adminNote || '';
+          return '<div class="list-item">' +
+            '<div class="row"><strong>#' + (i + 1) + ' &bull; ' + esc(c.subject || c.title || c.issue || 'Complaint') + '</strong>' +
+            '<span class="badge ' + (isDone ? 'badge-green' : 'badge-amber') + '">' + (isDone ? 'Completed' : 'Pending') + '</span></div>' +
+            '<div style="font-size:13px;margin-top:4px">' + esc(c.message || c.description || '-') + '</div>' +
+            (isDone
+              ? '<div style="font-size:12px;color:#166534;margin-top:6px;font-weight:700">Reason: ' + esc(res || 'Resolved by Admin') + '</div>'
+              : '<div style="margin-top:8px"><button class="btn btn-green" style="padding:6px 10px;font-size:12px" type="button" onclick="window.__resolveComplaint(\'' + esc(c.id) + '\')">Mark Completed</button></div>') +
+            '</div>';
+        }).join('');
+      }
+
+      window.__resolveComplaint = async function (id) {
+        var reason = prompt('Enter resolution reason:');
+        if (!reason) return;
+        try {
+          await VegaSyncBridge.dbPatch('complaints/' + id, {
+            status: 'completed',
+            resolutionReason: reason,
+            resolvedAt: Date.now()
+          });
+          loadAll();
+        } catch (err) {
+          alert(err.message || 'Failed to update complaint.');
+        }
+      };
+
+      function barHtml(lbl, val, max, col) {
+        var pct = Math.min(100, Math.round((val / (max || 1)) * 100));
+        return '<div class="bar-row"><div class="bar-lbl"><span>' + esc(lbl) + '</span><b>&#8377;' + val.toFixed(0) + '</b></div>' +
+          '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%;background:' + col + '"></div></div></div>';
+      }
+
+      function renderWalletAndCharts() {
+        var wCust = sumWallets(admStore.customers) + sumWallets(admStore.wallets);
+        var wRid = sumWallets(admStore.riders);
+        var wShop = sumWallets(admStore.shops);
+        var wSup = sumWallets(admStore.supportAll);
+        var masterTotal = wCust + wRid + wShop + wSup;
+
+        if (el('kpiMasterWallet')) el('kpiMasterWallet').innerHTML = '&#8377;' + masterTotal.toFixed(0);
+
+        var mw = el('masterWalletSummary');
+        if (mw) {
+          mw.innerHTML = '<div style="font-size:28px;font-weight:800;color:#16a34a;margin:8px 0">&#8377;' + masterTotal.toFixed(2) + '</div>' +
+            '<div class="kv-grid">' +
+            '<div class="kv-item"><small>Customers Wallets</small><b>&#8377;' + wCust.toFixed(2) + '</b></div>' +
+            '<div class="kv-item"><small>Riders Wallets</small><b>&#8377;' + wRid.toFixed(2) + '</b></div>' +
+            '<div class="kv-item"><small>Shops Wallets</small><b>&#8377;' + wShop.toFixed(2) + '</b></div>' +
+            '<div class="kv-item"><small>Support &amp; Hiring Wallets</small><b>&#8377;' + wSup.toFixed(2) + '</b></div>' +
+            '</div>';
+        }
+
+        function sumAmt(o) {
+          return Object.values(o || {}).reduce(function (s, v) {
+            var val = v ? (v.total || v.fare || v.amount || v.price || 0) : 0;
+            return s + (Number(val) || 0);
+          }, 0);
+        }
+
+        var rOrd = sumAmt(admStore.orders);
+        var rRid = sumAmt(admStore.rides);
+        var rPar = sumAmt(admStore.parcels);
+        var gross = rOrd + rRid + rPar;
+        var feePct = Number((admStore.rates && admStore.rates.platformFee) || 15);
+        var netRev = gross * (feePct / 100);
+        var usedRev = gross - netRev;
+        var maxR = Math.max(gross, 1);
+        var maxW = Math.max(masterTotal, 1);
+
+        var ch = el('revWalletCharts');
+        if (ch) {
+          ch.innerHTML = '<div class="chart-box">' +
+            '<h3>Revenue Chart (Gross &#8377;' + gross.toFixed(0) + ')</h3>' +
+            barHtml('Orders Revenue', rOrd, maxR, '#4f46e5') +
+            barHtml('Bike Rides Revenue', rRid, maxR, '#0891b2') +
+            barHtml('Parcels Revenue', rPar, maxR, '#d97706') +
+            barHtml('Admin Net Revenue (' + feePct + '%)', netRev, maxR, '#16a34a') +
+            '<h3 style="margin-top:14px">Wallet Chart (Master &#8377;' + masterTotal.toFixed(0) + ')</h3>' +
+            barHtml('Customers Wallets', wCust, maxW, '#7c3aed') +
+            barHtml('Riders Wallets', wRid, maxW, '#2563eb') +
+            barHtml('Shops Wallets', wShop, maxW, '#db2777') +
+            barHtml('Support & Hiring Wallets', wSup, maxW, '#0d9488') +
+            '<div class="kv-grid" style="margin-top:12px">' +
+            '<div class="kv-item"><small>Used Revenue (Payouts &amp; Operations)</small><b>&#8377;' + usedRev.toFixed(2) + '</b></div>' +
+            '<div class="kv-item"><small>Net Admin Revenue</small><b>&#8377;' + netRev.toFixed(2) + '</b></div>' +
+            '</div></div>';
+        }
+      }
+
+      window.__openAllTransactions = function (cat) {
+        cat = cat || 'all';
+        var all = [];
+        Object.entries(admStore.transactions || {}).forEach(function (e) {
+          all.push(Object.assign({ id: e[0], _cat: (e[1] && (e[1].category || e[1].type)) || 'wallet' }, e[1]));
+        });
+        Object.entries(admStore.orders || {}).forEach(function (e) {
+          all.push(Object.assign({ id: e[0], _cat: 'orders', amount: (e[1] && (e[1].fare || e[1].total || e[1].amount)) || 0 }, e[1]));
+        });
+        Object.entries(admStore.rides || {}).forEach(function (e) {
+          all.push(Object.assign({ id: e[0], _cat: 'rides', amount: (e[1] && (e[1].fare || e[1].amount)) || 0 }, e[1]));
+        });
+        Object.entries(admStore.parcels || {}).forEach(function (e) {
+          all.push(Object.assign({ id: e[0], _cat: 'parcels', amount: (e[1] && (e[1].price || e[1].amount)) || 0 }, e[1]));
+        });
+
+        var filt = cat === 'all' ? all : all.filter(function (x) {
+          return String(x._cat).toLowerCase().indexOf(cat) !== -1;
+        });
+
+        el('dmTitle').textContent = 'All Versions Transactions (' + filt.length + ')';
+        var tabs = '<div class="sub-tabs">' +
+          '<button class="sub-tab ' + (cat === 'all' ? 'active' : '') + '" type="button" onclick="window.__openAllTransactions(\'all\')">All</button>' +
+          '<button class="sub-tab ' + (cat === 'orders' ? 'active' : '') + '" type="button" onclick="window.__openAllTransactions(\'orders\')">Orders</button>' +
+          '<button class="sub-tab ' + (cat === 'rides' ? 'active' : '') + '" type="button" onclick="window.__openAllTransactions(\'rides\')">Rides</button>' +
+          '<button class="sub-tab ' + (cat === 'parcels' ? 'active' : '') + '" type="button" onclick="window.__openAllTransactions(\'parcels\')">Parcels</button>' +
+          '<button class="sub-tab ' + (cat === 'wallet' ? 'active' : '') + '" type="button" onclick="window.__openAllTransactions(\'wallet\')">Wallet</button>' +
+          '</div>';
+        var rows = filt.slice(0, 120).map(function (t, i) {
+          var amt = Number(t.amount || t.total || t.fare || 0).toFixed(2);
+          return '<div class="sl-row" onclick="window.__openItemDetail(\'Transaction #' + (i + 1) + '\',\'txn\',\'' + esc(t.id) + '\')">' +
+            '<div><span class="sl-badge">#' + (i + 1) + '</span> <strong style="margin-left:6px">' + esc(t._cat) + '</strong>' +
+            '<div style="font-size:12px;color:#64748b">ID: ' + esc(t.id) + ' &bull; ' + esc(t.status || 'SUCCESS') + '</div></div>' +
+            '<strong>&#8377;' + amt + '</strong></div>';
+        }).join('') || '<p class="sub">No transactions found.</p>';
+
+        el('dmBody').innerHTML = tabs + rows;
+        el('detailModal').classList.remove('hidden');
+      };
+
+      window.__filterWithdraws = function (st, btn) {
+        wdFilter = st;
+        if (btn && btn.parentElement) {
+          Array.from(btn.parentElement.children).forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+        }
+        renderWithdraws();
+      };
+
+      function renderWithdraws() {
+        var box = el('withdrawRequestsList');
+        if (!box) return;
+        var arr = sortSL(admStore.withdrawals).filter(function (w) {
+          return wdFilter === 'all' || String(w.status || 'pending').toLowerCase() === wdFilter;
+        });
+        if (!arr.length) {
+          box.innerHTML = '<p class="sub">No withdrawal requests.</p>';
+          return;
+        }
+        box.innerHTML = arr.map(function (w, i) {
+          var st = String(w.status || 'pending').toLowerCase();
+          var cls = st === 'approved' ? 'badge-green' : (st === 'rejected' ? 'badge-red' : 'badge-amber');
+          var path = esc(w._path || 'withdrawals');
+          return '<div class="list-item">' +
+            '<div class="row"><strong>#' + (i + 1) + ' &bull; ' + esc(w.userName || w.name || w.userId || w.id) + ' (' + esc(w.role || w.userType || 'User') + ')</strong>' +
+            '<span class="badge ' + cls + '">' + esc(st.toUpperCase()) + '</span></div>' +
+            '<div style="font-size:13px;margin-top:4px">Amount: <strong>&#8377;' + Number(w.amount || 0).toFixed(2) + '</strong> &bull; UPI/Bank: ' + esc(w.upi || w.account || '-') + '</div>' +
+            (st === 'pending'
+              ? '<div style="display:flex;gap:8px;margin-top:8px">' +
+                '<button class="btn btn-green" style="padding:6px 10px;font-size:12px" type="button" onclick="window.__processWithdraw(\'' + path + '\',\'' + esc(w.id) + '\',\'approved\')">Approve Withdraw</button>' +
+                '<button class="btn btn-red" style="padding:6px 10px;font-size:12px" type="button" onclick="window.__processWithdraw(\'' + path + '\',\'' + esc(w.id) + '\',\'rejected\')">Reject</button>' +
+                '</div>'
+              : '') +
+            '</div>';
+        }).join('');
+      }
+
+      window.__processWithdraw = async function (path, id, status) {
+        try {
+          await VegaSyncBridge.dbPatch(path + '/' + id, {
+            status: status,
+            processedAt: Date.now()
+          });
+          loadAll();
+        } catch (err) {
+          alert(err.message || 'Failed to update withdrawal.');
+        }
+      };
 
       function renderOrders(orders) {
         var box = el('ordersList');
@@ -566,10 +1123,10 @@
         }
         box.innerHTML = orders.map(function (o) {
           var cls = o.status === 'DELIVERED' ? 'badge-green' : o.status === 'CANCELLED' ? 'badge-red' : 'badge-amber';
-          return '<div class="list-item">' +
-            '<div class="row"><strong>' + o.id + '</strong><span class="badge ' + cls + '">' + o.status + '</span></div>' +
-            '<div style="font-size:13px;margin-top:4px;">' + (o.pickup || '') + ' &rarr; ' + (o.drop || '') + '</div>' +
-            '<div style="font-size:12px;color:#64748b;margin-top:4px;">Customer: ' + (o.customerPhone || '-') + ' | Rider: ' + (o.riderPhone || 'Unassigned') + ' | &#8377;' + (o.fare || 0) + '</div>' +
+          return '<div class="list-item" style="cursor:pointer" onclick="window.__openItemDetail(\'Order\',\'' + 'order' + '\',\'' + esc(o.id) + '\')">' +
+            '<div class="row"><strong>' + esc(o.id) + '</strong><span class="badge ' + cls + '">' + esc(o.status) + '</span></div>' +
+            '<div style="font-size:13px;margin-top:4px;">' + esc(o.pickup || '') + ' &rarr; ' + esc(o.drop || '') + '</div>' +
+            '<div style="font-size:12px;color:#64748b;margin-top:4px;">Customer: ' + esc(o.customerPhone || '-') + ' | Rider: ' + esc(o.riderPhone || 'Unassigned') + ' | &#8377;' + (o.fare || 0) + '</div>' +
             '</div>';
         }).join('');
       }
@@ -584,11 +1141,11 @@
           var st = r.kycStatus || 'PENDING';
           var cls = st === 'APPROVED' ? 'badge-green' : st === 'REJECTED' ? 'badge-red' : 'badge-amber';
           return '<div class="list-item">' +
-            '<div class="row"><strong>' + (r.name || r.phone) + ' (' + r.phone + ')</strong><span class="badge ' + cls + '">' + st + '</span></div>' +
-            '<div style="font-size:12px;color:#64748b;margin:4px 0 8px;">Vehicle: ' + (r.vehicleNo || '-') + ' | DL: ' + (r.dlNo || '-') + ' | Aadhar: ' + (r.aadharNo || '-') + '</div>' +
+            '<div class="row"><strong>' + esc(r.name || r.phone) + ' (' + esc(r.phone) + ')</strong><span class="badge ' + cls + '">' + esc(st) + '</span></div>' +
+            '<div style="font-size:12px;color:#64748b;margin:4px 0 8px;">Vehicle: ' + esc(r.vehicleNo || '-') + ' | DL: ' + esc(r.dlNo || '-') + ' | Aadhar: ' + esc(r.aadharNo || '-') + '</div>' +
             '<div style="display:flex;gap:8px;">' +
-            '<button class="btn btn-green" onclick="window.__kycAction(\'' + r.phone + '\', \'APPROVED\')" type="button">Approve KYC</button>' +
-            '<button class="btn btn-red" onclick="window.__kycAction(\'' + r.phone + '\', \'REJECTED\')" type="button">Reject</button>' +
+            '<button class="btn btn-green" onclick="window.__kycAction(\'' + esc(r.phone) + '\', \'APPROVED\')" type="button">Approve KYC</button>' +
+            '<button class="btn btn-red" onclick="window.__kycAction(\'' + esc(r.phone) + '\', \'REJECTED\')" type="button">Reject</button>' +
             '</div>' +
             '</div>';
         }).join('');
