@@ -1,6 +1,14 @@
 (function (global) {
   'use strict';
 
+  // Auto-load vega-config.js if not already loaded
+  if (typeof document !== 'undefined' && !global.VEGA_CONFIG && !document.querySelector('script[src*="vega-config.js"]')) {
+    var cfgScript = document.createElement('script');
+    cfgScript.src = 'vega-config.js';
+    cfgScript.async = false;
+    (document.head || document.documentElement).appendChild(cfgScript);
+  }
+
   function getConfig() {
     var cfg = global.VEGA_CONFIG || {};
     var rtdb = (cfg.FIREBASE_RTDB_URL || global.FIREBASE_RTDB_URL || '').replace(/\/+$/, '');
@@ -48,7 +56,7 @@
       return await global.VegaOTP.sendOTP(phone, role);
     }
     var norm = normalizePhone(phone);
-    if (!norm) return { ok: false, error: 'Invalid phone number' };
+    if (!norm) throw new Error('Invalid 10-digit Indian mobile number.');
     var phone10 = norm.slice(2);
     var targetRole = String(role || 'customer').trim() || 'customer';
     var otp = String(Math.floor(100000 + Math.random() * 900000));
@@ -62,7 +70,7 @@
     };
     try { localStorage.setItem('vega_otp_' + phone10, JSON.stringify(record)); } catch (e) {}
     try { await rtdbPath('vega_otp_logs/' + phone10, 'PUT', record); } catch (e) {}
-    return callAppsScript({
+    var resp = await callAppsScript({
       action: 'sendWhatsAppOtp',
       phone: norm,
       mobile: phone10,
@@ -70,6 +78,10 @@
       portal: targetRole,
       role: targetRole
     });
+    if (resp && resp.ok === false) {
+      throw new Error(resp.error || 'WhatsApp OTP send failed.');
+    }
+    return resp;
   }
 
   async function verifyWhatsAppOtp(phone, otp, role) {
@@ -77,10 +89,10 @@
       return await global.VegaOTP.verifyOTP(phone, otp, role);
     }
     var norm = normalizePhone(phone);
-    if (!norm) return { ok: false, verified: false, error: 'Invalid phone number' };
+    if (!norm) throw new Error('Invalid phone number.');
     var phone10 = norm.slice(2);
     var code = String(otp || '').replace(/\D/g, '');
-    if (code.length !== 6) return { ok: false, verified: false, error: 'Enter the 6-digit OTP.' };
+    if (code.length !== 6) throw new Error('Enter the 6-digit OTP.');
     var record = null;
     try { record = await rtdbPath('vega_otp_logs/' + phone10, 'GET'); } catch (e) {}
     if (!record) {
@@ -90,14 +102,37 @@
       } catch (e) {}
     }
     if (!record || String(record.otp) !== code || (record.expiresAt && Number(record.expiresAt) < Date.now())) {
-      return { ok: false, verified: false, error: 'Invalid or expired OTP.' };
+      throw new Error('Invalid or expired OTP.');
     }
     try { localStorage.removeItem('vega_otp_' + phone10); } catch (e) {}
-    return {
-      ok: true,
-      verified: true,
-      session: { phone: norm, phone10: phone10, e164: '+' + norm, role: role || 'customer', verifiedAt: Date.now() }
+    var sessionObj = {
+      phone: norm,
+      phone10: phone10,
+      e164: '+' + norm,
+      role: role || 'customer',
+      verifiedAt: Date.now()
     };
+    saveSession(role || 'customer', sessionObj);
+    return { ok: true, verified: true, session: sessionObj };
+  }
+
+  function saveSession(role, sessionObj) {
+    try {
+      localStorage.setItem('vega_session_' + (role || 'customer'), JSON.stringify(sessionObj));
+    } catch (e) {}
+  }
+
+  function getSession(role) {
+    try {
+      var raw = localStorage.getItem('vega_session_' + (role || 'customer'));
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) { return null; }
+  }
+
+  function clearSession(role) {
+    try {
+      localStorage.removeItem('vega_session_' + (role || 'customer'));
+    } catch (e) {}
   }
 
   async function placeOrder(order) {
@@ -189,6 +224,7 @@
     return rtdbPath('riders/' + rp + '/kyc', 'GET');
   }
 
+  // Standard VegaSync API
   global.VegaSync = {
     normalizePhone: normalizePhone,
     rtdbPath: rtdbPath,
@@ -204,5 +240,30 @@
     requestPayout: requestPayout,
     saveRiderKyc: saveRiderKyc,
     getRiderKyc: getRiderKyc
-  };(function(){if(typeof document==='undefined')return;if(document.querySelector('script[src*="vega-splash.js"]')||window.__VEGA_SPLASH_INJECTED__)return;window.__VEGA_SPLASH_INJECTED__=true;var s=document.createElement('script');s.src='vega-splash.js';s.async=false;(document.head||document.documentElement).appendChild(s);})();
+  };
+
+  // Compatibility Bridge for admin.html and other portals
+  global.VegaSyncBridge = {
+    getSession: getSession,
+    saveSession: saveSession,
+    clearSession: clearSession,
+    sendWhatsappOtp: sendWhatsAppOtp,
+    verifyWhatsappOtp: async function (phone, otp, role) {
+      var res = await verifyWhatsAppOtp(phone, otp, role);
+      return res.session;
+    },
+    dbGet: function (path) { return rtdbPath(path, 'GET'); },
+    dbPut: function (path, data) { return rtdbPath(path, 'PUT', data); },
+    dbPatch: function (path, data) { return rtdbPath(path, 'PATCH', data); }
+  };
+
+  (function () {
+    if (typeof document === 'undefined') return;
+    if (document.querySelector('script[src*="vega-splash.js"]') || window.__VEGA_SPLASH_INJECTED__) return;
+    window.__VEGA_SPLASH_INJECTED__ = true;
+    var s = document.createElement('script');
+    s.src = 'vega-splash.js';
+    s.async = false;
+    (document.head || document.documentElement).appendChild(s);
+  })();
 })(typeof window !== 'undefined' ? window : this);
