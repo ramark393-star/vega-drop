@@ -65,15 +65,19 @@
       animation: vegaWordRise 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
     }
     .vega-wordmark {
+      position: relative;
+      z-index: 2;
       margin: 0;
       font-size: clamp(38px, 8.5vw, 56px);
       font-weight: 900;
-      letter-spacing: 0.16em;
+      letter-spacing: 0.14em;
       line-height: 1.05;
-      background: linear-gradient(90deg, #ffffff 0%, #ffd166 52%, #ff7a00 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      text-indent: 0.16em;
+      color: #ffffff;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.85);
+      text-indent: 0.14em;
+    }
+    .vega-wordmark .vega-drop-accent {
+      color: #ff8a00;
     }
     .vega-rule {
       width: 72px; height: 3px; border-radius: 999px;
@@ -139,7 +143,7 @@
       splash.id = 'vega-splash';
       splash.innerHTML = `
         <div class="vega-splash-inner">
-          <h1 class="vega-wordmark">VEGA DROP</h1>
+          <h1 class="vega-wordmark">VEGA <span class="vega-drop-accent">DROP</span></h1>
           <div class="vega-rule"></div>
           <div class="vega-brand-sub">MADDINENI TECHNOLOGIES</div>
           <div class="vega-pill">${COPY.badge}</div>
