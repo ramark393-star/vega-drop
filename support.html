@@ -5,26 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Vega Drop - Support Portal | సపోర్ట్</title>
   <link rel="stylesheet" href="vega-tactical.css" />
-</head><!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1.0" />
-  <title>Vega Drop - Support Portal | సపోర్ట్</title>
-  <link rel="stylesheet" href="vega-tactical.css" />
   <style>
-    .hidden{display:none!important}
-    #send-otp-btn,#verify-otp-btn,.btn-otp-yellow{color:#0B0F19!important}
-    body.is-logged-out #header-controls,body.is-logged-out #header-area-badge,body.is-logged-out #logoutBtn,body.is-logged-out #menuBtn{display:none!important}
+    :root { --vd-bg: #0B0F19; --vd-surface: #131A2B; --vd-accent: #FF6B00; --vd-text: #F8FAFC; }
+    body { background: #0B0F19 !important; color: #F8FAFC !important; }
+    .topbar, #sideDrawer, .card, .panel { background: #131A2B !important; border-color: #1E293B !important; }
+    .btn-accent, .vd-btn-primary { background: #FF6B00 !important; color: #0B0F19 !important; border: none; font-weight: 700; cursor: pointer; border-radius: 8px; padding: 8px 14px; }
+    .vd-hiring-card { background: #0B0F19; border: 1px solid #1E293B; border-radius: 10px; padding: 12px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
   </style>
 </head>
 <body class="is-logged-out">
   <header class="topbar">
     <button id="menuBtn" type="button" aria-label="Menu">☰</button>
     <span class="brand" data-fixed-3d-logo="true">Vega Drop</span>
-    <div id="header-controls" style="display:flex;align-items:center;gap:8px;">
+    <div id="header-controls" style="display:flex;align-items:center;gap:8px;margin-left:auto;">
       <span id="header-area-badge">📍 Location</span>
-      <button id="logoutBtn" type="button">Logout</button>
+      <div id="langSwitcher"></div>
+      <div id="voiceMount"></div>
     </div>
   </header>
   <div id="drawerBackdrop"></div>
@@ -33,35 +29,94 @@
     <nav id="drawerNav"></nav>
   </aside>
   <main id="appRoot"></main>
+
+  <section id="hiring-mgmt-section" style="max-width:1100px;margin:16px auto;padding:16px;background:#131A2B;border:1px solid #1E293B;border-radius:14px;color:#F8FAFC;">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+      <h2 style="margin:0;color:#FF6B00;">Hiring &amp; Verification (/hiringApplications)</h2>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <select id="hiringStatusFilter" style="background:#0B0F19;color:#F8FAFC;border:1px solid #334155;border-radius:8px;padding:6px 10px;">
+          <option value="ALL">All</option>
+          <option value="NEW">NEW</option>
+          <option value="VERIFIED">VERIFIED</option>
+          <option value="REJECTED">REJECTED</option>
+        </select>
+        <button id="hiringRefreshBtn" type="button" class="vd-btn-primary">Refresh</button>
+      </div>
+    </div>
+    <div id="hiringAppsList">Loading hiring applications...</div>
+  </section>
+
   <script src="vega-sync-bridge.js"></script>
   <script src="vega-portal-engine.js"></script>
   <script src="vega-portal-ui.js"></script>
+  <script src="vega-seat-commission.js"></script>
+  <script src="vega-i18n.js"></script>
+  <script src="vega-voice.js"></script>
+  <script src="vega-auto-promo.js"></script>
   <script>
-    initVegaPortal('support');
-    if (window.VegaEngine) {
-      VegaEngine.injectBrandLogos();
-      if (VegaEngine.syncPartnerAPIs) VegaEngine.syncPartnerAPIs();
-      VegaEngine.startSystemPulse('support');
-    }
+    (function () {
+      const RTDB = (window.VegaConfig && window.VegaConfig.rtdbUrl) || ('https://' + 'vega-drop-e5448-default-rtdb' + '.firebaseio.com');
+      if (window.VegaI18n && window.VegaI18n.renderSwitcher) window.VegaI18n.renderSwitcher('langSwitcher');
+      if (window.VegaVoice && window.VegaVoice.mountMicButton) window.VegaVoice.mountMicButton('voiceMount');
+      if (window.VegaEngine) {
+        if (window.VegaEngine.syncPartnerAPIs) window.VegaEngine.syncPartnerAPIs();
+        if (window.VegaEngine.startSystemPulse) window.VegaEngine.startSystemPulse('support');
+      }
+
+      async function loadHiringApplications() {
+        const listEl = document.getElementById('hiringAppsList');
+        const filterVal = (document.getElementById('hiringStatusFilter') || {}).value || 'ALL';
+        try {
+          const res = await fetch(RTDB + '/hiringApplications.json');
+          const data = await res.json();
+          if (!data) { listEl.innerHTML = '<p style="color:#94A3B8;">No hiring applications found.</p>'; return; }
+          const entries = Object.entries(data).reverse().filter(([, app]) => {
+            if (!app) return false;
+            if (filterVal === 'ALL') return true;
+            return (app.status || 'NEW') === filterVal;
+          });
+          if (!entries.length) { listEl.innerHTML = '<p style="color:#94A3B8;">No matching applications.</p>'; return; }
+          listEl.innerHTML = entries.map(([id, app]) => {
+            const status = app.status || 'NEW';
+            const phone = app.phone || app.mobile || '';
+            return '<div class="vd-hiring-card">' +
+              '<div><strong>' + (app.fullName || 'Applicant') + '</strong> · ' + (app.role || 'RIDER') + ' · ' + (app.city || '') +
+              '<div style="font-size:12px;color:#94A3B8;">Phone: ' + (phone || 'N/A') + ' · Channel: ' + (app.channel || 'WEB') + ' · Status: <span style="color:#FF6B00;">' + status + '</span></div></div>' +
+              '<div style="display:flex;gap:8px;">' +
+              '<button type="button" onclick="window.__verifyHiringApp(\'' + id + '\',\'' + phone + '\',\'VERIFIED\')" style="background:#16A34A;color:#fff;border:none;border-radius:6px;padding:6px 10px;cursor:pointer;">Verify</button>' +
+              '<button type="button" onclick="window.__verifyHiringApp(\'' + id + '\',\'' + phone + '\',\'REJECTED\')" style="background:#DC2626;color:#fff;border:none;border-radius:6px;padding:6px 10px;cursor:pointer;">Reject</button>' +
+              '</div></div>';
+          }).join('');
+        } catch (err) {
+          listEl.innerHTML = '<p style="color:#F87171;">Failed to load applications: ' + err.message + '</p>';
+        }
+      }
+
+      window.__verifyHiringApp = async function (id, phone, nextStatus) {
+        await fetch(RTDB + '/hiringApplications/' + encodeURIComponent(id) + '.json', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: nextStatus, verifiedAt: Date.now() })
+        });
+        if (phone && nextStatus === 'VERIFIED') {
+          const cleanPhone = String(phone).replace(/\D/g, '');
+          if (cleanPhone) {
+            await fetch(RTDB + '/riders/' + cleanPhone + '/kyc.json', {
+              method: 'PATCH',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ verified: true, verifiedAt: Date.now(), source: 'support' })
+            });
+          }
+        }
+        loadHiringApplications();
+      };
+
+      const btn = document.getElementById('hiringRefreshBtn');
+      const sel = document.getElementById('hiringStatusFilter');
+      if (btn) btn.addEventListener('click', loadHiringApplications);
+      if (sel) sel.addEventListener('change', loadHiringApplications);
+      loadHiringApplications();
+    })();
   </script>
-</body>
-</html>
-<body class="is-logged-out">
-  <header class="topbar">
-    <button id="menuBtn" type="button" aria-label="Menu">☰</button>
-    <span class="brand">Vega Drop</span>
-    <button id="logoutBtn" type="button">Logout</button>
-  </header>
-  <div id="drawerBackdrop"></div>
-  <aside id="sideDrawer">
-    <div id="drawerUserInfo"></div>
-    <button id="drawerLogoutBtn" type="button">Logout</button>
-  </aside>
-  <main class="container" id="appRoot"></main>
-  <footer class="app-footer">🇮🇳 <strong>Made in India, Andhra Pradesh</strong> • Vega Drop</footer>
-  <div id="toastContainer"></div>
-  <script src="vega-sync-bridge.js"></script>
-  <script src="vega-portal-ui.js"></script>
-  <script>initVegaPortal('support');</script>
 </body>
 </html>
