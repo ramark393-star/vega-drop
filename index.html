@@ -3,6 +3,9 @@
 <head>
   <script>window.VEGA_APP_TYPE="main";</script>
   <script src="vega-splash.js"></script>
+  <script src="vega-config.js"></script>
+  <script src="vega-sync-bridge.js"></script>
+  <script src="vega-otp.js"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Vega Drop - Maddineni Technologies</title>
@@ -20,14 +23,14 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 24px 16px 48px; }
     .wrap { max-width: 920px; margin: 0 auto; }
-    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
-    .pill { display: inline-block; font-size: 12px; font-weight: 700; color: var(--accent); background: rgba(255, 107, 0, 0.14); border: 1px solid rgba(255, 107, 0, 0.3); padding: 5px 12px; border-radius: 999px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 24px; }
+    .pill { display: inline-block; font-size: 12px; font-weight: 700; color: var(--accent); background: rgba(255, 107, 0, 0.14); padding: 6px 12px; border-radius: 999px; }
     .hero { text-align: center; margin-bottom: 26px; }
-    .logo { width: 72px; height: 72px; border-radius: 20px; margin: 0 auto 14px; background: var(--accent); color: var(--bg); font-size: 34px; font-weight: 900; display: grid; place-items: center; box-shadow: 0 12px 30px rgba(255, 107, 0, 0.25); }
+    .logo { width: 72px; height: 72px; border-radius: 20px; margin: 0 auto 14px; background: var(--accent); color: var(--bg); display: grid; place-items: center; font-size: 32px; font-weight: 900; }
     h1 { font-size: 28px; font-weight: 900; letter-spacing: 0.4px; }
     .sub { font-size: 13px; color: var(--muted); margin-top: 6px; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
-    .portal-card { display: flex; flex-direction: column; gap: 8px; text-decoration: none; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 18px; transition: transform 0.2s ease, border-color 0.2s ease; }
+    .portal-card { display: flex; flex-direction: column; gap: 8px; text-decoration: none; color: var(--text); background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; transition: transform 0.2s ease, border-color 0.2s ease; }
     .portal-card:hover { transform: translateY(-3px); border-color: var(--accent); }
     .title { font-size: 17px; font-weight: 800; }
     .desc { font-size: 12px; color: var(--muted); line-height: 1.45; }
@@ -88,23 +91,25 @@
     </div>
     <footer>Maddineni Technologies - Made in India, Andhra Pradesh</footer>
   </div>
-  <script src="vega-sync-bridge.js"></script>
   <script src="vega-i18n.js"></script>
   <script src="vega-voice.js"></script>
   <script src="vega-auto-promo.js"></script>
   <script>
     (function () {
-      var RTDB = 'https://vega-drop-e5448-default-rtdb.firebaseio.com';
+      var RTDB = (window.VEGA_CONFIG && window.VEGA_CONFIG.FIREBASE_RTDB_URL) || window.FIREBASE_RTDB_URL || '';
       if (window.VegaI18n) window.VegaI18n.renderSwitcher('langSwitcher');
       if (window.VegaVoice) window.VegaVoice.mountMicButton('voiceMount');
-      fetch(RTDB + '/pilotState.json')
-        .then(function (r) { return r.json(); })
-        .then(function (data) {
-          var badge = document.getElementById('pilotBadge');
-          if (badge && data) {
-            badge.textContent = 'Pilot Active: ' + (data.city || 'Vijayawada') + ' (VEGA_APP + ONDC)';
-          }
-        }).catch(function () {});
+      if (RTDB) {
+        fetch(RTDB + '/pilotState.json')
+          .then(function (r) { return r.json(); })
+          .then(function (d) {
+            if (d && d.phase) {
+              var b = document.getElementById('pilotBadge');
+              if (b) b.textContent = 'Pilot: ' + d.phase;
+            }
+          })
+          .catch(function () {});
+      }
     })();
   </script>
 </body>
