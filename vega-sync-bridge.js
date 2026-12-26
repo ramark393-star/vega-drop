@@ -9,6 +9,19 @@
     (document.head || document.documentElement).appendChild(cfgScript);
   }
 
+  var OTP_TTL_MS = 5 * 60 * 1000;
+  var MESSAGES = {
+    invalidPhone: 'దయచేసి సరైన 10-అంకెల మొబైల్ నంబర్ నమోదు చేయండి. / Enter a valid 10-digit Indian mobile number.',
+    invalidOtp: 'తప్పు OTP! దయచేసి మళ్లీ తనిఖీ చేయండి. / Invalid OTP! Please check and try again.',
+    expiredOtp: 'OTP గడువు ముగిసింది! వాట్సాప్ కాల్ ద్వారా OTP పొందండి. / OTP expired! Request OTP via WhatsApp Call or SMS/Voice.',
+    otpSent: 'OTP మీ WhatsApp నంబర్‌కు పంపబడింది! / OTP sent to your WhatsApp!',
+    callTriggered: 'వాట్సాప్ కాల్ ద్వారా OTP ప్రారంభించబడింది! దయచేసి కాల్ స్వీకరించండి. / WhatsApp Call OTP triggered! Please answer the call.',
+    smsTriggered: 'SMS ద్వారా OTP పంపబడింది! / OTP sent via SMS!',
+    voiceTriggered: 'వాయిస్ కాల్ ద్వారా OTP ప్రారంభించబడింది! / Voice Call OTP triggered!',
+    verifiedLogin: 'లాగిన్ విజయవంతమైంది! స్వాగతం. / Login verified successfully! Welcome.',
+    networkError: 'నెట్‌వర్క్ లోపం! దయచేసి మళ్లీ ప్రయత్నించండి. / Network error! Please check your connection and try again.'
+  };
+
   function getConfig() {
     var cfg = global.VEGA_CONFIG || {};
     var rtdb = (cfg.FIREBASE_RTDB_URL || global.FIREBASE_RTDB_URL || '').replace(/\/+$/, '');
@@ -34,236 +47,215 @@
     return res.json();
   }
 
-  async function callAppsScript(payload) {
+  async function getGasOtpUrl() {
     var cfg = getConfig();
     var gasUrl = cfg.gasOtpUrl;
     try {
-      var waSettings = await rtdbPath('settings/whatsapp', 'GET');
-      if (waSettings && waSettings.gasOtpUrl) gasUrl = waSettings.gasOtpUrl;
+      var directUrl = await rtdbPath('settings/whatsapp/gasOtpUrl', 'GET');
+      if (typeof directUrl === 'string' && directUrl.indexOf('https://') === 0) {
+        return directUrl.trim();
+      }
     } catch (e) {}
-    if (!gasUrl) throw new Error('GAS_OTP_URL not configured in vega-config.js');
-    var res = await fetch(gasUrl, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(payload)
-    });
-    var text = await res.text();
-    try { return JSON.parse(text); } catch (e) { return { ok: res.ok, raw: text }; }
+    try {
+      var waSettings = await rtdbPath('settings/whatsapp', 'GET');
+      if (waSettings && waSettings.gasOtpUrl && String(waSettings.gasOtpUrl).indexOf('https://') === 0) {
+        return String(waSettings.gasOtpUrl).trim();
+      }
+    } catch (e) {}
+    return gasUrl;
   }
 
-  async function sendWhatsAppOtp(phone, role) {
-    if (global.VegaOTP && typeof global.VegaOTP.sendOTP === 'function') {
-      return await global.VegaOTP.sendOTP(phone, role);
+  async function callAppsScript(payload) {
+    var gasUrl = await getGasOtpUrl();
+    if (!gasUrl) {
+      return { ok: false, error: MESSAGES.networkError, message: MESSAGES.networkError };
     }
+    try {
+      var res = await fetch(gasUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        redirect: 'follow',
+        body: JSON.stringify(payload)
+      });
+      var text = await res.text();
+      try {
+        var parsed = JSON.parse(text);
+        if (parsed && typeof parsed === 'object') {
+          if (typeof parsed.ok === 'undefined') parsed.ok = res.ok;
+          return parsed;
+        }
+      } catch (e) {}
+      return { ok: res.ok, raw: text };
+    } catch (err) {
+      return { ok: false, error: MESSAGES.networkError, message: MESSAGES.networkError, detail: String(err && err.message || err || '') };
+    }
+  }
+
+  function applyAuthBodyClass(isLoggedIn) {
+    if (typeof document === 'undefined' || !document.body) return;
+    if (isLoggedIn) {
+      document.body.classList.remove('is-logged-out');
+      document.body.classList.add('is-logged-in');
+    } else {
+      document.body.classList.remove('is-logged-in');
+      document.body.classList.add('is-logged-out');
+    }
+  }
+
+  function saveSession(role, sessionData) {
+    var key = 'vega_session_' + String(role || 'customer').toLowerCase();
+    var payload = Object.assign({ role: role || 'customer', verified: true, loggedInAt: Date.now() }, sessionData || {});
+    try {
+      global.localStorage.setItem(key, JSON.stringify(payload));
+      global.localStorage.setItem('vega_session_latest', JSON.stringify(payload));
+    } catch (e) {}
+    applyAuthBodyClass(true);
+    return payload;
+  }
+
+  function getSession(role) {
+    var key = 'vega_session_' + String(role || 'customer').toLowerCase();
+    try {
+      var raw = global.localStorage.getItem(key) || global.localStorage.getItem('vega_session_latest');
+      if (!raw) return null;
+      var parsed = JSON.parse(raw);
+      return parsed && parsed.verified ? parsed : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function clearSession(role) {
+    var key = 'vega_session_' + String(role || 'customer').toLowerCase();
+    try {
+      global.localStorage.removeItem(key);
+      global.localStorage.removeItem('vega_session_latest');
+    } catch (e) {}
+    applyAuthBodyClass(false);
+  }
+
+  async function dispatchBridgeOtp(phone, role, channel) {
     var norm = normalizePhone(phone);
-    if (!norm) throw new Error('Invalid 10-digit Indian mobile number.');
+    if (!norm) return { ok: false, error: MESSAGES.invalidPhone, message: MESSAGES.invalidPhone };
     var phone10 = norm.slice(2);
     var targetRole = String(role || 'customer').trim() || 'customer';
+    var ch = String(channel || 'whatsapp').trim().toLowerCase();
     var otp = String(Math.floor(100000 + Math.random() * 900000));
+    var now = Date.now();
     var record = {
       otp: otp,
       phone: norm,
       phone10: phone10,
-      portal: targetRole,
-      createdAt: Date.now(),
-      expiresAt: Date.now() + 300000
+      role: targetRole,
+      channel: ch,
+      createdAt: now,
+      expiresAt: now + OTP_TTL_MS,
+      verified: false
     };
-    try { localStorage.setItem('vega_otp_' + phone10, JSON.stringify(record)); } catch (e) {}
-    try { await rtdbPath('vega_otp_logs/' + phone10, 'PUT', record); } catch (e) {}
-    var resp = await callAppsScript({
-      action: 'sendWhatsAppOtp',
-      phone: norm,
-      mobile: phone10,
+    try {
+      await rtdbPath('otp_sessions/' + phone10, 'PUT', record);
+    } catch (e) {}
+
+    var action = 'send_otp';
+    if (ch === 'whatsapp_call') action = 'send_whatsapp_call';
+    else if (ch === 'sms' || ch === 'voice') action = 'send_sms_voice_otp';
+
+    var gasRes = await callAppsScript({
+      action: action,
+      channel: ch,
       otp: otp,
+      mobile: norm,
+      phone: norm,
+      phone10: phone10,
       portal: targetRole,
       role: targetRole
     });
-    if (resp && resp.ok === false) {
-      throw new Error(resp.error || 'WhatsApp OTP send failed.');
+    if (!gasRes || gasRes.ok === false) {
+      return { ok: false, channel: ch, error: (gasRes && gasRes.error) || MESSAGES.networkError, message: (gasRes && gasRes.error) || MESSAGES.networkError };
     }
-    return resp;
+    var msg = MESSAGES.otpSent;
+    if (ch === 'whatsapp_call') msg = MESSAGES.callTriggered;
+    else if (ch === 'sms') msg = MESSAGES.smsTriggered;
+    else if (ch === 'voice') msg = MESSAGES.voiceTriggered;
+
+    return { ok: true, channel: ch, phone: norm, phone10: phone10, expiresInSec: 300, message: msg, gasResponse: gasRes };
+  }
+
+  async function sendWhatsAppOtp(phone, role, options) {
+    if (global.VegaOTP && typeof global.VegaOTP.sendWhatsAppOtp === 'function') {
+      return global.VegaOTP.sendWhatsAppOtp(phone, role, options);
+    }
+    return dispatchBridgeOtp(phone, role, (options && options.channel) || 'whatsapp');
+  }
+
+  async function requestWhatsAppCallOtp(phone, role) {
+    if (global.VegaOTP && typeof global.VegaOTP.requestWhatsAppCallOtp === 'function') {
+      return global.VegaOTP.requestWhatsAppCallOtp(phone, role);
+    }
+    return dispatchBridgeOtp(phone, role, 'whatsapp_call');
+  }
+
+  async function requestSmsVoiceOtp(phone, role, channel) {
+    if (global.VegaOTP && typeof global.VegaOTP.requestSmsVoiceOtp === 'function') {
+      return global.VegaOTP.requestSmsVoiceOtp(phone, role, channel);
+    }
+    return dispatchBridgeOtp(phone, role, channel === 'voice' ? 'voice' : 'sms');
   }
 
   async function verifyWhatsAppOtp(phone, otp, role) {
-    if (global.VegaOTP && typeof global.VegaOTP.verifyOTP === 'function') {
-      return await global.VegaOTP.verifyOTP(phone, otp, role);
+    if (global.VegaOTP && typeof global.VegaOTP.verifyWhatsAppOtp === 'function') {
+      return global.VegaOTP.verifyWhatsAppOtp(phone, otp, role);
     }
     var norm = normalizePhone(phone);
-    if (!norm) throw new Error('Invalid phone number.');
-    var phone10 = norm.slice(2);
+    if (!norm) return { ok: false, error: MESSAGES.invalidPhone, message: MESSAGES.invalidPhone };
     var code = String(otp || '').replace(/\D/g, '');
-    if (code.length !== 6) throw new Error('Enter the 6-digit OTP.');
-    var record = null;
-    try { record = await rtdbPath('vega_otp_logs/' + phone10, 'GET'); } catch (e) {}
-    if (!record) {
-      try {
-        var raw = localStorage.getItem('vega_otp_' + phone10);
-        if (raw) record = JSON.parse(raw);
-      } catch (e) {}
-    }
-    if (!record || String(record.otp) !== code || (record.expiresAt && Number(record.expiresAt) < Date.now())) {
-      throw new Error('Invalid or expired OTP.');
-    }
-    try { localStorage.removeItem('vega_otp_' + phone10); } catch (e) {}
-    var sessionObj = {
-      phone: norm,
-      phone10: phone10,
-      e164: '+' + norm,
-      role: role || 'customer',
-      verifiedAt: Date.now()
-    };
-    saveSession(role || 'customer', sessionObj);
-    return { ok: true, verified: true, session: sessionObj };
-  }
-
-  function saveSession(role, sessionObj) {
+    if (code.length !== 6) return { ok: false, error: MESSAGES.invalidOtp, message: MESSAGES.invalidOtp };
+    var phone10 = norm.slice(2);
+    var targetRole = String(role || 'customer').trim() || 'customer';
     try {
-      localStorage.setItem('vega_session_' + (role || 'customer'), JSON.stringify(sessionObj));
+      var rec = await rtdbPath('otp_sessions/' + phone10, 'GET');
+      if (rec && rec.otp) {
+        if (rec.expiresAt && Date.now() > Number(rec.expiresAt)) {
+          return { ok: false, expired: true, error: MESSAGES.expiredOtp, message: MESSAGES.expiredOtp };
+        }
+        if (String(rec.otp) !== code) {
+          return { ok: false, error: MESSAGES.invalidOtp, message: MESSAGES.invalidOtp };
+        }
+        await rtdbPath('otp_sessions/' + phone10, 'PATCH', { verified: true, verifiedAt: Date.now() }).catch(function () {});
+        var session = saveSession(targetRole, { phone: phone10, phone10: phone10, digits: norm });
+        return { ok: true, phone: norm, phone10: phone10, role: targetRole, session: session, message: MESSAGES.verifiedLogin };
+      }
     } catch (e) {}
+    return { ok: false, error: MESSAGES.invalidOtp, message: MESSAGES.invalidOtp };
   }
 
-  function getSession(role) {
-    try {
-      var raw = localStorage.getItem('vega_session_' + (role || 'customer'));
-      return raw ? JSON.parse(raw) : null;
-    } catch (e) { return null; }
-  }
-
-  function clearSession(role) {
-    try {
-      localStorage.removeItem('vega_session_' + (role || 'customer'));
-    } catch (e) {}
-  }
-
-  async function placeOrder(order) {
-    var id = order.orderId || ('VG' + Date.now());
-    var deliveryOtp = String(Math.floor(1000 + Math.random() * 9000));
-    var payload = Object.assign({}, order, {
-      orderId: id,
-      deliveryOtp: deliveryOtp,
-      status: order.status || 'placed',
-      createdAt: order.createdAt || Date.now(),
-      updatedAt: Date.now()
-    });
-    await rtdbPath('orders/' + id, 'PUT', payload);
-    return { ok: true, orderId: id, deliveryOtp: deliveryOtp, order: payload };
-  }
-
-  async function updateOrderStatus(orderId, status, extra) {
-    var patch = Object.assign({ status: status, updatedAt: Date.now() }, extra || {});
-    await rtdbPath('orders/' + orderId, 'PATCH', patch);
-    return { ok: true, orderId: orderId, status: status };
-  }
-
-  async function getOrder(orderId) {
-    return rtdbPath('orders/' + orderId, 'GET');
-  }
-
-  async function listOrders(filter) {
-    var data = await rtdbPath('orders', 'GET');
-    if (!data) return [];
-    var arr = Object.keys(data).map(function (k) { return data[k]; }).filter(Boolean);
-    if (filter && filter.status) {
-      arr = arr.filter(function (o) { return o.status === filter.status; });
-    }
-    if (filter && filter.customerPhone) {
-      var p = normalizePhone(filter.customerPhone);
-      arr = arr.filter(function (o) { return normalizePhone(o.customerPhone) === p; });
-    }
-    if (filter && filter.riderPhone) {
-      var rp = normalizePhone(filter.riderPhone);
-      arr = arr.filter(function (o) { return normalizePhone(o.riderPhone) === rp; });
-    }
-    arr.sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
-    return arr;
-  }
-
-  async function verifyDeliveryOtp(orderId, otp) {
-    var order = await getOrder(orderId);
-    if (!order) return { ok: false, error: 'Order not found' };
-    if (String(order.deliveryOtp || '') !== String(otp || '').trim()) {
-      return { ok: false, error: 'Invalid delivery OTP' };
-    }
-    await updateOrderStatus(orderId, 'delivered', { deliveredAt: Date.now() });
-    return { ok: true };
-  }
-
-  async function getWalletSummary(riderPhone) {
-    var rp = normalizePhone(riderPhone);
-    if (!rp) return { balance: 0, totalEarned: 0, payouts: [] };
-    var w = (await rtdbPath('wallets/' + rp, 'GET')) || { balance: 0, totalEarned: 0, payouts: [] };
-    return w;
-  }
-
-  async function requestPayout(riderPhone, amount, method) {
-    var rp = normalizePhone(riderPhone);
-    if (!rp) return { ok: false, error: 'Invalid rider phone' };
-    var w = await getWalletSummary(rp);
-    var amt = Number(amount || 0);
-    if (amt <= 0 || amt > (w.balance || 0)) {
-      return { ok: false, error: 'Insufficient wallet balance' };
-    }
-    var reqId = 'PO' + Date.now();
-    var payout = { id: reqId, amount: amt, method: method || 'UPI', status: 'requested', requestedAt: Date.now() };
-    var payouts = Array.isArray(w.payouts) ? w.payouts.slice() : [];
-    payouts.unshift(payout);
-    await rtdbPath('wallets/' + rp, 'PATCH', { balance: (w.balance || 0) - amt, payouts: payouts });
-    return { ok: true, payout: payout };
-  }
-
-  async function saveRiderKyc(riderPhone, kycData) {
-    var rp = normalizePhone(riderPhone);
-    if (!rp) return { ok: false, error: 'Invalid rider phone' };
-    await rtdbPath('riders/' + rp + '/kyc', 'PUT', Object.assign({}, kycData, { updatedAt: Date.now() }));
-    return { ok: true };
-  }
-
-  async function getRiderKyc(riderPhone) {
-    var rp = normalizePhone(riderPhone);
-    if (!rp) return null;
-    return rtdbPath('riders/' + rp + '/kyc', 'GET');
-  }
-
-  // Standard VegaSync API
-  global.VegaSync = {
+  var bridge = {
+    MESSAGES: MESSAGES,
+    getConfig: getConfig,
+    getGasOtpUrl: getGasOtpUrl,
     normalizePhone: normalizePhone,
-    rtdbPath: rtdbPath,
+    dbGet: function (path) { return rtdbPath(path, 'GET'); },
+    dbPut: function (path, data) { return rtdbPath(path, 'PUT', data); },
+    dbPatch: function (path, data) { return rtdbPath(path, 'PATCH', data); },
+    dbPush: function (path, data) { return rtdbPath(path, 'POST', data); },
+    dbDelete: function (path) { return rtdbPath(path, 'DELETE'); },
     callAppsScript: callAppsScript,
     sendWhatsAppOtp: sendWhatsAppOtp,
+    requestWhatsAppCallOtp: requestWhatsAppCallOtp,
+    requestSmsVoiceOtp: requestSmsVoiceOtp,
     verifyWhatsAppOtp: verifyWhatsAppOtp,
-    placeOrder: placeOrder,
-    updateOrderStatus: updateOrderStatus,
-    getOrder: getOrder,
-    listOrders: listOrders,
-    verifyDeliveryOtp: verifyDeliveryOtp,
-    getWalletSummary: getWalletSummary,
-    requestPayout: requestPayout,
-    saveRiderKyc: saveRiderKyc,
-    getRiderKyc: getRiderKyc
-  };
-
-  // Compatibility Bridge for admin.html and other portals
-  global.VegaSyncBridge = {
     getSession: getSession,
     saveSession: saveSession,
     clearSession: clearSession,
-    sendWhatsappOtp: sendWhatsAppOtp,
-    verifyWhatsappOtp: async function (phone, otp, role) {
-      var res = await verifyWhatsAppOtp(phone, otp, role);
-      return res.session;
-    },
-    dbGet: function (path) { return rtdbPath(path, 'GET'); },
-    dbPut: function (path, data) { return rtdbPath(path, 'PUT', data); },
-    dbPatch: function (path, data) { return rtdbPath(path, 'PATCH', data); }
+    applyAuthBodyClass: applyAuthBodyClass
   };
 
-  (function () {
-    if (typeof document === 'undefined') return;
-    if (document.querySelector('script[src*="vega-splash.js"]') || window.__VEGA_SPLASH_INJECTED__) return;
-    window.__VEGA_SPLASH_INJECTED__ = true;
-    var s = document.createElement('script');
-    s.src = 'vega-splash.js';
-    s.async = false;
-    (document.head || document.documentElement).appendChild(s);
-  })();
+  if (typeof global.sendWhatsAppOtp !== 'function') global.sendWhatsAppOtp = sendWhatsAppOtp;
+  if (typeof global.requestWhatsAppCallOtp !== 'function') global.requestWhatsAppCallOtp = requestWhatsAppCallOtp;
+  if (typeof global.requestSmsVoiceOtp !== 'function') global.requestSmsVoiceOtp = requestSmsVoiceOtp;
+  if (typeof global.verifyWhatsAppOtp !== 'function') global.verifyWhatsAppOtp = verifyWhatsAppOtp;
+
+  global.VegaSync = bridge;
+  global.VegaSyncBridge = bridge;
+  global.VegaBridge = Object.assign(global.VegaBridge || {}, bridge);
 })(typeof window !== 'undefined' ? window : this);
