@@ -70,7 +70,7 @@
   async function postGas(payload) {
     var settings = await getSettings();
     if (!settings.gasOtpUrl) {
-      return { ok: false, error: MESSAGES.networkError };
+      return { ok: false, error: MESSAGES.networkError, message: MESSAGES.networkError };
     }
     try {
       var res = await fetch(settings.gasOtpUrl, {
@@ -89,7 +89,7 @@
       } catch (e) {}
       return { ok: res.ok, raw: text };
     } catch (err) {
-      return { ok: false, error: MESSAGES.networkError, detail: String(err && err.message || err || '') };
+      return { ok: false, error: MESSAGES.networkError, message: MESSAGES.networkError, detail: String(err && err.message || err || '') };
     }
   }
 
@@ -224,11 +224,11 @@
 
   async function verifyWhatsAppOtp(rawPhone, otpInput, role) {
     var parsed = parseIndianPhone(rawPhone);
-    if (!parsed.ok) return { ok: false, error: parsed.error, message: parsed.error };
+    if (!parsed.ok) return { ok: false, verified: false, error: parsed.error, message: parsed.error };
 
     var code = String(otpInput || '').replace(/\D/g, '');
     if (code.length !== 6) {
-      return { ok: false, error: MESSAGES.invalidOtpFormat, message: MESSAGES.invalidOtpFormat };
+      return { ok: false, verified: false, error: MESSAGES.invalidOtpFormat, message: MESSAGES.invalidOtpFormat };
     }
 
     var targetRole = String(role || 'customer').trim() || 'customer';
@@ -241,10 +241,10 @@
           var rec = await res.json();
           if (rec && rec.otp) {
             if (rec.expiresAt && Date.now() > Number(rec.expiresAt)) {
-              return { ok: false, expired: true, error: MESSAGES.expiredOtp, message: MESSAGES.expiredOtp };
+              return { ok: false, verified: false, expired: true, error: MESSAGES.expiredOtp, message: MESSAGES.expiredOtp };
             }
             if (String(rec.otp) !== code) {
-              return { ok: false, error: MESSAGES.invalidOtp, message: MESSAGES.invalidOtp };
+              return { ok: false, verified: false, error: MESSAGES.invalidOtp, message: MESSAGES.invalidOtp };
             }
             await fetch(cfg.rtdbUrl + '/otp_sessions/' + parsed.phone10 + '.json', {
               method: 'PATCH',
@@ -252,7 +252,7 @@
               body: JSON.stringify({ verified: true, verifiedAt: Date.now() })
             }).catch(function () {});
             var session = persistSession(targetRole, parsed.phone10, parsed.digits);
-            return { ok: true, phone: parsed.digits, phone10: parsed.phone10, role: targetRole, session: session, message: MESSAGES.verifiedLogin };
+            return { ok: true, verified: true, phone: parsed.digits, phone10: parsed.phone10, role: targetRole, session: session, message: MESSAGES.verifiedLogin };
           }
         }
       } catch (e) {}
@@ -270,13 +270,70 @@
 
     if (gasVerify && gasVerify.ok) {
       var verifiedSession = persistSession(targetRole, parsed.phone10, parsed.digits);
-      return { ok: true, phone: parsed.digits, phone10: parsed.phone10, role: targetRole, session: verifiedSession, message: MESSAGES.verifiedLogin };
+      return { ok: true, verified: true, phone: parsed.digits, phone10: parsed.phone10, role: targetRole, session: verifiedSession, message: MESSAGES.verifiedLogin };
     }
 
     return {
       ok: false,
+      verified: false,
       error: (gasVerify && gasVerify.error) || MESSAGES.invalidOtp,
       message: (gasVerify && gasVerify.error) || MESSAGES.invalidOtp
+    };
+  }
+
+  var activeTimer = null;
+  function startOtpTimer(opts) {
+    if (activeTimer) {
+      clearInterval(activeTimer);
+      activeTimer = null;
+    }
+    var totalSec = (opts && opts.totalSec) || 300;
+    var callRevealAfterSec = (opts && opts.callRevealAfterSec) || 45;
+    var elapsed = 0;
+    var timerEl = opts && opts.timerEl;
+    var callBtn = opts && opts.callBtn;
+    var onExpire = opts && opts.onExpire;
+
+    function fmt(sec) {
+      var m = Math.floor(sec / 60);
+      var s = sec % 60;
+      return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+    }
+
+    if (callBtn) {
+      callBtn.classList.add('hidden');
+      callBtn.disabled = true;
+    }
+    if (timerEl) {
+      timerEl.textContent = 'OTP గడువు / Expires in: ' + fmt(totalSec);
+    }
+
+    activeTimer = setInterval(function () {
+      elapsed += 1;
+      var rem = Math.max(0, totalSec - elapsed);
+      if (timerEl) {
+        timerEl.textContent = rem > 0 ? ('OTP గడువు / Expires in: ' + fmt(rem)) : MESSAGES.expiredOtp;
+      }
+      if (callBtn && elapsed >= callRevealAfterSec) {
+        callBtn.classList.remove('hidden');
+        callBtn.disabled = false;
+      }
+      if (rem <= 0) {
+        clearInterval(activeTimer);
+        activeTimer = null;
+        if (callBtn) {
+          callBtn.classList.remove('hidden');
+          callBtn.disabled = false;
+        }
+        if (typeof onExpire === 'function') onExpire();
+      }
+    }, 1000);
+
+    return function stop() {
+      if (activeTimer) {
+        clearInterval(activeTimer);
+        activeTimer = null;
+      }
     };
   }
 
@@ -293,7 +350,8 @@
     verifyWhatsAppOtp: verifyWhatsAppOtp,
     persistSession: persistSession,
     getStoredSession: getStoredSession,
-    applyAuthBodyClass: applyAuthBodyClass
+    applyAuthBodyClass: applyAuthBodyClass,
+    startOtpTimer: startOtpTimer
   };
 
   global.sendWhatsAppOtp = sendWhatsAppOtp;
@@ -314,4 +372,5 @@
   global.VegaBridge.verifyWhatsAppOtp = verifyWhatsAppOtp;
   global.VegaBridge.persistSession = persistSession;
   global.VegaBridge.getStoredSession = getStoredSession;
+  global.VegaBridge.startOtpTimer = startOtpTimer;
 })(typeof window !== 'undefined' ? window : this);
