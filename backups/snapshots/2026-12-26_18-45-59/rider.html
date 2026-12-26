@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>VEGA DROP • Rider Partner App</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #0b1324;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --emerald: #10b981;
+      --emerald-dark: #059669;
+      --amber: #f59e0b;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 48px;
+    }
+    header {
+      background: var(--card-2);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-title { font-size: 14px; font-weight: 800; color: var(--emerald); letter-spacing: 0.4px; }
+    .brand-sub { font-size: 11px; color: var(--muted); }
+    .container { max-width: 780px; margin: 0 auto; padding: 16px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .auth-card { max-width: 420px; margin: 32px auto; }
+    h2 { font-size: 17px; font-weight: 800; margin-bottom: 6px; }
+    p.sub { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+    label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
+    input, select {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 14px;
+      margin-bottom: 12px;
+    }
+    input:focus, select:focus { outline: 2px solid rgba(16, 185, 129, 0.4); border-color: var(--emerald); }
+    .btn {
+      width: 100%;
+      padding: 12px 14px;
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      background: var(--emerald);
+      color: #042f2e;
+    }
+    .btn:hover { background: var(--emerald-dark); color: #ffffff; }
+    .btn-outline {
+      background: transparent;
+      color: var(--emerald);
+      border: 1px solid var(--emerald);
+    }
+    .btn-amber { background: var(--amber); color: #1f2937; }
+    .btn-sm { width: auto; padding: 8px 12px; font-size: 12px; }
+    .duty-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .switch-btn {
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: none;
+      font-weight: 800;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .switch-on { background: var(--emerald); color: #022c22; }
+    .switch-off { background: #334155; color: #e2e8f0; }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .stat-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+    .stat-val { font-size: 18px; font-weight: 800; color: var(--emerald); }
+    .stat-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .order-item {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--emerald);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+    }
+    .badge-amber { background: rgba(245, 158, 11, 0.15); color: var(--amber); border-color: rgba(245, 158, 11, 0.4); }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .status-msg { font-size: 13px; margin-top: 8px; font-weight: 600; }
+    .status-ok { color: var(--emerald); }
+    .status-err { color: var(--red); }
+    footer { text-align: center; font-size: 11px; color: var(--muted); padding: 16px; }
+    .hidden { display: none !important; }
+  </style>
+  <script src="vega-seat-commission.js"></script>
+  <script src="vega-i18n.js"></script>
+  <script src="vega-voice.js"></script>
+  <script src="vega-auto-promo.js"></script>
+</head>
+<body>
+  <header>
+    <div>
+      <div class="brand-title">VEGA DROP • MADDINENI TECHNOLOGIES</div>
+      <div class="brand-sub">Made in India, Andhra Pradesh • Rider Partner App</div>
+    </div>
+    <div id="riderHeaderRight" class="hidden" style="display:flex; align-items:center; gap:8px;">
+      <span id="riderPhoneBadge" class="badge"></span>
+      <button id="logoutBtn" class="btn btn-outline btn-sm" type="button">Logout</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="authSection" class="card auth-card">
+      <h2>Rider Partner Login</h2>
+      <p class="sub">Verify your registered mobile number via Meta WhatsApp OTP.</p>
+      <label for="phoneInput">Mobile Number (10 digits)</label>
+      <input id="phoneInput" type="tel" maxlength="13" placeholder="e.g. 9876543210" />
+      <button id="sendOtpBtn" class="btn" type="button">Send WhatsApp OTP</button>
+
+      <div id="otpStep" class="hidden" style="margin-top: 14px;">
+        <label for="otpInput">Enter WhatsApp OTP</label>
+        <input id="otpInput" type="text" inputmode="numeric" maxlength="6" placeholder="Enter 4-6 digit OTP" />
+        <button id="verifyOtpBtn" class="btn" type="button">Verify &amp; Start Duty</button>
+      </div>
+      <div id="authStatus" class="status-msg"></div>
+    </section>
+
+    <section id="appSection" class="hidden">
+      <!-- DUTY SWITCH -->
+      <div class="card duty-bar">
+        <div>
+          <h2 style="margin-bottom:2px;">Duty Status: <span id="dutyText" style="color:var(--muted);">OFF DUTY</span></h2>
+          <div class="brand-sub" id="dutySub">Turn ON Duty to receive live order ring &amp; vibration alerts.</div>
+        </div>
+        <button id="dutyToggleBtn" class="switch-btn switch-off" type="button">GO ON DUTY</button>
+      </div>
+
+      <!-- EARNINGS -->
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <h2 style="margin:0;">Earnings &amp; Wallet</h2>
+          <button id="testAlertBtn" class="btn btn-outline btn-sm" type="button">Test Ring Alert</button>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-val" id="walletBal">₹0</div>
+            <div class="stat-lbl">Wallet Balance</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="totalEarned">₹0</div>
+            <div class="stat-lbl">Total Earned</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="totalTrips">0</div>
+            <div class="stat-lbl">Completed Trips</div>
+          </div>
+        </div>
+        <div class="row">
+          <input id="payoutAmount" type="number" min="100" placeholder="Payout amount (₹)" style="margin:0; flex:1;" />
+          <button id="payoutBtn" class="btn btn-sm" type="button">Request Payout</button>
+        </div>
+        <div id="walletMsg" class="status-msg"></div>
+      </div>
+
+      <!-- LIVE ORDERS -->
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <h2 style="margin:0;">Live Orders</h2>
+          <button id="refreshOrdersBtn" class="btn btn-outline btn-sm" type="button">Refresh</button>
+        </div>
+        <div id="ordersContainer">
+          <p class="sub" style="margin:0;">Checking for orders...</p>
+        </div>
+      </div>
+
+      <!-- PERSISTENT KYC & BANK DETAILS -->
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <h2 style="margin:0;">KYC &amp; Bank Details</h2>
+          <span id="kycStatusBadge" class="badge badge-amber">PENDING</span>
+        </div>
+        <p class="sub">Your details are saved persistently for payouts and admin verification.</p>
+        <label for="kycName">Full Name (as per Bank / Aadhaar)</label>
+        <input id="kycName" type="text" placeholder="Full Name" />
+        <label for="kycVehicleType">Vehicle Type</label>
+        <select id="kycVehicleType">
+          <option value="Bike">Bike</option>
+          <option value="Auto">Auto</option>
+          <option value="Cab">Cab</option>
+        </select>
+        <label for="kycVehicleNo">Vehicle Registration Number</label>
+        <input id="kycVehicleNo" type="text" placeholder="e.g. AP16AB1234" />
+        <label for="kycLicense">Driving License / Aadhaar Number</label>
+        <input id="kycLicense" type="text" placeholder="License or Aadhaar ID" />
+        <label for="kycBank">Bank Account Number &amp; IFSC / UPI ID</label>
+        <input id="kycBank" type="text" placeholder="Account No + IFSC or UPI ID" />
+        <button id="saveKycBtn" class="btn" type="button">Save KYC &amp; Bank Details</button>
+        <div id="kycMsg" class="status-msg"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>VEGA DROP • MADDINENI TECHNOLOGIES • Made in India, Andhra Pradesh</footer>
+
+  <script src="vega-config.js"></script>
+  <script src="vega-otp.js"></script>
+  <script src="vega-sync-bridge.js"></script>
+  <script>
+    (function () {
+      var session = null;
+      var isOnDuty = false;
+      var knownPendingIds = {};
+
+      function el(id) { return document.getElementById(id); }
+
+      function setMsg(id, msg, ok) {
+        var n = el(id);
+        n.textContent = msg || '';
+        n.className = 'status-msg ' + (msg ? (ok ? 'status-ok' : 'status-err') : '');
+      }
+
+      function triggerRingAlert() {
+        try {
+          if (navigator.vibrate) navigator.vibrate([300, 150, 300, 150, 400]);
+        } catch (e) {}
+        try {
+          var AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            var ctx = new AudioCtx();
+            [0, 0.25, 0.5].forEach(function (delay) {
+              var osc = ctx.createOscillator();
+              var gain = ctx.createGain();
+              osc.type = 'sine';
+              osc.frequency.value = 880;
+              gain.gain.setValueAtTime(0.18, ctx.currentTime + delay);
+              gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + 0.18);
+              osc.connect(gain);
+              gain.connect(ctx.destination);
+              osc.start(ctx.currentTime + delay);
+              osc.stop(ctx.currentTime + delay + 0.19);
+            });
+          }
+        } catch (e) {}
+      }
+
+      function openGoogleMaps(destination) {
+        var base = 'https:' + '//www.google.com/maps/dir/?api=1&destination=';
+        window.open(base + encodeURIComponent(destination || 'Vijayawada, Andhra Pradesh'), '_blank');
+      }
+
+      function updateDutyUI() {
+        var btn = el('dutyToggleBtn');
+        var txt = el('dutyText');
+        if (isOnDuty) {
+          txt.textContent = 'ON DUTY';
+          txt.style.color = 'var(--emerald)';
+          btn.textContent = 'GO OFF DUTY';
+          btn.className = 'switch-btn switch-on';
+        } else {
+          txt.textContent = 'OFF DUTY';
+          txt.style.color = 'var(--muted)';
+          btn.textContent = 'GO ON DUTY';
+          btn.className = 'switch-btn switch-off';
+        }
+      }
+
+      async function loadRiderData() {
+        if (!session) return;
+        try {
+          var kyc = await VegaSyncBridge.getRiderKyc(session.phone);
+          if (kyc) {
+            el('kycName').value = kyc.name || '';
+            el('kycVehicleType').value = kyc.vehicleType || 'Bike';
+            el('kycVehicleNo').value = kyc.vehicleNo || '';
+            el('kycLicense').value = kyc.license || '';
+            el('kycBank').value = kyc.bank || '';
+            isOnDuty = Boolean(kyc.online);
+            var st = kyc.kycStatus || 'PENDING';
+            var badge = el('kycStatusBadge');
+            badge.textContent = st;
+            badge.className = 'badge ' + (st === 'APPROVED' ? '' : 'badge-amber');
+            updateDutyUI();
+          }
+          var w = await VegaSyncBridge.getWalletSummary(session.phone);
+          el('walletBal').textContent = '₹' + (w.balance || 0);
+          el('totalEarned').textContent = '₹' + (w.totalEarned || 0);
+          el('totalTrips').textContent = String(w.trips || 0);
+        } catch (e) {}
+      }
+
+      async function loadOrders() {
+        if (!session) return;
+        try {
+          var orders = await VegaSyncBridge.listOrders();
+          var relevant = orders.filter(function (o) {
+            return o.status === 'PENDING' || o.riderPhone === session.phone;
+          });
+          var root = el('ordersContainer');
+          if (!relevant.length) {
+            root.innerHTML = '<p class="sub" style="margin:0;">No active or pending orders right now.</p>';
+            return;
+          }
+          var newPendingFound = false;
+          root.innerHTML = '';
+          relevant.slice(0, 15).forEach(function (o) {
+            if (o.status === 'PENDING' && !knownPendingIds[o.id]) {
+              knownPendingIds[o.id] = true;
+              newPendingFound = true;
+            }
+            var card = document.createElement('div');
+            card.className = 'order-item';
+            var dest = o.drop || o.pickup || 'Andhra Pradesh';
+            card.innerHTML =
+              '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">' +
+                '<strong>' + (o.service || 'ORDER').toUpperCase() + ' • ' + o.id + '</strong>' +
+                '<span class="badge">' + o.status + '</span>' +
+              '</div>' +
+              '<div style="font-size:13px; margin-bottom:4px;">' + (o.summary || '') + '</div>' +
+              '<div style="font-size:12px; color:var(--muted);">Fare/Total: ₹' + (o.amount || 0) + ' • Customer: +' + (o.customerPhone || '') + '</div>';
+
+            var row = document.createElement('div');
+            row.className = 'row';
+
+            var navBtn = document.createElement('button');
+            navBtn.type = 'button';
+            navBtn.className = 'btn btn-outline btn-sm';
+            navBtn.textContent = 'Google Maps';
+            navBtn.onclick = function () { openGoogleMaps(dest); };
+            row.appendChild(navBtn);
+
+            if (o.status === 'PENDING') {
+              var accBtn = document.createElement('button');
+              accBtn.type = 'button';
+              accBtn.className = 'btn btn-sm';
+              accBtn.textContent = 'Accept Order';
+              accBtn.onclick = async function () {
+                await VegaSyncBridge.updateOrderStatus(o.id, 'ACCEPTED', { riderPhone: session.phone });
+                loadOrders();
+              };
+              row.appendChild(accBtn);
+            } else if (o.status === 'ACCEPTED' && o.riderPhone === session.phone) {
+              var pickBtn = document.createElement('button');
+              pickBtn.type = 'button';
+              pickBtn.className = 'btn btn-amber btn-sm';
+              pickBtn.textContent = 'Mark Picked Up';
+              pickBtn.onclick = async function () {
+                await VegaSyncBridge.updateOrderStatus(o.id, 'PICKED_UP', { riderPhone: session.phone });
+                loadOrders();
+              };
+              row.appendChild(pickBtn);
+            } else if (o.status === 'PICKED_UP' && o.riderPhone === session.phone) {
+              var otpIn = document.createElement('input');
+              otpIn.type = 'text';
+              otpIn.placeholder = 'Delivery OTP';
+              otpIn.style.width = '120px';
+              otpIn.style.marginBottom = '0';
+              var doneBtn = document.createElement('button');
+              doneBtn.type = 'button';
+              doneBtn.className = 'btn btn-sm';
+              doneBtn.textContent = 'Complete';
+              doneBtn.onclick = async function () {
+                var res = await VegaSyncBridge.verifyDeliveryOtp(o.id, otpIn.value);
+                if (!res.ok) alert(res.error || 'Invalid delivery OTP');
+                loadOrders();
+              };
+              row.appendChild(otpIn);
+              row.appendChild(doneBtn);
+            }
+            card.appendChild(row);
+            root.appendChild(card);
+          });
+
+          if (isOnDuty && newPendingFound) {
+            triggerRingAlert();
+          }
+        } catch (e) {
+          el('ordersContainer').innerHTML = '<p class="status-err">Unable to load orders.</p>';
+        }
+      }
+
+      function showApp(s) {
+        session = s;
+        el('authSection').classList.add('hidden');
+        el('appSection').classList.remove('hidden');
+        el('riderHeaderRight').classList.remove('hidden');
+        el('riderPhoneBadge').textContent = s.e164 || ('+' + s.phone);
+        loadRiderData();
+        loadOrders();
+      }
+
+      function showAuth() {
+        session = null;
+        el('authSection').classList.remove('hidden');
+        el('appSection').classList.add('hidden');
+        el('riderHeaderRight').classList.add('hidden');
+      }
+
+      el('sendOtpBtn').onclick = async function () {
+        setMsg('authStatus', 'Sending WhatsApp OTP...', true);
+        el('sendOtpBtn').disabled = true;
+        var res = await VegaOTP.sendOTP(el('phoneInput').value, 'rider');
+        el('sendOtpBtn').disabled = false;
+        if (res.ok) {
+          el('otpStep').classList.remove('hidden');
+          setMsg('authStatus', 'OTP sent to your WhatsApp.', true);
+        } else {
+          setMsg('authStatus', res.error || 'Failed to send OTP.', false);
+        }
+      };
+
+      el('verifyOtpBtn').onclick = async function () {
+        setMsg('authStatus', 'Verifying OTP...', true);
+        el('verifyOtpBtn').disabled = true;
+        var res = await VegaOTP.verifyOTP(el('phoneInput').value, el('otpInput').value, 'rider');
+        el('verifyOtpBtn').disabled = false;
+        if (res.ok && res.verified === true) {
+          setMsg('authStatus', '', true);
+          showApp(res.session);
+        } else {
+          setMsg('authStatus', res.error || 'Invalid or expired OTP.', false);
+        }
+      };
+
+      el('logoutBtn').onclick = function () {
+        VegaOTP.logout('rider');
+        showAuth();
+      };
+
+      el('dutyToggleBtn').onclick = async function () {
+        if (!session) return;
+        isOnDuty = !isOnDuty;
+        updateDutyUI();
+        await VegaSyncBridge.saveRiderKyc(session.phone, { online: isOnDuty });
+        if (isOnDuty) loadOrders();
+      };
+
+      el('testAlertBtn').onclick = triggerRingAlert;
+      el('refreshOrdersBtn').onclick = loadOrders;
+
+      el('saveKycBtn').onclick = async function () {
+        if (!session) return;
+        setMsg('kycMsg', 'Saving KYC & bank details...', true);
+        try {
+          await VegaSyncBridge.saveRiderKyc(session.phone, {
+            name: el('kycName').value.trim(),
+            vehicleType: el('kycVehicleType').value,
+            vehicleNo: el('kycVehicleNo').value.trim(),
+            license: el('kycLicense').value.trim(),
+            bank: el('kycBank').value.trim(),
+            kycStatus: 'PENDING'
+          });
+          setMsg('kycMsg', 'KYC & bank details saved persistently.', true);
+        } catch (err) {
+          setMsg('kycMsg', err.message || 'Failed to save KYC.', false);
+        }
+      };
+
+      el('payoutBtn').onclick = async function () {
+        if (!session) return;
+        var amt = Number(el('payoutAmount').value);
+        if (!amt || amt < 100) return setMsg('walletMsg', 'Minimum payout is ₹100.', false);
+        try {
+          var res = await VegaSyncBridge.requestPayout(session.phone, amt, el('kycBank').value.trim());
+          setMsg('walletMsg', 'Payout requested (' + res.id + ').', true);
+        } catch (err) {
+          setMsg('walletMsg', err.message || 'Payout request failed.', false);
+        }
+      };
+
+      var existing = VegaOTP.getSession('rider');
+      if (existing) showApp(existing);
+      setInterval(function () { if (session && isOnDuty) loadOrders(); }, 7000);
+    })();
+  </script>
+</body>
+</html>
