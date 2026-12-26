@@ -1,12 +1,19 @@
 (function (global) {
   'use strict';
 
-  // Auto-load vega-config.js if not already loaded
+  // Auto-load vega-config.js and vega-splash.js if not already loaded
   if (typeof document !== 'undefined' && !global.VEGA_CONFIG && !document.querySelector('script[src*="vega-config.js"]')) {
     var cfgScript = document.createElement('script');
     cfgScript.src = 'vega-config.js';
     cfgScript.async = false;
     (document.head || document.documentElement).appendChild(cfgScript);
+  }
+  if (typeof document !== 'undefined' && !global.VegaSplashLoaded && !document.querySelector('script[src*="vega-splash.js"]')) {
+    global.VegaSplashLoaded = true;
+    var splashScript = document.createElement('script');
+    splashScript.src = 'vega-splash.js';
+    splashScript.async = false;
+    (document.head || document.documentElement).appendChild(splashScript);
   }
 
   var OTP_TTL_MS = 5 * 60 * 1000;
@@ -204,29 +211,117 @@
 
   async function verifyWhatsAppOtp(phone, otp, role) {
     if (global.VegaOTP && typeof global.VegaOTP.verifyWhatsAppOtp === 'function') {
-      return global.VegaOTP.verifyWhatsAppOtp(phone, otp, role);
+      var res = await global.VegaOTP.verifyWhatsAppOtp(phone, otp, role);
+      if (res && res.ok) res.verified = true;
+      return res;
     }
     var norm = normalizePhone(phone);
-    if (!norm) return { ok: false, error: MESSAGES.invalidPhone, message: MESSAGES.invalidPhone };
+    if (!norm) return { ok: false, verified: false, error: MESSAGES.invalidPhone, message: MESSAGES.invalidPhone };
     var code = String(otp || '').replace(/\D/g, '');
-    if (code.length !== 6) return { ok: false, error: MESSAGES.invalidOtp, message: MESSAGES.invalidOtp };
+    if (code.length !== 6) return { ok: false, verified: false, error: MESSAGES.invalidOtp, message: MESSAGES.invalidOtp };
     var phone10 = norm.slice(2);
     var targetRole = String(role || 'customer').trim() || 'customer';
     try {
       var rec = await rtdbPath('otp_sessions/' + phone10, 'GET');
       if (rec && rec.otp) {
         if (rec.expiresAt && Date.now() > Number(rec.expiresAt)) {
-          return { ok: false, expired: true, error: MESSAGES.expiredOtp, message: MESSAGES.expiredOtp };
+          return { ok: false, verified: false, expired: true, error: MESSAGES.expiredOtp, message: MESSAGES.expiredOtp };
         }
         if (String(rec.otp) !== code) {
-          return { ok: false, error: MESSAGES.invalidOtp, message: MESSAGES.invalidOtp };
+          return { ok: false, verified: false, error: MESSAGES.invalidOtp, message: MESSAGES.invalidOtp };
         }
         await rtdbPath('otp_sessions/' + phone10, 'PATCH', { verified: true, verifiedAt: Date.now() }).catch(function () {});
         var session = saveSession(targetRole, { phone: phone10, phone10: phone10, digits: norm });
-        return { ok: true, phone: norm, phone10: phone10, role: targetRole, session: session, message: MESSAGES.verifiedLogin };
+        return { ok: true, verified: true, phone: norm, phone10: phone10, role: targetRole, session: session, message: MESSAGES.verifiedLogin };
       }
     } catch (e) {}
-    return { ok: false, error: MESSAGES.invalidOtp, message: MESSAGES.invalidOtp };
+    return { ok: false, verified: false, error: MESSAGES.invalidOtp, message: MESSAGES.invalidOtp };
+  }
+
+  async function placeOrder(order) {
+    var orderId = order.id || 'VD' + Date.now().toString(36).toUpperCase();
+    var deliveryOtp = String(Math.floor(1000 + Math.random() * 9000));
+    var payload = Object.assign({}, order, {
+      id: orderId,
+      deliveryOtp: deliveryOtp,
+      status: order.status || 'PLACED',
+      createdAt: Date.now(),
+      updatedAt: Date.now()
+    });
+    await rtdbPath('orders/' + orderId, 'PUT', payload);
+    return payload;
+  }
+
+  async function updateOrderStatus(orderId, status, extra) {
+    var patch = Object.assign({ status: status, updatedAt: Date.now() }, extra || {});
+    await rtdbPath('orders/' + orderId, 'PATCH', patch);
+    return patch;
+  }
+
+  async function getOrder(orderId) {
+    return rtdbPath('orders/' + orderId, 'GET');
+  }
+
+  async function listOrders(filter) {
+    var data = await rtdbPath('orders', 'GET');
+    if (!data) return [];
+    var items = Object.keys(data).map(function (k) { return data[k]; }).filter(Boolean);
+    if (filter && filter.status) {
+      items = items.filter(function (o) { return o.status === filter.status; });
+    }
+    if (filter && filter.customerPhone) {
+      var p = normalizePhone(filter.customerPhone);
+      items = items.filter(function (o) { return normalizePhone(o.customerPhone) === p; });
+    }
+    if (filter && filter.riderPhone) {
+      var rp = normalizePhone(filter.riderPhone);
+      items = items.filter(function (o) { return normalizePhone(o.riderPhone) === rp; });
+    }
+    items.sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+    return items;
+  }
+
+  async function verifyDeliveryOtp(orderId, otp) {
+    var order = await getOrder(orderId);
+    if (!order) return { ok: false, error: 'Order not found' };
+    if (String(order.deliveryOtp) !== String(otp).trim()) {
+      return { ok: false, error: 'Invalid Delivery OTP' };
+    }
+    await updateOrderStatus(orderId, 'DELIVERED', { deliveredAt: Date.now(), otpVerified: true });
+    return { ok: true, order: order };
+  }
+
+  async function getWalletSummary(riderPhone) {
+    var p = normalizePhone(riderPhone);
+    var wallet = await rtdbPath('wallets/' + p, 'GET').catch(function () { return null; });
+    return wallet || { balance: 0, totalEarned: 0, pendingPayout: 0, transactions: [] };
+  }
+
+  async function requestPayout(riderPhone, amount, method) {
+    var p = normalizePhone(riderPhone);
+    var reqId = 'PAY' + Date.now().toString(36).toUpperCase();
+    var payload = {
+      id: reqId,
+      riderPhone: p,
+      amount: Number(amount),
+      method: method || 'UPI',
+      status: 'REQUESTED',
+      createdAt: Date.now()
+    };
+    await rtdbPath('payoutRequests/' + reqId, 'PUT', payload);
+    return payload;
+  }
+
+  async function saveRiderKyc(riderPhone, kycData) {
+    var p = normalizePhone(riderPhone);
+    var payload = Object.assign({}, kycData, { phone: p, updatedAt: Date.now() });
+    await rtdbPath('riders/' + p + '/kyc', 'PUT', payload);
+    return payload;
+  }
+
+  async function getRiderKyc(riderPhone) {
+    var p = normalizePhone(riderPhone);
+    return rtdbPath('riders/' + p + '/kyc', 'GET');
   }
 
   var bridge = {
@@ -241,13 +336,24 @@
     dbDelete: function (path) { return rtdbPath(path, 'DELETE'); },
     callAppsScript: callAppsScript,
     sendWhatsAppOtp: sendWhatsAppOtp,
+    sendWhatsappOtp: sendWhatsAppOtp,
     requestWhatsAppCallOtp: requestWhatsAppCallOtp,
     requestSmsVoiceOtp: requestSmsVoiceOtp,
     verifyWhatsAppOtp: verifyWhatsAppOtp,
+    verifyWhatsappOtp: verifyWhatsAppOtp,
     getSession: getSession,
     saveSession: saveSession,
     clearSession: clearSession,
-    applyAuthBodyClass: applyAuthBodyClass
+    applyAuthBodyClass: applyAuthBodyClass,
+    placeOrder: placeOrder,
+    updateOrderStatus: updateOrderStatus,
+    getOrder: getOrder,
+    listOrders: listOrders,
+    verifyDeliveryOtp: verifyDeliveryOtp,
+    getWalletSummary: getWalletSummary,
+    requestPayout: requestPayout,
+    saveRiderKyc: saveRiderKyc,
+    getRiderKyc: getRiderKyc
   };
 
   if (typeof global.sendWhatsAppOtp !== 'function') global.sendWhatsAppOtp = sendWhatsAppOtp;
