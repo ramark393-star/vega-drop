@@ -342,9 +342,7 @@
     .search-wrap input { height: 46px; border-radius: 14px; box-shadow: 0 3px 12px rgba(124,45,18,.12); }
     .container { max-width: 900px; padding: 16px; }
     .card, .shop-card, .ord-card { border-radius: 16px; box-shadow: 0 5px 18px rgba(15,23,42,.07); }
-    .prod-grid { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 2px 1px 8px; scrollbar-width: none; }
-    .prod-grid::-webkit-scrollbar { display: none; }
-    .prod-grid > .p-card { flex: 0 0 min(44vw, 190px); min-width: 150px; scroll-snap-align: start; }
+    .prod-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 12px; overflow: visible; padding: 2px 1px 8px; }
     .p-card { border-radius: 16px; padding: 12px; box-shadow: 0 5px 18px rgba(15,23,42,.06); }
     .p-thumb { height: 116px; border-radius: 12px; background: linear-gradient(145deg,#fff7ed,#f1f5f9); }
     .p-foot { align-items: center; }
@@ -1199,16 +1197,26 @@
         return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char];
       });
     }
-    function safeMediaUrl(value) {
+    function safeMediaUrl(value, baseUrl) {
       try {
-        const url = new URL(String(value || ''), location.href);
+        const url = new URL(String(value || ''), baseUrl || location.href);
         return ['http:', 'https:'].includes(url.protocol) ? url.href : '';
       } catch (_) { return ''; }
     }
-    function safeProductImage(value) {
+    function safeProductImage(value, baseUrl) {
+      if (Array.isArray(value)) value = value[0];
+      if (value && typeof value === 'object') value = value.url || value.src || value.href;
       const raw = String(value || '').trim();
       if (/^data:image\/(?:png|jpe?g|gif|webp);base64,/i.test(raw)) return raw;
-      return safeMediaUrl(raw);
+      return safeMediaUrl(raw, baseUrl);
+    }
+    function productImageUrl(product) {
+      const values = [product.imageUrl, product.image_url, product.image, product.images, product.thumbnail];
+      for (const value of values) {
+        const imageUrl = safeProductImage(value, product.sourceUrl);
+        if (imageUrl) return imageUrl;
+      }
+      return '';
     }
 
     function el(id) { return document.getElementById(id); }
@@ -2000,7 +2008,13 @@
                   cat: ['food', 'mart', 'shop'].includes(p.category) ? p.category : 'shop',
                   tag: p.tag || 'all',
                   ico: p.emoji || '🛍️',
-                  imageUrl: p.imageUrl || '',
+                  imageUrl: productImageUrl(p),
+                  image: p.image,
+                  image_url: p.image_url,
+                  images: p.images,
+                  thumbnail: p.thumbnail,
+                  originalImageUrl: p.originalImageUrl,
+                  sourceUrl: p.sourceUrl || '',
                   name: p.name,
                   vendor: p.shopName || shop.shopName || 'Registered Merchant',
                   price: Number(p.price),
@@ -2311,7 +2325,7 @@
           const name = escapeCatalogHtml(it.name);
           return `
             <div class="p-card">
-              <div class="p-thumb"><img src="${escapeCatalogHtml(imageUrl)}" alt="${name}" loading="lazy" onerror="this.onerror=null;this.src='${PRODUCT_IMAGE_FALLBACK}'"/></div>
+              <div class="p-thumb"><img src="${escapeCatalogHtml(imageUrl)}" alt="${name}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${PRODUCT_IMAGE_FALLBACK}'"/></div>
               <div>
                 <div class="p-vendor">${escapeCatalogHtml(it.vendor)}</div>
                 <div class="p-title">${name}</div>

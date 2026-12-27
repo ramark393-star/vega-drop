@@ -1486,20 +1486,30 @@
           var fetched = await window.VegaPartnerCatalog.fetchProducts(source.url);
           var products = fetched.filter(function (item) { return item.name && item.price > 0 && item.imageUrl; });
           if (!products.length) throw new Error('The feed has no products with a title, valid price, and real image. Nothing was published.');
-          var margin = Number(source.commissionPct) || 0;
+          var configuredMargin = source.commissionPct != null
+            ? Number(source.commissionPct)
+            : Number(admStore.rates && admStore.rates.partnerMargin);
+          var margin = Number.isFinite(configuredMargin) ? configuredMargin : 15;
+          var existing = await VegaSyncBridge.dbGet('products') || {};
           var next = {};
           products.forEach(function (item) {
             var productId = window.VegaPartnerCatalog.productId(id, item.key);
-            var finalPrice = Math.round(item.price * (1 + margin / 100) * 100) / 100;
+            var previous = existing[productId] || {};
+            var fixedPrice = previous.fixedPrice != null || previous.priceMode === 'fixed' || previous.pricingMode === 'fixed';
+            var finalPrice = fixedPrice
+              ? Number(previous.fixedPrice != null ? previous.fixedPrice : previous.price) || item.price
+              : Math.round(item.price * (1 + margin / 100) * 100) / 100;
             next[productId] = {
               id: productId, name: item.name, category: source.category || 'shop', tag: 'all',
               shopName: 'VEGA DROP', brand: 'VEGA DROP', partnerName: source.name,
-              imageUrl: item.imageUrl, basePrice: item.price, marginPct: margin, price: finalPrice,
+              imageUrl: item.imageUrl, image: item.image, image_url: item.image_url, images: item.images,
+              thumbnail: item.thumbnail, originalImageUrl: item.originalImageUrl,
+              basePrice: item.price, marginPct: margin, price: finalPrice,
+              pricingMode: fixedPrice ? 'fixed' : 'margin', fixedPrice: fixedPrice ? finalPrice : null,
               mrp: Math.max(finalPrice, item.mrp || item.price), affiliateUrl: item.url || source.url,
               sourceUrl: source.url, partnerCatalogId: id, active: true, updatedAt: Date.now()
             };
           });
-          var existing = await VegaSyncBridge.dbGet('products') || {};
           var patch = {};
           Object.keys(existing).forEach(function (key) {
             var product = existing[key] || {};

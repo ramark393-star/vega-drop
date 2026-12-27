@@ -14,13 +14,25 @@
     });
   }
 
-  function safeImageUrl(value) {
+  function safeImageUrl(value, baseUrl) {
     var raw = String(value || "").trim();
     if (/^data:image\/(?:png|jpe?g|gif|webp);base64,/i.test(raw)) return raw;
     try {
-      var url = new URL(raw, global.location.href);
+      var url = new URL(raw, baseUrl || global.location.href);
       return url.protocol === "http:" || url.protocol === "https:" ? url.href : "";
     } catch (e) { return ""; }
+  }
+
+  function productImageUrl(product) {
+    var values = [product.imageUrl, product.image_url, product.image, product.images, product.thumbnail];
+    for (var i = 0; i < values.length; i++) {
+      var value = values[i];
+      if (Array.isArray(value)) value = value[0];
+      if (value && typeof value === "object") value = value.url || value.src || value.href;
+      var url = safeImageUrl(value, product.sourceUrl);
+      if (url) return url;
+    }
+    return "";
   }
 
   function renderFeaturedPromo() {
@@ -107,9 +119,9 @@
     }
 
     $("catalog-list").innerHTML = items.map(function (p) {
-      var image = safeImageUrl(p.imageUrl) || IMAGE_FALLBACK;
+      var image = productImageUrl(p) || IMAGE_FALLBACK;
       return '<div class="item-card catalog-product">' +
-        '<img src="' + escapeHtml(image) + '" alt="' + escapeHtml(p.name || "Product") + '" loading="lazy" onerror="this.onerror=null;this.src=\'' + IMAGE_FALLBACK + '\'">' +
+        '<img src="' + escapeHtml(image) + '" alt="' + escapeHtml(p.name || "Product") + '" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=\'' + IMAGE_FALLBACK + '\'">' +
         '<strong>' + escapeHtml(p.name || "Item") + '</strong><div class="muted">' + escapeHtml(p.shopName || "VEGA DROP") + ' • ₹' + Number(p.price || 0) + '</div>' +
         '<button class="btn primary" data-add="' + escapeHtml(p.id) + '">+ Add</button>' +
       '</div>';

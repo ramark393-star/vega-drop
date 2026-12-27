@@ -94,6 +94,22 @@
     return state.user;
   }
 
+  function productImageUrl(product) {
+    var values = [product.imageUrl, product.image_url, product.image, product.images, product.thumbnail];
+    for (var i = 0; i < values.length; i++) {
+      var value = values[i];
+      if (Array.isArray(value)) value = value[0];
+      if (value && typeof value === "object") value = value.url || value.src || value.href;
+      if (typeof value !== "string" || !value.trim()) continue;
+      if (/^data:image\/(?:png|jpe?g|gif|webp);base64,/i.test(value)) return value;
+      try {
+        var url = new URL(value.trim(), product.sourceUrl || global.location.href);
+        if (url.protocol === "http:" || url.protocol === "https:") return url.href;
+      } catch (e) {}
+    }
+    return "";
+  }
+
   function syncRtdb() {
     return rtdbGet("").then(function (data) {
       data = data || {};
@@ -107,6 +123,7 @@
       state.products = Object.keys(prodObj).map(function (k) {
         var p = prodObj[k] || {};
         p.id = p.id || k;
+        p.imageUrl = productImageUrl(p);
         return p;
       });
       var ordObj = data.orders || {};
