@@ -296,8 +296,6 @@
 
   <script>
     const RTDB_ROOT = "https://" + "vega-drop-e5448-default-rtdb" + ".firebaseio.com";
-    const VEGA_OTP_API = "https://" + "script.google." + "com/macros/s/AKfycbyww0ixScNRRnPjva_9z4wv66Liv7u4Lsv2NILdXMf1RXHE3NwAyib6Us46DNrJwRrqg/exec";
-
     let user = null;
     let walletBalance = 0;
     let activeCategory = "Food";
@@ -334,37 +332,29 @@
       document.getElementById("reg-form").classList.toggle("hidden", mode !== "register");
     }
 
-    async function callOtpApi(payload) {
-      try {
-        const res = await fetch(VEGA_OTP_API, { method: "POST", body: JSON.stringify(payload) });
-        return await res.json();
-      } catch (e) {
-        return { ok: false, error: e.message };
-      }
-    }
-
     async function sendLoginOtp() {
       const phone = document.getElementById("login-phone").value.trim();
       if (!/^\d{10}$/.test(phone)) return toast("Enter valid 10-digit phone");
       const u = await rtdbGet(`/users/${phone}`);
       if (!u) return toast("Account not found. Please register.");
       toast("Sending OTP...");
-      await callOtpApi({ action: "send", phone, email: u.email || "", role: "customer" });
+      const res = await VegaSync.sendWhatsAppOtp(phone, "customer");
+      if (!res || !res.ok) return toast((res && (res.message || res.error)) || "Failed to send OTP");
       document.getElementById("login-otp-wrap").classList.remove("hidden");
       document.getElementById("btn-verify-login-otp").classList.remove("hidden");
-      toast("OTP sent to registered email/phone");
+      toast(res.message || "OTP sent to your WhatsApp");
     }
 
     async function verifyLoginOtp() {
       const phone = document.getElementById("login-phone").value.trim();
       const otp = document.getElementById("login-otp").value.trim();
       if (!otp) return toast("Enter OTP");
-      const res = await callOtpApi({ action: "verify", phone, otp });
-      if (res && (res.ok || res.verified || res.status === "verified")) {
+      const res = await VegaSync.verifyWhatsAppOtp(phone, otp, "customer");
+      if (res && res.ok) {
         const u = await rtdbGet(`/users/${phone}`);
         if (u) startSession(u);
       } else {
-        toast("Invalid or expired OTP");
+        toast((res && (res.message || res.error)) || "Invalid or expired OTP");
       }
     }
 
@@ -380,12 +370,12 @@
 
     async function sendRegOtp() {
       const phone = document.getElementById("reg-phone").value.trim();
-      const email = document.getElementById("reg-email").value.trim();
       if (!/^\d{10}$/.test(phone)) return toast("Enter valid 10-digit phone");
       toast("Sending OTP...");
-      await callOtpApi({ action: "send", phone, email, role: "customer" });
+      const res = await VegaSync.sendWhatsAppOtp(phone, "customer");
+      if (!res || !res.ok) return toast((res && (res.message || res.error)) || "Failed to send OTP");
       document.getElementById("reg-otp-wrap").classList.remove("hidden");
-      toast("OTP sent! Enter OTP & click Register");
+      toast(res.message || "OTP sent! Enter OTP & click Register");
     }
 
     async function completeRegistration() {
@@ -398,8 +388,8 @@
       const otp = document.getElementById("reg-otp").value.trim();
       if (!name || !/^\d{10}$/.test(phone) || !password || !address || !kyc) return toast("Fill all required fields & KYC");
       if (otp) {
-        const res = await callOtpApi({ action: "verify", phone, otp });
-        if (res && res.ok === false && res.error) return toast("OTP verification failed");
+        const res = await VegaSync.verifyWhatsAppOtp(phone, otp, "customer");
+        if (!res || !res.ok) return toast((res && (res.message || res.error)) || "OTP verification failed");
       }
       const profile = { name, phone, email, password, address, kyc, role: "customer", kycVerified: true, createdAt: Date.now() };
       await rtdbPut(`/users/${phone}`, profile);
@@ -739,12 +729,12 @@
       <h2>Customer Sign In</h2>
       <p class="muted">OTP login (max 3 OTPs/day) or Username/Password fallback</p>
       <div class="auth-tabs">
-        <button class="tab-btn active" data-auth="otp">Mobile / Email OTP</button>
+        <button class="tab-btn active" data-auth="otp">Mobile OTP</button>
         <button class="tab-btn" data-auth="pass">Username &amp; Password</button>
       </div>
       <div id="auth-otp-box">
         <label>Phone or Email</label>
-        <input id="otp-identifier" type="text" placeholder="Enter registered phone or email" />
+        <input id="otp-identifier" type="tel" placeholder="Enter registered mobile number" />
         <div class="row-gap">
           <button class="btn primary" id="btn-send-otp">Send OTP (<span id="otp-remaining">3</span> left today)</button>
         </div>
