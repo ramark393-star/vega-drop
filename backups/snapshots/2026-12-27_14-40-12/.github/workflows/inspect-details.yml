@@ -1,0 +1,46 @@
+name: Inspect Details
+on:
+  workflow_dispatch:
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scan dummy data and state init
+        run: |
+          python3 - << 'EOF'
+          import re
+          files = ['vega-core.js','vega-sync-bridge.js','index.html','customer.html','shop.html','rider.html','admin.html','support.html']
+          pat = re.compile(r'shescale|loadshare|demo|dummy|seed|sample|mock|fake|emptyState|createInitialState|DEFAULT_|partners:|riders:|catalog:|orders:|complaints:|tickets:', re.I)
+          for f in files:
+            lines = open(f, encoding='utf-8').read().splitlines()
+            print(f"=== {f} ===")
+            for i, l in enumerate(lines, 1):
+              if pat.search(l):
+                print(f"{i}: {l[:200]}")
+          EOF
+      - name: Inspect shop.html and rider.html
+        run: |
+          python3 - << 'EOF'
+          for f, a, b in [('shop.html',320,560), ('rider.html',180,334)]:
+            lines = open(f, encoding='utf-8').read().splitlines()
+            print(f"=== {f} {a}-{b} ===")
+            for i in range(a, min(b, len(lines))+1):
+              print(f"{i}: {lines[i-1][:200]}")
+          EOF
+      - name: Inspect admin.html
+        run: |
+          python3 - << 'EOF'
+          lines = open('admin.html', encoding='utf-8').read().splitlines()
+          for i in range(295, min(680, len(lines))+1):
+            print(f"{i}: {lines[i-1][:200]}")
+          EOF
+      - name: Inspect customer.html and support.html
+        run: |
+          python3 - << 'EOF'
+          for f, a, b in [('customer.html',270,450), ('support.html',300,460)]:
+            lines = open(f, encoding='utf-8').read().splitlines()
+            print(f"=== {f} {a}-{b} ===")
+            for i in range(a, min(b, len(lines))+1):
+              print(f"{i}: {lines[i-1][:200]}")
+          EOF

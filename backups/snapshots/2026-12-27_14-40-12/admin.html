@@ -1,0 +1,1872 @@
+<!doctype html>
+<html lang="te">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VEGA DROP — Admin Control Panel</title>
+  <script src="vega-config.js"></script>
+  <script src="vega-otp.js"></script>
+  <script src="vega-sync-bridge.js"></script>
+  <script src="vega-gps.js"></script>
+  <script src="vega-location.js"></script>
+  <script src="vega-splash.js"></script>
+  <style>
+    :root {
+      --bg: #0B0F19;
+      --card: #131A2B;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --navy: #0f172a;
+      --green: #16a34a;
+      --red: #dc2626;
+      --amber: #d97706;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    header {
+      background: var(--navy);
+      color: #ffffff;
+      padding: 14px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .header-mark { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 12px; background: linear-gradient(135deg, #ff9a26, #f97316); color: #fff; font-size: 20px; font-weight: 900; box-shadow: 0 6px 16px rgba(249,115,22,.22); }
+    .brand-title { font-size: 17px; font-weight: 800; letter-spacing: 0.4px; }
+    .brand-sub { font-size: 11px; color: #94a3b8; }
+    .container { max-width: 1140px; margin: 0 auto; padding: 18px 16px 40px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+    }
+    .auth-card { max-width: 420px; margin: 36px auto; }
+    h2 { font-size: 17px; font-weight: 800; margin-bottom: 6px; color: #f8fafc; }
+    h3 { font-size: 15px; font-weight: 800; margin-bottom: 8px; color: #f8fafc; }
+    p.sub { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+    label { display: block; font-size: 12px; font-weight: 700; color: #94a3b8; margin-bottom: 6px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      margin-bottom: 12px;
+      background: #ffffff;
+      color: var(--text);
+      font-family: inherit;
+    }
+    .btn {
+      padding: 10px 14px;
+      border: none;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--navy);
+      color: #ffffff;
+    }
+    .btn:hover { opacity: 0.92; }
+    .btn-full { width: 100%; padding: 12px; font-size: 14px; }
+    .btn-green { background: var(--green); }
+    .btn-red { background: var(--red); }
+    .btn-outline { background: #ffffff; color: var(--navy); border: 1px solid var(--border); }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 680px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+    .kpi {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+    .kpi:hover { border-color: #6366f1; transform: translateY(-1px); }
+    .kpi-val { font-size: 22px; font-weight: 800; color: var(--navy); }
+    .kpi-lbl { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .tab-btn {
+      padding: 9px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--muted);
+    }
+    .tab-btn.active { background: #FF6B00; color: #0B0F19; border-color: #FF6B00; }
+    .sub-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0 12px; }
+    .sub-tab {
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--muted);
+    }
+    .sub-tab.active { background: #1e293b; color: #ffffff; border-color: #1e293b; }
+    .list-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #f8fafc;
+      color: var(--text);
+    }
+    .sl-row {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+      margin-bottom: 8px;
+      background: #f8fafc;
+      color: var(--text);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .sl-row:hover { border-color: #6366f1; background: #ffffff; }
+    .sl-badge {
+      display: inline-block;
+      background: #e0e7ff;
+      color: #3730a3;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      background: #e2e8f0;
+      color: #334155;
+    }
+    .badge-green { background: #dcfce7; color: #166534; }
+    .badge-amber { background: #fef3c7; color: #92400e; }
+    .badge-red { background: #fee2e2; color: #991b1b; }
+    .badge-blue { background: #dbeafe; color: #1e40af; }
+    .rates-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 10px;
+    }
+    .security-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+      align-items: start;
+    }
+    .security-panel {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      color: var(--text);
+    }
+    .security-panel h3 {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 12px;
+    }
+    .pwd-wrap { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; }
+    .pwd-wrap input { flex: 1; margin-bottom: 0; }
+    .pwd-toggle {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #ffffff;
+      color: var(--navy);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .sec-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    .sec-table th, .sec-table td {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+      word-break: break-word;
+    }
+    .sec-table th { color: var(--muted); font-weight: 700; background: #f1f5f9; }
+    .sec-table tr:last-child th, .sec-table tr:last-child td { border-bottom: none; }
+    .pill-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .pill {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      color: var(--navy);
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-family: monospace;
+      font-weight: 600;
+    }
+    .sec-links { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 8px; }
+    .sec-links a { color: #2563eb; font-size: 13px; font-weight: 600; text-decoration: none; }
+    .sec-links a:hover { text-decoration: underline; }
+    .status-msg { font-size: 13px; margin-top: 8px; font-weight: 600; }
+    .status-ok { color: var(--green); }
+    .status-err { color: var(--red); }
+    .kv-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .kv-item {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .kv-item small { display: block; font-size: 11px; color: var(--muted); }
+    .kv-item b { display: block; font-size: 13px; color: var(--navy); margin-top: 2px; word-break: break-word; }
+    .chart-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 12px;
+      color: var(--text);
+    }
+    .chart-box h3 { color: var(--navy); }
+    .bar-row { margin-top: 8px; }
+    .bar-lbl { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 3px; }
+    .bar-track { height: 9px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; }
+    .prod-thumb {
+      width: 54px; height: 54px; border-radius: 8px; object-fit: cover;
+      border: 1px solid var(--border); background: #ffffff; flex-shrink: 0;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 9999;
+    }
+    .modal-sheet {
+      background: #ffffff;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 680px;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 18px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
+    }
+    .modal-sheet h2 { color: var(--navy); }
+    footer { text-align: center; font-size: 11px; color: var(--muted); padding: 16px; }
+    .hidden { display: none !important; }
+  </style>
+  <script src="vega-seat-commission.js"></script>
+  <script src="vega-i18n.js"></script>
+  <script src="vega-voice.js"></script>
+  <script src="vega-auto-promo.js"></script>
+  <script src="admin-app/www/partner-catalog.js"></script>
+</head>
+<body>
+  <header>
+    <div class="header-mark" aria-label="Vega Drop logo">V</div>
+    <div id="adminRight" class="hidden" style="display:flex; align-items:center; gap:8px;">
+      <button id="logoutBtn" class="btn btn-outline" style="padding:6px 10px; font-size:12px;" type="button">Logout</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="authSection" class="card auth-card">
+      <h2>Admin Control Login</h2>
+      <p class="sub">Sign in with your Admin Username &amp; Password.</p>
+      <label for="usernameInput">Admin Username</label>
+      <input id="usernameInput" type="text" placeholder="Enter Username" autocomplete="username" />
+      <label for="passwordInput">Admin Password</label>
+      <div class="pwd-wrap">
+        <input id="passwordInput" type="password" placeholder="Enter Password" autocomplete="current-password" />
+        <button class="pwd-toggle" type="button" data-pwd-target="passwordInput">Show</button>
+      </div>
+      <button id="loginBtn" class="btn btn-full" style="background:#FF6B00;color:#0B0F19;" type="button">Sign In &amp; Open Panel</button>
+      <div id="authStatus" class="status-msg"></div>
+    </section>
+
+    <section id="appSection" class="hidden">
+      <div class="kpi-grid">
+        <div class="kpi" onclick="window.__openDashDetail('orders')"><div class="kpi-val" id="kpiOrders">0</div><div class="kpi-lbl">Total Orders (1-Click)</div></div>
+        <div class="kpi" onclick="window.__openDashDetail('activeOrders')"><div class="kpi-val" id="kpiActive">0</div><div class="kpi-lbl">Active Orders (1-Click)</div></div>
+        <div class="kpi" onclick="window.__openDashDetail('riders')"><div class="kpi-val" id="kpiRiders">0</div><div class="kpi-lbl">Riders (1-Click)</div></div>
+        <div class="kpi" onclick="window.__openDashDetail('shops')"><div class="kpi-val" id="kpiShops">0</div><div class="kpi-lbl">Shops (1-Click)</div></div>
+        <div class="kpi" onclick="window.__openDashDetail('customers')"><div class="kpi-val" id="kpiCustomers">0</div><div class="kpi-lbl">Customers (1-Click)</div></div>
+        <div class="kpi" onclick="window.__openDashDetail('support')"><div class="kpi-val" id="kpiSupport">0</div><div class="kpi-lbl">Support &amp; Hiring (1-Click)</div></div>
+        <div class="kpi" onclick="window.__openAllTransactions('all')"><div class="kpi-val" id="kpiTxns">0</div><div class="kpi-lbl">All Transactions (1-Click)</div></div>
+        <div class="kpi" onclick="window.__switchTab('wallet')"><div class="kpi-val" id="kpiMasterWallet">&#8377;0</div><div class="kpi-lbl">Master Wallet (Admin Hand)</div></div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="orders" type="button">Live Orders</button>
+        <button class="tab-btn" data-tab="offers" type="button">Role Menus, Offers &amp; ONDC Bridge</button>
+        <button class="tab-btn" data-tab="riders" type="button">Riders &amp; Complaints</button>
+        <button class="tab-btn" data-tab="shops" type="button">Shops &amp; Complaints</button>
+        <button class="tab-btn" data-tab="customers" type="button">Customers</button>
+        <button class="tab-btn" data-tab="support" type="button">Support &amp; Hiring</button>
+        <button class="tab-btn" data-tab="wallet" type="button">Master Wallet, Charts &amp; Withdraws</button>
+        <button class="tab-btn" data-tab="rates" type="button">Rates, Overall Margin &amp; GST</button>
+        <button class="tab-btn" data-tab="settlements" type="button">Seller Split Payments / విక్రేత పేమెంట్ స్ప్లిట్</button>
+        <button class="tab-btn" data-tab="security" type="button">App Security &amp; Vault</button>
+        <button class="tab-btn" data-tab="subscriptions" type="button">Subscription Plans</button>
+      </div>
+
+      <div id="tab-orders" class="card tab-panel">
+        <div class="row" style="margin-bottom:10px;">
+          <h2 style="margin:0;">All Orders</h2>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-outline" type="button" onclick="window.__openAllTransactions('all')">All Versions Transactions</button>
+            <button id="refreshOrdersBtn" class="btn btn-outline" type="button">Refresh</button>
+          </div>
+        </div>
+        <div id="ordersList"><p class="sub">Loading orders...</p></div>
+      </div>
+
+      <!-- ROLE-SEPARATED MENUS: CUSTOMER / RIDER / RESTAURANT & SHOP / ONDC & 3RD-PARTY AGREEMENT -->
+      <div id="tab-offers" class="card tab-panel hidden">
+        <h2>Role-Separated Menus, Offers &amp; Agreement Links</h2>
+        <p class="sub">Each portal has its own banner, offer, percentage control, and two-way agreement sync.</p>
+
+        <div class="sub-tabs" id="roleMenuTabs">
+          <button class="sub-tab active" type="button" data-role="customer" onclick="window.__switchRoleMenu('customer',this)">Customer Menu</button>
+          <button class="sub-tab" type="button" data-role="rider" onclick="window.__switchRoleMenu('rider',this)">Rider Menu</button>
+          <button class="sub-tab" type="button" data-role="shop" onclick="window.__switchRoleMenu('shop',this)">Restaurant &amp; Shop Menu</button>
+          <button class="sub-tab" type="button" data-role="ondc" onclick="window.__switchRoleMenu('ondc',this)">ONDC &amp; 3rd-Party Agreement</button>
+        </div>
+
+        <!-- 1. CUSTOMER ROLE MENU -->
+        <div id="role-panel-customer" class="security-panel" style="margin-bottom:16px;">
+          <h3>Customer App — Banners, Offers &amp; Image Products</h3>
+          <div class="rates-grid">
+            <div><label>Upload Product Photo</label><input id="offerImgFile" type="file" accept="image/*" /></div>
+            <div><label>Or Image URL</label><input id="offerImgUrl" type="url" placeholder="https://..." /></div>
+            <div>
+              <label>Category</label>
+              <select id="offerCat">
+                <option value="shop">Store / Fashion / Electronics</option>
+                <option value="food">Food &amp; Bakery</option>
+                <option value="mart">10-Min Mart Grocery</option>
+              </select>
+            </div>
+            <div><label>Seller / Source Label</label><input id="offerVendor" type="text" placeholder="e.g. Verified Store" /></div>
+            <div><label>Product Title</label><input id="offerTitle" type="text" placeholder="Product Name" /></div>
+            <div><label>Base Price (&#8377;)</label><input id="offerBasePrice" type="number" placeholder="500" /></div>
+            <div><label>Margin / Commission (%)</label><input id="offerMarginPct" type="number" value="15" /></div>
+            <div><label>Final Price (Auto)</label><input id="offerFinalPrice" type="text" value="₹0" readonly style="background:#e2e8f0;font-weight:800;" /></div>
+          </div>
+          <label>External Redirect Link (Optional — leave blank for Vega Drop Cart)</label>
+          <input id="offerPartnerUrl" type="url" placeholder="https://..." />
+          <img id="offerImgPreview" class="prod-thumb hidden" style="width:110px;height:110px;margin-bottom:10px;" alt="Preview" />
+          <button id="publishOfferProductBtn" class="btn btn-green" type="button">Publish Image Product to Customer</button>
+          <div id="offerProdMsg" class="status-msg"></div>
+
+          <hr style="margin:14px 0;border:none;border-top:1px solid var(--border)" />
+          <h3>Customer Overall Offer / Coupon</h3>
+          <div class="rates-grid">
+            <div><label>Coupon Code</label><input id="couponCodeInp" type="text" placeholder="VEGA50" style="text-transform:uppercase;" /></div>
+            <div>
+              <label>Scope</label>
+              <select id="couponScopeInp">
+                <option value="ALL">All Services</option>
+                <option value="RIDE">Rides Only</option>
+                <option value="FOOD">Food Only</option>
+                <option value="MART">10-Min Mart Only</option>
+                <option value="SHOP">Store Only</option>
+              </select>
+            </div>
+            <div>
+              <label>Type</label>
+              <select id="couponTypeInp">
+                <option value="FLAT">Flat &#8377; OFF</option>
+                <option value="PCT">Percentage % OFF</option>
+              </select>
+            </div>
+            <div><label>Discount Value</label><input id="couponValInp" type="number" placeholder="50" /></div>
+          </div>
+          <input id="couponDescInp" type="text" placeholder="Offer description" />
+          <button id="saveCouponOfferBtn" class="btn" type="button">Save Customer Offer</button>
+          <div id="couponOfferMsg" class="status-msg"></div>
+          <div id="activeOffersList" style="margin-top:10px;"></div>
+
+          <hr style="margin:14px 0;border:none;border-top:1px solid var(--border)" />
+          <h3>Customer Home Banners</h3>
+          <div class="rates-grid">
+            <div>
+              <label>Banner Slot</label>
+              <select id="homeBannerSlot">
+                <option value="banner1">Banner Column 1</option>
+                <option value="banner2">Banner Column 2</option>
+              </select>
+            </div>
+            <div><label>Title</label><input id="homeBannerTitle" type="text" placeholder="Banner Title" /></div>
+            <div><label>Subtitle</label><input id="homeBannerSub" type="text" placeholder="Banner Subtitle" /></div>
+            <div><label>Image URL</label><input id="homeBannerImg" type="url" placeholder="https://..." /></div>
+            <div><label>Promotion Video URL (Optional)</label><input id="homeBannerVideo" type="url" placeholder="https://.../promotion.mp4" /></div>
+          </div>
+          <button id="saveHomeBannerBtn" class="btn btn-outline" type="button">Update Customer Banner</button>
+          <div id="homeMediaMsg" class="status-msg"></div>
+        </div>
+
+        <!-- 2. RIDER ROLE MENU -->
+        <div id="role-panel-rider" class="security-panel hidden" style="margin-bottom:16px;">
+          <h3>Rider App — Banner, Offer &amp; Percentage Control</h3>
+          <div class="rates-grid">
+            <div><label>Rider Banner Title</label><input id="riderBannerTitle" type="text" placeholder="e.g. Peak Hour Bonus" /></div>
+            <div><label>Rider Banner Image URL</label><input id="riderBannerImg" type="url" placeholder="https://..." /></div>
+            <div><label>Rider Offer / Incentive Text</label><input id="riderOfferText" type="text" placeholder="e.g. Extra ₹100 on 10 trips" /></div>
+            <div><label>Rider Payout Share (%)</label><input id="riderSharePct" type="number" min="0" max="100" value="80" /></div>
+          </div>
+          <button id="saveRiderMenuBtn" class="btn btn-green" type="button">Save Rider Banner, Offer &amp; %</button>
+          <div id="riderMenuMsg" class="status-msg"></div>
+        </div>
+
+        <!-- 3. RESTAURANT & SHOP ROLE MENU -->
+        <div id="role-panel-shop" class="security-panel hidden" style="margin-bottom:16px;">
+          <h3>Restaurant &amp; Shop App — Banner, Offer &amp; Percentage Control</h3>
+          <div class="rates-grid">
+            <div><label>Shop/Restaurant Banner Title</label><input id="shopBannerTitle" type="text" placeholder="e.g. Zero Commission Weekend" /></div>
+            <div><label>Shop Banner Image URL</label><input id="shopBannerImg" type="url" placeholder="https://..." /></div>
+            <div><label>Restaurant/Shop Offer Text</label><input id="shopOfferText" type="text" placeholder="e.g. Featured Kitchen Spotlight" /></div>
+            <div><label>Shop Margin / Commission (%)</label><input id="shopSharePct" type="number" min="0" max="100" value="15" /></div>
+          </div>
+          <button id="saveShopMenuBtn" class="btn btn-green" type="button">Save Restaurant/Shop Banner, Offer &amp; %</button>
+          <div id="shopMenuMsg" class="status-msg"></div>
+        </div>
+
+        <!-- 4. ONDC & 3RD-PARTY AGREEMENT BRIDGE (TWO-WAY: INBOUND & OUTBOUND) -->
+        <div id="role-panel-ondc" class="security-panel hidden" style="margin-bottom:16px;">
+          <h3>ONDC &amp; 3rd-Party Agreement Link / Keys (Two-Way Sync)</h3>
+          <p class="sub" style="margin-bottom:10px;">
+            మనకు అప్డేట్ అవ్వడానికి (Inbound): వాళ్ళ <b>Partner ID, Endpoint URL, API Key/Token</b> తీసుకోండి.
+            వాళ్ళకు అప్డేట్ అవ్వడానికి (Outbound): మన <b>Callback URL, Signing Secret, Share %</b> ఇవ్వండి.
+          </p>
+          <div class="rates-grid">
+            <div><label>Agreement / Partner ID</label><input id="agrPartnerId" type="text" placeholder="e.g. ONDC-PARTNER-01" /></div>
+            <div><label>Agreement Code / Ref No.</label><input id="agrCode" type="text" placeholder="e.g. AGR-2026-001" /></div>
+            <div>
+              <label>Sync Direction</label>
+              <select id="agrDirection">
+                <option value="BOTH">Both (Inbound + Outbound)</option>
+                <option value="INBOUND">Inbound Only (Pull to Vega Drop)</option>
+                <option value="OUTBOUND">Outbound Only (Push to Partner)</option>
+              </select>
+            </div>
+            <div><label>Agreement Share / Margin (%)</label><input id="agrSharePct" type="number" min="0" max="100" value="10" /></div>
+            <div><label>Partner Endpoint / Feed URL (Inbound)</label><input id="agrInboundUrl" type="url" placeholder="https://partner-api.example.com/feed" /></div>
+            <div><label>Partner API Key / Bearer Token (Inbound)</label><input id="agrApiKey" type="password" placeholder="Enter Partner API Key" /></div>
+            <div><label>Our Callback / Webhook URL (Outbound)</label><input id="agrOutboundUrl" type="url" placeholder="https://vegadrop.in/webhook/partner" /></div>
+            <div><label>Outbound Signing Secret (Outbound)</label><input id="agrSigningSecret" type="password" placeholder="Enter Signing Secret" /></div>
+          </div>
+          <label>Allowed Sync Scopes (Orders, Catalog, Pricing, Riders)</label>
+          <input id="agrScopes" type="text" value="catalog,orders,pricing,settlement" />
+          <button id="saveAgreementBtn" class="btn btn-green" type="button">Save ONDC / 3rd-Party Agreement</button>
+          <div id="agrMsg" class="status-msg"></div>
+          <div id="agreementsList" style="margin-top:12px;"></div>
+
+          <hr style="margin:14px 0;border:none;border-top:1px solid var(--border)" />
+          <h3>Partner / Affiliate Catalogs &amp; ONDC Publishing</h3>
+          <p class="sub">Add multiple public partner feeds, set a per-partner margin, and publish their catalog under VEGA DROP. Protected marketplaces require an authorized partner feed or server-side connector.</p>
+          <input id="partnerCatalogEditId" type="hidden" />
+          <div class="rates-grid">
+            <div><label>Partner / Brand Name</label><input id="partnerCatalogName" type="text" placeholder="Shescale, ONDC, Amazon..." /></div>
+            <div><label>Store / Catalog / Feed URL</label><input id="partnerCatalogUrl" type="url" placeholder="https://store.vegadrop.in" /></div>
+            <div>
+              <label>Customer Category</label>
+              <select id="partnerCatalogCategory">
+                <option value="shop">Store / Shopping</option>
+                <option value="food">Food</option>
+                <option value="mart">Grocery / Mart</option>
+              </select>
+            </div>
+            <div><label>Commission / Margin (%)</label><input id="partnerCatalogMargin" type="number" min="0" max="100" value="15" /></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="savePartnerCatalogBtn" class="btn btn-green" type="button">Save Partner Catalog</button>
+            <button id="cancelPartnerCatalogEditBtn" class="btn btn-outline" type="button">Clear Form</button>
+          </div>
+          <div id="partnerCatalogMsg" class="status-msg"></div>
+          <div id="partnerCatalogsList" style="margin-top:12px;"></div>
+        </div>
+
+        <h3>Published Image Products</h3>
+        <div id="publishedProductsList"><p class="sub">Loading published products...</p></div>
+      </div>
+
+      <div id="tab-riders" class="card tab-panel hidden">
+        <h2>All Riders (SL &amp; ID Creation Order)</h2>
+        <p class="sub">Click any rider for full details, or approve/reject KYC below.</p>
+        <div id="ridersSlList"></div>
+        <hr style="margin:16px 0;border:none;border-top:1px solid var(--border)" />
+        <h3>Rider Complaints (Pending &amp; Completed with Reason)</h3>
+        <div class="sub-tabs">
+          <button class="sub-tab active" type="button" onclick="window.__filterComp('rider','all',this)">All</button>
+          <button class="sub-tab" type="button" onclick="window.__filterComp('rider','pending',this)">Pending</button>
+          <button class="sub-tab" type="button" onclick="window.__filterComp('rider','completed',this)">Completed</button>
+        </div>
+        <div id="riderComplaintsList"></div>
+        <hr style="margin:16px 0;border:none;border-top:1px solid var(--border)" />
+        <h3>Rider KYC Approvals</h3>
+        <div id="ridersList"><p class="sub">Loading riders...</p></div>
+      </div>
+
+      <div id="tab-shops" class="card tab-panel hidden">
+        <h2>All Shops (SL &amp; ID Creation Order)</h2>
+        <p class="sub">Click any shop for 1-click full details.</p>
+        <div id="shopsSlList"></div>
+        <hr style="margin:16px 0;border:none;border-top:1px solid var(--border)" />
+        <h3>Shop Complaints (Pending &amp; Completed with Reason)</h3>
+        <div class="sub-tabs">
+          <button class="sub-tab active" type="button" onclick="window.__filterComp('shop','all',this)">All</button>
+          <button class="sub-tab" type="button" onclick="window.__filterComp('shop','pending',this)">Pending</button>
+          <button class="sub-tab" type="button" onclick="window.__filterComp('shop','completed',this)">Completed</button>
+        </div>
+        <div id="shopComplaintsList"></div>
+      </div>
+
+      <div id="tab-customers" class="card tab-panel hidden">
+        <h2>All Customers (SL &amp; ID Creation Order)</h2>
+        <p class="sub">Click any customer for 1-click full details.</p>
+        <div id="customersSlList"></div>
+      </div>
+
+      <div id="tab-support" class="card tab-panel hidden">
+        <h2>Support &amp; Hiring Team (SL &amp; ID Creation Order)</h2>
+        <p class="sub">Click any Support / Hiring member for 1-click full details.</p>
+        <div id="supportSlList"></div>
+        <hr style="margin:16px 0;border:none;border-top:1px solid var(--border)" />
+        <h3>Support &amp; Hiring Complaints (Pending &amp; Completed with Reason)</h3>
+        <div class="sub-tabs">
+          <button class="sub-tab active" type="button" onclick="window.__filterComp('support','all',this)">All</button>
+          <button class="sub-tab" type="button" onclick="window.__filterComp('support','pending',this)">Pending</button>
+          <button class="sub-tab" type="button" onclick="window.__filterComp('support','completed',this)">Completed</button>
+        </div>
+        <div id="supportComplaintsList"></div>
+      </div>
+
+      <div id="tab-wallet" class="card tab-panel hidden">
+        <div class="row" style="margin-bottom:10px;">
+          <div>
+            <h2 style="margin:0;">All-in-One Master Wallet (All Website Wallets Cash in Admin Hand)</h2>
+            <p class="sub" style="margin-bottom:0;">Combined wallet balance across Customers, Riders, Shops, and Support &amp; Hiring.</p>
+          </div>
+          <button class="btn" type="button" onclick="window.__openAllTransactions('all')">1-Click All Transactions</button>
+        </div>
+        <div id="masterWalletSummary"></div>
+        <div id="revWalletCharts"></div>
+
+        <hr style="margin:18px 0;border:none;border-top:1px solid var(--border)" />
+        <h3>Admin Withdraw Approvals (Every User)</h3>
+        <div class="sub-tabs">
+          <button class="sub-tab active" type="button" onclick="window.__filterWithdraws('all',this)">All</button>
+          <button class="sub-tab" type="button" onclick="window.__filterWithdraws('pending',this)">Pending</button>
+          <button class="sub-tab" type="button" onclick="window.__filterWithdraws('approved',this)">Approved</button>
+          <button class="sub-tab" type="button" onclick="window.__filterWithdraws('rejected',this)">Rejected</button>
+        </div>
+        <div id="withdrawRequestsList"></div>
+      </div>
+
+      <div id="tab-rates" class="card tab-panel hidden">
+        <h2>Platform Delivery Rates, Overall Margin &amp; Government Tax (GST)</h2>
+        <p class="sub">Updates apply immediately across Customer, Rider &amp; Shop apps via Firebase Realtime Database.</p>
+        <div class="rates-grid">
+          <div><label for="rateBaseFare">Base Fare (&#8377;)</label><input id="rateBaseFare" type="number" value="25" /></div>
+          <div><label for="ratePerKm">Per KM Rate (&#8377;)</label><input id="ratePerKm" type="number" value="10" /></div>
+          <div><label for="rateMinFee">Minimum Fee (&#8377;)</label><input id="rateMinFee" type="number" value="30" /></div>
+          <div><label for="rateFreeKm">Base Distance (KM)</label><input id="rateFreeKm" type="number" value="2" /></div>
+          <div><label for="ratePlatformFee">Overall Platform Margin (%)</label><input id="ratePlatformFee" type="number" value="15" /></div>
+          <div><label for="ratePartnerMargin">Partner / Agreement Margin (%)</label><input id="ratePartnerMargin" type="number" value="12" /></div>
+          <div><label for="rateGstPercent">Government Tax / GST (%)</label><input id="rateGstPercent" type="number" value="5" /></div>
+          <div><label for="rateRiderShare">Rider Payout (%)</label><input id="rateRiderShare" type="number" value="80" /></div>
+        </div>
+        <button id="saveRatesBtn" class="btn btn-green" type="button">Save Rates, Overall Margin &amp; GST</button>
+        <div id="ratesMsg" class="status-msg"></div>
+      </div>
+
+      <div id="tab-settlements" class="tab-panel hidden">
+        <div class="security-panel" style="margin-bottom:14px;">
+          <h2>భాగం 1: లోకల్ షాపులు &amp; రెస్టారెంట్లు — కమిషన్ &amp; ఆటో పేమెంట్ స్ప్లిట్ (Local Shops / Restaurants Split Payment)</h2>
+          <div class="rates-grid">
+            <div><label>షాప్ / రెస్టారెంట్ ఎంచుకోండి (Select Shop / Restaurant)</label><select id="settlementShopSelect"><option value="">Select a registered shop</option></select></div>
+            <div><label>VEGA DROP కమిషన్ (%)</label><input id="settlementShopCommission" type="number" min="0" max="100" step="0.01" value="10" oninput="window.__updateSettlementShare('shop')" /></div>
+            <div><label>షాప్‌కు వెళ్లే షేర్ (%)</label><input id="settlementShopShare" type="number" readonly value="90" /></div>
+            <div><label>Payment Gateway</label><select id="settlementShopGateway"><option value="razorpay">Razorpay Route</option><option value="cashfree">Cashfree Easy Split</option><option value="phonepe">PhonePe</option></select></div>
+            <div><label>షాప్ Linked Account / Vendor ID</label><input id="settlementShopAccount" type="text" /></div>
+            <div><label>షాప్ WhatsApp నంబర్</label><input id="settlementShopWhatsapp" type="tel" /></div>
+          </div>
+          <label><input id="settlementShopAuto" type="checkbox" style="width:auto;" /> ఆటో స్ప్లిట్ &amp; WhatsApp కన్ఫర్మేషన్ (ON/OFF)</label>
+          <button id="settlementShopSave" class="btn btn-green" type="button">సేవ్ / Save Local Shop Split</button>
+          <div id="settlementShopMsg" class="status-msg"></div>
+          <div id="settlementShopList" style="margin-top:12px;"></div>
+        </div>
+        <div class="security-panel">
+          <h2>భాగం 2: 3rd-Party పార్ట్‌నర్ కంపెనీలు &amp; ONDC సెల్లర్లు — కమిషన్ &amp; ఆటో పేమెంట్ స్ప్లిట్ (3rd-Party Partners &amp; ONDC Split Payment)</h2>
+          <div class="rates-grid">
+            <div><label>Partner Company / Brand Name</label><input id="settlementPartnerName" type="text" placeholder="SheScale / ONDC Seller" /></div>
+            <div><label>VEGA DROP కమిషన్ (%)</label><input id="settlementPartnerCommission" type="number" min="0" max="100" step="0.01" value="15" oninput="window.__updateSettlementShare('partner')" /></div>
+            <div><label>పార్ట్‌నర్‌కు వెళ్లే షేర్ (%)</label><input id="settlementPartnerShare" type="number" readonly value="85" /></div>
+            <div><label>Payment Gateway</label><select id="settlementPartnerGateway"><option value="razorpay">Razorpay Route</option><option value="cashfree">Cashfree Easy Split</option><option value="phonepe">PhonePe</option></select></div>
+            <div><label>పార్ట్‌నర్ Linked Account / Vendor ID / UPI</label><input id="settlementPartnerAccount" type="text" /></div>
+            <div><label>పార్ట్‌నర్ WhatsApp</label><input id="settlementPartnerWhatsapp" type="tel" /></div>
+            <div><label>Webhook కన్ఫర్మేషన్ URL</label><input id="settlementPartnerWebhook" type="url" placeholder="https://..." /></div>
+          </div>
+          <label><input id="settlementPartnerAuto" type="checkbox" style="width:auto;" /> ఆటో స్ప్లిట్ &amp; పార్ట్‌నర్ కన్ఫర్మేషన్ (ON/OFF)</label>
+          <button id="settlementPartnerSave" class="btn btn-green" type="button">సేవ్ / Save Partner Split</button>
+          <div id="settlementPartnerMsg" class="status-msg"></div>
+          <div id="settlementPartnerList" style="margin-top:12px;"></div>
+        </div>
+      </div>
+
+      <div id="tab-security" class="card tab-panel hidden">
+        <div class="row" style="margin-bottom:14px;">
+          <div>
+            <h2 style="margin:0;">App Security &amp; Play Store Vault</h2>
+            <p class="sub" style="margin-bottom:0;">యాప్ భద్రత &amp; Play Store వివరాలు &bull; Firebase RTDB (<code>settings/appSecurity</code>)</p>
+          </div>
+          <span class="badge badge-blue">Target SDK 35 (Android 15)</span>
+        </div>
+
+        <div class="security-grid">
+          <div class="security-panel">
+            <h3>App Security &amp; Keystore Vault Form</h3>
+            <label for="secKeystoreFile">Keystore File Name</label>
+            <input id="secKeystoreFile" type="text" value="vegadrop-release.jks" placeholder="vegadrop-release.jks" />
+
+            <label for="secKeyAlias">Key Alias</label>
+            <input id="secKeyAlias" type="text" placeholder="e.g. vegadrop-release-key" />
+
+            <label for="secKeystorePwd">Keystore Password</label>
+            <div class="pwd-wrap">
+              <input id="secKeystorePwd" type="password" placeholder="Enter Keystore Password" autocomplete="new-password" />
+              <button class="pwd-toggle" type="button" data-pwd-target="secKeystorePwd">Show</button>
+            </div>
+
+            <label for="secKeyPwd">Key Password</label>
+            <div class="pwd-wrap">
+              <input id="secKeyPwd" type="password" placeholder="Enter Key Password" autocomplete="new-password" />
+              <button class="pwd-toggle" type="button" data-pwd-target="secKeyPwd">Show</button>
+            </div>
+
+            <label for="secSha256">Release SHA-256 Fingerprint (.well-known/assetlinks.json &amp; Play App Signing)</label>
+            <input id="secSha256" type="text" placeholder="AA:BB:CC:..." />
+
+            <label for="secSupportEmail">Play Console Developer / Support Email</label>
+            <input id="secSupportEmail" type="email" value="mvegadrop@gmail.com" placeholder="mvegadrop@gmail.com" />
+
+            <label for="secBackupNotes">Backup Location &amp; Security Notes (Google Drive / GitHub Secrets KEYSTORE_BASE64)</label>
+            <textarea id="secBackupNotes" rows="3" placeholder="e.g. Google Drive Vault + GitHub Secret KEYSTORE_BASE64"></textarea>
+
+            <button id="saveSecurityBtn" class="btn btn-green btn-full" type="button">Save Security Details</button>
+            <div id="securityMsg" class="status-msg"></div>
+          </div>
+
+          <div class="security-panel">
+            <h3>Saved Security Status &amp; Play Store Compliance</h3>
+            <table class="sec-table">
+              <tbody>
+                <tr><th>Keystore File Name</th><td id="viewSecKeystoreFile">—</td></tr>
+                <tr><th>Key Alias</th><td id="viewSecKeyAlias">—</td></tr>
+                <tr><th>Keystore Password</th><td id="viewSecKeystorePwd">Not saved</td></tr>
+                <tr><th>Key Password</th><td id="viewSecKeyPwd">Not saved</td></tr>
+                <tr><th>Release SHA-256</th><td id="viewSecSha256" style="font-family:monospace;font-size:12px;">—</td></tr>
+                <tr><th>Support Email</th><td id="viewSecEmail">mvegadrop@gmail.com</td></tr>
+                <tr><th>Backup Notes</th><td id="viewSecBackupNotes">—</td></tr>
+                <tr><th>Last Updated</th><td id="viewSecUpdated">—</td></tr>
+              </tbody>
+            </table>
+
+            <h3>Play Store Compliance Links</h3>
+            <div class="sec-links">
+              <a href="privacy-policy.html" target="_blank" rel="noopener">privacy-policy.html</a>
+              <a href="account-deletion.html" target="_blank" rel="noopener">account-deletion.html</a>
+              <a href="terms.html" target="_blank" rel="noopener">terms.html</a>
+            </div>
+            <p class="sub" style="margin-bottom:14px;">Support Email: <a href="mailto:mvegadrop@gmail.com" style="color:#2563eb;font-weight:600;">mvegadrop@gmail.com</a></p>
+
+            <h3>4 Apps Package IDs &amp; SDK Details</h3>
+            <table class="sec-table">
+              <thead>
+                <tr><th>App</th><th>Package ID</th><th>Target SDK</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Customer</td><td><code>in.vegadrop.customer</code></td><td>SDK 35 (Android 15)</td></tr>
+                <tr><td>Rider</td><td><code>in.vegadrop.rider</code></td><td>SDK 35 (Android 15)</td></tr>
+                <tr><td>Shop Partner</td><td><code>in.vegadrop.shop</code></td><td>SDK 35 (Android 15)</td></tr>
+                <tr><td>Admin</td><td><code>in.vegadrop.admin</code></td><td>SDK 35 (Android 15)</td></tr>
+              </tbody>
+            </table>
+
+            <h3>Approved Android Permissions &amp; Data Safety</h3>
+            <div class="pill-list">
+              <span class="pill">INTERNET</span>
+              <span class="pill">ACCESS_NETWORK_STATE</span>
+              <span class="pill">ACCESS_FINE_LOCATION</span>
+              <span class="pill">ACCESS_COARSE_LOCATION</span>
+              <span class="pill">CAMERA</span>
+              <span class="pill">POST_NOTIFICATIONS</span>
+            </div>
+            <div style="margin-top:10px;font-size:12px;color:var(--muted);font-weight:700;">
+              Data Safety Status: <span class="badge badge-green">Declared &amp; Compliant</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-subscriptions" class="card tab-panel hidden">
+        <h2 style="margin-top:0">Subscription &amp; Recharge Plans (పేమెంట్ సబ్‌స్క్రిప్షన్ ప్లాన్స్)</h2>
+        <p style="color:var(--muted);font-size:13px">Domain, Firebase Data, WhatsApp OTPs, Voice Calls మరియు Play Console ప్లాన్‌లు, బ్యాలెన్స్ మరియు డైరెక్ట్ పేమెంట్ లింక్‌లు.</p>
+        <div style="overflow-x:auto;margin-top:12px;background:#ffffff;border-radius:10px;padding:6px;">
+          <table style="width:100%;border-collapse:collapse;font-size:13px">
+            <thead>
+              <tr style="text-align:left;border-bottom:2px solid var(--border)">
+                <th style="padding:8px">Service Name</th>
+                <th style="padding:8px">Free / Current Limit</th>
+                <th style="padding:8px">Usage, Remaining Balance &amp; Expiry</th>
+                <th style="padding:8px">Payment &amp; Status</th>
+                <th style="padding:8px">Direct Recharge / Billing</th>
+              </tr>
+            </thead>
+            <tbody id="subPlansBody"></tbody>
+          </table>
+        </div>
+
+        <hr style="margin:18px 0;border:none;border-top:1px solid var(--border)" />
+        <h3 style="margin-top:0">Quick Update / Recharge Log Form</h3>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px">
+          <div><label>Service</label><select id="subServiceKey"><option value="domain">Domain &amp; SSL (vegadrop.in)</option><option value="firebase">Firebase / Cloud Data</option><option value="whatsapp">Meta WhatsApp OTPs</option><option value="voice">Voice Calls / IVR &amp; Support</option><option value="play">Google Play Developer Account</option></select></div>
+          <div><label>New Plan / Limit</label><input id="subLimitInput" type="text" placeholder="ఉదా: 1 Year / 1000 OTPs" /></div>
+          <div><label>Current Usage</label><input id="subUsageInput" type="text" placeholder="ఉదా: 250 OTPs used" /></div>
+          <div><label>Remaining Balance</label><input id="subBalanceInput" type="text" placeholder="ఉదా: ₹750 / 11 months" /></div>
+          <div><label>Payment Amount</label><input id="subAmountInput" type="text" placeholder="ఉదా: ₹999/yr లేదా ₹500" /></div>
+          <div><label>Status</label><select id="subStatusInput"><option value="Active">Active</option><option value="Due Soon">Due Soon</option><option value="Recharge Needed">Recharge Needed</option></select></div>
+          <div><label>Next Renewal / Expiry Date</label><input id="subExpiryInput" type="date" /></div>
+          <div><label>Custom Billing / Recharge URL</label><input id="subDomainUrlInput" type="url" placeholder="https://..." /></div>
+        </div>
+        <div style="margin-top:12px;display:flex;align-items:center;gap:12px">
+          <button id="saveSubPlanBtn" class="btn btn-green" type="button">Save / Update Plan</button>
+          <span id="subPlanMsg" class="status-msg"></span>
+        </div>
+      </div>
+
+      <div id="admin-ads-auto-box" style="background:#131A2B;border:1px solid #263248;border-radius:14px;padding:16px;margin:14px 0;color:#F8FAFC;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <strong style="color:#FF6B00;font-size:15px;">📢 Ads Auto &amp; Smart Promo Manager (/autoPromos.json)</strong>
+          <a href="ads-auto.html" target="_blank" style="color:#FF6B00;font-size:12px;">Open Live Display ↗</a>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;">
+          <input id="adm-promo-title" placeholder="Promo Title (e.g. Zero Surge Ride)" style="background:#0B0F19;color:#fff;border:1px solid #263248;padding:8px;border-radius:8px;margin-bottom:0;" />
+          <select id="adm-promo-ch" style="background:#0B0F19;color:#fff;border:1px solid #263248;padding:8px;border-radius:8px;margin-bottom:0;">
+            <option value="VEGA_APP">VEGA_APP</option>
+            <option value="ONDC">ONDC</option>
+          </select>
+          <input id="adm-promo-disc" type="number" placeholder="Discount %" style="background:#0B0F19;color:#fff;border:1px solid #263248;padding:8px;border-radius:8px;margin-bottom:0;" />
+          <button onclick="VegaAutoPromo.createPromo({title:document.getElementById('adm-promo-title').value,channel:document.getElementById('adm-promo-ch').value,discountPct:Number(document.getElementById('adm-promo-disc').value||10),active:true}).then(()=>alert('Auto Promo Saved!')).catch(err=>alert('Failed to save promo: '+err.message))" style="background:#FF6B00;color:#0B0F19;font-weight:800;border:none;padding:9px;border-radius:8px;cursor:pointer;">+ Publish Auto Ad</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="detailModal" class="modal-backdrop hidden" onclick="if(event.target===this)window.__closeDetailModal()">
+    <div class="modal-sheet">
+      <div class="row" style="margin-bottom:12px;">
+        <h2 id="dmTitle" style="margin:0;">Details</h2>
+        <button class="btn btn-outline" type="button" style="padding:6px 10px;" onclick="window.__closeDetailModal()">Close</button>
+      </div>
+      <div id="dmBody"></div>
+    </div>
+  </div>
+
+  <footer>VEGA DROP &bull; MADDINENI TECHNOLOGIES &bull; Made in India, Andhra Pradesh</footer>
+
+  <script>
+    (function () {
+      var session = null;
+      var securityFormLoaded = false;
+      var uploadedOfferImgDataUrl = '';
+      var admStore = {
+        orders: {},
+        riders: {},
+        shops: {},
+        customers: {},
+        supportAll: {},
+        rides: {},
+        parcels: {},
+        wallets: {},
+        complaints: {},
+        transactions: {},
+        withdrawals: {},
+        products: {},
+        offers: {},
+        agreements: {},
+        catalogs: {},
+        rates: {}
+      };
+      var sellerSettlementConfigs = { local_shop: {}, third_party_partner: {} };
+      var compFilter = { rider: 'all', shop: 'all', support: 'all' };
+      var wdFilter = 'all';
+
+      function el(id) { return document.getElementById(id); }
+
+      function esc(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+      }
+
+      function sortSL(obj) {
+        return Object.entries(obj || {}).map(function (entry) {
+          var id = entry[0], v = entry[1];
+          return Object.assign({ id: id }, typeof v === 'object' && v ? v : { value: v });
+        }).sort(function (a, b) {
+          var ta = Number(a.createdAt || a.joinedAt || a.timestamp || a.ts || 0);
+          var tb = Number(b.createdAt || b.joinedAt || b.timestamp || b.ts || 0);
+          return ta !== tb ? ta - tb : String(a.id).localeCompare(String(b.id));
+        });
+      }
+
+      function sumWallets(obj) {
+        return Object.values(obj || {}).reduce(function (s, v) {
+          var val = v ? (v.walletBalance != null ? v.walletBalance : (v.wallet != null ? v.wallet : (v.balance != null ? v.balance : (v.amount != null ? v.amount : 0)))) : 0;
+          return s + (Number(val) || 0);
+        }, 0);
+      }
+
+      function setMsg(id, msg, ok) {
+        var box = el(id);
+        if (!box) return;
+        box.textContent = msg || '';
+        box.className = 'status-msg ' + (ok === true ? 'status-ok' : ok === false ? 'status-err' : '');
+      }
+
+      function renderSettlementShopOptions() {
+        var select = el('settlementShopSelect');
+        if (!select) return;
+        var selected = select.value;
+        select.innerHTML = '<option value="">Select a registered shop</option>' +
+          Object.entries(admStore.shops || {}).map(function (entry) {
+            var shop = entry[1] || {};
+            return '<option value="' + esc(entry[0]) + '">' + esc(shop.name || shop.shopName || entry[0]) + '</option>';
+          }).join('');
+        if (selected) select.value = selected;
+      }
+
+      function renderSettlementLists() {
+        [['local_shop', 'settlementShopList'], ['third_party_partner', 'settlementPartnerList']].forEach(function (row) {
+          var list = el(row[1]);
+          var entries = Object.entries(sellerSettlementConfigs[row[0]] || {});
+          list.innerHTML = entries.length ? entries.map(function (entry) {
+            var config = entry[1] || {};
+            return '<div class="security-panel" style="margin-top:8px;"><strong>' + esc(config.name || entry[0]) + '</strong> • ' +
+              Number(config.commissionPercent || 0) + '% commission / ' + (100 - Number(config.commissionPercent || 0)) +
+              '% seller • Auto ' + (config.autoSplitEnabled ? 'ON' : 'OFF') + '<div class="sub">' +
+              esc(config.linkedAccountId || config.vendorId || 'No linked account') + '</div></div>';
+          }).join('') : '<p class="sub">No saved configurations.</p>';
+        });
+      }
+
+      async function loadSellerSettlementConfigs() {
+        try {
+          sellerSettlementConfigs = await VegaSyncBridge.getSettlementConfigs();
+          renderSettlementLists();
+        } catch (error) {
+          setMsg('settlementShopMsg', 'Unable to load saved split settings: ' + (error.message || error), false);
+        }
+      }
+
+      window.__updateSettlementShare = function (type) {
+        var commission = Number(el(type === 'shop' ? 'settlementShopCommission' : 'settlementPartnerCommission').value);
+        el(type === 'shop' ? 'settlementShopShare' : 'settlementPartnerShare').value =
+          Number.isFinite(commission) ? (100 - commission).toFixed(2).replace(/\.00$/, '') : '';
+      };
+
+      el('settlementShopSave').onclick = async function () {
+        var select = el('settlementShopSelect');
+        var id = select.value;
+        var commissionPercent = Number(el('settlementShopCommission').value);
+        if (!id) return setMsg('settlementShopMsg', 'Select a shop or restaurant.', false);
+        if (!Number.isFinite(commissionPercent) || commissionPercent < 0 || commissionPercent > 100) return setMsg('settlementShopMsg', 'Commission must be between 0% and 100%.', false);
+        try {
+          var saved = await VegaSyncBridge.saveSettlementConfig('local_shop', id, {
+            name: select.options[select.selectedIndex].text,
+            commissionPercent: commissionPercent,
+            gateway: el('settlementShopGateway').value,
+            linkedAccountId: el('settlementShopAccount').value.trim(),
+            whatsappNumber: el('settlementShopWhatsapp').value.trim(),
+            autoSplitEnabled: el('settlementShopAuto').checked
+          });
+          await loadSellerSettlementConfigs();
+          setMsg('settlementShopMsg', saved.localOnly ? 'Saved on this device only; RTDB sync failed: ' + saved.syncError : 'Local shop split settings saved.', !saved.localOnly);
+        } catch (error) { setMsg('settlementShopMsg', error.message || 'Unable to save settings.', false); }
+      };
+
+      el('settlementPartnerSave').onclick = async function () {
+        var name = el('settlementPartnerName').value.trim();
+        var commissionPercent = Number(el('settlementPartnerCommission').value);
+        if (!name) return setMsg('settlementPartnerMsg', 'Enter a partner company or brand name.', false);
+        if (!Number.isFinite(commissionPercent) || commissionPercent < 0 || commissionPercent > 100) return setMsg('settlementPartnerMsg', 'Commission must be between 0% and 100%.', false);
+        var id = name.toLowerCase().replace(/[^a-z0-9_-]+/g, '_');
+        try {
+          var saved = await VegaSyncBridge.saveSettlementConfig('third_party_partner', id, {
+            name: name,
+            commissionPercent: commissionPercent,
+            gateway: el('settlementPartnerGateway').value,
+            linkedAccountId: el('settlementPartnerAccount').value.trim(),
+            whatsappNumber: el('settlementPartnerWhatsapp').value.trim(),
+            webhookUrl: el('settlementPartnerWebhook').value.trim(),
+            autoSplitEnabled: el('settlementPartnerAuto').checked
+          });
+          await loadSellerSettlementConfigs();
+          setMsg('settlementPartnerMsg', saved.localOnly ? 'Saved on this device only; RTDB sync failed: ' + saved.syncError : 'Partner split settings saved.', !saved.localOnly);
+        } catch (error) { setMsg('settlementPartnerMsg', error.message || 'Unable to save settings.', false); }
+      };
+
+      function showApp(s) {
+        session = s;
+        el('authSection').classList.add('hidden');
+        el('appSection').classList.remove('hidden');
+        el('adminRight').classList.remove('hidden');
+        loadAll();
+      }
+
+      function showAuth() {
+        session = null;
+        securityFormLoaded = false;
+        el('appSection').classList.add('hidden');
+        el('adminRight').classList.add('hidden');
+        el('authSection').classList.remove('hidden');
+      }
+
+      var savedSession = null;
+      try { savedSession = JSON.parse(localStorage.getItem('vegadrop_admin_auth') || 'null'); } catch (e) {}
+      if (savedSession && savedSession.username === 'ABHIRAM') {
+        showApp(savedSession);
+      }
+
+      el('loginBtn').onclick = function () {
+        var user = el('usernameInput').value.trim();
+        var pass = el('passwordInput').value;
+        if (!user || !pass) return setMsg('authStatus', 'Enter Username and Password.', false);
+        if (user === 'ABHIRAM' && pass === 'Ramadevi@1991') {
+          var s = { username: 'ABHIRAM', loginAt: Date.now() };
+          try { localStorage.setItem('vegadrop_admin_auth', JSON.stringify(s)); } catch (e) {}
+          setMsg('authStatus', 'Admin login successful.', true);
+          showApp(s);
+        } else {
+          setMsg('authStatus', 'Invalid Username or Password.', false);
+        }
+      };
+
+      el('logoutBtn').onclick = function () {
+        try { localStorage.removeItem('vegadrop_admin_auth'); } catch (e) {}
+        if (window.VegaSyncBridge && VegaSyncBridge.clearSession) VegaSyncBridge.clearSession('admin');
+        showAuth();
+      };
+
+      window.__switchTab = function (tabName) {
+        document.querySelectorAll('.tab-btn').forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-tab') === tabName);
+        });
+        document.querySelectorAll('.tab-panel').forEach(function (p) { p.classList.add('hidden'); });
+        var target = el('tab-' + tabName);
+        if (target) target.classList.remove('hidden');
+      };
+
+      window.__switchRoleMenu = function (roleKey, btn) {
+        document.querySelectorAll('#roleMenuTabs .sub-tab').forEach(function (b) { b.classList.remove('active'); });
+        if (btn) btn.classList.add('active');
+        ['customer', 'rider', 'shop', 'ondc'].forEach(function (k) {
+          var p = el('role-panel-' + k);
+          if (p) p.classList.toggle('hidden', k !== roleKey);
+        });
+      };
+
+      document.querySelectorAll('.tab-btn').forEach(function (btn) {
+        btn.onclick = function () {
+          window.__switchTab(btn.getAttribute('data-tab'));
+        };
+      });
+
+      document.querySelectorAll('.pwd-toggle').forEach(function (btn) {
+        btn.onclick = function () {
+          var target = el(btn.getAttribute('data-pwd-target'));
+          if (!target) return;
+          if (target.type === 'password') {
+            target.type = 'text';
+            btn.textContent = 'Hide';
+          } else {
+            target.type = 'password';
+            btn.textContent = 'Show';
+          }
+        };
+      });
+
+      function maskPwd(val) {
+        if (!val) return 'Not saved';
+        return '•••••••••••• (' + String(val).length + ' chars)';
+      }
+
+      function renderAppSecurity(sec) {
+        sec = sec || {};
+        el('viewSecKeystoreFile').textContent = sec.keystoreFileName || '—';
+        el('viewSecKeyAlias').textContent = sec.keyAlias || '—';
+        el('viewSecKeystorePwd').textContent = maskPwd(sec.keystorePassword);
+        el('viewSecKeyPwd').textContent = maskPwd(sec.keyPassword);
+        el('viewSecSha256').textContent = sec.sha256Fingerprint || '—';
+        el('viewSecEmail').textContent = sec.supportEmail || 'mvegadrop@gmail.com';
+        el('viewSecBackupNotes').textContent = sec.backupNotes || '—';
+        el('viewSecUpdated').textContent = sec.updatedAt ? new Date(sec.updatedAt).toLocaleString() : '—';
+
+        if (!securityFormLoaded) {
+          el('secKeystoreFile').value = sec.keystoreFileName || 'vegadrop-release.jks';
+          el('secKeyAlias').value = sec.keyAlias || '';
+          el('secKeystorePwd').value = sec.keystorePassword || '';
+          el('secKeyPwd').value = sec.keyPassword || '';
+          el('secSha256').value = sec.sha256Fingerprint || '';
+          el('secSupportEmail').value = sec.supportEmail || 'mvegadrop@gmail.com';
+          el('secBackupNotes').value = sec.backupNotes || '';
+          securityFormLoaded = true;
+        }
+      }
+
+      async function safeGet(path) {
+        try { return (await VegaSyncBridge.dbGet(path)) || {}; } catch (e) { return {}; }
+      }
+
+      async function loadAll() {
+        try {
+          var results = await Promise.all([
+            safeGet('orders'),
+            safeGet('riders'),
+            safeGet('shops'),
+            safeGet('users'),
+            safeGet('customers'),
+            safeGet('support'),
+            safeGet('hiring'),
+            safeGet('staff'),
+            safeGet('rides'),
+            safeGet('parcels'),
+            safeGet('wallets'),
+            safeGet('complaints'),
+            safeGet('transactions'),
+            safeGet('withdrawals'),
+            safeGet('withdrawRequests'),
+            safeGet('settings/rates'),
+            safeGet('settings/appSecurity'),
+            safeGet('products'),
+            safeGet('settings/offers'),
+            safeGet('settings/taxRate'),
+            safeGet('settings/agreements'),
+            safeGet('settings/roleMenus'),
+            safeGet('settings/partnerCatalogs')
+          ]);
+
+          admStore.orders = results[0];
+          admStore.riders = results[1];
+          admStore.shops = results[2];
+          renderSettlementShopOptions();
+          loadSellerSettlementConfigs();
+          var usersObj = results[3];
+          var custObj = results[4];
+          admStore.customers = Object.assign({}, usersObj, custObj);
+
+          var supAll = Object.assign({}, results[5], results[6], results[7]);
+          Object.entries(admStore.customers).forEach(function (entry) {
+            var k = entry[0], u = entry[1];
+            if (u && /support|hiring|staff/i.test(String(u.role || ''))) {
+              supAll[k] = u;
+            }
+          });
+          admStore.supportAll = supAll;
+
+          admStore.rides = results[8];
+          admStore.parcels = results[9];
+          admStore.wallets = results[10];
+          admStore.complaints = results[11];
+          admStore.transactions = results[12];
+
+          var wds = {};
+          Object.entries(results[13]).forEach(function (e) {
+            if (e[1]) wds[e[0]] = Object.assign({ _path: 'withdrawals' }, e[1]);
+          });
+          Object.entries(results[14]).forEach(function (e) {
+            if (e[1]) wds[e[0]] = Object.assign({ _path: 'withdrawRequests' }, e[1]);
+          });
+          admStore.withdrawals = wds;
+
+          var rates = results[15];
+          admStore.rates = rates;
+          var appSec = results[16];
+          admStore.products = results[17];
+          admStore.offers = results[18];
+          var taxRateVal = results[19];
+          admStore.agreements = results[20];
+          var roleMenus = results[21] || {};
+          admStore.catalogs = results[22] || {};
+
+          if (roleMenus.rider) {
+            el('riderBannerTitle').value = roleMenus.rider.bannerTitle || '';
+            el('riderBannerImg').value = roleMenus.rider.bannerImageUrl || '';
+            el('riderOfferText').value = roleMenus.rider.offerText || '';
+            if (roleMenus.rider.sharePct != null) el('riderSharePct').value = roleMenus.rider.sharePct;
+          }
+          if (roleMenus.shop) {
+            el('shopBannerTitle').value = roleMenus.shop.bannerTitle || '';
+            el('shopBannerImg').value = roleMenus.shop.bannerImageUrl || '';
+            el('shopOfferText').value = roleMenus.shop.offerText || '';
+            if (roleMenus.shop.sharePct != null) el('shopSharePct').value = roleMenus.shop.sharePct;
+          }
+
+          var orders = Object.values(admStore.orders);
+          orders.sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+          el('kpiOrders').textContent = orders.length;
+          el('kpiActive').textContent = orders.filter(function (o) {
+            return o.status !== 'DELIVERED' && o.status !== 'CANCELLED';
+          }).length;
+          renderOrders(orders);
+
+          var riders = Object.values(admStore.riders);
+          el('kpiRiders').textContent = riders.length;
+          el('kpiShops').textContent = Object.keys(admStore.shops).length;
+          el('kpiCustomers').textContent = Object.keys(admStore.customers).length;
+          el('kpiSupport').textContent = Object.keys(admStore.supportAll).length;
+
+          var totalTxns = Object.keys(admStore.transactions).length + orders.length + Object.keys(admStore.rides).length + Object.keys(admStore.parcels).length;
+          el('kpiTxns').textContent = totalTxns;
+
+          renderRiders(riders);
+          renderEntityList('ridersSlList', admStore.riders, 'rider');
+          renderEntityList('shopsSlList', admStore.shops, 'shop');
+          renderEntityList('customersSlList', admStore.customers, 'customer');
+          renderEntityList('supportSlList', admStore.supportAll, 'support');
+
+          renderCompSection('rider');
+          renderCompSection('shop');
+          renderCompSection('support');
+
+          renderWalletAndCharts();
+          renderWithdraws();
+          renderPublishedProducts();
+          renderActiveOffers();
+          renderAgreements();
+          renderPartnerCatalogs();
+
+          if (rates) {
+            if (rates.baseFare != null) el('rateBaseFare').value = rates.baseFare;
+            if (rates.perKm != null) el('ratePerKm').value = rates.perKm;
+            if (rates.minFee != null) el('rateMinFee').value = rates.minFee;
+            if (rates.freeKm != null) el('rateFreeKm').value = rates.freeKm;
+            if (rates.platformFee != null) el('ratePlatformFee').value = rates.platformFee;
+            if (rates.partnerMargin != null) el('ratePartnerMargin').value = rates.partnerMargin;
+            if (rates.riderShare != null) el('rateRiderShare').value = rates.riderShare;
+          }
+          if (typeof taxRateVal === 'number') {
+            el('rateGstPercent').value = taxRateVal;
+          }
+
+          renderAppSecurity(appSec || {});
+        } catch (err) {}
+      }
+
+      /* Role Menus, Offers, Products & ONDC Agreement Sync */
+      function updateOfferFinalPrice() {
+        var base = Number(el('offerBasePrice').value || 0);
+        var pct = Number(el('offerMarginPct').value || 0);
+        var finalAmt = Math.round(base + (base * pct / 100));
+        el('offerFinalPrice').value = '₹' + finalAmt;
+        return finalAmt;
+      }
+
+      if (el('offerBasePrice')) el('offerBasePrice').oninput = updateOfferFinalPrice;
+      if (el('offerMarginPct')) el('offerMarginPct').oninput = updateOfferFinalPrice;
+
+      if (el('offerImgFile')) {
+        el('offerImgFile').onchange = function (e) {
+          var file = e.target.files && e.target.files[0];
+          if (!file) return;
+          var reader = new FileReader();
+          reader.onload = function (ev) {
+            var img = new Image();
+            img.onload = function () {
+              var canvas = document.createElement('canvas');
+              var scale = Math.min(1, 520 / img.width);
+              canvas.width = img.width * scale;
+              canvas.height = img.height * scale;
+              canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+              uploadedOfferImgDataUrl = canvas.toDataURL('image/jpeg', 0.75);
+              el('offerImgPreview').src = uploadedOfferImgDataUrl;
+              el('offerImgPreview').classList.remove('hidden');
+            };
+            img.src = ev.target.result;
+          };
+          reader.readAsDataURL(file);
+        };
+      }
+
+      if (el('publishOfferProductBtn')) {
+        el('publishOfferProductBtn').onclick = async function () {
+          var title = el('offerTitle').value.trim();
+          var basePrice = Number(el('offerBasePrice').value || 0);
+          var marginPct = Number(el('offerMarginPct').value || 0);
+          var imageUrl = uploadedOfferImgDataUrl || el('offerImgUrl').value.trim();
+          if (!title || basePrice <= 0) return setMsg('offerProdMsg', 'Enter Product Title and Base Price.', false);
+          var finalPrice = updateOfferFinalPrice();
+          var id = 'PRD_' + Date.now().toString().slice(-7);
+          var rawUrl = el('offerPartnerUrl').value.trim();
+          var partnerUrl = rawUrl ? rawUrl + (rawUrl.indexOf('?') !== -1 ? '&' : '?') + 'ref=VEGADROP' : '';
+
+          setMsg('offerProdMsg', 'Publishing...');
+          try {
+            await VegaSyncBridge.dbPut('products/' + id, {
+              id: id,
+              name: title,
+              category: el('offerCat').value,
+              shopName: el('offerVendor').value.trim() || 'Partner Store',
+              imageUrl: imageUrl,
+              basePrice: basePrice,
+              marginPct: marginPct,
+              price: finalPrice,
+              mrp: Math.round(finalPrice * 1.15),
+              affiliateUrl: partnerUrl,
+              active: true,
+              createdAt: Date.now()
+            });
+            el('offerTitle').value = ''; el('offerBasePrice').value = ''; el('offerImgUrl').value = ''; el('offerPartnerUrl').value = '';
+            uploadedOfferImgDataUrl = ''; el('offerImgPreview').classList.add('hidden');
+            setMsg('offerProdMsg', 'Published "' + title + '" (₹' + finalPrice + ')!', true);
+            loadAll();
+          } catch (err) { setMsg('offerProdMsg', err.message || 'Failed.', false); }
+        };
+      }
+
+      function renderPublishedProducts() {
+        var box = el('publishedProductsList');
+        if (!box) return;
+        var arr = sortSL(admStore.products).reverse();
+        if (!arr.length) { box.innerHTML = '<p class="sub">No products published yet.</p>'; return; }
+        box.innerHTML = arr.map(function (p) {
+          var imgHtml = p.imageUrl ? '<img src="' + esc(p.imageUrl) + '" class="prod-thumb" alt="" />' : '';
+          return '<div class="list-item"><div class="row"><div style="display:flex;align-items:center;gap:10px;">' + imgHtml +
+            '<div><strong>' + esc(p.name) + '</strong> <span class="badge badge-blue">' + esc(p.category || 'shop') + '</span>' +
+            '<div style="font-size:12px;color:#64748b;">' + esc(p.shopName || '') + ' &bull; Base &#8377;' + (p.basePrice || p.price) + ' &rarr; &#8377;' + (p.price || 0) + ' (+' + (p.marginPct || 0) + '%)</div></div></div>' +
+            '<button class="btn btn-red" type="button" onclick="window.__deleteNode(\'products/' + esc(p.id) + '\')">Remove</button></div></div>';
+        }).join('');
+      }
+
+      if (el('saveCouponOfferBtn')) {
+        el('saveCouponOfferBtn').onclick = async function () {
+          var code = el('couponCodeInp').value.trim().toUpperCase();
+          var val = Number(el('couponValInp').value || 0);
+          if (!code || val <= 0) return setMsg('couponOfferMsg', 'Enter Offer Code and Value.', false);
+          try {
+            await VegaSyncBridge.dbPut('settings/offers/' + code, {
+              code: code, scope: el('couponScopeInp').value, type: el('couponTypeInp').value,
+              value: val, title: el('couponDescInp').value.trim() || (code + ' Offer'), active: true, createdAt: Date.now()
+            });
+            el('couponCodeInp').value = ''; el('couponValInp').value = ''; el('couponDescInp').value = '';
+            setMsg('couponOfferMsg', 'Offer "' + code + '" saved!', true);
+            loadAll();
+          } catch (err) { setMsg('couponOfferMsg', err.message || 'Failed.', false); }
+        };
+      }
+
+      function renderActiveOffers() {
+        var box = el('activeOffersList');
+        if (!box) return;
+        var arr = sortSL(admStore.offers);
+        if (!arr.length) { box.innerHTML = '<p class="sub">No offers yet.</p>'; return; }
+        box.innerHTML = arr.map(function (o) {
+          var d = o.type === 'PCT' ? (o.value + '% OFF') : ('₹' + o.value + ' OFF');
+          return '<div class="list-item"><div class="row"><div><strong>' + esc(o.code) + '</strong> <span class="badge badge-green">' + esc(o.scope || 'ALL') + '</span> <span class="badge badge-amber">' + esc(d) + '</span></div>' +
+            '<button class="btn btn-red" type="button" onclick="window.__deleteNode(\'settings/offers/' + esc(o.id) + '\')">Delete</button></div></div>';
+        }).join('');
+      }
+
+      if (el('saveHomeBannerBtn')) {
+        el('saveHomeBannerBtn').onclick = async function () {
+          var slot = el('homeBannerSlot').value;
+          try {
+            var banner = {
+              title: el('homeBannerTitle').value.trim(), subtitle: el('homeBannerSub').value.trim(),
+              imageUrl: el('homeBannerImg').value.trim(), videoUrl: el('homeBannerVideo').value.trim(),
+              active: true, updatedAt: Date.now()
+            };
+            await Promise.all([
+              VegaSyncBridge.dbPut('settings/banners/' + slot, banner),
+              VegaSyncBridge.dbPut('settings/customerBanner', banner)
+            ]);
+            setMsg('homeMediaMsg', 'Updated ' + slot + '!', true);
+          } catch (err) { setMsg('homeMediaMsg', err.message || 'Failed.', false); }
+        };
+      }
+
+      if (el('saveRiderMenuBtn')) {
+        el('saveRiderMenuBtn').onclick = async function () {
+          var sharePct = Number(el('riderSharePct').value || 80);
+          try {
+            await Promise.all([
+              VegaSyncBridge.dbPut('settings/roleMenus/rider', {
+                bannerTitle: el('riderBannerTitle').value.trim(),
+                bannerImageUrl: el('riderBannerImg').value.trim(),
+                offerText: el('riderOfferText').value.trim(),
+                sharePct: sharePct,
+                updatedAt: Date.now()
+              }),
+              VegaSyncBridge.dbPatch('settings/rates', { riderShare: sharePct })
+            ]);
+            setMsg('riderMenuMsg', 'Saved Rider banner, offer & ' + sharePct + '% share!', true);
+          } catch (err) { setMsg('riderMenuMsg', err.message || 'Failed.', false); }
+        };
+      }
+
+      if (el('saveShopMenuBtn')) {
+        el('saveShopMenuBtn').onclick = async function () {
+          var sharePct = Number(el('shopSharePct').value || 15);
+          try {
+            await Promise.all([
+              VegaSyncBridge.dbPut('settings/roleMenus/shop', {
+                bannerTitle: el('shopBannerTitle').value.trim(),
+                bannerImageUrl: el('shopBannerImg').value.trim(),
+                offerText: el('shopOfferText').value.trim(),
+                sharePct: sharePct,
+                updatedAt: Date.now()
+              }),
+              VegaSyncBridge.dbPatch('settings/rates', { platformFee: sharePct })
+            ]);
+            setMsg('shopMenuMsg', 'Saved Restaurant/Shop banner, offer & ' + sharePct + '%!', true);
+          } catch (err) { setMsg('shopMenuMsg', err.message || 'Failed.', false); }
+        };
+      }
+
+      if (el('saveAgreementBtn')) {
+        el('saveAgreementBtn').onclick = async function () {
+          var pid = el('agrPartnerId').value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+          if (!pid) return setMsg('agrMsg', 'Enter Agreement / Partner ID.', false);
+          try {
+            await VegaSyncBridge.dbPut('settings/agreements/' + pid, {
+              partnerId: pid,
+              agreementCode: el('agrCode').value.trim(),
+              direction: el('agrDirection').value,
+              sharePct: Number(el('agrSharePct').value || 10),
+              inboundUrl: el('agrInboundUrl').value.trim(),
+              hasInboundKey: Boolean(el('agrApiKey').value.trim()),
+              apiKey: el('agrApiKey').value.trim(),
+              outboundUrl: el('agrOutboundUrl').value.trim(),
+              hasSigningSecret: Boolean(el('agrSigningSecret').value.trim()),
+              signingSecret: el('agrSigningSecret').value.trim(),
+              scopes: el('agrScopes').value.trim(),
+              active: true,
+              updatedAt: Date.now()
+            });
+            el('agrApiKey').value = '';
+            el('agrSigningSecret').value = '';
+            setMsg('agrMsg', 'Saved two-way ONDC / 3rd-party agreement for ' + pid + '!', true);
+            loadAll();
+          } catch (err) { setMsg('agrMsg', err.message || 'Failed.', false); }
+        };
+      }
+
+      function renderAgreements() {
+        var box = el('agreementsList');
+        if (!box) return;
+        var arr = sortSL(admStore.agreements);
+        if (!arr.length) { box.innerHTML = '<p class="sub">No active agreements yet.</p>'; return; }
+        box.innerHTML = arr.map(function (a) {
+          return '<div class="list-item"><div class="row"><div><strong>' + esc(a.partnerId || a.id) + '</strong> <span class="badge badge-blue">' + esc(a.direction || 'BOTH') + '</span> <span class="badge badge-green">' + (a.sharePct || 0) + '%</span>' +
+            '<div style="font-size:12px;color:#64748b;">Code: ' + esc(a.agreementCode || '-') + ' &bull; Scopes: ' + esc(a.scopes || '-') + '</div></div>' +
+            '<button class="btn btn-red" type="button" onclick="window.__deleteNode(\'settings/agreements/' + esc(a.id) + '\')">Revoke</button></div></div>';
+        }).join('');
+      }
+
+      function resetPartnerCatalogForm() {
+        el('partnerCatalogEditId').value = '';
+        el('partnerCatalogName').value = '';
+        el('partnerCatalogUrl').value = '';
+        el('partnerCatalogCategory').value = 'shop';
+        el('partnerCatalogMargin').value = '15';
+      }
+
+      function renderPartnerCatalogs() {
+        var box = el('partnerCatalogsList');
+        if (!box) return;
+        var catalogs = sortSL(admStore.catalogs);
+        if (!catalogs.length) {
+          box.innerHTML = '<p class="sub">No partner catalogs configured.</p>';
+          return;
+        }
+        box.innerHTML = catalogs.map(function (source) {
+          return '<div class="list-item"><div class="row"><div><strong>' + esc(source.name || source.id) + '</strong> ' +
+            '<span class="badge badge-blue">' + esc(source.category || 'shop') + '</span> ' +
+            '<span class="badge badge-green">' + Number(source.commissionPct || 0) + '% margin</span> ' +
+            '<span class="badge ' + (source.active === false ? 'badge-amber' : 'badge-green') + '">' + (source.active === false ? 'Paused' : 'Live') + '</span>' +
+            '<div style="font-size:12px;color:#64748b;word-break:break-all;">' + esc(source.url || '') + '</div>' +
+            '<div style="font-size:12px;color:#64748b;">' + Number(source.productCount || 0) + ' products • ' + (source.lastSyncedAt ? 'Synced ' + esc(new Date(source.lastSyncedAt).toLocaleString()) : 'Not synced') +
+            (source.lastSyncError ? ' • ' + esc(source.lastSyncError) : '') + '</div></div>' +
+            '<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">' +
+            '<button class="btn btn-outline" type="button" data-catalog-edit="' + esc(source.id) + '">Edit</button>' +
+            '<button class="btn btn-green" type="button" data-catalog-sync="' + esc(source.id) + '">Publish / Sync</button>' +
+            '<button class="btn btn-outline" type="button" data-catalog-toggle="' + esc(source.id) + '">' + (source.active === false ? 'Resume' : 'Pause') + '</button>' +
+            '<button class="btn btn-red" type="button" data-catalog-delete="' + esc(source.id) + '">Remove</button></div></div></div>';
+        }).join('');
+      }
+
+      async function savePartnerCatalog() {
+        var name = el('partnerCatalogName').value.trim();
+        var rawUrl = el('partnerCatalogUrl').value.trim();
+        var marginPct = Number(el('partnerCatalogMargin').value);
+        if (!name || !rawUrl) return setMsg('partnerCatalogMsg', 'Enter a partner name and catalog URL.', false);
+        if (!Number.isFinite(marginPct) || marginPct < 0 || marginPct > 100) {
+          return setMsg('partnerCatalogMsg', 'Margin must be between 0% and 100%.', false);
+        }
+        try {
+          var url = new URL(rawUrl);
+          if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) throw new Error('Use a public HTTP(S) URL without embedded credentials.');
+          var id = el('partnerCatalogEditId').value || ('CAT_' + Date.now().toString(36).toUpperCase());
+          var old = admStore.catalogs[id] || {};
+          var source = {
+            id: id, name: name, url: url.href, category: el('partnerCatalogCategory').value,
+            commissionPct: marginPct, active: old.active !== false, productCount: old.productCount || 0,
+            lastSyncedAt: old.lastSyncedAt || 0, updatedAt: Date.now()
+          };
+          await VegaSyncBridge.dbPut('settings/partnerCatalogs/' + id, source);
+          admStore.catalogs[id] = source;
+          resetPartnerCatalogForm();
+          setMsg('partnerCatalogMsg', 'Saved ' + name + '.', true);
+          renderPartnerCatalogs();
+        } catch (err) {
+          setMsg('partnerCatalogMsg', err.message || 'Unable to save catalog.', false);
+        }
+      }
+
+      async function syncPartnerCatalog(id) {
+        var source = admStore.catalogs[id];
+        if (!source || source.active === false) return setMsg('partnerCatalogMsg', 'Resume this catalog before publishing.', false);
+        setMsg('partnerCatalogMsg', 'Reading catalog feed. Large catalogs can take a few seconds...');
+        try {
+          if (!window.VegaPartnerCatalog) throw new Error('Catalog importer is unavailable.');
+          var fetched = await window.VegaPartnerCatalog.fetchProducts(source.url);
+          var products = fetched.filter(function (item) { return item.name && item.price > 0 && item.imageUrl; });
+          if (!products.length) throw new Error('The feed has no products with a title, valid price, and real image. Nothing was published.');
+          var margin = Number(source.commissionPct) || 0;
+          var next = {};
+          products.forEach(function (item) {
+            var productId = window.VegaPartnerCatalog.productId(id, item.key);
+            var finalPrice = Math.round(item.price * (1 + margin / 100) * 100) / 100;
+            next[productId] = {
+              id: productId, name: item.name, category: source.category || 'shop', tag: 'all',
+              shopName: 'VEGA DROP', brand: 'VEGA DROP', partnerName: source.name,
+              imageUrl: item.imageUrl, basePrice: item.price, marginPct: margin, price: finalPrice,
+              mrp: Math.max(finalPrice, item.mrp || item.price), affiliateUrl: item.url || source.url,
+              sourceUrl: source.url, partnerCatalogId: id, active: true, updatedAt: Date.now()
+            };
+          });
+          var existing = await VegaSyncBridge.dbGet('products') || {};
+          var patch = {};
+          Object.keys(existing).forEach(function (key) {
+            var product = existing[key] || {};
+            if (product.partnerCatalogId === id && !next[key]) patch[key] = null;
+            var legacySource = [product.shopName, product.sourceUrl, product.catalogUrl, product.affiliateUrl].join(' ').toLowerCase();
+            if (/store\.vegadrop\.in/.test(source.url.toLowerCase()) &&
+                /store\.vegadrop\.in/.test(legacySource) &&
+                /unsplash/i.test(String(product.imageUrl || '')) &&
+                /bag|backpack/i.test(String(product.name || '') + ' ' + String(product.imageUrl || ''))) {
+              patch[key] = null;
+            }
+          });
+          Object.keys(next).forEach(function (key) { patch[key] = next[key]; });
+          await VegaSyncBridge.dbPatch('products', patch);
+          source.productCount = Object.keys(next).length;
+          source.lastSyncedAt = Date.now();
+          source.lastSyncError = '';
+          await VegaSyncBridge.dbPut('settings/partnerCatalogs/' + id, source);
+          admStore.catalogs[id] = source;
+          admStore.products = Object.assign({}, existing, next);
+          Object.keys(patch).forEach(function (key) { if (patch[key] === null) delete admStore.products[key]; });
+          renderPublishedProducts();
+          renderPartnerCatalogs();
+          setMsg('partnerCatalogMsg', 'Published ' + Object.keys(next).length + ' VEGA DROP products from ' + source.name + '. Products without images were skipped.', true);
+        } catch (err) {
+          source.lastSyncError = String(err.message || 'Catalog sync failed.').slice(0, 500);
+          try {
+            await VegaSyncBridge.dbPut('settings/partnerCatalogs/' + id, source);
+          } catch (saveErr) {
+            source.lastSyncError += ' Sync status could not be saved: ' + String(saveErr.message || saveErr).slice(0, 180);
+          }
+          admStore.catalogs[id] = source;
+          renderPartnerCatalogs();
+          setMsg('partnerCatalogMsg', source.lastSyncError, false);
+        }
+      }
+
+      if (el('savePartnerCatalogBtn')) el('savePartnerCatalogBtn').onclick = savePartnerCatalog;
+      if (el('cancelPartnerCatalogEditBtn')) el('cancelPartnerCatalogEditBtn').onclick = resetPartnerCatalogForm;
+      if (el('partnerCatalogsList')) {
+        el('partnerCatalogsList').addEventListener('click', async function (event) {
+          var button = event.target.closest('button');
+          if (!button) return;
+          var id = button.getAttribute('data-catalog-edit') || button.getAttribute('data-catalog-sync') ||
+            button.getAttribute('data-catalog-toggle') || button.getAttribute('data-catalog-delete');
+          var source = admStore.catalogs[id];
+          if (!source) return;
+          try {
+            if (button.hasAttribute('data-catalog-edit')) {
+              el('partnerCatalogEditId').value = id;
+              el('partnerCatalogName').value = source.name || '';
+              el('partnerCatalogUrl').value = source.url || '';
+              el('partnerCatalogCategory').value = source.category || 'shop';
+              el('partnerCatalogMargin').value = Number(source.commissionPct) || 0;
+              el('partnerCatalogName').focus();
+            } else if (button.hasAttribute('data-catalog-sync')) {
+              await syncPartnerCatalog(id);
+            } else if (button.hasAttribute('data-catalog-toggle')) {
+              var active = source.active === false;
+              await VegaSyncBridge.dbPut('settings/partnerCatalogs/' + id, Object.assign({}, source, { active: active, updatedAt: Date.now() }));
+              var currentProducts = await VegaSyncBridge.dbGet('products') || {};
+              var updates = {};
+              Object.keys(currentProducts).forEach(function (key) {
+                if (currentProducts[key] && currentProducts[key].partnerCatalogId === id) {
+                  updates[key] = Object.assign({}, currentProducts[key], { active: active });
+                }
+              });
+              if (Object.keys(updates).length) await VegaSyncBridge.dbPatch('products', updates);
+              admStore.catalogs[id] = Object.assign({}, source, { active: active });
+              renderPartnerCatalogs();
+            } else if (button.hasAttribute('data-catalog-delete') && confirm('Remove this partner catalog and its imported products?')) {
+              var current = await VegaSyncBridge.dbGet('products') || {};
+              var removals = {};
+              Object.keys(current).forEach(function (key) {
+                if (current[key] && current[key].partnerCatalogId === id) removals[key] = null;
+              });
+              if (Object.keys(removals).length) await VegaSyncBridge.dbPatch('products', removals);
+              await VegaSyncBridge.dbDelete('settings/partnerCatalogs/' + id);
+              delete admStore.catalogs[id];
+              renderPartnerCatalogs();
+              renderPublishedProducts();
+            }
+          } catch (err) {
+            setMsg('partnerCatalogMsg', err.message || 'Unable to update partner catalog.', false);
+          }
+        });
+      }
+
+      window.__deleteNode = async function (path) {
+        if (!confirm('Remove this item?')) return;
+        try {
+          if (VegaSyncBridge.dbDelete) await VegaSyncBridge.dbDelete(path);
+          else await VegaSyncBridge.dbPut(path, null);
+          loadAll();
+        } catch (err) { alert(err.message || 'Failed.'); }
+      };
+
+      function renderEntityList(elId, obj, type) {
+        var box = el(elId);
+        if (!box) return;
+        var arr = sortSL(obj);
+        if (!arr.length) { box.innerHTML = '<p class="sub">No records found.</p>'; return; }
+        box.innerHTML = arr.map(function (it, i) {
+          var nm = esc(it.name || it.shopName || it.fullName || it.phone || it.id);
+          var ph = esc(it.phone || it.mobile || it.email || '-');
+          var st = esc(it.kycStatus || it.status || it.role || 'ACTIVE');
+          return '<div class="sl-row" onclick="window.__openItemDetail(\'' + esc(type.toUpperCase()) + ' #' + (i + 1) + '\',\'' + esc(type) + '\',\'' + esc(it.id) + '\')">' +
+            '<div><span class="sl-badge">SL #' + (i + 1) + '</span> <strong style="margin-left:6px">' + nm + '</strong>' +
+            '<div style="font-size:12px;color:#64748b;margin-top:3px">ID: ' + esc(it.id) + ' &bull; ' + ph + '</div></div>' +
+            '<span class="badge badge-blue">' + st + ' &rarr;</span></div>';
+        }).join('');
+      }
+
+      window.__openDashDetail = function (kind) {
+        var activeObj = {};
+        Object.entries(admStore.orders).forEach(function (e) {
+          if (e[1] && e[1].status !== 'DELIVERED' && e[1].status !== 'CANCELLED') activeObj[e[0]] = e[1];
+        });
+        var map = {
+          orders: ['All Orders', admStore.orders, 'order'],
+          activeOrders: ['Active Orders', activeObj, 'order'],
+          riders: ['All Riders', admStore.riders, 'rider'],
+          shops: ['All Shops', admStore.shops, 'shop'],
+          customers: ['All Customers', admStore.customers, 'customer'],
+          support: ['Support & Hiring Team', admStore.supportAll, 'support']
+        };
+        var cfg = map[kind] || ['Details', {}, kind];
+        var arr = sortSL(cfg[1]);
+        el('dmTitle').textContent = cfg[0] + ' (' + arr.length + ')';
+        el('dmBody').innerHTML = arr.length ? arr.map(function (it, i) {
+          var nm = esc(it.name || it.shopName || it.customerName || it.item || it.id);
+          return '<div class="sl-row" onclick="window.__openItemDetail(\'' + esc(cfg[0]) + ' #' + (i + 1) + '\',\'' + esc(cfg[2]) + '\',\'' + esc(it.id) + '\')">' +
+            '<div><span class="sl-badge">SL #' + (i + 1) + '</span> <strong style="margin-left:6px">' + nm + '</strong>' +
+            '<div style="font-size:12px;color:#64748b">ID: ' + esc(it.id) + ' &bull; ' + esc(it.status || it.kycStatus || 'active') + '</div></div>' +
+            '<span style="font-size:12px;color:#2563eb;font-weight:700">Full Details &rarr;</span></div>';
+        }).join('') : '<p class="sub">No records found.</p>';
+        el('detailModal').classList.remove('hidden');
+      };
+
+      window.__openItemDetail = function (title, type, id) {
+        var srcMap = {
+          rider: admStore.riders, shop: admStore.shops, customer: admStore.customers,
+          support: admStore.supportAll, order: admStore.orders, ride: admStore.rides,
+          parcel: admStore.parcels, txn: admStore.transactions, withdraw: admStore.withdrawals
+        };
+        var it = (srcMap[type] || {})[id] || { id: id };
+        el('dmTitle').textContent = title + ' (' + id + ')';
+        var kvs = Object.entries(it).map(function (entry) {
+          var txt = (typeof entry[1] === 'object' && entry[1]) ? JSON.stringify(entry[1]) : entry[1];
+          return '<div class="kv-item"><small>' + esc(entry[0]) + '</small><b>' + esc(txt) + '</b></div>';
+        }).join('');
+        el('dmBody').innerHTML = '<div class="kv-grid">' + kvs + '</div>';
+        el('detailModal').classList.remove('hidden');
+      };
+
+      window.__closeDetailModal = function () { el('detailModal').classList.add('hidden'); };
+
+      window.__filterComp = function (type, st, btn) {
+        compFilter[type] = st;
+        if (btn && btn.parentElement) {
+          Array.from(btn.parentElement.children).forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+        }
+        renderCompSection(type);
+      };
+
+      function renderCompSection(type) {
+        var box = el(type + 'ComplaintsList');
+        if (!box) return;
+        var f = compFilter[type] || 'all';
+        var arr = sortSL(admStore.complaints).filter(function (c) {
+          var ct = String(c.type || c.category || c.role || '').toLowerCase();
+          var matchType = type === 'support' ? (/support|hiring|staff/.test(ct) || !ct) : ct.indexOf(type) !== -1;
+          if (!matchType) return false;
+          var isDone = /complete|resolved|closed/i.test(String(c.status || ''));
+          if (f === 'pending') return !isDone;
+          if (f === 'completed') return isDone;
+          return true;
+        });
+        if (!arr.length) { box.innerHTML = '<p class="sub">No ' + esc(f) + ' complaints.</p>'; return; }
+        box.innerHTML = arr.map(function (c, i) {
+          var isDone = /complete|resolved|closed/i.test(String(c.status || ''));
+          var res = c.resolutionReason || c.reason || c.adminNote || '';
+          return '<div class="list-item"><div class="row"><strong>#' + (i + 1) + ' &bull; ' + esc(c.subject || c.title || c.issue || 'Complaint') + '</strong>' +
+            '<span class="badge ' + (isDone ? 'badge-green' : 'badge-amber') + '">' + (isDone ? 'Completed' : 'Pending') + '</span></div>' +
+            '<div style="font-size:13px;margin-top:4px">' + esc(c.message || c.description || '-') + '</div>' +
+            (isDone ? '<div style="font-size:12px;color:#166534;margin-top:6px;font-weight:700">Reason: ' + esc(res || 'Resolved by Admin') + '</div>'
+              : '<div style="margin-top:8px"><button class="btn btn-green" style="padding:6px 10px;font-size:12px" type="button" onclick="window.__resolveComplaint(\'' + esc(c.id) + '\')">Mark Completed</button></div>') + '</div>';
+        }).join('');
+      }
+
+      window.__resolveComplaint = async function (id) {
+        var reason = prompt('Enter resolution reason:');
+        if (!reason) return;
+        try {
+          await VegaSyncBridge.dbPatch('complaints/' + id, { status: 'completed', resolutionReason: reason, resolvedAt: Date.now() });
+          loadAll();
+        } catch (err) { alert(err.message || 'Failed.'); }
+      };
+
+      function barHtml(lbl, val, max, col) {
+        var pct = Math.min(100, Math.round((val / (max || 1)) * 100));
+        return '<div class="bar-row"><div class="bar-lbl"><span>' + esc(lbl) + '</span><b>&#8377;' + val.toFixed(0) + '</b></div>' +
+          '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%;background:' + col + '"></div></div></div>';
+      }
+
+      function renderWalletAndCharts() {
+        var wCust = sumWallets(admStore.customers) + sumWallets(admStore.wallets);
+        var wRid = sumWallets(admStore.riders);
+        var wShop = sumWallets(admStore.shops);
+        var wSup = sumWallets(admStore.supportAll);
+        var masterTotal = wCust + wRid + wShop + wSup;
+        if (el('kpiMasterWallet')) el('kpiMasterWallet').innerHTML = '&#8377;' + masterTotal.toFixed(0);
+        var mw = el('masterWalletSummary');
+        if (mw) {
+          mw.innerHTML = '<div style="font-size:28px;font-weight:800;color:#16a34a;margin:8px 0">&#8377;' + masterTotal.toFixed(2) + '</div>' +
+            '<div class="kv-grid"><div class="kv-item"><small>Customers Wallets</small><b>&#8377;' + wCust.toFixed(2) + '</b></div>' +
+            '<div class="kv-item"><small>Riders Wallets</small><b>&#8377;' + wRid.toFixed(2) + '</b></div>' +
+            '<div class="kv-item"><small>Shops Wallets</small><b>&#8377;' + wShop.toFixed(2) + '</b></div>' +
+            '<div class="kv-item"><small>Support &amp; Hiring Wallets</small><b>&#8377;' + wSup.toFixed(2) + '</b></div></div>';
+        }
+        function sumAmt(o) {
+          return Object.values(o || {}).reduce(function (s, v) { return s + (Number((v && (v.total || v.fare || v.amount || v.price)) || 0) || 0); }, 0);
+        }
+        var rOrd = sumAmt(admStore.orders), rRid = sumAmt(admStore.rides), rPar = sumAmt(admStore.parcels);
+        var gross = rOrd + rRid + rPar;
+        var feePct = Number((admStore.rates && admStore.rates.platformFee) || 15);
+        var netRev = gross * (feePct / 100);
+        var ch = el('revWalletCharts');
+        if (ch) {
+          ch.innerHTML = '<div class="chart-box"><h3>Revenue Chart (Gross &#8377;' + gross.toFixed(0) + ')</h3>' +
+            barHtml('Orders Revenue', rOrd, Math.max(gross, 1), '#4f46e5') +
+            barHtml('Bike Rides Revenue', rRid, Math.max(gross, 1), '#0891b2') +
+            barHtml('Parcels Revenue', rPar, Math.max(gross, 1), '#d97706') +
+            barHtml('Admin Net Revenue (' + feePct + '%)', netRev, Math.max(gross, 1), '#16a34a') + '</div>';
+        }
+      }
+
+      window.__openAllTransactions = function (cat) {
+        cat = cat || 'all';
+        var all = [];
+        Object.entries(admStore.transactions || {}).forEach(function (e) { all.push(Object.assign({ id: e[0], _cat: (e[1] && (e[1].category || e[1].type)) || 'wallet' }, e[1])); });
+        Object.entries(admStore.orders || {}).forEach(function (e) { all.push(Object.assign({ id: e[0], _cat: 'orders', amount: (e[1] && (e[1].fare || e[1].total || e[1].amount)) || 0 }, e[1])); });
+        var filt = cat === 'all' ? all : all.filter(function (x) { return String(x._cat).toLowerCase().indexOf(cat) !== -1; });
+        el('dmTitle').textContent = 'All Versions Transactions (' + filt.length + ')';
+        el('dmBody').innerHTML = filt.slice(0, 120).map(function (t, i) {
+          return '<div class="sl-row"><div><span class="sl-badge">#' + (i + 1) + '</span> <strong>' + esc(t._cat) + '</strong></div><strong>&#8377;' + Number(t.amount || 0).toFixed(2) + '</strong></div>';
+        }).join('') || '<p class="sub">No transactions found.</p>';
+        el('detailModal').classList.remove('hidden');
+      };
+
+      window.__filterWithdraws = function (st, btn) {
+        wdFilter = st;
+        if (btn && btn.parentElement) { Array.from(btn.parentElement.children).forEach(function (b) { b.classList.remove('active'); }); btn.classList.add('active'); }
+        renderWithdraws();
+      };
+
+      function renderWithdraws() {
+        var box = el('withdrawRequestsList'); if (!box) return;
+        var arr = sortSL(admStore.withdrawals).filter(function (w) { return wdFilter === 'all' || String(w.status || 'pending').toLowerCase() === wdFilter; });
+        box.innerHTML = arr.length ? arr.map(function (w, i) {
+          var st = String(w.status || 'pending').toLowerCase();
+          var path = esc(w._path || 'withdrawals');
+          return '<div class="list-item"><div class="row"><strong>#' + (i + 1) + ' &bull; ' + esc(w.userName || w.id) + '</strong><span class="badge badge-amber">' + esc(st.toUpperCase()) + '</span></div>' +
+            (st === 'pending' ? '<div style="display:flex;gap:8px;margin-top:8px"><button class="btn btn-green" type="button" onclick="window.__processWithdraw(\'' + path + '\',\'' + esc(w.id) + '\',\'approved\')">Approve</button><button class="btn btn-red" type="button" onclick="window.__processWithdraw(\'' + path + '\',\'' + esc(w.id) + '\',\'rejected\')">Reject</button></div>' : '') + '</div>';
+        }).join('') : '<p class="sub">No withdrawal requests.</p>';
+      }
+
+      window.__processWithdraw = async function (path, id, status) {
+        await VegaSyncBridge.dbPatch(path + '/' + id, { status: status, processedAt: Date.now() });
+        loadAll();
+      };
+
+      function renderOrders(orders) {
+        var box = el('ordersList'); if (!box) return;
+        box.innerHTML = orders.length ? orders.map(function (o) {
+          return '<div class="list-item" onclick="window.__openItemDetail(\'Order\',\'order\',\'' + esc(o.id) + '\')"><div class="row"><strong>' + esc(o.id) + '</strong><span class="badge badge-amber">' + esc(o.status) + '</span></div><div style="font-size:12px;color:#64748b;margin-top:4px;">&#8377;' + (o.fare || o.total || 0) + '</div></div>';
+        }).join('') : '<p class="sub">No orders placed yet.</p>';
+      }
+
+      function renderRiders(riders) {
+        var box = el('ridersList'); if (!box) return;
+        box.innerHTML = riders.length ? riders.map(function (r) {
+          return '<div class="list-item"><div class="row"><strong>' + esc(r.name || r.phone) + '</strong><span class="badge badge-amber">' + esc(r.kycStatus || 'PENDING') + '</span></div>' +
+            '<div style="display:flex;gap:8px;margin-top:8px;"><button class="btn btn-green" onclick="window.__kycAction(\'' + esc(r.phone) + '\',\'APPROVED\')" type="button">Approve</button><button class="btn btn-red" onclick="window.__kycAction(\'' + esc(r.phone) + '\',\'REJECTED\')" type="button">Reject</button></div></div>';
+        }).join('') : '<p class="sub">No riders registered yet.</p>';
+      }
+
+      window.__kycAction = async function (phone, status) {
+        await VegaSyncBridge.dbPatch('riders/' + phone, { kycStatus: status, kycReviewedAt: Date.now() });
+        loadAll();
+      };
+
+      el('saveRatesBtn').onclick = async function () {
+        setMsg('ratesMsg', 'Saving...');
+        var gstVal = Number(el('rateGstPercent').value || 5);
+        await Promise.all([
+          VegaSyncBridge.dbPut('settings/rates', {
+            baseFare: Number(el('rateBaseFare').value || 25), perKm: Number(el('ratePerKm').value || 10),
+            minFee: Number(el('rateMinFee').value || 30), freeKm: Number(el('rateFreeKm').value || 2),
+            platformFee: Number(el('ratePlatformFee').value || 15), partnerMargin: Number(el('ratePartnerMargin').value || 12),
+            gstPercent: gstVal, riderShare: Number(el('rateRiderShare').value || 80), updatedAt: Date.now()
+          }),
+          VegaSyncBridge.dbPut('settings/taxRate', gstVal)
+        ]);
+        setMsg('ratesMsg', 'Saved!', true);
+      };
+
+      var SUB_DEFAULTS = {
+        domain: { name: 'Domain & SSL (vegadrop.in)', sub: 'Yearly Renewal', limit: '1 Year', usage: 'Active', balance: '11M', expiry: '', amount: '₹999/yr', status: 'Active', url: 'https://domains.squarespace.com/' },
+        firebase: { name: 'Firebase / Cloud Data', sub: 'Spark / Blaze', limit: 'Free Tier', usage: 'Active', balance: 'OK', expiry: 'Monthly', amount: '₹0–₹500/mo', status: 'Active', url: 'https://console.firebase.google.com/' },
+        whatsapp: { name: 'Meta WhatsApp OTPs', sub: 'India Auth', limit: 'Per OTP', usage: 'Live', balance: 'Active', expiry: '', amount: 'Recharge', status: 'Active', url: 'https://business.facebook.com/billing_hub' },
+        voice: { name: 'Voice Calls / IVR', sub: 'Telephony', limit: 'Pack', usage: '0m', balance: 'Active', expiry: '', amount: '₹499/mo', status: 'Active', url: '#' },
+        play: { name: 'Google Play Console', sub: 'One-time', limit: 'Lifetime', usage: 'Active', balance: 'OK', expiry: 'One-time', amount: '$25', status: 'Active', url: 'https://play.google.com/console' }
+      };
+      var subPlansState = {};
+
+      function renderSubPlans(data) {
+        subPlansState = Object.assign({}, SUB_DEFAULTS);
+        Object.keys(SUB_DEFAULTS).forEach(function (k) { if (data && data[k]) subPlansState[k] = Object.assign({}, SUB_DEFAULTS[k], data[k]); });
+        var tbody = el('subPlansBody'); if (!tbody) return;
+        tbody.innerHTML = Object.keys(subPlansState).map(function (k) {
+          var p = subPlansState[k];
+          return '<tr style="border-bottom:1px solid var(--border)"><td style="padding:8px"><strong>' + p.name + '</strong></td><td style="padding:8px">' + p.limit + '</td><td style="padding:8px">' + p.balance + '</td><td style="padding:8px">' + p.amount + '</td><td style="padding:8px">' + (p.url && p.url !== '#' ? '<a href="' + p.url + '" target="_blank" class="btn">Open</a>' : '-') + '</td></tr>';
+        }).join('');
+      }
+
+      async function loadSubPlans() {
+        try { renderSubPlans((await VegaSyncBridge.dbGet('settings/subscriptionPlans')) || {}); } catch (e) { renderSubPlans({}); }
+      }
+
+      if (el('saveSubPlanBtn')) {
+        el('saveSubPlanBtn').onclick = async function () {
+          var k = el('subServiceKey').value;
+          var cur = Object.assign({}, SUB_DEFAULTS[k], subPlansState[k]);
+          if (el('subLimitInput').value.trim()) cur.limit = el('subLimitInput').value.trim();
+          if (el('subBalanceInput').value.trim()) cur.balance = el('subBalanceInput').value.trim();
+          if (el('subAmountInput').value.trim()) cur.amount = el('subAmountInput').value.trim();
+          if (el('subDomainUrlInput').value.trim()) cur.url = el('subDomainUrlInput').value.trim();
+          subPlansState[k] = cur;
+          await VegaSyncBridge.dbPut('settings/subscriptionPlans', subPlansState);
+          renderSubPlans(subPlansState);
+          setMsg('subPlanMsg', 'Saved!', true);
+        };
+      }
+      loadSubPlans();
+
+      el('saveSecurityBtn').onclick = async function () {
+        var payload = {
+          keystoreFileName: el('secKeystoreFile').value.trim() || 'vegadrop-release.jks',
+          keyAlias: el('secKeyAlias').value.trim(),
+          keystorePassword: el('secKeystorePwd').value,
+          keyPassword: el('secKeyPwd').value,
+          sha256Fingerprint: el('secSha256').value.trim(),
+          supportEmail: el('secSupportEmail').value.trim() || 'mvegadrop@gmail.com',
+          backupNotes: el('secBackupNotes').value.trim(),
+          updatedAt: Date.now()
+        };
+        await VegaSyncBridge.dbPut('settings/appSecurity', payload);
+        securityFormLoaded = true;
+        renderAppSecurity(payload);
+        setMsg('securityMsg', 'Saved!', true);
+      };
+
+      el('refreshOrdersBtn').onclick = loadAll;
+      setInterval(function () { if (session) loadAll(); }, 10000);
+    })();
+  </script>
+</body>
+</html>

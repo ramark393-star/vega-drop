@@ -431,6 +431,15 @@
       const qBox = document.getElementById("orders-queue");
       qBox.innerHTML = active.length ? active.map(o => {
         const itemsText = (o.items || []).map(i => `${i.name} x${i.qty}`).join(", ");
+        const totalAmount = Number(o.total || o.amount || 0);
+        const defaultCommission = Number(o.vega_commission_percent != null
+          ? o.vega_commission_percent
+          : (o.category === "third_party_partner" || o.partnerName ? 15 : 10));
+        const settlementAmount = o.seller_settlement_amount != null
+          ? Number(o.seller_settlement_amount)
+          : Math.round((totalAmount - (o.vega_commission_amount != null
+            ? Number(o.vega_commission_amount)
+            : totalAmount * defaultCommission / 100)) * 100) / 100;
         let actions = "";
         if (o.status === "Pending") {
           actions = `<button class="btn-primary btn-sm" onclick="setOrderStatus('${o.id}','Accepted')">Accept</button>
@@ -447,7 +456,7 @@
             <strong>${o.id} • ₹${o.total}</strong>
             <span class="badge badge-info">${o.status}</span>
           </div>
-          <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">${itemsText}<br/>Customer: ${o.customerName || ""} (${o.customerPhone || ""})</div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">${itemsText}<br/>మీ షేర్ / Settlement Amount: ₹${settlementAmount}<br/>Customer: ${o.customerName || ""} (${o.customerPhone || ""})</div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">${actions}</div>
         </div>`;
       }).join("") : `<p style="color:var(--muted);font-size:13px;">No incoming orders right now.</p>`;
@@ -456,7 +465,7 @@
       document.getElementById("past-orders").innerHTML = past.length ? past.map(o => `
         <div class="subcard">
           <div style="display:flex;justify-content:space-between;"><strong>${o.id}</strong><span class="badge badge-warn">${o.status}</span></div>
-          <div style="font-size:12px;color:var(--muted);">₹${o.total} • ${o.customerName || ""}</div>
+          <div style="font-size:12px;color:var(--muted);">మీ షేర్ / Settlement Amount: ₹${o.seller_settlement_amount != null ? Number(o.seller_settlement_amount) : Math.round((Number(o.total || o.amount || 0) * (1 - Number(o.vega_commission_percent != null ? o.vega_commission_percent : (o.category === "third_party_partner" || o.partnerName ? 15 : 10)) / 100)) * 100) / 100} • ${o.customerName || ""}</div>
         </div>`).join("") : `<p style="color:var(--muted);font-size:13px;">No past orders.</p>`;
     }
 

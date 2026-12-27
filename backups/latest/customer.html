@@ -1992,6 +1992,11 @@
                 const shop = shopsMap[p.shopId] || {};
                 return {
                   id: p.id || 'prod_' + idx,
+                  shopId: p.shopId || p.shopPhone || '',
+                  shopName: p.shopName || shop.shopName || shop.name || '',
+                  partnerCatalogId: p.partnerCatalogId || '',
+                  partnerName: p.partnerName || '',
+                  sellerType: p.partnerCatalogId || p.partnerName ? 'third_party_partner' : 'local_shop',
                   cat: ['food', 'mart', 'shop'].includes(p.category) ? p.category : 'shop',
                   tag: p.tag || 'all',
                   ico: p.emoji || '🛍️',
@@ -2397,13 +2402,31 @@
       local.unshift(rec);
       localStorage.setItem('vega_orders_cache', JSON.stringify(local.slice(0, 60)));
       if (window.VegaSyncBridge && window.VegaSyncBridge.placeOrder) {
-        try { await window.VegaSyncBridge.placeOrder(rec); } catch (_) {}
+        await window.VegaSyncBridge.placeOrder(rec);
+      } else {
+        await fetch(`${RTDB_URL.replace(/\/$/, '')}/orders/${id}.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(rec)
+        });
       }
-      await fetch(`${RTDB_URL.replace(/\/$/, '')}/orders/${id}.json`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(rec)
-      });
+      if (window.VegaSyncBridge && window.VegaSyncBridge.processSellerSettlement) {
+        try {
+          rec.settlement = await window.VegaSyncBridge.processSellerSettlement(rec);
+          if (rec.settlement && rec.settlement.createResult && !rec.settlement.createResult.ok) {
+            rec.settlementError = rec.settlement.createResult.message || rec.settlement.createResult.error || 'Split order request failed.';
+          }
+          if (rec.settlement && rec.settlement.confirmResult && !rec.settlement.confirmResult.ok) {
+            rec.settlementError = rec.settlement.confirmResult.message || rec.settlement.confirmResult.error || 'Seller settlement confirmation failed.';
+          }
+          if (rec.settlementError) console.error('Seller settlement request failed for order ' + id + ': ' + rec.settlementError);
+        } catch (error) {
+          rec.settlementError = String(error.message || error);
+          console.error('Seller settlement request failed for order ' + id + ':', error);
+          await window.VegaSyncBridge.dbPatch('orders/' + id, { settlementError: rec.settlementError });
+        }
+        localStorage.setItem('vega_orders_cache', JSON.stringify([rec].concat(local.slice(0, 59))));
+      }
       return rec;
     }
 
@@ -2590,24 +2613,39 @@
       const items = keys.map(id => {
         const it = areaProducts.find(x => x.id === id) || allProducts.find(x => x.id === id);
         if (it && it.cat) categoriesInCart.add(it.cat);
-        return { id: it.id, cat: it.cat || 'shop', name: it.name, qty: cart[id], price: it.price };
+        return {
+          id: it.id, cat: it.cat || 'shop', name: it.name, qty: cart[id], price: it.price,
+          shopId: it.shopId || '', shopName: it.shopName || it.vendor || '',
+          partnerCatalogId: it.partnerCatalogId || '', partnerName: it.partnerName || '',
+          sellerType: it.sellerType || 'local_shop'
+        };
       });
       const primaryCat = categoriesInCart.size === 1 ? Array.from(categoriesInCart)[0] : 'shop';
+      const primaryItem = items[0] || {};
       const pin = String(Math.floor(1000 + Math.random() * 9000));
 
       const ord = await saveOrderRecord({
         type: 'SUPER_ORDER',
         orderCategory: primaryCat,
+        category: primaryItem.sellerType || 'local_shop',
+        shopId: primaryItem.shopId || '',
+        shopName: primaryItem.shopName || '',
+        partnerCatalogId: primaryItem.partnerCatalogId || '',
+        partnerName: primaryItem.partnerName || '',
         service: primaryCat === 'food' ? 'Food Delivery' : (primaryCat === 'mart' ? '10-Min Mart Delivery' : 'Store Delivery'),
         customerPhone: getUserPhone() || '',
         address: el('deliveryAddr').value.trim(),
         paymentMethod: payMethod,
+        paymentStatus: payMethod === 'COD' ? 'pending' : 'paid',
         upiRef: el('upiRef').value.trim() || 'COD',
         tip: cartTip,
         items,
         total: t.grand,
         deliveryOtp: pin
       });
+      if (ord.settlementError) {
+        alert('Order placed, but automatic seller settlement needs review: ' + ord.settlementError);
+      }
 
       cart = {};
       cartTip = 0;
