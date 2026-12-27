@@ -52,8 +52,8 @@
       display: flex; align-items: center; justify-content: center;
       padding: 28px;
       background:
-        radial-gradient(circle at 50% 42%, rgba(255, 115, 0, 0.24), transparent 58%),
-        linear-gradient(160deg, #070b14 0%, #0f172a 58%, #060911 100%);
+        radial-gradient(circle at 50% 34%, rgba(255, 115, 0, 0.24), transparent 42%),
+        linear-gradient(160deg, #070b14 0%, #111b2f 58%, #060911 100%);
       color: #f8fafc;
       font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
       transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.55s ease;
@@ -61,27 +61,43 @@
     }
     #vega-splash.vega-hide { opacity: 0; visibility: hidden; pointer-events: none; }
     .vega-splash-inner {
-      max-width: 460px; width: 100%; text-align: center;
+      max-width: 430px; width: 100%; text-align: center;
+      padding: 36px 26px 30px;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 30px;
+      background: linear-gradient(160deg, rgba(255,255,255,0.09), rgba(255,255,255,0.025));
+      box-shadow: 0 28px 80px rgba(0,0,0,0.42), inset 0 1px rgba(255,255,255,0.08);
+      backdrop-filter: blur(16px);
       animation: vegaWordRise 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
     }
+    .vega-logo-badge {
+      width: 82px; height: 82px; margin: 0 auto 20px;
+      display: grid; place-items: center; border-radius: 25px;
+      background: linear-gradient(145deg, #ffad33, #ff6900 68%, #e84b00);
+      box-shadow: 0 14px 34px rgba(255, 107, 0, 0.34), inset 0 1px 0 rgba(255,255,255,0.5);
+      transform: rotate(-4deg);
+    }
+    .vega-logo-badge svg { width: 48px; height: 48px; transform: rotate(4deg); }
     .vega-wordmark {
-      position: relative;
-      z-index: 2;
+      display: flex; justify-content: center; gap: 0.18em;
+    }
+    .vega-wordmark {
+      position: relative; z-index: 2;
       margin: 0;
-      font-size: clamp(38px, 8.5vw, 56px);
+      font-size: clamp(34px, 8vw, 48px);
       font-weight: 900;
-      letter-spacing: 0.14em;
+      letter-spacing: 0.1em;
       line-height: 1.05;
       color: #ffffff;
       text-shadow: 0 4px 20px rgba(0, 0, 0, 0.85);
-      text-indent: 0.14em;
+      text-indent: 0.1em;
     }
     .vega-wordmark .vega-drop-accent {
       color: #ff8a00;
     }
     .vega-rule {
       width: 72px; height: 3px; border-radius: 999px;
-      margin: 14px auto 12px;
+      margin: 17px auto 14px;
       background: linear-gradient(90deg, transparent, #ff7a00, #ffd166, transparent);
     }
     .vega-brand-sub {
@@ -108,21 +124,6 @@
       background: linear-gradient(90deg, #ff6b00, #ffd166);
       transform-origin: left; animation: vegaLoad 2.3s ease forwards;
     }
-    #vega-welcome-banner {
-      margin: 12px auto; max-width: 1120px;
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      padding: 12px 16px; border-radius: 14px;
-      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-      color: #f8fafc; border: 1px solid rgba(255, 184, 77, 0.28);
-      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.14);
-      font-family: system-ui, -apple-system, sans-serif;
-    }
-    #vega-welcome-banner strong { display: block; font-size: 13.5px; color: #ffd166; letter-spacing: 0.06em; }
-    #vega-welcome-banner span { display: block; font-size: 12px; color: #cbd5e1; margin-top: 2px; }
-    #vega-welcome-close {
-      background: rgba(255,255,255,0.1); color: #fff; border: 0;
-      border-radius: 8px; padding: 6px 10px; cursor: pointer; font-size: 12px;
-    }
     @keyframes vegaWordRise {
       from { opacity: 0; transform: translateY(16px) scale(0.96); }
       to   { opacity: 1; transform: translateY(0) scale(1); }
@@ -143,6 +144,12 @@
       splash.id = 'vega-splash';
       splash.innerHTML = `
         <div class="vega-splash-inner">
+          <div class="vega-logo-badge" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none">
+              <path d="M10 12h8l7 17 7-17h8L27 38h-5L10 12Z" fill="#fff"/>
+              <path d="M32 29.5c0-3.8 2.8-6.5 6.5-6.5 1.1 0 2.1.2 3 .7v4.2c-.8-.6-1.7-.9-2.6-.9-1.6 0-2.7 1-2.7 2.5 0 1.5 1.1 2.5 2.7 2.5.9 0 1.8-.3 2.6-.9v4.2c-.9.5-1.9.7-3 .7-3.7 0-6.5-2.7-6.5-6.5Z" fill="#FFE3B0"/>
+            </svg>
+          </div>
           <h1 class="vega-wordmark">VEGA <span class="vega-drop-accent">DROP</span></h1>
           <div class="vega-rule"></div>
           <div class="vega-brand-sub">MADDINENI TECHNOLOGIES</div>
@@ -159,19 +166,6 @@
       setTimeout(() => splash.remove(), 3100);
     }
 
-    if (!document.getElementById('vega-welcome-banner')) {
-      const banner = document.createElement('div');
-      banner.id = 'vega-welcome-banner';
-      banner.innerHTML = `
-        <div>
-          <strong>VEGA DROP • MADDINENI TECHNOLOGIES</strong>
-          <span>${COPY.te}</span>
-        </div>
-        <button id="vega-welcome-close" type="button" aria-label="Dismiss">✕</button>
-      `;
-      banner.querySelector('#vega-welcome-close').addEventListener('click', () => banner.remove());
-      document.body.insertBefore(banner, document.body.firstChild);
-    }
   }
 
   if (document.readyState === 'loading') {
