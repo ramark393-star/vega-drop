@@ -162,20 +162,6 @@
     .admin-live-banner img { width: 100%; max-height: 175px; object-fit: cover; display: block; }
     .admin-banner-body { padding: 13px 15px; }
 
-    /* Promo Video Player Card (With Audio) */
-    .promo-video-card {
-      background: #0b0f19; color: #fff; border-radius: 14px; overflow: hidden;
-      margin-bottom: 12px; border: 1px solid #1e293b;
-    }
-    .promo-video-wrap { position: relative; width: 100%; background: #000; }
-    .promo-video-wrap video, .promo-video-wrap iframe {
-      width: 100%; height: 210px; display: block; border: none; object-fit: cover;
-    }
-    .audio-pill-btn {
-      background: var(--brand); color: #fff; border: none; padding: 5px 11px;
-      border-radius: 999px; font-size: 11px; font-weight: 800; cursor: pointer;
-    }
-
     /* Refer Banner */
     .refer-banner {
       background: linear-gradient(135deg, #ff6b00, #ea580c);
@@ -498,26 +484,6 @@
             <span id="adminBannerTag" style="display:inline-block;background:rgba(255,255,255,0.18);padding:2px 8px;border-radius:6px;font-size:10px;font-weight:800;margin-bottom:5px;">LIVE UPDATE</span>
             <div id="adminBannerTitle" style="font-size:17px;font-weight:900;">Welcome to VEGA DROP</div>
             <div id="adminBannerSub" style="font-size:12px;color:#cbd5e1;margin-top:3px;">Select any service from the bottom bar to book a Ride, Food, Mart, Store or Parcel.</div>
-          </div>
-        </div>
-
-        <!-- PROMOTIONAL VIDEOS WITH AUDIO SECTION (Shown cleanly when published by Admin) -->
-        <div id="promoVideosSection" class="promo-video-card">
-          <div style="padding:11px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1e293b;">
-            <div>
-              <strong style="font-size:13.5px;">🎬 Vega Drop Promo Videos</strong>
-              <div style="font-size:10.5px;color:#94a3b8;" id="promoVideoCaption">Official Updates &amp; Offers (With Audio)</div>
-            </div>
-            <button type="button" id="toggleVideoAudioBtn" class="audio-pill-btn hidden" onclick="togglePromoVideoSound()">🔊 Audio On</button>
-          </div>
-          <div class="promo-video-wrap" id="promoVideoPlayerBox">
-            <video id="promoVideoEl" class="hidden" controls playsinline preload="metadata" poster="">
-              <source id="promoVideoSrc" src="" type="video/mp4" />
-            </video>
-            <iframe id="promoYoutubeEl" class="hidden" allow="autoplay; encrypted-media" allowfullscreen></iframe>
-            <div id="promoVideoEmpty" style="padding:20px 14px;text-align:center;font-size:12px;color:#94a3b8;">
-              Admin పోర్టల్ నుండి పబ్లిష్ చేసిన ప్రమోషన్ వీడియోలు (ఆడియోతో సహా) ఇక్కడ ప్లే అవుతాయి.
-            </div>
           </div>
         </div>
 
@@ -1272,7 +1238,7 @@
       if (!savedSlots.home.address && !savedSlots.job.address && !savedSlots.others.address) {
         detectLiveGps('header', false);
       }
-      syncAdminLiveBannerAndPromoVideos();
+      syncAdminLiveBanner();
       syncLiveDatabase();
       syncAllOrders();
     }
@@ -1371,14 +1337,11 @@
     });
 
     /* =========================================================
-       2. ADMIN LIVE BANNER & PROMO VIDEOS WITH AUDIO (REAL-TIME)
+       2. ADMIN LIVE BANNER (REAL-TIME)
        ========================================================= */
-    async function syncAdminLiveBannerAndPromoVideos() {
+    async function syncAdminLiveBanner() {
       try {
-        const [bannerRes, videoRes] = await Promise.all([
-          fetch(`${RTDB_URL.replace(/\/$/, '')}/settings/customerBanner.json`),
-          fetch(`${RTDB_URL.replace(/\/$/, '')}/settings/promoVideos.json`)
-        ]);
+        const bannerRes = await fetch(`${RTDB_URL.replace(/\/$/, '')}/settings/customerBanner.json`);
 
         if (bannerRes.ok) {
           const b = await bannerRes.json();
@@ -1392,57 +1355,7 @@
             }
           }
         }
-
-        if (videoRes.ok) {
-          const vData = await videoRes.json();
-          let activeVideo = null;
-          if (Array.isArray(vData)) {
-            activeVideo = vData.find(x => x && x.url && x.active !== false) || vData[0];
-          } else if (vData && typeof vData === 'object') {
-            if (vData.url) {
-              activeVideo = vData;
-            } else {
-              const list = Object.values(vData).filter(x => x && x.url && x.active !== false);
-              activeVideo = list[list.length - 1] || null;
-            }
-          }
-
-          if (activeVideo && activeVideo.url) {
-            el('promoVideoEmpty').classList.add('hidden');
-            if (activeVideo.title) el('promoVideoCaption').textContent = activeVideo.title;
-
-            const ytMatch = activeVideo.url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
-            if (ytMatch && ytMatch[1]) {
-              el('promoVideoEl').classList.add('hidden');
-              el('promoYoutubeEl').classList.remove('hidden');
-              el('promoYoutubeEl').src = `https://www.youtube.com/embed/${ytMatch[1]}?rel=0&playsinline=1`;
-            } else {
-              el('promoYoutubeEl').classList.add('hidden');
-              el('promoVideoEl').classList.remove('hidden');
-              el('toggleVideoAudioBtn').classList.remove('hidden');
-              el('promoVideoSrc').src = activeVideo.url;
-              if (activeVideo.posterUrl) el('promoVideoEl').poster = activeVideo.posterUrl;
-              el('promoVideoEl').muted = false;
-              el('promoVideoEl').volume = 1.0;
-              el('promoVideoEl').load();
-            }
-          }
-        }
       } catch (_) {}
-    }
-
-    function togglePromoVideoSound() {
-      const vid = el('promoVideoEl');
-      const btn = el('toggleVideoAudioBtn');
-      if (!vid || vid.classList.contains('hidden')) return;
-      vid.muted = !vid.muted;
-      vid.volume = 1.0;
-      if (!vid.muted) {
-        vid.play().catch(() => {});
-        btn.textContent = '🔊 Audio On';
-      } else {
-        btn.textContent = '🔇 Muted';
-      }
     }
 
     /* =========================================================

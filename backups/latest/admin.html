@@ -429,7 +429,7 @@
           <div id="activeOffersList" style="margin-top:10px;"></div>
 
           <hr style="margin:14px 0;border:none;border-top:1px solid var(--border)" />
-          <h3>Customer Home Banners &amp; Promo Video</h3>
+          <h3>Customer Home Banners</h3>
           <div class="rates-grid">
             <div>
               <label>Banner Slot</label>
@@ -443,11 +443,6 @@
             <div><label>Image URL</label><input id="homeBannerImg" type="url" placeholder="https://..." /></div>
           </div>
           <button id="saveHomeBannerBtn" class="btn btn-outline" type="button">Update Customer Banner</button>
-          <div class="rates-grid" style="margin-top:10px;">
-            <div><label>Promo Video Title</label><input id="homeVideoTitle" type="text" placeholder="Promo Video Title" /></div>
-            <div><label>MP4 / YouTube URL</label><input id="homeVideoUrl" type="url" placeholder="https://..." /></div>
-          </div>
-          <button id="saveHomeVideoBtn" class="btn btn-green" type="button">Publish Promo Video</button>
           <div id="homeMediaMsg" class="status-msg"></div>
         </div>
 
@@ -1186,19 +1181,6 @@
               imageUrl: el('homeBannerImg').value.trim(), active: true, updatedAt: Date.now()
             });
             setMsg('homeMediaMsg', 'Updated ' + slot + '!', true);
-          } catch (err) { setMsg('homeMediaMsg', err.message || 'Failed.', false); }
-        };
-      }
-
-      if (el('saveHomeVideoBtn')) {
-        el('saveHomeVideoBtn').onclick = async function () {
-          var url = el('homeVideoUrl').value.trim();
-          if (!url) return setMsg('homeMediaMsg', 'Enter video URL.', false);
-          try {
-            await VegaSyncBridge.dbPut('settings/promoVideos', {
-              title: el('homeVideoTitle').value.trim() || 'VEGA DROP Promo', url: url, active: true, updatedAt: Date.now()
-            });
-            setMsg('homeMediaMsg', 'Video published!', true);
           } catch (err) { setMsg('homeMediaMsg', err.message || 'Failed.', false); }
         };
       }
