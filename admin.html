@@ -301,6 +301,7 @@
   <script src="vega-i18n.js"></script>
   <script src="vega-voice.js"></script>
   <script src="vega-auto-promo.js"></script>
+  <script src="admin-app/www/partner-catalog.js"></script>
 </head>
 <body>
   <header>
@@ -440,6 +441,7 @@
             <div><label>Title</label><input id="homeBannerTitle" type="text" placeholder="Banner Title" /></div>
             <div><label>Subtitle</label><input id="homeBannerSub" type="text" placeholder="Banner Subtitle" /></div>
             <div><label>Image URL</label><input id="homeBannerImg" type="url" placeholder="https://..." /></div>
+            <div><label>Promotion Video URL (Optional)</label><input id="homeBannerVideo" type="url" placeholder="https://.../promotion.mp4" /></div>
           </div>
           <button id="saveHomeBannerBtn" class="btn btn-outline" type="button">Update Customer Banner</button>
           <div id="homeMediaMsg" class="status-msg"></div>
@@ -500,6 +502,30 @@
           <button id="saveAgreementBtn" class="btn btn-green" type="button">Save ONDC / 3rd-Party Agreement</button>
           <div id="agrMsg" class="status-msg"></div>
           <div id="agreementsList" style="margin-top:12px;"></div>
+
+          <hr style="margin:14px 0;border:none;border-top:1px solid var(--border)" />
+          <h3>Partner / Affiliate Catalogs &amp; ONDC Publishing</h3>
+          <p class="sub">Add multiple public partner feeds, set a per-partner margin, and publish their catalog under VEGA DROP. Protected marketplaces require an authorized partner feed or server-side connector.</p>
+          <input id="partnerCatalogEditId" type="hidden" />
+          <div class="rates-grid">
+            <div><label>Partner / Brand Name</label><input id="partnerCatalogName" type="text" placeholder="Shescale, ONDC, Amazon..." /></div>
+            <div><label>Store / Catalog / Feed URL</label><input id="partnerCatalogUrl" type="url" placeholder="https://store.vegadrop.in" /></div>
+            <div>
+              <label>Customer Category</label>
+              <select id="partnerCatalogCategory">
+                <option value="shop">Store / Shopping</option>
+                <option value="food">Food</option>
+                <option value="mart">Grocery / Mart</option>
+              </select>
+            </div>
+            <div><label>Commission / Margin (%)</label><input id="partnerCatalogMargin" type="number" min="0" max="100" value="15" /></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="savePartnerCatalogBtn" class="btn btn-green" type="button">Save Partner Catalog</button>
+            <button id="cancelPartnerCatalogEditBtn" class="btn btn-outline" type="button">Clear Form</button>
+          </div>
+          <div id="partnerCatalogMsg" class="status-msg"></div>
+          <div id="partnerCatalogsList" style="margin-top:12px;"></div>
         </div>
 
         <h3>Published Image Products</h3>
@@ -777,6 +803,7 @@
         products: {},
         offers: {},
         agreements: {},
+        catalogs: {},
         rates: {}
       };
       var compFilter = { rider: 'all', shop: 'all', support: 'all' };
@@ -951,7 +978,8 @@
             safeGet('settings/offers'),
             safeGet('settings/taxRate'),
             safeGet('settings/agreements'),
-            safeGet('settings/roleMenus')
+            safeGet('settings/roleMenus'),
+            safeGet('settings/partnerCatalogs')
           ]);
 
           admStore.orders = results[0];
@@ -993,6 +1021,7 @@
           var taxRateVal = results[19];
           admStore.agreements = results[20];
           var roleMenus = results[21] || {};
+          admStore.catalogs = results[22] || {};
 
           if (roleMenus.rider) {
             el('riderBannerTitle').value = roleMenus.rider.bannerTitle || '';
@@ -1039,6 +1068,7 @@
           renderPublishedProducts();
           renderActiveOffers();
           renderAgreements();
+          renderPartnerCatalogs();
 
           if (rates) {
             if (rates.baseFare != null) el('rateBaseFare').value = rates.baseFare;
@@ -1175,10 +1205,15 @@
         el('saveHomeBannerBtn').onclick = async function () {
           var slot = el('homeBannerSlot').value;
           try {
-            await VegaSyncBridge.dbPut('settings/banners/' + slot, {
+            var banner = {
               title: el('homeBannerTitle').value.trim(), subtitle: el('homeBannerSub').value.trim(),
-              imageUrl: el('homeBannerImg').value.trim(), active: true, updatedAt: Date.now()
-            });
+              imageUrl: el('homeBannerImg').value.trim(), videoUrl: el('homeBannerVideo').value.trim(),
+              active: true, updatedAt: Date.now()
+            };
+            await Promise.all([
+              VegaSyncBridge.dbPut('settings/banners/' + slot, banner),
+              VegaSyncBridge.dbPut('settings/customerBanner', banner)
+            ]);
             setMsg('homeMediaMsg', 'Updated ' + slot + '!', true);
           } catch (err) { setMsg('homeMediaMsg', err.message || 'Failed.', false); }
         };
@@ -1260,6 +1295,177 @@
             '<div style="font-size:12px;color:#64748b;">Code: ' + esc(a.agreementCode || '-') + ' &bull; Scopes: ' + esc(a.scopes || '-') + '</div></div>' +
             '<button class="btn btn-red" type="button" onclick="window.__deleteNode(\'settings/agreements/' + esc(a.id) + '\')">Revoke</button></div></div>';
         }).join('');
+      }
+
+      function resetPartnerCatalogForm() {
+        el('partnerCatalogEditId').value = '';
+        el('partnerCatalogName').value = '';
+        el('partnerCatalogUrl').value = '';
+        el('partnerCatalogCategory').value = 'shop';
+        el('partnerCatalogMargin').value = '15';
+      }
+
+      function renderPartnerCatalogs() {
+        var box = el('partnerCatalogsList');
+        if (!box) return;
+        var catalogs = sortSL(admStore.catalogs);
+        if (!catalogs.length) {
+          box.innerHTML = '<p class="sub">No partner catalogs configured.</p>';
+          return;
+        }
+        box.innerHTML = catalogs.map(function (source) {
+          return '<div class="list-item"><div class="row"><div><strong>' + esc(source.name || source.id) + '</strong> ' +
+            '<span class="badge badge-blue">' + esc(source.category || 'shop') + '</span> ' +
+            '<span class="badge badge-green">' + Number(source.commissionPct || 0) + '% margin</span> ' +
+            '<span class="badge ' + (source.active === false ? 'badge-amber' : 'badge-green') + '">' + (source.active === false ? 'Paused' : 'Live') + '</span>' +
+            '<div style="font-size:12px;color:#64748b;word-break:break-all;">' + esc(source.url || '') + '</div>' +
+            '<div style="font-size:12px;color:#64748b;">' + Number(source.productCount || 0) + ' products • ' + (source.lastSyncedAt ? 'Synced ' + esc(new Date(source.lastSyncedAt).toLocaleString()) : 'Not synced') +
+            (source.lastSyncError ? ' • ' + esc(source.lastSyncError) : '') + '</div></div>' +
+            '<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">' +
+            '<button class="btn btn-outline" type="button" data-catalog-edit="' + esc(source.id) + '">Edit</button>' +
+            '<button class="btn btn-green" type="button" data-catalog-sync="' + esc(source.id) + '">Publish / Sync</button>' +
+            '<button class="btn btn-outline" type="button" data-catalog-toggle="' + esc(source.id) + '">' + (source.active === false ? 'Resume' : 'Pause') + '</button>' +
+            '<button class="btn btn-red" type="button" data-catalog-delete="' + esc(source.id) + '">Remove</button></div></div></div>';
+        }).join('');
+      }
+
+      async function savePartnerCatalog() {
+        var name = el('partnerCatalogName').value.trim();
+        var rawUrl = el('partnerCatalogUrl').value.trim();
+        var marginPct = Number(el('partnerCatalogMargin').value);
+        if (!name || !rawUrl) return setMsg('partnerCatalogMsg', 'Enter a partner name and catalog URL.', false);
+        if (!Number.isFinite(marginPct) || marginPct < 0 || marginPct > 100) {
+          return setMsg('partnerCatalogMsg', 'Margin must be between 0% and 100%.', false);
+        }
+        try {
+          var url = new URL(rawUrl);
+          if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) throw new Error('Use a public HTTP(S) URL without embedded credentials.');
+          var id = el('partnerCatalogEditId').value || ('CAT_' + Date.now().toString(36).toUpperCase());
+          var old = admStore.catalogs[id] || {};
+          var source = {
+            id: id, name: name, url: url.href, category: el('partnerCatalogCategory').value,
+            commissionPct: marginPct, active: old.active !== false, productCount: old.productCount || 0,
+            lastSyncedAt: old.lastSyncedAt || 0, updatedAt: Date.now()
+          };
+          await VegaSyncBridge.dbPut('settings/partnerCatalogs/' + id, source);
+          admStore.catalogs[id] = source;
+          resetPartnerCatalogForm();
+          setMsg('partnerCatalogMsg', 'Saved ' + name + '.', true);
+          renderPartnerCatalogs();
+        } catch (err) {
+          setMsg('partnerCatalogMsg', err.message || 'Unable to save catalog.', false);
+        }
+      }
+
+      async function syncPartnerCatalog(id) {
+        var source = admStore.catalogs[id];
+        if (!source || source.active === false) return setMsg('partnerCatalogMsg', 'Resume this catalog before publishing.', false);
+        setMsg('partnerCatalogMsg', 'Reading catalog feed. Large catalogs can take a few seconds...');
+        try {
+          if (!window.VegaPartnerCatalog) throw new Error('Catalog importer is unavailable.');
+          var fetched = await window.VegaPartnerCatalog.fetchProducts(source.url);
+          var products = fetched.filter(function (item) { return item.name && item.price > 0 && item.imageUrl; });
+          if (!products.length) throw new Error('The feed has no products with a title, valid price, and real image. Nothing was published.');
+          var margin = Number(source.commissionPct) || 0;
+          var next = {};
+          products.forEach(function (item) {
+            var productId = window.VegaPartnerCatalog.productId(id, item.key);
+            var finalPrice = Math.round(item.price * (1 + margin / 100) * 100) / 100;
+            next[productId] = {
+              id: productId, name: item.name, category: source.category || 'shop', tag: 'all',
+              shopName: 'VEGA DROP', brand: 'VEGA DROP', partnerName: source.name,
+              imageUrl: item.imageUrl, basePrice: item.price, marginPct: margin, price: finalPrice,
+              mrp: Math.max(finalPrice, item.mrp || item.price), affiliateUrl: item.url || source.url,
+              sourceUrl: source.url, partnerCatalogId: id, active: true, updatedAt: Date.now()
+            };
+          });
+          var existing = await VegaSyncBridge.dbGet('products') || {};
+          var patch = {};
+          Object.keys(existing).forEach(function (key) {
+            var product = existing[key] || {};
+            if (product.partnerCatalogId === id && !next[key]) patch[key] = null;
+            var legacySource = [product.shopName, product.sourceUrl, product.catalogUrl, product.affiliateUrl].join(' ').toLowerCase();
+            if (/store\.vegadrop\.in/.test(source.url.toLowerCase()) &&
+                /store\.vegadrop\.in/.test(legacySource) &&
+                /unsplash/i.test(String(product.imageUrl || '')) &&
+                /bag|backpack/i.test(String(product.name || '') + ' ' + String(product.imageUrl || ''))) {
+              patch[key] = null;
+            }
+          });
+          Object.keys(next).forEach(function (key) { patch[key] = next[key]; });
+          await VegaSyncBridge.dbPatch('products', patch);
+          source.productCount = Object.keys(next).length;
+          source.lastSyncedAt = Date.now();
+          source.lastSyncError = '';
+          await VegaSyncBridge.dbPut('settings/partnerCatalogs/' + id, source);
+          admStore.catalogs[id] = source;
+          admStore.products = Object.assign({}, existing, next);
+          Object.keys(patch).forEach(function (key) { if (patch[key] === null) delete admStore.products[key]; });
+          renderPublishedProducts();
+          renderPartnerCatalogs();
+          setMsg('partnerCatalogMsg', 'Published ' + Object.keys(next).length + ' VEGA DROP products from ' + source.name + '. Products without images were skipped.', true);
+        } catch (err) {
+          source.lastSyncError = String(err.message || 'Catalog sync failed.').slice(0, 500);
+          try {
+            await VegaSyncBridge.dbPut('settings/partnerCatalogs/' + id, source);
+          } catch (saveErr) {
+            source.lastSyncError += ' Sync status could not be saved: ' + String(saveErr.message || saveErr).slice(0, 180);
+          }
+          admStore.catalogs[id] = source;
+          renderPartnerCatalogs();
+          setMsg('partnerCatalogMsg', source.lastSyncError, false);
+        }
+      }
+
+      if (el('savePartnerCatalogBtn')) el('savePartnerCatalogBtn').onclick = savePartnerCatalog;
+      if (el('cancelPartnerCatalogEditBtn')) el('cancelPartnerCatalogEditBtn').onclick = resetPartnerCatalogForm;
+      if (el('partnerCatalogsList')) {
+        el('partnerCatalogsList').addEventListener('click', async function (event) {
+          var button = event.target.closest('button');
+          if (!button) return;
+          var id = button.getAttribute('data-catalog-edit') || button.getAttribute('data-catalog-sync') ||
+            button.getAttribute('data-catalog-toggle') || button.getAttribute('data-catalog-delete');
+          var source = admStore.catalogs[id];
+          if (!source) return;
+          try {
+            if (button.hasAttribute('data-catalog-edit')) {
+              el('partnerCatalogEditId').value = id;
+              el('partnerCatalogName').value = source.name || '';
+              el('partnerCatalogUrl').value = source.url || '';
+              el('partnerCatalogCategory').value = source.category || 'shop';
+              el('partnerCatalogMargin').value = Number(source.commissionPct) || 0;
+              el('partnerCatalogName').focus();
+            } else if (button.hasAttribute('data-catalog-sync')) {
+              await syncPartnerCatalog(id);
+            } else if (button.hasAttribute('data-catalog-toggle')) {
+              var active = source.active === false;
+              await VegaSyncBridge.dbPut('settings/partnerCatalogs/' + id, Object.assign({}, source, { active: active, updatedAt: Date.now() }));
+              var currentProducts = await VegaSyncBridge.dbGet('products') || {};
+              var updates = {};
+              Object.keys(currentProducts).forEach(function (key) {
+                if (currentProducts[key] && currentProducts[key].partnerCatalogId === id) {
+                  updates[key] = Object.assign({}, currentProducts[key], { active: active });
+                }
+              });
+              if (Object.keys(updates).length) await VegaSyncBridge.dbPatch('products', updates);
+              admStore.catalogs[id] = Object.assign({}, source, { active: active });
+              renderPartnerCatalogs();
+            } else if (button.hasAttribute('data-catalog-delete') && confirm('Remove this partner catalog and its imported products?')) {
+              var current = await VegaSyncBridge.dbGet('products') || {};
+              var removals = {};
+              Object.keys(current).forEach(function (key) {
+                if (current[key] && current[key].partnerCatalogId === id) removals[key] = null;
+              });
+              if (Object.keys(removals).length) await VegaSyncBridge.dbPatch('products', removals);
+              await VegaSyncBridge.dbDelete('settings/partnerCatalogs/' + id);
+              delete admStore.catalogs[id];
+              renderPartnerCatalogs();
+              renderPublishedProducts();
+            }
+          } catch (err) {
+            setMsg('partnerCatalogMsg', err.message || 'Unable to update partner catalog.', false);
+          }
+        });
       }
 
       window.__deleteNode = async function (path) {

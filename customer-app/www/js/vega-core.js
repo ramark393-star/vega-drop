@@ -1,7 +1,8 @@
 (function (global) {
   "use strict";
 
-  var RTDB_ROOT = "https://" + "vega-drop-e5448-default-rtdb." + "firebaseio." + "com";
+  var RTDB_ROOT = (global.FIREBASE_RTDB_URL || global.VEGA_CONFIG && global.VEGA_CONFIG.FIREBASE_RTDB_URL ||
+    ("https://" + "vega-drop-e5448-default-rtdb." + "firebaseio." + "com")).replace(/\/+$/, "");
   var RTDB_URL = RTDB_ROOT + "/.json";
   var MAX_OTP_PER_DAY = 3;
 
