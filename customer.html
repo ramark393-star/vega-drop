@@ -80,7 +80,7 @@
     }
 
     /* 2. MAIN APP SHELL */
-    #appShell { padding-bottom: 136px; }
+    #appShell { padding-bottom: 92px; }
 
     .topbar {
       position: sticky; top: 0; z-index: 45;
@@ -125,7 +125,7 @@
     .s-left { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); font-size: 14px; }
     .s-right { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; font-size: 14px; color: var(--muted); cursor: pointer; }
 
-    /* Drawer Menu */
+    /* Side Drawer Menu */
     .drawer-bg { position: fixed; inset: 0; background: rgba(11,15,25,0.68); z-index: 100; }
     .drawer-box {
       width: 84%; max-width: 325px; height: 100%; background: #fff;
@@ -157,9 +157,7 @@
       background: linear-gradient(135deg, #0b0f19 0%, #1e293b 55%, #ff6b00 165%);
       color: #fff; box-shadow: 0 6px 20px rgba(11, 15, 25, 0.18); border: 1px solid #1e293b;
     }
-    .admin-live-banner img {
-      width: 100%; max-height: 175px; object-fit: cover; display: block;
-    }
+    .admin-live-banner img { width: 100%; max-height: 175px; object-fit: cover; display: block; }
     .admin-banner-body { padding: 13px 15px; }
 
     /* Promo Video Player Card (With Audio) */
@@ -246,10 +244,14 @@
     .addr-slot-card.active-slot { border-color: var(--green-bright); background: #f0fdf4; }
     .addr-slot-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
 
-    /* Vehicles */
+    /* Vehicles with Individual Dynamic Fares (Shown ONLY after Pickup & Drop selected) */
     .veh-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 6px; }
-    .veh-card { border: 1.5px solid var(--border); border-radius: 11px; padding: 11px; cursor: pointer; display: flex; align-items: center; gap: 10px; }
+    .veh-card {
+      border: 1.5px solid var(--border); border-radius: 11px; padding: 11px;
+      cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
     .veh-card.active { border-color: var(--brand); background: var(--brand-soft); }
+    .veh-fare-tag { font-size: 15px; font-weight: 900; color: var(--green); }
 
     /* Tip Selector Box */
     .tip-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 11px; padding: 10px 12px; margin: 10px 0; }
@@ -310,7 +312,7 @@
       text-align: center; font-size: 12px; font-weight: 900; color: #15803d; cursor: pointer;
     }
 
-    /* Order History */
+    /* Order History Cards */
     .ord-card { border: 1px solid var(--border); border-radius: 11px; padding: 12px; margin-bottom: 10px; background: #fff; }
     .progress-steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; margin: 10px 0 6px; font-size: 9.5px; font-weight: 800; text-align: center; }
     .step-pill { padding: 4px 2px; border-radius: 6px; background: #f1f5f9; color: var(--muted); }
@@ -403,7 +405,7 @@
         </div>
       </div>
 
-      <!-- Single Clean Saved Address Selector Bar -->
+      <!-- Saved Address Selector Bar -->
       <div class="loc-bar" onclick="openProfileModal('home')">
         <div class="loc-txt">📍 <span id="activeSlotBadge" style="color:#fde047;font-weight:900;">[SAVED]</span> <span id="hdrAddress">Tap to select Home / Job / Others Address</span></div>
         <button class="gps-tag" type="button" onclick="event.stopPropagation(); detectLiveGps('header', true)">📡 GPS</button>
@@ -416,7 +418,7 @@
       </div>
     </header>
 
-    <!-- Slide-out Side Menu Drawer -->
+    <!-- Slide-out Side Menu Drawer (Includes Complete All-in-One History) -->
     <div id="sideDrawer" class="drawer-bg hidden" onclick="if(event.target===this) toggleDrawer(false)">
       <div class="drawer-box">
         <div>
@@ -436,6 +438,9 @@
           <div class="d-link" onclick="toggleDrawer(false); openProfileModal('home')">
             <span>👤 My Profile &amp; Saved Addresses (Home / Job / Others)</span><span>›</span>
           </div>
+          <div class="d-link" onclick="toggleDrawer(false); openAllHistoryModal()">
+            <span>🧾 Complete Order &amp; Ride History (All Services)</span><span>›</span>
+          </div>
           <div class="d-link" onclick="toggleDrawer(false); openReferModal()">
             <span>🎁 Refer &amp; Earn (₹50 Wallet Bonus)</span>
             <strong style="color:var(--brand-dark);" id="drawerRefCode">VEGA ›</strong>
@@ -446,9 +451,6 @@
           <div class="d-link" onclick="toggleDrawer(false); openWallet()">
             <span>👛 Vega Wallet</span>
             <strong style="color:var(--green);">₹<span id="drwWallet">0</span> ›</strong>
-          </div>
-          <div class="d-link" onclick="toggleDrawer(false); switchOrderTab('history'); el('ordersSection').scrollIntoView({behavior:'smooth'})">
-            <span>🧾 Order &amp; Payment History</span><span>›</span>
           </div>
           <div class="d-link" onclick="toggleDrawer(false); openLegal('about','overview')">
             <span>🏢 About Company</span><span>›</span>
@@ -484,10 +486,10 @@
       <!-- LIVE REAL-TIME ORDER / CAPTAIN DISPATCH TRACKER -->
       <div id="liveDispatchContainer" class="hidden"></div>
 
-      <!-- 0. HOME DASHBOARD PANEL (Single Clean View — No Repeated Service Grids) -->
+      <!-- 0. HOME DASHBOARD PANEL -->
       <section id="panel-home">
 
-        <!-- LIVE ADMIN PUBLISHED BANNER (Auto-syncs for ALL Customers from Firebase RTDB) -->
+        <!-- LIVE ADMIN PUBLISHED BANNER -->
         <div id="adminLiveBannerBox" class="admin-live-banner">
           <img id="adminBannerImg" class="hidden" alt="Vega Drop Announcement" />
           <div class="admin-banner-body">
@@ -497,21 +499,21 @@
           </div>
         </div>
 
-        <!-- PROMOTIONAL VIDEOS WITH AUDIO SECTION (Published from Admin / Ads Portal) -->
+        <!-- PROMOTIONAL VIDEOS WITH AUDIO SECTION (Shown cleanly when published by Admin) -->
         <div id="promoVideosSection" class="promo-video-card">
           <div style="padding:11px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1e293b;">
             <div>
               <strong style="font-size:13.5px;">🎬 Vega Drop Promo Videos</strong>
               <div style="font-size:10.5px;color:#94a3b8;" id="promoVideoCaption">Official Updates &amp; Offers (With Audio)</div>
             </div>
-            <button type="button" id="toggleVideoAudioBtn" class="audio-pill-btn" onclick="togglePromoVideoSound()">🔊 Unmute Audio</button>
+            <button type="button" id="toggleVideoAudioBtn" class="audio-pill-btn hidden" onclick="togglePromoVideoSound()">🔊 Audio On</button>
           </div>
           <div class="promo-video-wrap" id="promoVideoPlayerBox">
-            <video id="promoVideoEl" controls playsinline preload="metadata" poster="">
+            <video id="promoVideoEl" class="hidden" controls playsinline preload="metadata" poster="">
               <source id="promoVideoSrc" src="" type="video/mp4" />
             </video>
             <iframe id="promoYoutubeEl" class="hidden" allow="autoplay; encrypted-media" allowfullscreen></iframe>
-            <div id="promoVideoEmpty" style="padding:26px 14px;text-align:center;font-size:12px;color:#94a3b8;">
+            <div id="promoVideoEmpty" style="padding:20px 14px;text-align:center;font-size:12px;color:#94a3b8;">
               Admin పోర్టల్ నుండి పబ్లిష్ చేసిన ప్రమోషన్ వీడియోలు (ఆడియోతో సహా) ఇక్కడ ప్లే అవుతాయి.
             </div>
           </div>
@@ -529,200 +531,255 @@
 
       </section>
 
-      <!-- 1. RIDE & CAB BOOKING -->
-      <section id="panel-ride" class="card hidden">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-          <h3 style="font-size:16px;font-weight:900;">Book Bike, Auto or Cab</h3>
-          <button class="mini-btn" type="button" onclick="openProfileModal('home')">👤 Saved Addresses</button>
+      <!-- 1. RIDE & CAB BOOKING + SEPARATE RIDE HISTORY -->
+      <section id="panel-ride" class="hidden">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <h3 style="font-size:16px;font-weight:900;">Book Bike, Auto or Cab</h3>
+            <button class="mini-btn" type="button" onclick="openProfileModal('home')">👤 Saved Addresses</button>
+          </div>
+
+          <label class="lbl">Pickup Location</label>
+          <div class="row-gap">
+            <div class="ac-wrap">
+              <input id="ridePickup" class="inp" type="text" autocomplete="off" placeholder="Type pickup area..." oninput="onRideAddressTyped('pickup'); handleAddressAutocomplete('ridePickup','ac-ridePickup')" />
+              <div id="ac-ridePickup" class="ac-list hidden"></div>
+            </div>
+            <button class="mini-btn" type="button" onclick="detectLiveGps('ridePickup', true)">📡 GPS</button>
+          </div>
+
+          <label class="lbl">Drop Destination</label>
+          <div class="row-gap">
+            <div class="ac-wrap">
+              <input id="rideDrop" class="inp" type="text" autocomplete="off" placeholder="Type drop destination..." oninput="onRideAddressTyped('drop'); handleAddressAutocomplete('rideDrop','ac-rideDrop')" />
+              <div id="ac-rideDrop" class="ac-list hidden"></div>
+            </div>
+            <button class="mini-btn" type="button" onclick="openProfileModal('job')">💼 Saved</button>
+          </div>
+
+          <label class="lbl">Select Vehicle</label>
+          <div class="veh-grid">
+            <div class="veh-card active" data-name="Bike Taxi" data-icon="🏍️" data-base="20" data-rate="10" onclick="selectVeh(this)">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span style="font-size:22px;">🏍️</span>
+                <div><strong>Bike Taxi</strong><div style="font-size:11px;color:var(--muted);">1 Seat</div></div>
+              </div>
+              <div class="veh-fare-tag hidden" id="vfare-bike"></div>
+            </div>
+            <div class="veh-card" data-name="Auto Rickshaw" data-icon="🛺" data-base="30" data-rate="15" onclick="selectVeh(this)">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span style="font-size:22px;">🛺</span>
+                <div><strong>Auto</strong><div style="font-size:11px;color:var(--muted);">3 Seats</div></div>
+              </div>
+              <div class="veh-fare-tag hidden" id="vfare-auto"></div>
+            </div>
+            <div class="veh-card" data-name="Mini AC Cab" data-icon="🚗" data-base="45" data-rate="20" onclick="selectVeh(this)">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span style="font-size:22px;">🚗</span>
+                <div><strong>Mini Cab</strong><div style="font-size:11px;color:var(--muted);">4 Seats AC</div></div>
+              </div>
+              <div class="veh-fare-tag hidden" id="vfare-cab"></div>
+            </div>
+            <div class="veh-card" data-name="Prime Sedan / XL" data-icon="🚙" data-base="65" data-rate="26" onclick="selectVeh(this)">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span style="font-size:22px;">🚙</span>
+                <div><strong>Sedan XL</strong><div style="font-size:11px;color:var(--muted);">4-6 Seats</div></div>
+              </div>
+              <div class="veh-fare-tag hidden" id="vfare-sedan"></div>
+            </div>
+          </div>
+
+          <!-- FARE & DISTANCE SECTION: HIDDEN UNTIL BOTH PICKUP & DROP ARE SELECTED -->
+          <div id="rideFareRevealBox" class="hidden">
+            <label class="lbl">Calculated Trip Distance (Auto Locked)</label>
+            <input id="rideKm" class="inp" type="text" value="" readonly />
+
+            <div class="tip-box">
+              <div style="font-size:12px;font-weight:800;color:#1e293b;">Captain Tip <span style="font-weight:600;color:var(--muted);">(Optional)</span></div>
+              <div class="tip-chips" id="rideTipChips">
+                <button type="button" class="tip-chip active" onclick="setRideTip(0, this)">No Tip</button>
+                <button type="button" class="tip-chip" onclick="setRideTip(20, this)">+ ₹20</button>
+                <button type="button" class="tip-chip" onclick="setRideTip(30, this)">+ ₹30</button>
+                <button type="button" class="tip-chip" onclick="setRideTip(50, this)">+ ₹50</button>
+              </div>
+            </div>
+
+            <div style="display:flex;justify-content:space-between;align-items:center;background:var(--brand-soft);padding:11px 13px;border-radius:10px;margin:12px 0;">
+              <div>
+                <div style="font-size:12px;font-weight:800;">Selected Ride Fare (<span id="selectedVehNameLbl">Bike Taxi</span>) <span id="rideTipBadge" style="color:var(--green);"></span></div>
+                <div style="font-size:11px;color:var(--green);font-weight:700;">4-Digit Ride Start PIN Included</div>
+              </div>
+              <div id="fareDisplay" style="font-size:21px;font-weight:900;color:var(--brand-dark);">₹0</div>
+            </div>
+          </div>
+
+          <button class="btn-orange" style="margin-top:12px;" type="button" onclick="confirmRideBooking()">Book Ride &amp; Broadcast to Captains</button>
         </div>
 
-        <label class="lbl">Pickup Location</label>
-        <div class="row-gap">
-          <div class="ac-wrap">
-            <input id="ridePickup" class="inp" type="text" autocomplete="off" placeholder="Type pickup area..." oninput="handleAddressAutocomplete('ridePickup','ac-ridePickup')" />
-            <div id="ac-ridePickup" class="ac-list hidden"></div>
+        <!-- SEPARATE RIDE HISTORY ONLY -->
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <h3 style="font-size:15px;font-weight:900;">🛵 My Ride History (Bike, Auto &amp; Cab)</h3>
+            <button class="pill" type="button" onclick="syncAllOrders()">↻ Sync</button>
           </div>
-          <button class="mini-btn" type="button" onclick="detectLiveGps('ridePickup', true)">📡 GPS</button>
+          <div id="history-ride" style="font-size:12.5px;color:var(--muted);">No rides booked yet.</div>
         </div>
-
-        <label class="lbl">Drop Destination</label>
-        <div class="row-gap">
-          <div class="ac-wrap">
-            <input id="rideDrop" class="inp" type="text" autocomplete="off" placeholder="Type drop destination..." oninput="handleAddressAutocomplete('rideDrop','ac-rideDrop')" />
-            <div id="ac-rideDrop" class="ac-list hidden"></div>
-          </div>
-          <button class="mini-btn" type="button" onclick="openProfileModal('job')">💼 Saved</button>
-        </div>
-
-        <label class="lbl">Select Vehicle</label>
-        <div class="veh-grid">
-          <div class="veh-card active" data-name="Bike Taxi" data-icon="🏍️" data-base="20" data-rate="10" onclick="selectVeh(this)">
-            <span style="font-size:24px;">🏍️</span>
-            <div><strong>Bike Taxi</strong><div style="font-size:11px;color:var(--muted);">1 Seat</div></div>
-          </div>
-          <div class="veh-card" data-name="Auto Rickshaw" data-icon="🛺" data-base="30" data-rate="15" onclick="selectVeh(this)">
-            <span style="font-size:24px;">🛺</span>
-            <div><strong>Auto</strong><div style="font-size:11px;color:var(--muted);">3 Seats</div></div>
-          </div>
-          <div class="veh-card" data-name="Mini AC Cab" data-icon="🚗" data-base="45" data-rate="20" onclick="selectVeh(this)">
-            <span style="font-size:24px;">🚗</span>
-            <div><strong>Mini Cab</strong><div style="font-size:11px;color:var(--muted);">4 Seats AC</div></div>
-          </div>
-          <div class="veh-card" data-name="Prime Sedan / XL" data-icon="🚙" data-base="65" data-rate="26" onclick="selectVeh(this)">
-            <span style="font-size:24px;">🚙</span>
-            <div><strong>Sedan XL</strong><div style="font-size:11px;color:var(--muted);">4-6 Seats</div></div>
-          </div>
-        </div>
-
-        <label class="lbl">Calculated Trip Distance (Auto Locked)</label>
-        <input id="rideKm" class="inp" type="text" value="Select Pickup & Drop" readonly />
-
-        <div class="tip-box">
-          <div style="font-size:12px;font-weight:800;color:#1e293b;">Captain Tip <span style="font-weight:600;color:var(--muted);">(Optional)</span></div>
-          <div class="tip-chips" id="rideTipChips">
-            <button type="button" class="tip-chip active" onclick="setRideTip(0, this)">No Tip</button>
-            <button type="button" class="tip-chip" onclick="setRideTip(20, this)">+ ₹20</button>
-            <button type="button" class="tip-chip" onclick="setRideTip(30, this)">+ ₹30</button>
-            <button type="button" class="tip-chip" onclick="setRideTip(50, this)">+ ₹50</button>
-          </div>
-        </div>
-
-        <div style="display:flex;justify-content:space-between;align-items:center;background:var(--brand-soft);padding:11px 13px;border-radius:10px;margin:12px 0;">
-          <div>
-            <div style="font-size:12px;font-weight:800;">Estimated Fare <span id="rideTipBadge" style="color:var(--green);"></span></div>
-            <div style="font-size:11px;color:var(--green);font-weight:700;">4-Digit Ride Start PIN Included</div>
-          </div>
-          <div id="fareDisplay" style="font-size:21px;font-weight:900;color:var(--brand-dark);">₹70</div>
-        </div>
-
-        <button class="btn-orange" type="button" onclick="confirmRideBooking()">Book Ride &amp; Broadcast to Captains</button>
       </section>
 
-      <!-- 2. FOOD DELIVERY -->
-      <section id="panel-food" class="card hidden">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-          <h3 style="font-size:16px;font-weight:900;">Registered Restaurants &amp; Bakeries</h3>
-          <span style="font-size:11px;font-weight:800;color:var(--brand);" id="foodAreaBadge">Live Kitchens</span>
-        </div>
-        <div class="pills">
-          <button class="pill active" onclick="setFilter('food','all',this)">All</button>
-          <button class="pill" onclick="setFilter('food','veg',this)">🟢 Pure Veg</button>
-          <button class="pill" onclick="setFilter('food','nonveg',this)">🔴 Non-Veg</button>
-          <button class="pill" onclick="setFilter('food','bakery',this)">🎂 Bakery &amp; Cakes</button>
-        </div>
-        <div id="grid-food" class="prod-grid"></div>
-      </section>
-
-      <!-- 3. 10-MIN MART -->
-      <section id="panel-mart" class="card hidden">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-          <h3 style="font-size:16px;font-weight:900;">Local Grocery &amp; Daily Mart</h3>
-          <span style="font-size:11px;font-weight:800;color:var(--green);">Live Inventory</span>
-        </div>
-        <div id="freeShipInfo" style="background:var(--green-soft);color:#14532d;padding:8px 10px;border-radius:9px;font-size:12px;font-weight:800;margin-bottom:10px;">
-          Add ₹199 more for FREE Delivery!
-        </div>
-        <div class="pills">
-          <button class="pill active" onclick="setFilter('mart','all',this)">All</button>
-          <button class="pill" onclick="setFilter('mart','fresh',this)">🥦 Fruits &amp; Veg</button>
-          <button class="pill" onclick="setFilter('mart','dairy',this)">🥛 Dairy</button>
-          <button class="pill" onclick="setFilter('mart','staples',this)">🌾 Staples</button>
-        </div>
-        <div id="grid-mart" class="prod-grid"></div>
-      </section>
-
-      <!-- 4. LOCAL & BRAND STORE -->
-      <section id="panel-shop" class="card hidden">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-          <h3 style="font-size:16px;font-weight:900;">Registered Local Shops</h3>
-          <span style="font-size:11px;font-weight:800;color:var(--blue);">Verified Sellers</span>
-        </div>
-        <div class="pills">
-          <button class="pill active" onclick="setFilter('shop','all',this)">All</button>
-          <button class="pill" onclick="setFilter('shop','electronics',this)">🎧 Electronics</button>
-          <button class="pill" onclick="setFilter('shop','fashion',this)">👕 Fashion</button>
-          <button class="pill" onclick="setFilter('shop','home',this)">🏠 Home</button>
-        </div>
-        <div id="grid-shop" class="prod-grid"></div>
-      </section>
-
-      <!-- 5. PARCEL WITH LIVE CAMERA PHOTO, TIP & STATUTORY LEGAL CHECK -->
-      <section id="panel-parcel" class="card hidden">
-        <h3 style="font-size:16px;font-weight:900;margin-bottom:4px;">Send Parcel / Courier</h3>
-        <p style="font-size:12px;color:var(--muted);margin-bottom:8px;">Live camera photo verification &amp; OTP handover.</p>
-
-        <label class="lbl">Pickup Address</label>
-        <div class="row-gap">
-          <div class="ac-wrap">
-            <input id="parcelPickup" class="inp" type="text" autocomplete="off" placeholder="Type pickup address..." oninput="handleAddressAutocomplete('parcelPickup','ac-parcelPickup')" />
-            <div id="ac-parcelPickup" class="ac-list hidden"></div>
+      <!-- 2. FOOD DELIVERY + SEPARATE FOOD HISTORY -->
+      <section id="panel-food" class="hidden">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <h3 style="font-size:16px;font-weight:900;">Registered Restaurants &amp; Bakeries</h3>
+            <span style="font-size:11px;font-weight:800;color:var(--brand);" id="foodAreaBadge">Live Kitchens</span>
           </div>
-          <button class="mini-btn" type="button" onclick="detectLiveGps('parcelPickup', true)">📡 GPS</button>
-        </div>
-
-        <label class="lbl">Drop Address</label>
-        <div class="row-gap">
-          <div class="ac-wrap">
-            <input id="parcelDrop" class="inp" type="text" autocomplete="off" placeholder="Type receiver address..." oninput="handleAddressAutocomplete('parcelDrop','ac-parcelDrop')" />
-            <div id="ac-parcelDrop" class="ac-list hidden"></div>
+          <div class="pills">
+            <button class="pill active" onclick="setFilter('food','all',this)">All</button>
+            <button class="pill" onclick="setFilter('food','veg',this)">🟢 Pure Veg</button>
+            <button class="pill" onclick="setFilter('food','nonveg',this)">🔴 Non-Veg</button>
+            <button class="pill" onclick="setFilter('food','bakery',this)">🎂 Bakery &amp; Cakes</button>
           </div>
-          <button class="mini-btn" type="button" onclick="openProfileModal('others')">👤 Saved</button>
+          <div id="grid-food" class="prod-grid"></div>
         </div>
 
-        <label class="lbl">Receiver Mobile Number</label>
-        <input id="parcelPhone" class="inp" type="tel" maxlength="10" placeholder="10-digit mobile number" />
-
-        <label class="lbl">Package Weight</label>
-        <select id="parcelWeight" class="sel">
-          <option value="49">Small Envelope / Keys (Up to 2 kg) — ₹49</option>
-          <option value="89">Medium Box / Tiffin (Up to 5 kg) — ₹89</option>
-          <option value="149">Large Bag / Electronics (Up to 15 kg) — ₹149</option>
-        </select>
-
-        <label class="lbl">Package Contents</label>
-        <input id="parcelNotes" class="inp" type="text" placeholder="e.g. Documents, Clothes, Gift Box" />
-
-        <div class="tip-box">
-          <div style="font-size:12px;font-weight:800;color:#1e293b;">Courier Rider Tip <span style="font-weight:600;color:var(--muted);">(Optional)</span></div>
-          <div class="tip-chips" id="parcelTipChips">
-            <button type="button" class="tip-chip active" onclick="setParcelTip(0, this)">No Tip</button>
-            <button type="button" class="tip-chip" onclick="setParcelTip(20, this)">+ ₹20</button>
-            <button type="button" class="tip-chip" onclick="setParcelTip(30, this)">+ ₹30</button>
-            <button type="button" class="tip-chip" onclick="setParcelTip(50, this)">+ ₹50</button>
+        <!-- SEPARATE FOOD HISTORY ONLY -->
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <h3 style="font-size:15px;font-weight:900;">🍛 My Food Order History</h3>
+            <button class="pill" type="button" onclick="syncAllOrders()">↻ Sync</button>
           </div>
+          <div id="history-food" style="font-size:12.5px;color:var(--muted);">No food orders yet.</div>
         </div>
-
-        <label class="lbl">📷 Parcel Live Camera Photo (Mandatory)</label>
-        <div class="cam-box">
-          <input id="parcelCamInput" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleParcelPhoto(event)" />
-          <button type="button" class="mini-btn" style="height:38px;" onclick="el('parcelCamInput').click()">📸 Open Camera / Capture Photo</button>
-          <div id="parcelCamStatus" style="font-size:11.5px;color:var(--muted);margin-top:5px;">Capture clear photo of the parcel before pickup</div>
-          <img id="parcelPhotoPreview" class="cam-preview hidden" alt="Parcel Preview" />
-        </div>
-
-        <label class="legal-check-box">
-          <input id="parcelLegalAgree" type="checkbox" style="margin-top:3px;width:16px;height:16px;" />
-          <span>
-            <strong>Statutory Parcel Declaration:</strong> ఈ పార్సెల్‌లో కేవలం చట్టపరమైన వస్తువులు మాత్రమే ఉన్నాయని, ఎటువంటి నిషేధిత, పేలుడు, మత్తుపదార్థాలు లేదా చట్టవిరుద్ధమైన వస్తువులు లేవని (Indian Post Office Act &amp; BNS నిబంధనల ప్రకారం) నేను ధృవీకరిస్తున్నాను.
-          </span>
-        </label>
-
-        <button class="btn-orange" type="button" onclick="confirmParcelBooking()">Verify &amp; Book Parcel Pickup</button>
       </section>
 
-      <!-- 6. LIVE TRACKING & COMPLETE ORDER / PAYMENT HISTORY -->
-      <section id="ordersSection" class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-          <h3 style="font-size:16px;font-weight:900;">My Orders &amp; Trip History</h3>
-          <button class="pill" type="button" onclick="syncAllOrders()">↻ Sync</button>
+      <!-- 3. 10-MIN MART + SEPARATE MART HISTORY -->
+      <section id="panel-mart" class="hidden">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <h3 style="font-size:16px;font-weight:900;">Local Grocery &amp; Daily Mart</h3>
+            <span style="font-size:11px;font-weight:800;color:var(--green);">Live Inventory</span>
+          </div>
+          <div id="freeShipInfo" style="background:var(--green-soft);color:#14532d;padding:8px 10px;border-radius:9px;font-size:12px;font-weight:800;margin-bottom:10px;">
+            Add ₹199 more for FREE Delivery!
+          </div>
+          <div class="pills">
+            <button class="pill active" onclick="setFilter('mart','all',this)">All</button>
+            <button class="pill" onclick="setFilter('mart','fresh',this)">🥦 Fruits &amp; Veg</button>
+            <button class="pill" onclick="setFilter('mart','dairy',this)">🥛 Dairy</button>
+            <button class="pill" onclick="setFilter('mart','staples',this)">🌾 Staples</button>
+          </div>
+          <div id="grid-mart" class="prod-grid"></div>
         </div>
 
-        <div class="pills">
-          <button id="tabActiveOrd" class="pill active" onclick="switchOrderTab('active')">🟢 Live Orders</button>
-          <button id="tabHistoryOrd" class="pill" onclick="switchOrderTab('history')">📜 Past Order &amp; Payment History</button>
+        <!-- SEPARATE MART HISTORY ONLY -->
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <h3 style="font-size:15px;font-weight:900;">🛒 My 10-Min Mart Order History</h3>
+            <button class="pill" type="button" onclick="syncAllOrders()">↻ Sync</button>
+          </div>
+          <div id="history-mart" style="font-size:12.5px;color:var(--muted);">No Mart orders yet.</div>
+        </div>
+      </section>
+
+      <!-- 4. LOCAL STORE + SEPARATE STORE HISTORY -->
+      <section id="panel-shop" class="hidden">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <h3 style="font-size:16px;font-weight:900;">Registered Local Shops</h3>
+            <span style="font-size:11px;font-weight:800;color:var(--blue);">Verified Sellers</span>
+          </div>
+          <div class="pills">
+            <button class="pill active" onclick="setFilter('shop','all',this)">All</button>
+            <button class="pill" onclick="setFilter('shop','electronics',this)">🎧 Electronics</button>
+            <button class="pill" onclick="setFilter('shop','fashion',this)">👕 Fashion</button>
+            <button class="pill" onclick="setFilter('shop','home',this)">🏠 Home</button>
+          </div>
+          <div id="grid-shop" class="prod-grid"></div>
         </div>
 
-        <div id="ordersFeed" style="font-size:13px;color:var(--muted);">Loading your orders...</div>
+        <!-- SEPARATE STORE HISTORY ONLY -->
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <h3 style="font-size:15px;font-weight:900;">🛍️ My Local Store Order History</h3>
+            <button class="pill" type="button" onclick="syncAllOrders()">↻ Sync</button>
+          </div>
+          <div id="history-shop" style="font-size:12.5px;color:var(--muted);">No Store orders yet.</div>
+        </div>
+      </section>
+
+      <!-- 5. PARCEL + SEPARATE PARCEL HISTORY -->
+      <section id="panel-parcel" class="hidden">
+        <div class="card">
+          <h3 style="font-size:16px;font-weight:900;margin-bottom:4px;">Send Parcel / Courier</h3>
+          <p style="font-size:12px;color:var(--muted);margin-bottom:8px;">Live camera photo verification &amp; OTP handover.</p>
+
+          <label class="lbl">Pickup Address</label>
+          <div class="row-gap">
+            <div class="ac-wrap">
+              <input id="parcelPickup" class="inp" type="text" autocomplete="off" placeholder="Type pickup address..." oninput="handleAddressAutocomplete('parcelPickup','ac-parcelPickup')" />
+              <div id="ac-parcelPickup" class="ac-list hidden"></div>
+            </div>
+            <button class="mini-btn" type="button" onclick="detectLiveGps('parcelPickup', true)">📡 GPS</button>
+          </div>
+
+          <label class="lbl">Drop Address</label>
+          <div class="row-gap">
+            <div class="ac-wrap">
+              <input id="parcelDrop" class="inp" type="text" autocomplete="off" placeholder="Type receiver address..." oninput="handleAddressAutocomplete('parcelDrop','ac-parcelDrop')" />
+              <div id="ac-parcelDrop" class="ac-list hidden"></div>
+            </div>
+            <button class="mini-btn" type="button" onclick="openProfileModal('others')">👤 Saved</button>
+          </div>
+
+          <label class="lbl">Receiver Mobile Number</label>
+          <input id="parcelPhone" class="inp" type="tel" maxlength="10" placeholder="10-digit mobile number" />
+
+          <label class="lbl">Package Weight</label>
+          <select id="parcelWeight" class="sel">
+            <option value="49">Small Envelope / Keys (Up to 2 kg) — ₹49</option>
+            <option value="89">Medium Box / Tiffin (Up to 5 kg) — ₹89</option>
+            <option value="149">Large Bag / Electronics (Up to 15 kg) — ₹149</option>
+          </select>
+
+          <label class="lbl">Package Contents</label>
+          <input id="parcelNotes" class="inp" type="text" placeholder="e.g. Documents, Clothes, Gift Box" />
+
+          <div class="tip-box">
+            <div style="font-size:12px;font-weight:800;color:#1e293b;">Courier Rider Tip <span style="font-weight:600;color:var(--muted);">(Optional)</span></div>
+            <div class="tip-chips" id="parcelTipChips">
+              <button type="button" class="tip-chip active" onclick="setParcelTip(0, this)">No Tip</button>
+              <button type="button" class="tip-chip" onclick="setParcelTip(20, this)">+ ₹20</button>
+              <button type="button" class="tip-chip" onclick="setParcelTip(30, this)">+ ₹30</button>
+              <button type="button" class="tip-chip" onclick="setParcelTip(50, this)">+ ₹50</button>
+            </div>
+          </div>
+
+          <label class="lbl">📷 Parcel Live Camera Photo (Mandatory)</label>
+          <div class="cam-box">
+            <input id="parcelCamInput" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleParcelPhoto(event)" />
+            <button type="button" class="mini-btn" style="height:38px;" onclick="el('parcelCamInput').click()">📸 Open Camera / Capture Photo</button>
+            <div id="parcelCamStatus" style="font-size:11.5px;color:var(--muted);margin-top:5px;">Capture clear photo of the parcel before pickup</div>
+            <img id="parcelPhotoPreview" class="cam-preview hidden" alt="Parcel Preview" />
+          </div>
+
+          <label class="legal-check-box">
+            <input id="parcelLegalAgree" type="checkbox" style="margin-top:3px;width:16px;height:16px;" />
+            <span>
+              <strong>Statutory Parcel Declaration:</strong> ఈ పార్సెల్‌లో కేవలం చట్టపరమైన వస్తువులు మాత్రమే ఉన్నాయని, ఎటువంటి నిషేధిత, పేలుడు, మత్తుపదార్థాలు లేదా చట్టవిరుద్ధమైన వస్తువులు లేవని (Indian Post Office Act &amp; BNS నిబంధనల ప్రకారం) నేను ధృవీకరిస్తున్నాను.
+            </span>
+          </label>
+
+          <button class="btn-orange" type="button" onclick="confirmParcelBooking()">Verify &amp; Book Parcel Pickup</button>
+        </div>
+
+        <!-- SEPARATE PARCEL HISTORY ONLY -->
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <h3 style="font-size:15px;font-weight:900;">📦 My Parcel Courier History</h3>
+            <button class="pill" type="button" onclick="syncAllOrders()">↻ Sync</button>
+          </div>
+          <div id="history-parcel" style="font-size:12.5px;color:var(--muted);">No parcel bookings yet.</div>
+        </div>
       </section>
 
     </main>
@@ -736,7 +793,7 @@
       <div style="font-size:14px;font-weight:900;">Checkout →</div>
     </div>
 
-    <!-- Single Clean Bottom Navigation Bar -->
+    <!-- Single Clean Bottom Navigation Bar (History moved to Side Menu) -->
     <nav class="b-nav">
       <button class="nav-btn active" data-nav="home" onclick="switchTab('home')"><span>🏠</span><span>Home</span></button>
       <button class="nav-btn" data-nav="ride" onclick="switchTab('ride')"><span>🛵</span><span>Rides</span></button>
@@ -744,11 +801,30 @@
       <button class="nav-btn" data-nav="mart" onclick="switchTab('mart')"><span>🛒</span><span>Mart</span></button>
       <button class="nav-btn" data-nav="shop" onclick="switchTab('shop')"><span>🛍️</span><span>Store</span></button>
       <button class="nav-btn" data-nav="parcel" onclick="switchTab('parcel')"><span>📦</span><span>Parcel</span></button>
-      <button class="nav-btn" data-nav="orders" onclick="switchOrderTab('history'); el('ordersSection').scrollIntoView({behavior:'smooth'})"><span>🧾</span><span>History</span></button>
+      <button class="nav-btn" data-nav="refer" onclick="openReferModal()"><span>🎁</span><span>Refer</span></button>
     </nav>
   </div>
 
   <!-- MODALS -->
+
+  <!-- ALL-IN-ONE HISTORY MODAL (Opened from Side Menu ☰) -->
+  <div id="allHistoryModal" class="backdrop hidden" onclick="if(event.target===this) closeModal('allHistoryModal')">
+    <div class="sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3 style="font-size:17px;font-weight:900;">🧾 Complete Order &amp; Ride History</h3>
+        <button class="pill" type="button" onclick="closeModal('allHistoryModal')">✕ Close</button>
+      </div>
+      <div class="pills">
+        <button class="pill active" onclick="filterAllHistoryModal('ALL',this)">All</button>
+        <button class="pill" onclick="filterAllHistoryModal('RIDE',this)">🛵 Rides</button>
+        <button class="pill" onclick="filterAllHistoryModal('FOOD',this)">🍛 Food</button>
+        <button class="pill" onclick="filterAllHistoryModal('MART',this)">🛒 Mart</button>
+        <button class="pill" onclick="filterAllHistoryModal('SHOP',this)">🛍️ Store</button>
+        <button class="pill" onclick="filterAllHistoryModal('PARCEL',this)">📦 Parcel</button>
+      </div>
+      <div id="allHistoryFeed" style="font-size:13px;color:var(--muted);">Loading complete history...</div>
+    </div>
+  </div>
 
   <!-- A. CUSTOMER REFER & EARN MODAL -->
   <div id="referModal" class="backdrop hidden" onclick="if(event.target===this) closeModal('referModal')">
@@ -1074,13 +1150,14 @@
     let cart = {};
     let payMethod = 'UPI_QR_INTENT';
     let vehicle = { name: 'Bike Taxi', icon: '🏍️', base: 20, rate: 10 };
-    let calculatedKm = 5;
+    let calculatedKm = null;
     let rideTip = 0;
     let parcelTip = 0;
     let cartTip = 0;
     let activeTab = 'home';
     let filters = { food: 'all', mart: 'all', shop: 'all' };
-    let orderTabMode = 'active';
+    let allHistoryFilter = 'ALL';
+    let cachedAllOrders = [];
     let parcelPhotoDataUrl = '';
     let acDebounceTimer = null;
 
@@ -1301,7 +1378,6 @@
           fetch(`${RTDB_URL.replace(/\/$/, '')}/settings/promoVideos.json`)
         ]);
 
-        // 1. Live Banner published from Admin Portal
         if (bannerRes.ok) {
           const b = await bannerRes.json();
           if (b && typeof b === 'object' && b.active !== false) {
@@ -1315,7 +1391,6 @@
           }
         }
 
-        // 2. Promotional Videos with Audio published from Admin / Ads Auto Portal
         if (videoRes.ok) {
           const vData = await videoRes.json();
           let activeVideo = null;
@@ -1342,6 +1417,7 @@
             } else {
               el('promoYoutubeEl').classList.add('hidden');
               el('promoVideoEl').classList.remove('hidden');
+              el('toggleVideoAudioBtn').classList.remove('hidden');
               el('promoVideoSrc').src = activeVideo.url;
               if (activeVideo.posterUrl) el('promoVideoEl').poster = activeVideo.posterUrl;
               el('promoVideoEl').muted = false;
@@ -1368,7 +1444,7 @@
     }
 
     /* =========================================================
-       3. CUSTOMER REFER & EARN SYSTEM (REAL FIREBASE SYNC)
+       3. CUSTOMER REFER & EARN SYSTEM
        ========================================================= */
     function getMyReferralCode() {
       const phone = String(getUserPhone() || '').replace(/\D/g, '').slice(-10);
@@ -1660,7 +1736,7 @@
     }
 
     /* =========================================================
-       5. LIVE GPS AUTOCOMPLETE & DISTANCE CALCULATION
+       5. DYNAMIC RIDE FARE REVEAL (ONLY AFTER ADDRESS SELECTION)
        ========================================================= */
     function haversineKm(lat1, lon1, lat2, lon2) {
       const R = 6371;
@@ -1672,13 +1748,54 @@
       return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
 
-    function autoUpdateTripDistance() {
-      if (pickupCoords && dropCoords) {
-        const straight = haversineKm(pickupCoords.lat, pickupCoords.lng, dropCoords.lat, dropCoords.lng);
-        calculatedKm = Math.max(1, Math.round(straight * 1.25 * 10) / 10);
-        el('rideKm').value = `${calculatedKm} km (Auto Calculated)`;
-        calcFare();
+    function onRideAddressTyped(which) {
+      // Hide fare until a valid address suggestion or GPS point is selected
+      if (which === 'pickup' && !el('ridePickup').value.trim()) {
+        pickupCoords = null;
       }
+      if (which === 'drop' && !el('rideDrop').value.trim()) {
+        dropCoords = null;
+      }
+      updateRideFaresVisibility();
+    }
+
+    function updateRideFaresVisibility() {
+      const pTxt = el('ridePickup').value.trim();
+      const dTxt = el('rideDrop').value.trim();
+      const revealBox = el('rideFareRevealBox');
+      const fareTags = ['vfare-bike', 'vfare-auto', 'vfare-cab', 'vfare-sedan'];
+
+      if (!pTxt || !dTxt || !pickupCoords || !dropCoords) {
+        calculatedKm = null;
+        revealBox.classList.add('hidden');
+        fareTags.forEach(id => el(id).classList.add('hidden'));
+        return;
+      }
+
+      const straight = haversineKm(pickupCoords.lat, pickupCoords.lng, dropCoords.lat, dropCoords.lng);
+      calculatedKm = Math.max(1, Math.round(straight * 1.25 * 10) / 10);
+      el('rideKm').value = `${calculatedKm} km (Auto Calculated)`;
+      revealBox.classList.remove('hidden');
+
+      // Calculate & display all vehicle fares simultaneously so customer can compare
+      const cards = document.querySelectorAll('.veh-card');
+      cards.forEach(card => {
+        const nm = card.dataset.name.toLowerCase();
+        const base = Number(card.dataset.base);
+        const rate = Number(card.dataset.rate);
+        const vehFare = Math.round(base + calculatedKm * rate + rideTip);
+        let tagId = 'vfare-bike';
+        if (nm.includes('auto')) tagId = 'vfare-auto';
+        else if (nm.includes('mini')) tagId = 'vfare-cab';
+        else if (nm.includes('sedan')) tagId = 'vfare-sedan';
+        const tagEl = el(tagId);
+        if (tagEl) {
+          tagEl.textContent = '₹' + vehFare;
+          tagEl.classList.remove('hidden');
+        }
+      });
+
+      calcFare();
     }
 
     function handleAddressAutocomplete(inputId, listId) {
@@ -1749,9 +1866,14 @@
             inp.value = chosen.label;
             listBox.classList.add('hidden');
 
-            if (inputId === 'ridePickup') pickupCoords = { lat: chosen.lat, lng: chosen.lng };
-            if (inputId === 'rideDrop') dropCoords = { lat: chosen.lat, lng: chosen.lng };
-            autoUpdateTripDistance();
+            if (inputId === 'ridePickup') {
+              pickupCoords = { lat: chosen.lat, lng: chosen.lng };
+              updateRideFaresVisibility();
+            }
+            if (inputId === 'rideDrop') {
+              dropCoords = { lat: chosen.lat, lng: chosen.lng };
+              updateRideFaresVisibility();
+            }
 
             if (inputId.startsWith('slotInp-')) {
               const slotKey = inputId.replace('slotInp-', '');
@@ -1811,12 +1933,13 @@
         el('parcelPickup').value = locObj.fullAddress;
         el('deliveryAddr').value = locObj.fullAddress;
         if (locObj.lat && locObj.lng) pickupCoords = { lat: locObj.lat, lng: locObj.lng };
+        updateRideFaresVisibility();
         filterCatalogByArea();
       } else if (el(target)) {
         el(target).value = locObj.fullAddress;
         if (target === 'ridePickup' && locObj.lat && locObj.lng) pickupCoords = { lat: locObj.lat, lng: locObj.lng };
         if (target === 'rideDrop' && locObj.lat && locObj.lng) dropCoords = { lat: locObj.lat, lng: locObj.lng };
-        autoUpdateTripDistance();
+        updateRideFaresVisibility();
       }
     }
 
@@ -1914,7 +2037,7 @@
               if (nm.includes('auto') && pr.autoRate) card.dataset.rate = pr.autoRate;
               if (nm.includes('cab') && pr.cabRate) card.dataset.rate = pr.cabRate;
             });
-            calcFare();
+            updateRideFaresVisibility();
           }
         }
       } catch (_) {}
@@ -2217,7 +2340,7 @@
       rideTip = val;
       el('rideTipChips').querySelectorAll('.tip-chip').forEach(c => c.classList.remove('active'));
       btn.classList.add('active');
-      calcFare();
+      updateRideFaresVisibility();
     }
 
     function setParcelTip(val, btn) {
@@ -2238,10 +2361,12 @@
       document.querySelectorAll('.veh-card').forEach(v => v.classList.remove('active'));
       node.classList.add('active');
       vehicle = { name: node.dataset.name, icon: node.dataset.icon, base: Number(node.dataset.base), rate: Number(node.dataset.rate) };
+      el('selectedVehNameLbl').textContent = vehicle.name;
       calcFare();
     }
 
     function calcFare() {
+      if (!calculatedKm) return 0;
       const fare = Math.round(vehicle.base + calculatedKm * vehicle.rate + rideTip);
       el('fareDisplay').textContent = '₹' + fare;
       el('rideTipBadge').textContent = rideTip > 0 ? `(+₹${rideTip} Tip)` : '';
@@ -2291,7 +2416,9 @@
     async function confirmRideBooking() {
       const pickup = el('ridePickup').value.trim();
       const drop = el('rideDrop').value.trim();
-      if (!pickup || !drop) return alert('దయచేసి Pickup మరియు Drop లొకేషన్లు ఎంటర్ చేయండి.');
+      if (!pickup || !drop || !calculatedKm) {
+        return alert('దయచేసి ముందుగా Pickup మరియు Drop అడ్రస్‌లను సెర్చ్ లిస్ట్ నుండి సెలెక్ట్ చేసుకోండి—అప్పుడు ఫేర్ అమౌంట్ చూపిస్తుంది.');
+      }
       const fare = calcFare();
       const pin = String(Math.floor(1000 + Math.random() * 9000));
       const ord = await saveOrderRecord({
@@ -2307,7 +2434,8 @@
         deliveryOtp: pin
       });
       el('rideDrop').value = '';
-      switchOrderTab('active');
+      dropCoords = null;
+      updateRideFaresVisibility();
       syncAllOrders();
       startTrackingOrder(ord.id);
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -2341,7 +2469,6 @@
       el('parcelPhotoPreview').classList.add('hidden');
       el('parcelCamStatus').textContent = 'Capture clear photo of the parcel before pickup';
       el('parcelLegalAgree').checked = false;
-      switchOrderTab('active');
       syncAllOrders();
       startTrackingOrder(ord.id);
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -2465,14 +2592,19 @@
         window.open(`${RAZORPAY_URL}/${t.grand}`, '_blank');
       }
 
+      const categoriesInCart = new Set();
       const items = keys.map(id => {
         const it = areaProducts.find(x => x.id === id) || allProducts.find(x => x.id === id);
-        return { id: it.id, name: it.name, qty: cart[id], price: it.price };
+        if (it && it.cat) categoriesInCart.add(it.cat);
+        return { id: it.id, cat: it.cat || 'shop', name: it.name, qty: cart[id], price: it.price };
       });
+      const primaryCat = categoriesInCart.size === 1 ? Array.from(categoriesInCart)[0] : 'shop';
       const pin = String(Math.floor(1000 + Math.random() * 9000));
+
       const ord = await saveOrderRecord({
         type: 'SUPER_ORDER',
-        service: 'Store & Food Delivery',
+        orderCategory: primaryCat,
+        service: primaryCat === 'food' ? 'Food Delivery' : (primaryCat === 'mart' ? '10-Min Mart Delivery' : 'Store Delivery'),
         customerPhone: getUserPhone() || '',
         address: el('deliveryAddr').value.trim(),
         paymentMethod: payMethod,
@@ -2489,14 +2621,13 @@
       syncCartBar();
       renderCatalog();
       closeModal('checkoutModal');
-      switchOrderTab('active');
       syncAllOrders();
       startTrackingOrder(ord.id);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     /* =========================================================
-       10. LEGAL, WALLET & ORDER HISTORY
+       10. CATEGORY-SPECIFIC & ALL-IN-ONE ORDER HISTORY
        ========================================================= */
     function toggleDrawer(show) { el('sideDrawer').classList.toggle('hidden', !show); }
     function closeModal(id) { el(id).classList.add('hidden'); }
@@ -2543,13 +2674,6 @@
       }
     }
 
-    function switchOrderTab(mode) {
-      orderTabMode = mode;
-      el('tabActiveOrd').classList.toggle('active', mode === 'active');
-      el('tabHistoryOrd').classList.toggle('active', mode === 'history');
-      syncAllOrders();
-    }
-
     async function cancelOrderById(id) {
       if (!confirm(`Cancel Order #${id}?`)) return;
       if (activeOrderId === id) {
@@ -2566,8 +2690,81 @@
       syncAllOrders();
     }
 
+    function detectOrderCategory(o) {
+      const t = (o.type || '').toUpperCase();
+      if (t === 'RIDE') return 'RIDE';
+      if (t === 'PARCEL') return 'PARCEL';
+      const oc = (o.orderCategory || '').toLowerCase();
+      if (oc === 'food') return 'FOOD';
+      if (oc === 'mart') return 'MART';
+      if (oc === 'shop') return 'SHOP';
+      if (Array.isArray(o.items) && o.items[0] && o.items[0].cat) {
+        return o.items[0].cat.toUpperCase();
+      }
+      return 'SHOP';
+    }
+
+    function renderOrderCardHtml(o) {
+      const st = (o.status || 'SEARCHING').toUpperCase();
+      const dt = o.createdAt ? new Date(o.createdAt).toLocaleString() : 'Recent';
+      const s2 = ['ACCEPTED', 'REACHED_PICKUP', 'OUT_FOR_DELIVERY', 'DELIVERED', 'COMPLETED'].includes(st);
+      const s3 = ['REACHED_PICKUP', 'OUT_FOR_DELIVERY', 'DELIVERED', 'COMPLETED'].includes(st);
+      const s4 = ['OUT_FOR_DELIVERY', 'DELIVERED', 'COMPLETED'].includes(st);
+      const s5 = ['DELIVERED', 'COMPLETED'].includes(st);
+      const itemSummary = Array.isArray(o.items) ? o.items.map(i => `${i.name} ×${i.qty}`).join(', ') : (o.pickup ? `${o.pickup} → ${o.drop}` : (o.address || ''));
+
+      return `
+        <div class="ord-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong>#${o.id} • ${o.service || o.type}</strong>
+            <span style="background:${st === 'CANCELLED' ? '#fee2e2' : 'var(--brand-soft)'};color:${st === 'CANCELLED' ? '#dc2626' : 'var(--brand-dark)'};font-size:10.5px;font-weight:900;padding:2px 8px;border-radius:999px;">${st}</span>
+          </div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px;">${dt}</div>
+          <div style="font-size:12.5px;margin-top:5px;">
+            Total: <strong>₹${o.total || 0}</strong> (${o.paymentMethod || 'UPI'})
+            ${o.deliveryOtp && st !== 'CANCELLED' ? ` • OTP: <strong style="color:var(--brand-dark);">${o.deliveryOtp}</strong>` : ''}
+          </div>
+          <div style="font-size:11.5px;color:#374151;margin-top:4px;">${itemSummary}</div>
+          ${st !== 'CANCELLED' ? `
+            <div class="progress-steps">
+              <div class="step-pill done">✓ Sent</div>
+              <div class="step-pill ${s2 ? 'done' : ''}">${s2 ? '✓' : '○'} Accepted</div>
+              <div class="step-pill ${s3 ? 'done' : ''}">${s3 ? '✓' : '○'} Reached</div>
+              <div class="step-pill ${s4 ? 'done' : ''}">${s4 ? '✓' : '○'} En Route</div>
+              <div class="step-pill ${s5 ? 'done' : ''}">${s5 ? '✓' : '○'} Delivered</div>
+            </div>
+          ` : ''}
+          <div style="display:flex;gap:8px;margin-top:8px;">
+            ${!['DELIVERED', 'COMPLETED', 'CANCELLED'].includes(st) ? `<button class="pill" style="background:var(--green-soft);color:var(--green);" type="button" onclick="closeModal('allHistoryModal');startTrackingOrder('${o.id}');window.scrollTo({top:0,behavior:'smooth'})">📡 Track Live</button>` : ''}
+            ${!['DELIVERED', 'COMPLETED', 'CANCELLED'].includes(st) ? `<button class="pill" style="color:#dc2626;" type="button" onclick="cancelOrderById('${o.id}')">✕ Cancel</button>` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function openAllHistoryModal() {
+      el('allHistoryModal').classList.remove('hidden');
+      renderAllHistoryModal();
+    }
+
+    function filterAllHistoryModal(cat, btn) {
+      allHistoryFilter = cat;
+      btn.parentElement.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      renderAllHistoryModal();
+    }
+
+    function renderAllHistoryModal() {
+      const box = el('allHistoryFeed');
+      const list = allHistoryFilter === 'ALL'
+        ? cachedAllOrders
+        : cachedAllOrders.filter(o => detectOrderCategory(o) === allHistoryFilter);
+      box.innerHTML = list.length
+        ? list.slice(0, 30).map(renderOrderCardHtml).join('')
+        : 'No orders found in this category.';
+    }
+
     async function syncAllOrders() {
-      const feed = el('ordersFeed');
       let remote = [];
       try {
         const r = await fetch(`${RTDB_URL.replace(/\/$/, '')}/orders.json`);
@@ -2582,68 +2779,37 @@
       [...local, ...remote].forEach(o => { if (o && o.id) map[o.id] = o; });
       const me = String(getUserPhone() || '').replace(/\D/g, '').slice(-10);
 
-      const allMine = Object.values(map)
+      cachedAllOrders = Object.values(map)
         .filter(o => !me || !o.customerPhone || String(o.customerPhone).replace(/\D/g, '').slice(-10) === me)
         .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 
-      const liveOngoing = allMine.find(o => !['DELIVERED', 'COMPLETED', 'CANCELLED'].includes((o.status || '').toUpperCase()));
+      const liveOngoing = cachedAllOrders.find(o => !['DELIVERED', 'COMPLETED', 'CANCELLED'].includes((o.status || '').toUpperCase()));
       if (liveOngoing && !activeOrderId) {
         startTrackingOrder(liveOngoing.id);
       }
 
-      const filtered = orderTabMode === 'active'
-        ? allMine.filter(o => !['DELIVERED', 'COMPLETED', 'CANCELLED'].includes((o.status || '').toUpperCase()))
-        : allMine;
+      // Render Separate History inside Each Tab (Rides, Food, Mart, Store, Parcel)
+      const byCat = {
+        RIDE: cachedAllOrders.filter(o => detectOrderCategory(o) === 'RIDE'),
+        FOOD: cachedAllOrders.filter(o => detectOrderCategory(o) === 'FOOD'),
+        MART: cachedAllOrders.filter(o => detectOrderCategory(o) === 'MART'),
+        SHOP: cachedAllOrders.filter(o => detectOrderCategory(o) === 'SHOP'),
+        PARCEL: cachedAllOrders.filter(o => detectOrderCategory(o) === 'PARCEL')
+      };
 
-      if (!filtered.length) {
-        feed.innerHTML = orderTabMode === 'active'
-          ? 'No active live orders right now.'
-          : 'No order history yet.';
-        return;
+      el('history-ride').innerHTML = byCat.RIDE.length ? byCat.RIDE.slice(0, 10).map(renderOrderCardHtml).join('') : 'No ride history yet.';
+      el('history-food').innerHTML = byCat.FOOD.length ? byCat.FOOD.slice(0, 10).map(renderOrderCardHtml).join('') : 'No food order history yet.';
+      el('history-mart').innerHTML = byCat.MART.length ? byCat.MART.slice(0, 10).map(renderOrderCardHtml).join('') : 'No 10-Min Mart history yet.';
+      el('history-shop').innerHTML = byCat.SHOP.length ? byCat.SHOP.slice(0, 10).map(renderOrderCardHtml).join('') : 'No Local Store order history yet.';
+      el('history-parcel').innerHTML = byCat.PARCEL.length ? byCat.PARCEL.slice(0, 10).map(renderOrderCardHtml).join('') : 'No parcel history yet.';
+
+      if (!el('allHistoryModal').classList.contains('hidden')) {
+        renderAllHistoryModal();
       }
-
-      feed.innerHTML = filtered.slice(0, 20).map(o => {
-        const st = (o.status || 'SEARCHING').toUpperCase();
-        const dt = o.createdAt ? new Date(o.createdAt).toLocaleString() : 'Recent';
-        const s2 = ['ACCEPTED', 'REACHED_PICKUP', 'OUT_FOR_DELIVERY', 'DELIVERED', 'COMPLETED'].includes(st);
-        const s3 = ['REACHED_PICKUP', 'OUT_FOR_DELIVERY', 'DELIVERED', 'COMPLETED'].includes(st);
-        const s4 = ['OUT_FOR_DELIVERY', 'DELIVERED', 'COMPLETED'].includes(st);
-        const s5 = ['DELIVERED', 'COMPLETED'].includes(st);
-        const itemSummary = Array.isArray(o.items) ? o.items.map(i => `${i.name} ×${i.qty}`).join(', ') : (o.pickup ? `${o.pickup} → ${o.drop}` : (o.address || ''));
-
-        return `
-          <div class="ord-card">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <strong>#${o.id} • ${o.service || o.type}</strong>
-              <span style="background:${st === 'CANCELLED' ? '#fee2e2' : 'var(--brand-soft)'};color:${st === 'CANCELLED' ? '#dc2626' : 'var(--brand-dark)'};font-size:10.5px;font-weight:900;padding:2px 8px;border-radius:999px;">${st}</span>
-            </div>
-            <div style="font-size:11px;color:var(--muted);margin-top:2px;">${dt}</div>
-            <div style="font-size:12.5px;margin-top:5px;">
-              Total: <strong>₹${o.total || 0}</strong> (${o.paymentMethod || 'UPI'})
-              ${o.deliveryOtp && st !== 'CANCELLED' ? ` • OTP: <strong style="color:var(--brand-dark);">${o.deliveryOtp}</strong>` : ''}
-            </div>
-            <div style="font-size:11.5px;color:#374151;margin-top:4px;">${itemSummary}</div>
-            ${st !== 'CANCELLED' ? `
-              <div class="progress-steps">
-                <div class="step-pill done">✓ Sent</div>
-                <div class="step-pill ${s2 ? 'done' : ''}">${s2 ? '✓' : '○'} Accepted</div>
-                <div class="step-pill ${s3 ? 'done' : ''}">${s3 ? '✓' : '○'} Reached</div>
-                <div class="step-pill ${s4 ? 'done' : ''}">${s4 ? '✓' : '○'} En Route</div>
-                <div class="step-pill ${s5 ? 'done' : ''}">${s5 ? '✓' : '○'} Delivered</div>
-              </div>
-            ` : ''}
-            <div style="display:flex;gap:8px;margin-top:8px;">
-              ${!['DELIVERED', 'COMPLETED', 'CANCELLED'].includes(st) ? `<button class="pill" style="background:var(--green-soft);color:var(--green);" type="button" onclick="startTrackingOrder('${o.id}');window.scrollTo({top:0,behavior:'smooth'})">📡 Track Live</button>` : ''}
-              ${!['DELIVERED', 'COMPLETED', 'CANCELLED'].includes(st) ? `<button class="pill" style="color:#dc2626;" type="button" onclick="cancelOrderById('${o.id}')">✕ Cancel</button>` : ''}
-            </div>
-          </div>
-        `;
-      }).join('');
     }
 
     renderCatalog();
     syncCartBar();
-    calcFare();
   </script>
 </body>
 </html>
