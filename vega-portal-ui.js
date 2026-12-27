@@ -72,14 +72,27 @@
   }
 
   function getBridge() {
-    if (global.VegaSyncBridge) return global.VegaSyncBridge;
-    if (global.vegaSyncBridge) return global.vegaSyncBridge;
+    var syncBridge = global.VegaSync || global.VegaSyncBridge || global.vegaSyncBridge;
+    if (syncBridge) {
+      return Object.assign({}, syncBridge, {
+        sendOtp: function (phone, role) {
+          return syncBridge.sendWhatsAppOtp
+            ? syncBridge.sendWhatsAppOtp(phone, role)
+            : Promise.resolve({ ok: false, error: 'OTP service unavailable.' });
+        },
+        verifyOtp: function (phone, otp, role) {
+          return syncBridge.verifyWhatsAppOtp
+            ? syncBridge.verifyWhatsAppOtp(phone, otp, role)
+            : Promise.resolve({ ok: false, error: 'OTP service unavailable.' });
+        }
+      });
+    }
     return {
-      sendOtp: function (phone) {
-        return Promise.resolve({ ok: Boolean(phone && phone.length >= 10), message: 'OTP sent / ఓటీపీ పంపబడింది' });
+      sendOtp: function () {
+        return Promise.resolve({ ok: false, error: 'OTP service unavailable.' });
       },
-      verifyOtp: function (phone, otp) {
-        return Promise.resolve({ ok: Boolean(phone && otp && otp.length >= 4), token: 'local-session', message: 'Verified / ధృవీకరించబడింది' });
+      verifyOtp: function () {
+        return Promise.resolve({ ok: false, error: 'OTP service unavailable.' });
       },
       createOrder: function (payload) {
         return Promise.resolve({ ok: true, id: 'VD-' + Date.now().toString().slice(-5), data: payload });
@@ -115,7 +128,7 @@
   function renderAuthCard(cfg) {
     var otpSection = state.otpSent
       ? '<label class="vega-label" for="vega-otp">Enter OTP / ఓటీపీ నమోదు చేయండి</label>' +
-        '<input id="vega-otp" class="vega-input" type="tel" inputmode="numeric" maxlength="6" placeholder="4-6 digit OTP" />' +
+        '<input id="vega-otp" class="vega-input" type="tel" inputmode="numeric" maxlength="6" placeholder="6-digit OTP" />' +
         '<button id="vega-verify-otp" class="vega-btn vega-btn-primary" type="button">Verify & Login / లాగిన్ చేయండి</button>'
       : '';
     return (
@@ -204,7 +217,7 @@
         state.phone = phone;
         sendBtn.disabled = true;
         setStatus('Sending OTP... / ఓటీపీ పంపుతున్నాము...', 'info');
-        Promise.resolve(bridge.sendOtp ? bridge.sendOtp(phone, state.portal) : { ok: true })
+        Promise.resolve(bridge.sendOtp(phone, state.portal))
           .then(function (res) {
             sendBtn.disabled = false;
             if (res && res.ok === true) {
@@ -226,13 +239,13 @@
       verifyBtn.addEventListener('click', function () {
         var otpEl = document.getElementById('vega-otp');
         var otp = otpEl ? otpEl.value.trim() : '';
-        if (otp.length < 4) {
-          setStatus('Enter valid OTP / సరైన ఓటీపీ నమోదు చేయండి', 'error');
+        if (otp.length !== 6) {
+          setStatus('Enter the 6-digit OTP / 6 అంకెల ఓటీపీ నమోదు చేయండి', 'error');
           return;
         }
         verifyBtn.disabled = true;
         setStatus('Verifying OTP... / ధృవీకరిస్తున్నాము...', 'info');
-        Promise.resolve(bridge.verifyOtp ? bridge.verifyOtp(state.phone, otp, state.portal) : { ok: true })
+        Promise.resolve(bridge.verifyOtp(state.phone, otp, state.portal))
           .then(function (res) {
             verifyBtn.disabled = false;
             if (res && res.ok === true) {

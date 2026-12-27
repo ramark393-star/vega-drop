@@ -128,10 +128,10 @@
     });
 
     $("btn-send-otp").addEventListener("click", function () {
-      Core.sendOtp($("otp-identifier").value.trim()).then(function () {
+      Core.sendOtp($("otp-identifier").value.trim()).then(function (res) {
         $("otp-remaining").textContent = String(Core.getOtpRemaining());
         $("otp-verify-row").classList.remove("hidden");
-        $("auth-status").textContent = "OTP sent via VEGA_OTP_API.";
+        $("auth-status").textContent = res.message || "OTP sent to your WhatsApp.";
       }).catch(function (e) { $("auth-status").textContent = e.message; });
     });
 

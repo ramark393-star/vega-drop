@@ -114,16 +114,16 @@
       updateOtpQuotaUI();
       if (res.ok) {
         $("otp-verify-row").classList.remove("hidden");
-        $("auth-status").textContent = `OTP sent (${res.remaining} left today).`;
+        $("auth-status").textContent = res.message || `OTP sent (${res.remaining} left today).`;
       } else {
         $("auth-status").textContent = res.error;
       }
     });
 
-    $("btn-verify-otp").addEventListener("click", () => {
+    $("btn-verify-otp").addEventListener("click", async () => {
       const id = $("otp-identifier").value.trim();
       const code = $("otp-code").value.trim();
-      const res = global.VegaSupportCore.verifyOtp(id, code);
+      const res = await global.VegaSupportCore.verifyOtp(id, code);
       if (res.ok) {
         enterMainView();
       } else {

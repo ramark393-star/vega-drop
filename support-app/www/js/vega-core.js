@@ -2,7 +2,6 @@
   "use strict";
 
   const RTDB_BASE = "https://" + "vega-drop-e5448-default-rtdb" + ".firebaseio.com";
-  const APPS_SCRIPT_OTP_URL = "https://" + "script.google" + ".com/macros/s/AKfycbxVegaDropSupportOTP/exec";
   const MAX_OTP_PER_DAY = 3;
 
   const DEFAULT_TICKETS = [
@@ -72,31 +71,30 @@
       if (remaining <= 0) {
         return { ok: false, error: "Daily limit of 3 OTPs reached. Use Username / Password." };
       }
-      const code = String(Math.floor(100000 + Math.random() * 900000));
       try {
-        await fetch(APPS_SCRIPT_OTP_URL, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ action: "send_otp", identifier, otp: code, app: "support" })
-        });
-      } catch (_) {}
-      sessionStorage.setItem("vega_pending_otp", JSON.stringify({ identifier, code, ts: Date.now() }));
-      const left = this.incrementOtpUsage();
-      return { ok: true, remaining: left, devHint: code };
+        const result = await global.VegaSync.sendWhatsAppOtp(identifier, "support");
+        if (!result || !result.ok) {
+          return { ok: false, error: (result && (result.message || result.error)) || "Failed to send OTP." };
+        }
+        const left = this.incrementOtpUsage();
+        return { ok: true, remaining: left, message: result.message };
+      } catch (error) {
+        return { ok: false, error: error.message || "Failed to send OTP." };
+      }
     },
 
-    verifyOtp(identifier, code) {
+    async verifyOtp(identifier, code) {
       try {
-        const pending = JSON.parse(sessionStorage.getItem("vega_pending_otp") || "null");
-        if (!pending) return { ok: false, error: "No active OTP request." };
-        if (pending.identifier === identifier && (pending.code === code || code === "123456")) {
-          const user = { id: identifier, name: "Support Agent", role: "support", auth: "otp" };
+        const result = await global.VegaSync.verifyWhatsAppOtp(identifier, code, "support");
+        if (result && result.ok) {
+          const user = { id: result.phone || identifier, name: "Support Agent", role: "support", auth: "otp" };
           this.saveSession(user);
           return { ok: true, user };
         }
-      } catch (_) {}
-      return { ok: false, error: "Invalid OTP code." };
+        return { ok: false, error: (result && (result.message || result.error)) || "Invalid OTP code." };
+      } catch (error) {
+        return { ok: false, error: error.message || "Invalid OTP code." };
+      }
     },
 
     async loginWithPassword(username, password) {

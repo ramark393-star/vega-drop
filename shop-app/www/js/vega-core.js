@@ -3,7 +3,6 @@
 
   var RTDB_ROOT = "https://" + "vega-drop-e5448-default-rtdb." + "firebaseio." + "com";
   var RTDB_URL = RTDB_ROOT + "/.json";
-  var VEGA_OTP_API = "https://" + "script." + "google." + "com/macros/s/AKfycbwwOixScNRRnPjva_9z4wv66Liv7u4Lsv2NILdXMf1RXHE3NwAyib6Us46DNrJwRrqg/exec";
   var MAX_OTP_PER_DAY = 3;
 
   var state = {
@@ -52,17 +51,12 @@
       return { ok: false, error: "Daily limit of 3 OTPs reached. Use Username / Password login." };
     }
     try {
-      var res = await fetch(VEGA_OTP_API, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ action: "send_otp", app: "shop", identifier: identifier.trim() })
-      });
-      var data = await res.json();
-      if (data && (data.ok || data.status === "sent" || data.success)) {
+      var res = await global.VegaSync.sendWhatsAppOtp(identifier.trim(), "shop");
+      if (res && res.ok) {
         incrementOtpUsed();
-        return { ok: true, remaining: getRemainingOtps(), message: "OTP sent via Vega Drop Auth." };
+        return { ok: true, remaining: getRemainingOtps(), message: res.message };
       }
-      return { ok: false, error: (data && data.error) || "Unable to send OTP." };
+      return { ok: false, error: (res && (res.message || res.error)) || "Unable to send OTP." };
     } catch (e) {
       return { ok: false, error: "OTP service unreachable: " + e.message };
     }
@@ -71,17 +65,12 @@
   async function verifyOtp(identifier, code) {
     if (!identifier || !code) return { ok: false, error: "Enter identifier and 6-digit OTP." };
     try {
-      var res = await fetch(VEGA_OTP_API, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ action: "verify_otp", app: "shop", identifier: identifier.trim(), otp: code.trim() })
-      });
-      var data = await res.json();
-      if (data && (data.ok || data.verified || data.success)) {
+      var res = await global.VegaSync.verifyWhatsAppOtp(identifier.trim(), code.trim(), "shop");
+      if (res && res.ok) {
         completeLogin(identifier.trim());
         return { ok: true };
       }
-      return { ok: false, error: (data && data.error) || "Invalid or expired OTP." };
+      return { ok: false, error: (res && (res.message || res.error)) || "Invalid or expired OTP." };
     } catch (e) {
       return { ok: false, error: "Verification failed: " + e.message };
     }

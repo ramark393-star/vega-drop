@@ -3,7 +3,6 @@
 
   var RTDB_ROOT = "https://" + "vega-drop-e5448-default-rtdb." + "firebaseio." + "com";
   var RTDB_URL = RTDB_ROOT + "/.json";
-  var VEGA_OTP_API = "https://" + "script." + "google." + "com/macros/s/AKfycbyww0ixScNRRnPjva_9z4wv66Liv7u4Lsv2NILdXMf1RXHE3NwAyib6Us46DNrJwRrqg/exec";
   var MAX_OTP_PER_DAY = 3;
 
   var state = {
@@ -47,30 +46,25 @@
   }
 
   function sendOtp(identifier) {
-    if (!identifier) return Promise.reject(new Error("Enter phone or email"));
+    if (!identifier) return Promise.reject(new Error("Enter mobile number"));
     if (getOtpRemaining() <= 0) return Promise.reject(new Error("Daily 3 OTP limit reached. Use password login."));
-    return global.fetch(VEGA_OTP_API, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "send_otp", app: "customer", identifier: identifier })
-    }).then(function (r) { return r.json(); }).then(function (res) {
+    return global.VegaSync.sendWhatsAppOtp(identifier, "customer").then(function (res) {
+      if (!res || !res.ok) {
+        throw new Error((res && (res.message || res.error)) || "Failed to send OTP");
+      }
       incOtpUsage();
       return res;
     });
   }
 
   function verifyOtp(identifier, otp) {
-    return global.fetch(VEGA_OTP_API, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "verify_otp", app: "customer", identifier: identifier, otp: otp })
-    }).then(function (r) { return r.json(); }).then(function (res) {
-      if (res && (res.ok || res.verified || res.success)) {
+    return global.VegaSync.verifyWhatsAppOtp(identifier, otp, "customer").then(function (res) {
+      if (res && res.ok) {
         state.user = { id: identifier, name: identifier, wallet: 0, rewards: 0 };
         localStorage.setItem("vega_cust_session", JSON.stringify(state.user));
         return state.user;
       }
-      throw new Error((res && res.error) || "Invalid OTP");
+      throw new Error((res && (res.message || res.error)) || "Invalid OTP");
     });
   }
 
@@ -174,7 +168,6 @@
 
   global.VegaCustomerCore = {
     RTDB_ROOT: RTDB_ROOT,
-    VEGA_OTP_API: VEGA_OTP_API,
     getState: function () { return state; },
     getOtpRemaining: getOtpRemaining,
     sendOtp: sendOtp,

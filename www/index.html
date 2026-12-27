@@ -165,11 +165,11 @@
           <label>Mobile Number (10 digits)</label>
           <input type="tel" id="otpPhone" maxlength="10" placeholder="Enter 10-digit mobile" />
         </div>
-        <button class="btn btn-accent" id="btnSendOtp">Send 4-Digit OTP (<span id="otpQuota">3</span> left today)</button>
+        <button class="btn btn-accent" id="btnSendOtp">Send OTP (<span id="otpQuota">3</span> left today)</button>
         <div id="otpVerifyBox" class="hidden" style="margin-top:12px;">
           <div class="form-group">
-            <label>Enter 4-Digit OTP (24h reusable)</label>
-            <input type="text" id="otpCode" maxlength="4" placeholder="e.g. 4821" />
+            <label>Enter 6-Digit OTP</label>
+            <input type="text" id="otpCode" maxlength="6" placeholder="6-digit OTP" />
           </div>
           <button class="btn btn-primary" id="btnVerifyOtp">Verify & Continue</button>
         </div>
@@ -221,7 +221,7 @@
         <div class="form-group"><label>Registered Mobile Number</label><input type="tel" id="fgPhone" maxlength="10" placeholder="10-digit mobile" /></div>
         <button class="btn btn-accent" id="btnFgSendOtp">Send Reset OTP</button>
         <div id="fgResetBox" class="hidden" style="margin-top:12px;">
-          <div class="form-group"><label>4-Digit OTP</label><input type="text" id="fgOtp" maxlength="4" placeholder="OTP" /></div>
+          <div class="form-group"><label>6-Digit OTP</label><input type="text" id="fgOtp" maxlength="6" placeholder="OTP" /></div>
           <div class="form-group"><label>New Password</label><input type="password" id="fgNewPass" placeholder="New password" /></div>
           <button class="btn btn-primary" id="btnFgSave">Reset Password</button>
         </div>
@@ -314,7 +314,6 @@
   <script>
   (() => {
     const RTDB_ROOT = ["https:/", "vega-drop-e5448-default-rtdb.firebaseio.com"].join("/");
-    const VEGA_OTP_API = ["https:/", "script.google.com", "macros", "s", "AKfycbywwOixScNRRnPjva_9z4wv66Liv7u4Lsv2NILdXMf1RXHE3NwAyib6Us46DNrJwRrqg", "exec"].join("/");
     const STORE_KEY = "vega_rider_session_v2";
     const OTP_QUOTA_KEY = "vega_otp_quota_rider";
 
@@ -375,37 +374,44 @@
       const today = new Date().toISOString().slice(0, 10);
       let d = JSON.parse(localStorage.getItem(OTP_QUOTA_KEY) || "{}");
       if (d.date !== today) d = { date: today, count: 0, codes: {} };
-      return d;
+      const store = { date: d.date, count: Number(d.count) || 0 };
+      if (d.codes) localStorage.setItem(OTP_QUOTA_KEY, JSON.stringify(store));
+      return store;
     }
     function saveOtpStore(d) {
-      localStorage.setItem(OTP_QUOTA_KEY, JSON.stringify(d));
+      localStorage.setItem(OTP_QUOTA_KEY, JSON.stringify({ date: d.date, count: d.count }));
       $("otpQuota").textContent = Math.max(0, 3 - d.count);
     }
     async function sendOtpFlow(phone) {
       if (!/^\d{10}$/.test(phone)) { toast("Enter valid 10-digit mobile", true); return null; }
       const d = getOtpStore();
-      if (d.codes[phone] && (Date.now() - d.codes[phone].ts) < 86400000) {
-        toast(`24h reusable OTP active for ${phone}: ${d.codes[phone].otp}`);
-        return d.codes[phone].otp;
-      }
       if (d.count >= 3) { toast("Daily limit reached (max 3 OTPs/day)", true); return null; }
-      const otp = String(Math.floor(1000 + Math.random() * 9000));
-      d.count += 1;
-      d.codes[phone] = { otp, ts: Date.now() };
-      saveOtpStore(d);
       try {
-        await fetch(VEGA_OTP_API, {
-          method: "POST", mode: "no-cors",
-          body: JSON.stringify({ action: "sendOtp", phone, otp, role: "rider" })
-        });
-      } catch (_) {}
-      toast(`OTP sent via VegaDrop API (24h OTP: ${otp})`);
-      return otp;
+        const res = await VegaSync.sendWhatsAppOtp(phone, "rider");
+        if (!res || !res.ok) {
+          toast((res && (res.message || res.error)) || "Failed to send OTP", true);
+          return null;
+        }
+        d.count += 1;
+        saveOtpStore(d);
+        toast(res.message || "OTP sent to your WhatsApp");
+        return true;
+      } catch (error) {
+        toast(error.message || "Failed to send OTP", true);
+        return null;
+      }
     }
-    function verifyOtpCode(phone, code) {
-      const d = getOtpStore();
-      const rec = d.codes[phone];
-      return rec && rec.otp === String(code).trim() && (Date.now() - rec.ts) < 86400000;
+    async function verifyOtpCode(phone, code) {
+      const normalizedPhone = VegaSync.normalizePhone(phone);
+      if (!normalizedPhone) return { ok: false, error: "Enter valid 10-digit mobile" };
+      return VegaSync.callAppsScript({
+        action: "verify_otp",
+        phone: normalizedPhone,
+        mobile: normalizedPhone,
+        otp: code,
+        portal: "rider",
+        role: "rider"
+      });
     }
 
     function readFileMeta(inputEl) {
@@ -446,13 +452,14 @@
 
     $("btnSendOtp").onclick = async () => {
       const phone = $("otpPhone").value.trim();
-      const otp = await sendOtpFlow(phone);
-      if (otp) $("otpVerifyBox").classList.remove("hidden");
+      const sent = await sendOtpFlow(phone);
+      if (sent) $("otpVerifyBox").classList.remove("hidden");
     };
     $("btnVerifyOtp").onclick = async () => {
       const phone = $("otpPhone").value.trim();
       const code = $("otpCode").value.trim();
-      if (!verifyOtpCode(phone, code)) return toast("Invalid or expired OTP", true);
+      const verification = await verifyOtpCode(phone, code);
+      if (!verification || !verification.ok) return toast((verification && (verification.message || verification.error)) || "Invalid or expired OTP", true);
       const users = (await rtdbGet("/users")) || {};
       const found = Object.values(users).find(u => u && u.phone === phone && u.role === "rider");
       if (!found) {
@@ -476,14 +483,15 @@
 
     $("btnFgSendOtp").onclick = async () => {
       const phone = $("fgPhone").value.trim();
-      const otp = await sendOtpFlow(phone);
-      if (otp) $("fgResetBox").classList.remove("hidden");
+      const sent = await sendOtpFlow(phone);
+      if (sent) $("fgResetBox").classList.remove("hidden");
     };
     $("btnFgSave").onclick = async () => {
       const phone = $("fgPhone").value.trim();
       const otp = $("fgOtp").value.trim();
       const np = $("fgNewPass").value;
-      if (!verifyOtpCode(phone, otp)) return toast("Invalid OTP", true);
+      const verification = await verifyOtpCode(phone, otp);
+      if (!verification || !verification.ok) return toast((verification && (verification.message || verification.error)) || "Invalid OTP", true);
       if (np.length < 4) return toast("Password must be at least 4 chars", true);
       const users = (await rtdbGet("/users")) || {};
       const entry = Object.entries(users).find(([, u]) => u && u.phone === phone && u.role === "rider");
