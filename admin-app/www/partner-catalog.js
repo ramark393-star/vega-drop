@@ -20,38 +20,45 @@
     return Number.isFinite(number) && number > 0 ? number : 0;
   }
 
+  function imageValue(value) {
+    if (Array.isArray(value)) value = value[0];
+    if (value && typeof value === "object") value = value.url || value.src || value.href;
+    return typeof value === "string" ? value : "";
+  }
+
   function normalizeProduct(item, baseUrl) {
     if (!item || typeof item !== "object") return null;
     var variant = Array.isArray(item.variants) ? item.variants[0] : null;
     var offer = Array.isArray(item.offers) ? item.offers[0] : item.offers;
-    var image = item.image;
-    if (Array.isArray(image)) image = image[0];
-    if (image && typeof image === "object") image = image.url || image.src;
-    if (!image && item.images) {
-      image = Array.isArray(item.images) ? item.images[0] : item.images;
-      if (image && typeof image === "object") image = image.url || image.src;
-    }
-    if (!image && variant) image = variant.image && (variant.image.src || variant.image.url);
+    var sourceImage = imageValue(item.image) || imageValue(item.imageUrl) ||
+      imageValue(item.image_url) || imageValue(item.images) || imageValue(item.thumbnail) ||
+      imageValue(variant && variant.image);
 
     var name = text(item.name || item.title || item.product_title);
     var price = priceFrom(item.price || item.sale_price || item.salePrice ||
       (variant && (variant.price || variant.sale_price)) ||
       (offer && (offer.price || offer.lowPrice)) ||
       item["g:price"]);
-    var imageUrl = absoluteUrl(image, baseUrl);
+    var imageUrl = absoluteUrl(sourceImage, baseUrl);
     var productUrl = absoluteUrl(item.url || item.link || item.permalink || item.handle, baseUrl);
     if (!productUrl && item.handle) {
       try { productUrl = new URL("products/" + item.handle, baseUrl).href; } catch (e) {}
     }
     if (!name || !price) return null;
     return {
-      key: String(item.id || item.sku || item.handle || productUrl || name).slice(0, 240),
+      key: String(item.id || item.sku || item.handle ||
+        [productUrl, name, imageUrl, price].join("|")).slice(0, 240),
       name: name.slice(0, 240),
       price: price,
       mrp: priceFrom(item.compare_at_price || item.compareAtPrice || item.mrp ||
         (variant && (variant.compare_at_price || variant.compareAtPrice)) ||
         (offer && offer.highPrice)),
       imageUrl: imageUrl,
+      image: item.image !== undefined ? item.image : sourceImage,
+      image_url: item.image_url !== undefined ? item.image_url : "",
+      images: item.images !== undefined ? item.images : [],
+      thumbnail: item.thumbnail !== undefined ? item.thumbnail : "",
+      originalImageUrl: item.imageUrl !== undefined ? item.imageUrl : "",
       url: productUrl
     };
   }
@@ -155,47 +162,109 @@
     return urls;
   }
 
-  async function fetchProducts(input) {
-    var urls = sourceUrls(input);
-    var errors = [];
+  function mergeProducts(target, additions, seen) {
+    additions.forEach(function (product) {
+      if (!seen.has(product.key)) {
+        seen.add(product.key);
+        target.push(product);
+      }
+    });
+  }
+
+  function nextPageUrl(response) {
+    var link = response.headers && response.headers.get("link");
+    if (!link) return "";
+    var match = link.match(/<([^>]+)>;\s*rel=["']?next["']?/i);
+    return match ? match[1] : "";
+  }
+
+  async function fetchDirectProducts(input, urls, errors) {
     for (var i = 0; i < urls.length; i++) {
       try {
-        var controller = new AbortController();
-        var timer = setTimeout(function () { controller.abort(); }, 12000);
-        var response;
-        try {
-          response = await fetch(urls[i], {
-            mode: "cors",
-            credentials: "omit",
-            headers: { Accept: "application/json, application/ld+json, application/xml, text/html" },
-            signal: controller.signal
-          });
-        } finally {
-          clearTimeout(timer);
-        }
-        if (!response.ok) {
-          errors.push(response.status + " from " + new URL(urls[i]).host);
-          continue;
-        }
-        var body = await response.text();
-        if (body.length > 12 * 1024 * 1024) throw new Error("Catalog feed exceeds the 12 MB limit.");
-        var type = response.headers.get("content-type") || "";
-        var products = [];
-        if (/json/i.test(type) || /\.json(?:$|\?)/i.test(urls[i])) {
-          try { products = fromJson(JSON.parse(body), urls[i]); } catch (e) {
-            if (i === urls.length - 1) throw new Error("The catalog returned invalid JSON.");
+        var currentUrl = urls[i];
+        var pageProducts = [];
+        var seenPages = new Set();
+        var seenProducts = new Set();
+        while (currentUrl && !seenPages.has(currentUrl)) {
+          seenPages.add(currentUrl);
+          var controller = new AbortController();
+          var timer = setTimeout(function () { controller.abort(); }, 12000);
+          var response;
+          try {
+            response = await fetch(currentUrl, {
+              mode: "cors",
+              credentials: "omit",
+              headers: { Accept: "application/json, application/ld+json, application/xml, text/html" },
+              signal: controller.signal
+            });
+          } finally {
+            clearTimeout(timer);
           }
-        } else if (/xml|rss|atom/i.test(type) || /\.xml(?:$|\?)/i.test(urls[i])) {
-          products = fromXml(body, urls[i]);
-        } else {
-          products = fromHtml(body, urls[i]);
+          if (!response.ok) {
+            errors.push(response.status + " from " + new URL(currentUrl).host);
+            break;
+          }
+          var body = await response.text();
+          var type = response.headers.get("content-type") || "";
+          var products = [];
+          if (/json/i.test(type) || /\.json(?:$|\?)/i.test(currentUrl)) {
+            try { products = fromJson(JSON.parse(body), currentUrl); } catch (e) {
+              if (i === urls.length - 1) throw new Error("The catalog returned invalid JSON.");
+            }
+          } else if (/xml|rss|atom/i.test(type) || /\.xml(?:$|\?)/i.test(currentUrl)) {
+            products = fromXml(body, currentUrl);
+          } else {
+            products = fromHtml(body, currentUrl);
+          }
+          mergeProducts(pageProducts, products, seenProducts);
+          var next = nextPageUrl(response);
+          currentUrl = next ? absoluteUrl(next, currentUrl) : "";
         }
-        if (products.length) return products;
+        if (pageProducts.length) return pageProducts;
       } catch (error) {
         errors.push(error && error.message ? error.message : "Feed request failed.");
       }
     }
-    throw new Error("No products could be read. Use a public CORS-enabled JSON/XML feed, Shopify products feed, or a storefront with Product JSON-LD. Protected Amazon, Flipkart, and ONDC catalogs require an authorized partner feed or server-side connector. " + errors.slice(-2).join(" "));
+    return [];
+  }
+
+  function appsScriptUrl() {
+    return global.GAS_OTP_URL ||
+      (global.VEGA_CONFIG && (global.VEGA_CONFIG.GAS_OTP_URL || global.VEGA_CONFIG.APPS_SCRIPT_URL)) ||
+      "https://script.google.com/macros/s/AKfycbyDSB2q97zDC2viTs6L9caFjW3AtBgY1j8rmsy0Rus_gpINFgd5VtLwVEQ8hja61xv4Pg/exec";
+  }
+
+  async function fetchViaAppsScript(input) {
+    var endpoint = new URL(appsScriptUrl());
+    endpoint.searchParams.set("action", "fetch_partner_catalog");
+    endpoint.searchParams.set("url", input);
+    var response = await fetch(endpoint.href, {
+      method: "GET",
+      mode: "cors",
+      credentials: "omit",
+      headers: { Accept: "application/json" }
+    });
+    if (!response.ok) throw new Error("Apps Script catalog proxy returned HTTP " + response.status + ".");
+    var data = await response.json();
+    if (data && (data.error || data.ok === false)) {
+      throw new Error(String(data.error || data.message || "Apps Script could not read the partner catalog."));
+    }
+    var products = fromJson(data, input);
+    if (!products.length) throw new Error("Apps Script returned no readable catalog products.");
+    return products;
+  }
+
+  async function fetchProducts(input) {
+    var urls = sourceUrls(input);
+    var errors = [];
+    var directProducts = await fetchDirectProducts(input, urls, errors);
+    if (directProducts.length) return directProducts;
+    try {
+      return await fetchViaAppsScript(input);
+    } catch (error) {
+      errors.push(error && error.message ? error.message : "Apps Script catalog request failed.");
+    }
+    throw new Error("No products could be read. Direct catalog requests and the Apps Script fallback failed. " + errors.slice(-3).join(" "));
   }
 
   function productId(sourceId, key) {

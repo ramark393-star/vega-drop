@@ -487,15 +487,26 @@
         const products = fetched.filter(item => item.name && item.price > 0 && item.imageUrl);
         if (!products.length) throw new Error("The feed contains no products with a title, price, and image. Nothing was published.");
         const current = await rtdbGet("/products") || {};
+        const configuredMargin = source.commissionPct != null
+          ? Number(source.commissionPct)
+          : Number((await rtdbGet("/config") || {}).commissionPct);
+        const margin = Number.isFinite(configuredMargin) ? configuredMargin : 15;
         const patch = {};
         products.forEach(item => {
           const productId = window.VegaPartnerCatalog.productId(id, item.key);
-          const price = Math.round(item.price * (1 + Number(source.commissionPct || 0) / 100) * 100) / 100;
+          const previous = current[productId] || {};
+          const fixedPrice = previous.fixedPrice != null || previous.priceMode === "fixed" || previous.pricingMode === "fixed";
+          const price = fixedPrice
+            ? Number(previous.fixedPrice != null ? previous.fixedPrice : previous.price) || item.price
+            : Math.round(item.price * (1 + margin / 100) * 100) / 100;
           patch[productId] = {
             id: productId, name: item.name, category: source.category || "shop", tag: "all",
             shopName: "VEGA DROP", brand: "VEGA DROP", partnerName: source.name,
-            imageUrl: item.imageUrl, basePrice: item.price, marginPct: Number(source.commissionPct || 0),
-            price, mrp: Math.max(price, item.mrp || item.price), affiliateUrl: item.url || source.url,
+            imageUrl: item.imageUrl, image: item.image, image_url: item.image_url, images: item.images,
+            thumbnail: item.thumbnail, originalImageUrl: item.originalImageUrl,
+            basePrice: item.price, marginPct: margin, price,
+            pricingMode: fixedPrice ? "fixed" : "margin", fixedPrice: fixedPrice ? price : null,
+            mrp: Math.max(price, item.mrp || item.price), affiliateUrl: item.url || source.url,
             sourceUrl: source.url, partnerCatalogId: id, active: true, updatedAt: Date.now()
           };
         });
