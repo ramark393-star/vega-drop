@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vega Drop - Auto Ads and Promo Engine</title>
+  <style>
+    :root { --bg: rgb(11, 15, 25); --surface: rgb(19, 26, 43); --accent: rgb(255, 107, 0); --text: rgb(248, 250, 252); --muted: rgb(148, 163, 184); --border: rgba(255, 255, 255, 0.08); }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 48px; }
+    header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 14px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { font-size: 20px; font-weight: 800; color: var(--accent); text-decoration: none; }
+    nav { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    nav a { color: var(--muted); text-decoration: none; font-size: 13px; font-weight: 600; padding: 6px 10px; border-radius: 8px; }
+    nav a.active, nav a:hover { color: var(--text); background: rgba(255, 107, 0, 0.14); }
+    main { max-width: 960px; margin: 24px auto; padding: 0 16px; display: grid; gap: 20px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px; }
+    h1 { font-size: 24px; margin-bottom: 6px; }
+    h2 { font-size: 17px; margin-bottom: 12px; color: var(--accent); }
+    .sub { color: var(--muted); font-size: 14px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-top: 12px; }
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin: 10px 0 6px; }
+    input, select { display: block; width: 100vw; max-width: 400px; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 14px; }
+    button.primary { margin-top: 16px; padding: 12px 24px; background: var(--accent); color: var(--bg); border: none; border-radius: 10px; font-size: 15px; font-weight: 800; cursor: pointer; }
+    button.toggle { background: rgba(255, 107, 0, 0.16); color: var(--accent); border: 1px solid rgba(255, 107, 0, 0.35); border-radius: 8px; padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .promo-row { padding: 12px 0; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .promo-row:last-child { border-bottom: none; }
+    .badge { display: inline-block; background: rgba(255, 107, 0, 0.16); color: var(--accent); font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="index.html">VEGA DROP</a>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="customer.html" data-i18n="nav_customer">Customer</a>
+      <a href="rider.html" data-i18n="nav_rider">Rider</a>
+      <a href="shop.html" data-i18n="nav_shop">Shop</a>
+      <a href="hiring.html" data-i18n="nav_hiring">Hiring</a>
+      <a href="ads-auto.html" class="active" data-i18n="nav_ads">Auto Ads</a>
+      <a href="support.html" data-i18n="nav_support">Support</a>
+      <a href="admin.html" data-i18n="nav_admin">Admin</a>
+      <span id="langSwitcher"></span>
+      <span id="voiceMount"></span>
+    </nav>
+  </header>
+  <main>
+    <section class="card">
+      <h1>Auto Ads and Smart Promo Engine</h1>
+      <p class="sub">Create automated hyperlocal campaigns for VEGA_APP and ONDC orders backed by Firebase RTDB.</p>
+    </section>
+    <section class="card">
+      <h2>Create Campaign</h2>
+      <form id="promoForm">
+        <div class="grid">
+          <div><label for="title">Campaign Title</label><input id="title" required placeholder="Vijayawada Flash Deal"></div>
+          <div><label for="code">Promo Code</label><input id="code" required placeholder="VEGA50"></div>
+          <div><label for="channel">Channel</label><select id="channel"><option value="VEGA_APP">VEGA_APP</option><option value="ONDC">ONDC</option></select></div>
+        </div>
+        <div class="grid">
+          <div><label for="discountPct">Discount Percent</label><input id="discountPct" type="number" value="15" min="1" max="80" required></div>
+          <div><label for="maxDiscountInr">Max Discount INR</label><input id="maxDiscountInr" type="number" value="75" min="10" required></div>
+          <div><label for="minOrderInr">Min Order INR</label><input id="minOrderInr" type="number" value="149" min="0" required></div>
+          <div><label for="zone">Zone</label><input id="zone" value="Vijayawada" required></div>
+        </div>
+        <button class="primary" type="submit" data-i18n="launch_campaign">Launch Auto Promo</button>
+        <div id="promoStatus" class="sub" style="margin-top:10px;"></div>
+      </form>
+    </section>
+    <section class="card">
+      <h2>Active and Scheduled Campaigns</h2>
+      <div id="promoList" class="sub">Loading campaigns...</div>
+    </section>
+  </main>
+  <script src="vega-sync-bridge.js"></script>
+  <script src="vega-auto-promo.js"></script>
+  <script src="vega-i18n.js"></script>
+  <script src="vega-voice.js"></script>
+  <script>
+    (function () {
+      if (window.VegaI18n) window.VegaI18n.renderSwitcher('langSwitcher');
+      if (window.VegaVoice) window.VegaVoice.mountMicButton('voiceMount');
+      async function refresh() {
+        var box = document.getElementById('promoList');
+        try {
+          var promos = await window.VegaAutoPromo.listPromos();
+          if (!promos.length) { box.textContent = 'No campaigns created yet.'; return; }
+          box.innerHTML = promos.slice().reverse().map(function (p) {
+            return '<div class="promo-row"><div><strong>' + p.title + '</strong> <span class="badge">' + p.code + '</span> <span class="badge">' + p.channel + '</span>' +
+              '<div class="sub">' + p.discountPct + ' percent off up to INR ' + p.maxDiscountInr + ' | Min INR ' + p.minOrderInr + ' | Zone: ' + p.zone + '</div></div>' +
+              '<button class="toggle" data-id="' + p.id + '" data-active="' + (p.active ? '1' : '0') + '">' + (p.active ? 'Active (Pause)' : 'Paused (Resume)') + '</button></div>';
+          }).join('');
+          var btns = box.querySelectorAll('button.toggle');
+          for (var i = 0; i < btns.length; i++) {
+            btns[i].onclick = async function () {
+              var id = this.getAttribute('data-id');
+              var next = this.getAttribute('data-active') !== '1';
+              await window.VegaAutoPromo.togglePromo(id, next);
+              refresh();
+            };
+          }
+        } catch (e) {
+          box.textContent = 'Failed to load campaigns.';
+        }
+      }
+      document.getElementById('promoForm').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        var st = document.getElementById('promoStatus');
+        st.textContent = 'Saving campaign...';
+        try {
+          var created = await window.VegaAutoPromo.createPromo({
+            title: document.getElementById('title').value,
+            code: document.getElementById('code').value,
+            channel: document.getElementById('channel').value,
+            discountPct: document.getElementById('discountPct').value,
+            maxDiscountInr: document.getElementById('maxDiscountInr').value,
+            minOrderInr: document.getElementById('minOrderInr').value,
+            zone: document.getElementById('zone').value
+          });
+          st.textContent = 'Campaign launched: ' + created.code;
+          e.target.reset();
+          refresh();
+        } catch (err) {
+          st.textContent = 'Error: ' + err.message;
+        }
+      });
+      refresh();
+    })();
+  </script>
+</body>
+</html>
