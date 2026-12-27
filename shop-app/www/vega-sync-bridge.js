@@ -19,6 +19,7 @@
   var OTP_TTL_MS = 5 * 60 * 1000;
   var DEFAULT_RTDB_URL = 'https://vega-drop-e5448-default-rtdb.asia-southeast1.firebasedatabase.app';
   var DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbyDSB2q97zDC2viTs6L9caFjW3AtBgY1j8rmsy0Rus_gpINFgd5VtLwVEQ8hja61xv4Pg/exec';
+  var OTP_GATEWAY_PORTAL = 'customer';
 
   var MESSAGES = {
     invalidPhone: 'దయచేసి సరైన 10-అంకెల మొబైల్ నంబర్ నమోదు చేయండి. / Enter a valid 10-digit Indian mobile number.',
@@ -168,8 +169,8 @@
       phone: norm,
       mobile: norm,
       phone10: phone10,
-      portal: targetRole,
-      role: targetRole
+      portal: OTP_GATEWAY_PORTAL,
+      role: OTP_GATEWAY_PORTAL
     });
 
     if (gasRes && gasRes.ok) {
@@ -207,8 +208,8 @@
       phone: norm,
       mobile: norm,
       otp: code,
-      portal: targetRole,
-      role: targetRole
+      portal: OTP_GATEWAY_PORTAL,
+      role: OTP_GATEWAY_PORTAL
     });
 
     if (gasRes && gasRes.ok) {

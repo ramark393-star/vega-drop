@@ -4,6 +4,7 @@
   var OTP_TTL_MS = 5 * 60 * 1000;
   var RTDB_BASE_URL = 'https://vega-drop-e5448-default-rtdb.asia-southeast1.firebasedatabase.app';
   var VEGADROP_GAS_OTP_URL = 'https://script.google.com/macros/s/AKfycbyDSB2q97zDC2viTs6L9caFjW3AtBgY1j8rmsy0Rus_gpINFgd5VtLwVEQ8hja61xv4Pg/exec';
+  var OTP_GATEWAY_PORTAL = 'customer';
   var MESSAGES = {
     invalidPhone: 'Enter a valid 10-digit Indian mobile number.',
     otpSent: 'OTP sent via WhatsApp! Valid for 5 minutes.',
@@ -202,8 +203,8 @@
       mobile: parsed.digits,
       phone: parsed.digits,
       phone10: parsed.phone10,
-      portal: targetRole,
-      role: targetRole
+      portal: OTP_GATEWAY_PORTAL,
+      role: OTP_GATEWAY_PORTAL
     });
 
     if (!gasRes || gasRes.ok === false) {
