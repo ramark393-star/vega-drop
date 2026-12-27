@@ -1,7 +1,7 @@
 (function (global) {
   'use strict';
 
-  const RTDB_BASE = 'https://vega-drop-e5448-default-rtdb.firebaseio.com';
+  const RTDB_BASE = 'https://vega-drop-e5448-default-rtdb.asia-southeast1.firebasedatabase.app';
   const NOMINATIM_REVERSE_URL = 'https://nominatim.openstreetmap.org/reverse';
   const GEO_OPTIONS = {
     enableHighAccuracy: true,
