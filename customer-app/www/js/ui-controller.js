@@ -260,6 +260,7 @@
       Core.placeOrder(method, {}).then(function (ord) {
         if (Perms && Perms.playChime) Perms.playChime();
         var qrInfo = method === "UPI_QR" ? "<p>Pay ₹" + ord.amount + " to UPI ID: <strong>" + st.settings.upiId + "</strong></p>" : "";
+        if (ord.settlementError) qrInfo += "<p class='muted'>Order placed, but automatic seller settlement needs review: " + escapeHtml(ord.settlementError) + "</p>";
         openModal("Order Placed", qrInfo + "<p>Order <strong>" + ord.id + "</strong> confirmed. Delivery OTP: <strong>" + ord.otp + "</strong></p>");
         refreshAll();
       });

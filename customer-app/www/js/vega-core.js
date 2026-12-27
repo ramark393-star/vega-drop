@@ -131,7 +131,12 @@
   function addToCart(item) {
     var found = state.cart.find(function (c) { return c.id === item.id; });
     if (found) found.qty += 1;
-    else state.cart.push({ id: item.id, name: item.name, price: Number(item.price || 0), shopId: item.shopId || "", shopName: item.shopName || "", qty: 1 });
+    else state.cart.push({
+      id: item.id, name: item.name, price: Number(item.price || 0),
+      shopId: item.shopId || item.shopPhone || "", shopName: item.shopName || "",
+      partnerCatalogId: item.partnerCatalogId || "", partnerName: item.partnerName || "",
+      sellerType: item.partnerCatalogId || item.partnerName ? "third_party_partner" : "local_shop", qty: 1
+    });
     return state.cart;
   }
 
@@ -148,22 +153,50 @@
     var id = "ORD-" + now;
     var otp = String(Math.floor(1000 + Math.random() * 9000));
     var total = state.cart.reduce(function (sum, c) { return sum + c.price * c.qty; }, 0);
+    var seller = state.cart[0] || {};
     var payload = Object.assign({
       id: id,
       customerId: state.user ? state.user.id : "guest",
       customerName: state.user ? (state.user.name || state.user.id) : "Customer",
       category: state.category,
+      orderCategory: state.category,
+      sellerType: seller.sellerType || "local_shop",
+      shopId: seller.shopId || "",
+      shopName: seller.shopName || "",
+      partnerCatalogId: seller.partnerCatalogId || "",
+      partnerName: seller.partnerName || "",
       items: state.cart.slice(),
       amount: total || Number((extra && extra.fare) || state.settings.baseDeliveryFee || 25),
+      total: total || Number((extra && extra.fare) || state.settings.baseDeliveryFee || 25),
       paymentMode: paymentMode || "COD",
+      paymentStatus: paymentMode === "COD" ? "pending" : "paid",
       otp: otp,
       status: "PLACED",
       createdAt: now,
       brand: "Vega Drop • Maddineni Technologies"
     }, extra || {});
     return rtdbPatch("orders/" + id, payload).then(function () {
+      if (global.VegaSync && global.VegaSync.processSellerSettlement && state.category !== "bike" && state.category !== "parcel") {
+        return global.VegaSync.processSellerSettlement(payload).then(function (settlement) {
+          if (settlement) payload.settlement = settlement;
+          var createResult = settlement && settlement.createResult;
+          var confirmResult = settlement && settlement.confirmResult;
+          var failed = createResult && !createResult.ok ? createResult : (confirmResult && !confirmResult.ok ? confirmResult : null);
+          if (failed) {
+            payload.settlementError = failed.message || failed.error || (settlement.error || "Seller settlement request failed.");
+            return rtdbPatch("orders/" + id, { settlementError: payload.settlementError }).then(function () { return payload; });
+          }
+          return payload;
+        }).catch(function (error) {
+          payload.settlementError = String(error.message || error);
+          if (global.console && global.console.error) global.console.error("Seller settlement request failed for order " + id, error);
+          return rtdbPatch("orders/" + id, { settlementError: payload.settlementError }).then(function () { return payload; });
+        });
+      }
+      return payload;
+    }).then(function (order) {
       state.cart = [];
-      return syncRtdb().then(function () { return payload; });
+      return syncRtdb().then(function () { return order; });
     });
   }
 

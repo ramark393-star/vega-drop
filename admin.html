@@ -347,6 +347,7 @@
         <button class="tab-btn" data-tab="support" type="button">Support &amp; Hiring</button>
         <button class="tab-btn" data-tab="wallet" type="button">Master Wallet, Charts &amp; Withdraws</button>
         <button class="tab-btn" data-tab="rates" type="button">Rates, Overall Margin &amp; GST</button>
+        <button class="tab-btn" data-tab="settlements" type="button">Seller Split Payments / విక్రేత పేమెంట్ స్ప్లిట్</button>
         <button class="tab-btn" data-tab="security" type="button">App Security &amp; Vault</button>
         <button class="tab-btn" data-tab="subscriptions" type="button">Subscription Plans</button>
       </div>
@@ -622,6 +623,40 @@
         <div id="ratesMsg" class="status-msg"></div>
       </div>
 
+      <div id="tab-settlements" class="tab-panel hidden">
+        <div class="security-panel" style="margin-bottom:14px;">
+          <h2>భాగం 1: లోకల్ షాపులు &amp; రెస్టారెంట్లు — కమిషన్ &amp; ఆటో పేమెంట్ స్ప్లిట్ (Local Shops / Restaurants Split Payment)</h2>
+          <div class="rates-grid">
+            <div><label>షాప్ / రెస్టారెంట్ ఎంచుకోండి (Select Shop / Restaurant)</label><select id="settlementShopSelect"><option value="">Select a registered shop</option></select></div>
+            <div><label>VEGA DROP కమిషన్ (%)</label><input id="settlementShopCommission" type="number" min="0" max="100" step="0.01" value="10" oninput="window.__updateSettlementShare('shop')" /></div>
+            <div><label>షాప్‌కు వెళ్లే షేర్ (%)</label><input id="settlementShopShare" type="number" readonly value="90" /></div>
+            <div><label>Payment Gateway</label><select id="settlementShopGateway"><option value="razorpay">Razorpay Route</option><option value="cashfree">Cashfree Easy Split</option><option value="phonepe">PhonePe</option></select></div>
+            <div><label>షాప్ Linked Account / Vendor ID</label><input id="settlementShopAccount" type="text" /></div>
+            <div><label>షాప్ WhatsApp నంబర్</label><input id="settlementShopWhatsapp" type="tel" /></div>
+          </div>
+          <label><input id="settlementShopAuto" type="checkbox" style="width:auto;" /> ఆటో స్ప్లిట్ &amp; WhatsApp కన్ఫర్మేషన్ (ON/OFF)</label>
+          <button id="settlementShopSave" class="btn btn-green" type="button">సేవ్ / Save Local Shop Split</button>
+          <div id="settlementShopMsg" class="status-msg"></div>
+          <div id="settlementShopList" style="margin-top:12px;"></div>
+        </div>
+        <div class="security-panel">
+          <h2>భాగం 2: 3rd-Party పార్ట్‌నర్ కంపెనీలు &amp; ONDC సెల్లర్లు — కమిషన్ &amp; ఆటో పేమెంట్ స్ప్లిట్ (3rd-Party Partners &amp; ONDC Split Payment)</h2>
+          <div class="rates-grid">
+            <div><label>Partner Company / Brand Name</label><input id="settlementPartnerName" type="text" placeholder="SheScale / ONDC Seller" /></div>
+            <div><label>VEGA DROP కమిషన్ (%)</label><input id="settlementPartnerCommission" type="number" min="0" max="100" step="0.01" value="15" oninput="window.__updateSettlementShare('partner')" /></div>
+            <div><label>పార్ట్‌నర్‌కు వెళ్లే షేర్ (%)</label><input id="settlementPartnerShare" type="number" readonly value="85" /></div>
+            <div><label>Payment Gateway</label><select id="settlementPartnerGateway"><option value="razorpay">Razorpay Route</option><option value="cashfree">Cashfree Easy Split</option><option value="phonepe">PhonePe</option></select></div>
+            <div><label>పార్ట్‌నర్ Linked Account / Vendor ID / UPI</label><input id="settlementPartnerAccount" type="text" /></div>
+            <div><label>పార్ట్‌నర్ WhatsApp</label><input id="settlementPartnerWhatsapp" type="tel" /></div>
+            <div><label>Webhook కన్ఫర్మేషన్ URL</label><input id="settlementPartnerWebhook" type="url" placeholder="https://..." /></div>
+          </div>
+          <label><input id="settlementPartnerAuto" type="checkbox" style="width:auto;" /> ఆటో స్ప్లిట్ &amp; పార్ట్‌నర్ కన్ఫర్మేషన్ (ON/OFF)</label>
+          <button id="settlementPartnerSave" class="btn btn-green" type="button">సేవ్ / Save Partner Split</button>
+          <div id="settlementPartnerMsg" class="status-msg"></div>
+          <div id="settlementPartnerList" style="margin-top:12px;"></div>
+        </div>
+      </div>
+
       <div id="tab-security" class="card tab-panel hidden">
         <div class="row" style="margin-bottom:14px;">
           <div>
@@ -806,6 +841,7 @@
         catalogs: {},
         rates: {}
       };
+      var sellerSettlementConfigs = { local_shop: {}, third_party_partner: {} };
       var compFilter = { rider: 'all', shop: 'all', support: 'all' };
       var wdFilter = 'all';
 
@@ -841,6 +877,88 @@
         box.textContent = msg || '';
         box.className = 'status-msg ' + (ok === true ? 'status-ok' : ok === false ? 'status-err' : '');
       }
+
+      function renderSettlementShopOptions() {
+        var select = el('settlementShopSelect');
+        if (!select) return;
+        var selected = select.value;
+        select.innerHTML = '<option value="">Select a registered shop</option>' +
+          Object.entries(admStore.shops || {}).map(function (entry) {
+            var shop = entry[1] || {};
+            return '<option value="' + esc(entry[0]) + '">' + esc(shop.name || shop.shopName || entry[0]) + '</option>';
+          }).join('');
+        if (selected) select.value = selected;
+      }
+
+      function renderSettlementLists() {
+        [['local_shop', 'settlementShopList'], ['third_party_partner', 'settlementPartnerList']].forEach(function (row) {
+          var list = el(row[1]);
+          var entries = Object.entries(sellerSettlementConfigs[row[0]] || {});
+          list.innerHTML = entries.length ? entries.map(function (entry) {
+            var config = entry[1] || {};
+            return '<div class="security-panel" style="margin-top:8px;"><strong>' + esc(config.name || entry[0]) + '</strong> • ' +
+              Number(config.commissionPercent || 0) + '% commission / ' + (100 - Number(config.commissionPercent || 0)) +
+              '% seller • Auto ' + (config.autoSplitEnabled ? 'ON' : 'OFF') + '<div class="sub">' +
+              esc(config.linkedAccountId || config.vendorId || 'No linked account') + '</div></div>';
+          }).join('') : '<p class="sub">No saved configurations.</p>';
+        });
+      }
+
+      async function loadSellerSettlementConfigs() {
+        try {
+          sellerSettlementConfigs = await VegaSyncBridge.getSettlementConfigs();
+          renderSettlementLists();
+        } catch (error) {
+          setMsg('settlementShopMsg', 'Unable to load saved split settings: ' + (error.message || error), false);
+        }
+      }
+
+      window.__updateSettlementShare = function (type) {
+        var commission = Number(el(type === 'shop' ? 'settlementShopCommission' : 'settlementPartnerCommission').value);
+        el(type === 'shop' ? 'settlementShopShare' : 'settlementPartnerShare').value =
+          Number.isFinite(commission) ? (100 - commission).toFixed(2).replace(/\.00$/, '') : '';
+      };
+
+      el('settlementShopSave').onclick = async function () {
+        var select = el('settlementShopSelect');
+        var id = select.value;
+        var commissionPercent = Number(el('settlementShopCommission').value);
+        if (!id) return setMsg('settlementShopMsg', 'Select a shop or restaurant.', false);
+        if (!Number.isFinite(commissionPercent) || commissionPercent < 0 || commissionPercent > 100) return setMsg('settlementShopMsg', 'Commission must be between 0% and 100%.', false);
+        try {
+          var saved = await VegaSyncBridge.saveSettlementConfig('local_shop', id, {
+            name: select.options[select.selectedIndex].text,
+            commissionPercent: commissionPercent,
+            gateway: el('settlementShopGateway').value,
+            linkedAccountId: el('settlementShopAccount').value.trim(),
+            whatsappNumber: el('settlementShopWhatsapp').value.trim(),
+            autoSplitEnabled: el('settlementShopAuto').checked
+          });
+          await loadSellerSettlementConfigs();
+          setMsg('settlementShopMsg', saved.localOnly ? 'Saved on this device only; RTDB sync failed: ' + saved.syncError : 'Local shop split settings saved.', !saved.localOnly);
+        } catch (error) { setMsg('settlementShopMsg', error.message || 'Unable to save settings.', false); }
+      };
+
+      el('settlementPartnerSave').onclick = async function () {
+        var name = el('settlementPartnerName').value.trim();
+        var commissionPercent = Number(el('settlementPartnerCommission').value);
+        if (!name) return setMsg('settlementPartnerMsg', 'Enter a partner company or brand name.', false);
+        if (!Number.isFinite(commissionPercent) || commissionPercent < 0 || commissionPercent > 100) return setMsg('settlementPartnerMsg', 'Commission must be between 0% and 100%.', false);
+        var id = name.toLowerCase().replace(/[^a-z0-9_-]+/g, '_');
+        try {
+          var saved = await VegaSyncBridge.saveSettlementConfig('third_party_partner', id, {
+            name: name,
+            commissionPercent: commissionPercent,
+            gateway: el('settlementPartnerGateway').value,
+            linkedAccountId: el('settlementPartnerAccount').value.trim(),
+            whatsappNumber: el('settlementPartnerWhatsapp').value.trim(),
+            webhookUrl: el('settlementPartnerWebhook').value.trim(),
+            autoSplitEnabled: el('settlementPartnerAuto').checked
+          });
+          await loadSellerSettlementConfigs();
+          setMsg('settlementPartnerMsg', saved.localOnly ? 'Saved on this device only; RTDB sync failed: ' + saved.syncError : 'Partner split settings saved.', !saved.localOnly);
+        } catch (error) { setMsg('settlementPartnerMsg', error.message || 'Unable to save settings.', false); }
+      };
 
       function showApp(s) {
         session = s;
@@ -985,6 +1103,8 @@
           admStore.orders = results[0];
           admStore.riders = results[1];
           admStore.shops = results[2];
+          renderSettlementShopOptions();
+          loadSellerSettlementConfigs();
           var usersObj = results[3];
           var custObj = results[4];
           admStore.customers = Object.assign({}, usersObj, custObj);
