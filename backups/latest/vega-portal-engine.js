@@ -16,7 +16,6 @@
         USERS_CACHE: 'vega_users_cache_v1',
         SESSION_USER: 'vega_session_user_v1',
         PULSE_LOG: 'vega_system_pulse_v1',
-        OTP_PENDING: 'vega_otp_pending_v1',
         ORDERS: 'vega_orders_v1',
         RIDES: 'vega_rides_v1',
         SHOPS_MENU: 'vega_shops_menu_v1'
@@ -28,15 +27,6 @@
         }
         const apis = getPartnerAPIs();
         return apis.firebaseRtdbUrl || ('https://vega-drop-e5448-default-rtdb.' + 'firebaseio.com');
-    }
-
-    function getGasOtpUrl() {
-        const apis = getPartnerAPIs();
-        if (apis.gasOtpUrl) return apis.gasOtpUrl;
-        if (global.VegaSyncBridge && global.VegaSyncBridge.GAS_OTP_URL) {
-            return global.VegaSyncBridge.GAS_OTP_URL;
-        }
-        return '';
     }
 
     // 1. Custom Vega Drop SVG Brand Logo
@@ -192,123 +182,23 @@
         return merged;
     }
 
-    // 4. Real 6-Digit OTP Engine (WhatsApp Cloud API + GAS Relay)
-    function generateReal6DigitOTP() {
-        return String(Math.floor(100000 + Math.random() * 900000));
-    }
-
+    // 4. OTP authentication uses the same Apps Script bridge as the customer portal.
     async function sendRealOTP(phoneInput, role = 'customer') {
-        const phone = String(phoneInput || '').replace(/\D/g, '').slice(-10);
-        if (phone.length !== 10) return { ok: false, error: 'Invalid 10-digit phone number' };
-
-        const otp = generateReal6DigitOTP();
-        const record = {
-            phone,
-            role,
-            otp,
-            createdAt: Date.now(),
-            expiresAt: Date.now() + 5 * 60 * 1000
-        };
-
-        localStorage.setItem(STORAGE_KEYS.OTP_PENDING, JSON.stringify(record));
-
-        const apis = await syncPartnerAPIs();
-        let channel = 'GAS';
-        if (apis.whatsappToken && apis.whatsappPhoneId) {
-            try {
-                const waBaseUrl = (apis.whatsappApiUrl && !/graph\.facebook\.com\/v\d+\.\d+/.test(apis.whatsappApiUrl))
-                    ? apis.whatsappApiUrl.replace(/\/+$/, '')
-                    : 'https://graph.facebook.com/v21.0';
-                const waRes = await fetch(`${waBaseUrl}/${apis.whatsappPhoneId}/messages`, {
-                    method: 'POST',
-                    headers: {
-                        'Authorization': `Bearer ${apis.whatsappToken}`,
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        messaging_product: 'whatsapp',
-                        to: `91${phone}`,
-                        type: 'template',
-                        template: {
-                            name: apis.whatsappTemplateName || 'vegadrop_otp',
-                            language: { code: apis.whatsappTemplateLang || 'en_US' },
-                            components: [
-                                {
-                                    type: 'body',
-                                    parameters: [{ type: 'text', text: String(otp) }]
-                                },
-                                {
-                                    type: 'button',
-                                    sub_type: 'url',
-                                    index: '0',
-                                    parameters: [{ type: 'text', text: String(otp) }]
-                                }
-                            ]
-                        }
-                    })
-                });
-                if (!waRes.ok) {
-                    let apiMsg = `WhatsApp Cloud API error (${waRes.status})`;
-                    try {
-                        const errData = await waRes.json();
-                        if (errData && errData.error && errData.error.message) {
-                            apiMsg = errData.error.message;
-                        }
-                    } catch (_) {}
-                    return { ok: false, error: apiMsg, message: apiMsg, channel: 'WhatsApp Cloud API', phone };
-                }
-                channel = 'WhatsApp Cloud API';
-            } catch (e) {
-                const apiMsg = (e && e.message) ? e.message : 'WhatsApp Cloud API request failed';
-                return { ok: false, error: apiMsg, message: apiMsg, channel: 'WhatsApp Cloud API', phone };
-            }
+        if (!global.VegaSync || typeof global.VegaSync.sendWhatsAppOtp !== 'function') {
+            return { ok: false, error: 'OTP service unavailable.' };
         }
-
-        if (channel === 'GAS') {
-            const gasUrl = getGasOtpUrl();
-            if (gasUrl) {
-                try {
-                    await fetch(gasUrl, {
-                        method: 'POST',
-                        mode: 'no-cors',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ action: 'send_otp', phone, otp, role })
-                    });
-                } catch (e) {}
-            }
-        }
-
-        await rtdbFetch(`vega_otp_logs/${phone}`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ ...record, channel })
-        });
-
-        return { ok: true, channel, phone };
+        return global.VegaSync.sendWhatsAppOtp(phoneInput, role);
     }
 
     async function verifyRealOTP(phoneInput, enteredOtp, role = 'customer') {
         const phone = String(phoneInput || '').replace(/\D/g, '').slice(-10);
-        const code = String(enteredOtp || '').trim();
-        let pending = null;
-        try { pending = JSON.parse(localStorage.getItem(STORAGE_KEYS.OTP_PENDING) || 'null'); } catch (e) {}
-
-        if (!pending || pending.phone !== phone) {
-            pending = await rtdbFetch(`vega_otp_logs/${phone}`);
+        if (!global.VegaSync || typeof global.VegaSync.verifyWhatsAppOtp !== 'function') {
+            return { ok: false, error: 'OTP service unavailable.' };
         }
-        if (!pending || pending.phone !== phone) {
-            return { ok: false, error: 'No OTP found for this number. Please request a new OTP.' };
-        }
-        if (Date.now() > Number(pending.expiresAt || 0)) {
-            return { ok: false, error: 'OTP expired. Please request a new OTP.' };
-        }
-        if (String(pending.otp) !== code) {
-            return { ok: false, error: 'Invalid OTP. Please check and try again.' };
-        }
-
-        localStorage.removeItem(STORAGE_KEYS.OTP_PENDING);
+        const result = await global.VegaSync.verifyWhatsAppOtp(phoneInput, enteredOtp, role);
+        if (!result || !result.ok) return result;
         const user = await saveUserProfile(phone, role, { lastLoginAt: Date.now() });
-        return { ok: true, user };
+        return Object.assign({}, result, { user });
     }
 
     // 5. Real User Persistence (Firebase RTDB + Local Cache)
@@ -470,7 +360,6 @@
         savePartnerAPIs,
         getPlatformSettings,
         savePlatformSettings,
-        generateReal6DigitOTP,
         sendRealOTP,
         verifyRealOTP,
         saveUserProfile,

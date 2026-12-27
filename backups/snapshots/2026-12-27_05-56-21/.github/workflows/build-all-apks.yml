@@ -1,0 +1,81 @@
+name: Build All VegaDrop APKs
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build-apk:
+    name: Build ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    strategy:
+      max-parallel: 2
+      fail-fast: false
+      matrix:
+        include:
+          - name: "Rider App"
+            dir: "."
+            artifact: "vegadrop-rider.apk"
+          - name: "Customer App"
+            dir: "customer-app"
+            artifact: "vegadrop-customer.apk"
+          - name: "Shop App"
+            dir: "shop-app"
+            artifact: "vegadrop-shop.apk"
+          - name: "Admin App"
+            dir: "admin-app"
+            artifact: "vegadrop-admin.apk"
+          - name: "Support App"
+            dir: "support-app"
+            artifact: "vegadrop-support.apk"
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Configure Android SDK
+        run: |
+          SDK_DIR="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK_DIR" >> $GITHUB_ENV
+          echo "ANDROID_SDK_ROOT=$SDK_DIR" >> $GITHUB_ENV
+          yes | "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+
+      - name: Install Dependencies & Sync Capacitor Android
+        working-directory: ${{ matrix.dir }}
+        run: |
+          npm install --legacy-peer-deps || npm install
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+          npx cap sync android
+
+      - name: Build Debug APK
+        working-directory: ${{ matrix.dir }}/android
+        run: |
+          chmod +x gradlew
+          for i in 1 2 3; do ./gradlew assembleDebug --no-daemon && exit 0; echo "Retrying ($i/3)..."; sleep 20; done; exit 1
+
+      - name: Prepare APK Artifact
+        working-directory: ${{ matrix.dir }}
+        run: |
+          mkdir -p dist-apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk "dist-apk/${{ matrix.artifact }}"
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: ${{ matrix.dir }}/dist-apk/${{ matrix.artifact }}

@@ -195,8 +195,6 @@
 
   <script>
     const RTDB_ROOT = "https://" + "vega-drop-e5448-default-rtdb" + ".firebaseio.com";
-    const VEGA_OTP_API = "https://" + "script.google." + "com/macros/s/AKfycbyww0ixScNRRnPjva_9z4wv66Liv7u4Lsv2NILdXMf1RXHE3NwAyib6Us46DNrJwRrqg/exec";
-
     let adminUser = null;
     let sysStatus = "LIVE";
     let pollTimer = null;
@@ -208,30 +206,27 @@
     async function rtdbPut(path, data) { const r = await fetch(`${RTDB_ROOT}${path}.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) }); return r.json(); }
     async function rtdbPatch(path, data) { const r = await fetch(`${RTDB_ROOT}${path}.json`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) }); return r.json(); }
 
-    async function callOtpApi(payload) {
-      try { const r = await fetch(VEGA_OTP_API, { method: "POST", body: JSON.stringify(payload) }); return await r.json(); }
-      catch (e) { return { ok: false }; }
-    }
-
     async function sendAdminOtp() {
       const phone = document.getElementById("adm-phone").value.trim();
       if (!phone) return toast("Enter Admin Phone / ID");
       const adm = await rtdbGet(`/admins/${phone}`);
       if (!adm) return toast("Admin record not found in /admins");
       toast("Sending OTP...");
-      await callOtpApi({ action: "send", phone, email: adm.email || "", role: "admin" });
+      const res = await VegaSync.sendWhatsAppOtp(phone, "admin");
+      if (!res || !res.ok) return toast((res && (res.message || res.error)) || "Failed to send OTP");
       document.getElementById("adm-otp-wrap").classList.remove("hidden");
       document.getElementById("btn-adm-otp").classList.remove("hidden");
+      toast(res.message || "OTP sent to your WhatsApp");
     }
 
     async function verifyAdminOtp() {
       const phone = document.getElementById("adm-phone").value.trim();
       const otp = document.getElementById("adm-otp").value.trim();
-      const res = await callOtpApi({ action: "verify", phone, otp });
-      if (res && (res.ok || res.verified || res.status === "verified")) {
+      const res = await VegaSync.verifyWhatsAppOtp(phone, otp, "admin");
+      if (res && res.ok) {
         const adm = await rtdbGet(`/admins/${phone}`);
         if (adm) startAdminSession(adm);
-      } else toast("Invalid OTP");
+      } else toast((res && (res.message || res.error)) || "Invalid OTP");
     }
 
     async function loginAdmin() {

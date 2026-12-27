@@ -165,8 +165,6 @@
 
   <script>
     const RTDB_ROOT = "https://" + "vega-drop-e5448-default-rtdb" + ".firebaseio.com";
-    const VEGA_OTP_API = "https://" + "script.google." + "com/macros/s/AKfycbyww0ixScNRRnPjva_9z4wv66Liv7u4Lsv2NILdXMf1RXHE3NwAyib6Us46DNrJwRrqg/exec";
-
     let agent = null;
     let onDuty = false;
     let pollTimer = null;
@@ -178,30 +176,27 @@
     async function rtdbPut(path, data) { const r = await fetch(`${RTDB_ROOT}${path}.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) }); return r.json(); }
     async function rtdbPatch(path, data) { const r = await fetch(`${RTDB_ROOT}${path}.json`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) }); return r.json(); }
 
-    async function callOtpApi(payload) {
-      try { const r = await fetch(VEGA_OTP_API, { method: "POST", body: JSON.stringify(payload) }); return await r.json(); }
-      catch (e) { return { ok: false }; }
-    }
-
     async function sendSupportOtp() {
       const phone = document.getElementById("sup-phone").value.trim();
       if (!phone) return toast("Enter Agent Phone / ID");
       const ag = await rtdbGet(`/supportAgents/${phone}`);
       if (!ag) return toast("Support Agent not found");
       toast("Sending OTP...");
-      await callOtpApi({ action: "send", phone, email: ag.email || "", role: "support" });
+      const res = await VegaSync.sendWhatsAppOtp(phone, "support");
+      if (!res || !res.ok) return toast((res && (res.message || res.error)) || "Failed to send OTP");
       document.getElementById("sup-otp-wrap").classList.remove("hidden");
       document.getElementById("btn-sup-otp").classList.remove("hidden");
+      toast(res.message || "OTP sent to your WhatsApp");
     }
 
     async function verifySupportOtp() {
       const phone = document.getElementById("sup-phone").value.trim();
       const otp = document.getElementById("sup-otp").value.trim();
-      const res = await callOtpApi({ action: "verify", phone, otp });
-      if (res && (res.ok || res.verified || res.status === "verified")) {
+      const res = await VegaSync.verifyWhatsAppOtp(phone, otp, "support");
+      if (res && res.ok) {
         const ag = await rtdbGet(`/supportAgents/${phone}`);
         if (ag) startSession({ ...ag, phone });
-      } else toast("Invalid OTP");
+      } else toast((res && (res.message || res.error)) || "Invalid OTP");
     }
 
     async function loginSupport() {
@@ -381,7 +376,7 @@
       <button class="tab-btn" data-auth="pass">Password</button>
     </div>
     <div id="auth-otp-box">
-      <input id="otp-identifier" type="text" placeholder="Agent Phone or Email" />
+      <input id="otp-identifier" type="tel" placeholder="Agent 10-digit mobile" />
       <button id="btn-send-otp" class="btn-primary">Send OTP</button>
       <div id="otp-remaining" class="hint">OTPs remaining today: 3 / 3</div>
       <div id="otp-verify-row" class="hidden">

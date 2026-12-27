@@ -195,7 +195,7 @@
       if (!/^\d{10}$/.test(phone)) return alert('10 అంకెల మొబైల్ నంబర్ నమోదు చేయండి.');
       const btn = document.getElementById('send-otp-btn');
       btn.disabled = true; btn.textContent = 'Sending...';
-      const res = await VegaOTP.sendOTP(phone, 'shop');
+      const res = await VegaSync.sendWhatsAppOtp(phone, 'shop');
       btn.disabled = false; btn.textContent = 'Send Real OTP';
       if (!res.ok) return alert(res.error);
       document.getElementById('otp-box').classList.remove('hidden');
@@ -205,7 +205,7 @@
     async function verifyOtpAndLogin() {
       const phone = document.getElementById('login-phone').value.trim();
       const otp = document.getElementById('login-otp').value.trim();
-      const v = await VegaOTP.verifyOTP(phone, otp, 'shop');
+      const v = await VegaSync.verifyWhatsAppOtp(phone, otp, 'shop');
       if (!v.ok || v.verified !== true) return alert(v.error || 'Invalid or expired OTP.');
 
       let u = await VegaEngine.rtdbFetch('shops/' + phone);
