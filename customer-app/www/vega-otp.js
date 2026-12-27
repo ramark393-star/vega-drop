@@ -196,10 +196,16 @@
     if (targetChannel === 'whatsapp_call') action = 'send_whatsapp_call';
     else if (targetChannel === 'sms' || targetChannel === 'voice') action = 'send_sms_voice_otp';
 
+    var otpBranding = (global.VEGA_CONFIG && global.VEGA_CONFIG.OTP_BRANDING) || {};
+    var otpMessageTemplate = otpBranding.message_template || 'Your VEGA DROP verification code is {{otp}}. Valid for 5 minutes. Do not share this code with anyone.';
     var gasRes = await postGas({
       action: action,
       channel: targetChannel,
       otp: otp,
+      company_name: otpBranding.company_name || 'VEGA DROP',
+      brand_name: 'VEGA DROP',
+      template_name: otpBranding.template_name || 'vega_drop_otp',
+      message: otpMessageTemplate.replace('{{otp}}', otp),
       mobile: parsed.digits,
       phone: parsed.digits,
       phone10: parsed.phone10,

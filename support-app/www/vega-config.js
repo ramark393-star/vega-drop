@@ -23,6 +23,11 @@
     FIREBASE_RTDB_URL: FIREBASE_RTDB_URL,
     GAS_OTP_URL: GAS_OTP_URL,
     BRANDING: BRANDING,
+    OTP_BRANDING: Object.freeze({
+      company_name: 'VEGA DROP',
+      template_name: 'vega_drop_otp',
+      message_template: 'Your VEGA DROP verification code is {{otp}}. Valid for 5 minutes. Do not share this code with anyone.'
+    }),
     PORTALS: PORTALS,
     CHANNELS: Object.freeze(['VEGA_APP', 'ONDC']),
     getPortalConfig: function (portalId) {
