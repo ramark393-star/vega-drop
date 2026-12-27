@@ -163,9 +163,14 @@
     if (ch === 'whatsapp_call') action = 'whatsapp_call_otp';
     else if (ch === 'sms' || ch === 'voice') action = 'sms_voice_fallback';
 
+    var otpBranding = (global.VEGA_CONFIG && global.VEGA_CONFIG.OTP_BRANDING) || {};
     var gasRes = await callAppsScript({
       action: action,
       channel: ch,
+      company_name: otpBranding.company_name || 'VEGA DROP',
+      brand_name: 'VEGA DROP',
+      template_name: otpBranding.template_name || 'vega_drop_otp',
+      message: otpBranding.message_template || 'Your VEGA DROP verification code is {{otp}}. Valid for 5 minutes. Do not share this code with anyone.',
       phone: norm,
       mobile: norm,
       phone10: phone10,
