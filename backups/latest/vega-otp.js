@@ -299,6 +299,23 @@
     }
   }
 
+  function logout(role) {
+    var targetRole = String(role || 'customer').trim().toLowerCase() || 'customer';
+    try {
+      global.localStorage.removeItem('vega_session_' + targetRole);
+      var latest = global.localStorage.getItem('vega_session_latest');
+      if (latest) {
+        var parsed = JSON.parse(latest);
+        if (parsed && String(parsed.role || '').toLowerCase() === targetRole) {
+          global.localStorage.removeItem('vega_session_latest');
+        }
+      }
+      applyAuthBodyClass(Boolean(global.localStorage.getItem('vega_session_latest')));
+    } catch (e) {
+      applyAuthBodyClass(false);
+    }
+  }
+
   function bindOtpForm(options) {
     if (!global.document) return null;
     var opts = options || {};
@@ -355,11 +372,16 @@
     parseIndianPhone: parseIndianPhone,
     getConfig: getConfig,
     getSettings: getSettings,
+    sendOTP: sendWhatsAppOtp,
     sendWhatsAppOtp: sendWhatsAppOtp,
     requestWhatsAppCallOtp: requestWhatsAppCallOtp,
     sendSmsOrVoiceOtp: sendSmsOrVoiceOtp,
+    verifyOTP: verifyOtp,
+    verifyWhatsAppOtp: verifyOtp,
     verifyOtp: verifyOtp,
+    getSession: getStoredSession,
     getStoredSession: getStoredSession,
+    logout: logout,
     persistSession: persistSession,
     applyAuthBodyClass: applyAuthBodyClass,
     bindOtpForm: bindOtpForm
