@@ -4,6 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Vega Drop Shop • Multi-User Business Portal</title>
+  <script src="vega-config.js"></script>
+  <script src="vega-otp.js"></script>
+  <script src="vega-sync-bridge.js"></script>
+  <script src="vega-gps.js"></script>
+  <script src="vega-location.js"></script>
   <style>
     :root{--bg:#0B0F19;--card:#131A2B;--card2:#192238;--border:#263248;--orange:#FF6B00;--amber:#FFB800;--green:#10B981;--red:#EF4444;--text:#F8FAFC;--muted:#94A3B8}
     *{box-sizing:border-box}
@@ -169,7 +174,6 @@
 
   <div id="toast" class="toast"></div>
 
-  <script src="vega-sync-bridge.js"></script>
   <script src="vega-portal-engine.js"></script>
   <script>
     const SESSION_KEY = 'vega_shop_session_v1';
@@ -191,18 +195,18 @@
       if (!/^\d{10}$/.test(phone)) return alert('10 అంకెల మొబైల్ నంబర్ నమోదు చేయండి.');
       const btn = document.getElementById('send-otp-btn');
       btn.disabled = true; btn.textContent = 'Sending...';
-      const res = await VegaEngine.sendRealOTP(phone);
+      const res = await VegaOTP.sendOTP(phone, 'shop');
       btn.disabled = false; btn.textContent = 'Send Real OTP';
       if (!res.ok) return alert(res.error);
       document.getElementById('otp-box').classList.remove('hidden');
-      toast('Real 6-digit OTP పంపబడింది (' + res.channel + ')');
+      toast(res.message || 'OTP sent via WhatsApp.');
     }
 
     async function verifyOtpAndLogin() {
       const phone = document.getElementById('login-phone').value.trim();
       const otp = document.getElementById('login-otp').value.trim();
-      const v = VegaEngine.verifyRealOTP(phone, otp);
-      if (!v.ok) return alert(v.error);
+      const v = await VegaOTP.verifyOTP(phone, otp, 'shop');
+      if (!v.ok || v.verified !== true) return alert(v.error || 'Invalid or expired OTP.');
 
       let u = await VegaEngine.rtdbFetch('shops/' + phone);
       if (!u) {
