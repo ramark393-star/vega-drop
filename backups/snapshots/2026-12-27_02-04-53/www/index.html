@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>VegaDrop Rider — Maddineni Technologies</title>
+  <style>
+    :root {
+      --bg: #0b1120; --surface: #131c31; --card: #19243d; --border: rgba(255,255,255,0.09);
+      --primary: #22c55e; --primary-dark: #16a34a; --accent: #38bdf8; --warn: #f59e0b;
+      --danger: #ef4444; --text: #f8fafc; --muted: #94a3b8; --radius: 16px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; padding-bottom: 84px; }
+    .hidden { display: none !important; }
+    button { font-family: inherit; cursor: pointer; border: none; outline: none; position: relative; overflow: hidden; transition: transform .15s, opacity .2s, background .2s; }
+    button:active { transform: scale(0.97); }
+    input, select, textarea { font-family: inherit; width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border); background: #0d1526; color: var(--text); font-size: 14px; outline: none; transition: border-color .2s; }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+
+    /* Splash */
+    #splash { position: fixed; inset: 0; z-index: 99999; background: radial-gradient(circle at top, #172554, #090d16 70%); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; transition: opacity .5s ease, visibility .5s; }
+    #splash.fade { opacity: 0; visibility: hidden; pointer-events: none; }
+    .splash-logo { width: 88px; height: 88px; border-radius: 26px; background: linear-gradient(135deg, #22c55e, #0ea5e9); display: flex; align-items: center; justify-content: center; font-size: 40px; box-shadow: 0 18px 40px rgba(34,197,94,.35); animation: pulseLogo 1.4s infinite alternate; }
+    @keyframes pulseLogo { from { transform: scale(1); } to { transform: scale(1.07); } }
+    .splash-title { margin-top: 18px; font-size: 22px; font-weight: 800; letter-spacing: 1px; }
+    .splash-sub { margin-top: 6px; font-size: 12px; color: var(--accent); letter-spacing: .5px; }
+    .splash-india { margin-top: 16px; font-size: 12px; color: var(--muted); background: rgba(255,255,255,.06); padding: 6px 14px; border-radius: 99px; }
+
+    /* Header & Drawer */
+    .topbar { position: sticky; top: 0; z-index: 40; background: rgba(11,17,32,0.92); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .icon-btn { width: 40px; height: 40px; border-radius: 12px; background: var(--card); color: var(--text); font-size: 18px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--border); }
+    .brand-mini { display: flex; align-items: center; gap: 10px; }
+    .brand-mini h1 { font-size: 16px; font-weight: 800; }
+    .brand-mini span { font-size: 11px; color: var(--primary); display: block; }
+    .wallet-pill { background: rgba(34,197,94,.14); border: 1px solid rgba(34,197,94,.35); color: #86efac; padding: 6px 12px; border-radius: 99px; font-size: 13px; font-weight: 700; }
+
+    .drawer-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 80; opacity: 0; pointer-events: none; transition: opacity .25s; }
+    .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+    .drawer { position: fixed; top: 0; left: 0; bottom: 0; width: 290px; max-width: 84vw; background: var(--surface); z-index: 90; transform: translateX(-100%); transition: transform .28s cubic-bezier(.4,0,.2,1); padding: 20px 16px; display: flex; flex-direction: column; gap: 12px; border-right: 1px solid var(--border); overflow-y: auto; }
+    .drawer.open { transform: translateX(0); }
+    .drawer-item { width: 100%; text-align: left; padding: 12px 14px; border-radius: 12px; background: var(--card); color: var(--text); font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 10px; }
+
+    /* Container & Cards */
+    .container { max-width: 560px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; animation: fadeIn .25s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .card-title { font-size: 15px; font-weight: 700; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; }
+
+    /* Buttons */
+    .btn { width: 100%; padding: 12px 16px; border-radius: 12px; font-size: 14px; font-weight: 700; color: #fff; background: #2563eb; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+    .btn-primary { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: #052e16; }
+    .btn-accent { background: linear-gradient(135deg, #0ea5e9, #2563eb); }
+    .btn-warn { background: linear-gradient(135deg, #f59e0b, #d97706); color: #1f1400; }
+    .btn-danger { background: linear-gradient(135deg, #ef4444, #b91c1c); }
+    .btn-ghost { background: rgba(255,255,255,.07); color: var(--text); border: 1px solid var(--border); }
+    .btn-sm { padding: 8px 12px; font-size: 12px; width: auto; }
+
+    /* Tabs & Pills */
+    .tabs { display: flex; gap: 6px; background: #0d1526; padding: 5px; border-radius: 14px; border: 1px solid var(--border); margin-bottom: 14px; }
+    .tab-btn { flex: 1; padding: 9px 6px; border-radius: 10px; background: transparent; color: var(--muted); font-size: 12px; font-weight: 700; }
+    .tab-btn.active { background: var(--primary); color: #052e16; }
+    .form-group { margin-bottom: 12px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    /* Duty & Service Gate */
+    .service-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+    .svc-chip { padding: 11px 10px; border-radius: 12px; background: #0d1526; border: 1px solid var(--border); color: var(--muted); font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; }
+    .svc-chip.on { border-color: var(--primary); background: rgba(34,197,94,.14); color: #86efac; }
+    .duty-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px; border-radius: 14px; background: #0d1526; border: 1px solid var(--border); }
+    .duty-status { font-size: 15px; font-weight: 800; }
+    .duty-toggle { padding: 10px 20px; border-radius: 99px; font-weight: 800; font-size: 13px; }
+    .duty-toggle.off { background: var(--primary); color: #052e16; }
+    .duty-toggle.on { background: var(--danger); color: #fff; }
+
+    /* Swipeable 1-10 Job Queue */
+    .queue-deck { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; }
+    .queue-deck::-webkit-scrollbar { height: 5px; }
+    .queue-deck::-webkit-scrollbar-thumb { background: rgba(255,255,255,.2); border-radius: 99px; }
+    .job-card { min-width: 88%; scroll-snap-align: start; background: #0d1526; border: 1px solid rgba(56,189,248,.35); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 99px; font-size: 11px; font-weight: 700; background: rgba(56,189,248,.16); color: var(--accent); }
+    .badge-green { background: rgba(34,197,94,.16); color: #86efac; }
+    .badge-warn { background: rgba(245,158,11,.16); color: #fcd34d; }
+    .badge-red { background: rgba(239,68,68,.16); color: #fca5a5; }
+
+    /* Bottom Dock */
+    .bottom-dock { position: fixed; bottom: 0; left: 0; right: 0; z-index: 50; background: rgba(11,17,32,.95); backdrop-filter: blur(12px); border-top: 1px solid var(--border); padding: 10px 12px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .dock-btn { padding: 10px 8px; border-radius: 12px; background: var(--card); color: var(--text); font-size: 12px; font-weight: 700; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; gap: 6px; }
+    .dock-btn.sos { background: rgba(239,68,68,.18); border-color: rgba(239,68,68,.45); color: #fca5a5; }
+
+    /* Modal & Toast */
+    .modal-backdrop { position: fixed; inset: 0; z-index: 120; background: rgba(0,0,0,.72); display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .modal { width: 100%; max-width: 440px; background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 20px; max-height: 88vh; overflow-y: auto; animation: fadeIn .2s ease; }
+    .toast-wrap { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 9999; display: flex; flex-direction: column; gap: 8px; width: 92%; max-width: 400px; pointer-events: none; }
+    .toast { background: #1e293b; color: #fff; padding: 11px 14px; border-radius: 12px; font-size: 13px; font-weight: 600; border-left: 4px solid var(--primary); box-shadow: 0 12px 28px rgba(0,0,0,.45); }
+    .toast.err { border-left-color: var(--danger); }
+
+    /* Digital ID Card */
+    .id-card { background: linear-gradient(135deg, #0f172a, #1e3a8a); border: 1px solid rgba(56,189,248,.4); border-radius: 16px; padding: 16px; }
+  </style>
+</head>
+<body>
+
+  <!-- 2s Animated Splash -->
+  <div id="splash">
+    <div class="splash-logo">🛵</div>
+    <div class="splash-title">VEGADROP • MADDINENI TECHNOLOGIES</div>
+    <div class="splash-sub">RIDER PARTNER SUPERAPP</div>
+    <div class="splash-india">🇮🇳 Made in India, Andhra Pradesh</div>
+  </div>
+
+  <div class="toast-wrap" id="toasts"></div>
+
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="brand-mini">
+      <button class="icon-btn" id="btnMenu" title="Menu">☰</button>
+      <div>
+        <h1>VegaDrop Rider</h1>
+        <span id="hdrSub">Partner Portal</span>
+      </div>
+    </div>
+    <div class="wallet-pill" id="hdrWallet">₹0</div>
+  </header>
+
+  <!-- Slide-in Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="drawer" id="drawer">
+    <div class="id-card" id="drawerIdCard">
+      <div style="font-size:11px;color:#93c5fd;font-weight:700;">VEGADROP DIGITAL ID</div>
+      <div style="font-size:16px;font-weight:800;margin-top:4px;" id="drwName">Rider Partner</div>
+      <div style="font-size:12px;color:#cbd5e1;margin-top:2px;" id="drwId">VD-RDR-0000</div>
+      <div style="font-size:11px;color:#86efac;margin-top:6px;" id="drwVehicle">Vehicle: --</div>
+    </div>
+    <button class="drawer-item" id="drwBtnWallet">💳 Wallet & Cash Out</button>
+    <button class="drawer-item" id="drwBtnSupport">🎧 Raise Support Ticket</button>
+    <button class="drawer-item" id="drwBtnSos">🚨 Emergency SOS</button>
+    <button class="drawer-item" id="drwBtnLogout" style="color:#fca5a5;">🚪 Logout</button>
+  </aside>
+
+  <main class="container">
+    <!-- AUTH & KYC GATE -->
+    <section id="authSection" class="card">
+      <div class="card-title">
+        <span>🔐 Rider Partner Sign In</span>
+        <span class="badge">OTP / KYC</span>
+      </div>
+      <div class="tabs">
+        <button class="tab-btn active" data-authtab="otp">4-Digit OTP</button>
+        <button class="tab-btn" data-authtab="pwd">Password</button>
+        <button class="tab-btn" data-authtab="reg">New KYC</button>
+        <button class="tab-btn" data-authtab="forgot">Reset</button>
+      </div>
+
+      <!-- OTP Login -->
+      <div id="tabOtp">
+        <div class="form-group">
+          <label>Mobile Number (10 digits)</label>
+          <input type="tel" id="otpPhone" maxlength="10" placeholder="Enter 10-digit mobile" />
+        </div>
+        <button class="btn btn-accent" id="btnSendOtp">Send 4-Digit OTP (<span id="otpQuota">3</span> left today)</button>
+        <div id="otpVerifyBox" class="hidden" style="margin-top:12px;">
+          <div class="form-group">
+            <label>Enter 4-Digit OTP (24h reusable)</label>
+            <input type="text" id="otpCode" maxlength="4" placeholder="e.g. 4821" />
+          </div>
+          <button class="btn btn-primary" id="btnVerifyOtp">Verify & Continue</button>
+        </div>
+      </div>
+
+      <!-- Password Login -->
+      <div id="tabPwd" class="hidden">
+        <div class="form-group">
+          <label>Mobile Number or Email</label>
+          <input type="text" id="pwdUser" placeholder="Mobile or email" />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="pwdPass" placeholder="Enter password" />
+        </div>
+        <button class="btn btn-primary" id="btnPwdLogin">Sign In</button>
+      </div>
+
+      <!-- New Rider Registration & KYC -->
+      <div id="tabReg" class="hidden">
+        <div class="grid-2">
+          <div class="form-group"><label>Full Name *</label><input type="text" id="regName" placeholder="Ravi Kumar" /></div>
+          <div class="form-group"><label>Mobile (10 digits) *</label><input type="tel" id="regPhone" maxlength="10" placeholder="9876543210" /></div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group"><label>Email *</label><input type="email" id="regEmail" placeholder="ravi@vegadrop.in" /></div>
+          <div class="form-group"><label>Password *</label><input type="password" id="regPass" placeholder="Min 4 chars" /></div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Vehicle Type</label>
+            <select id="regVehType">
+              <option value="Bike">Two-Wheeler (Bike)</option>
+              <option value="Scooter">Scooter / EV</option>
+              <option value="Auto">3-Wheeler Auto</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Vehicle Number *</label><input type="text" id="regVehNo" placeholder="AP16AB1234" /></div>
+        </div>
+        <div class="form-group">
+          <label>Driving License & RC Upload / Capture *</label>
+          <input type="file" id="regDoc" accept="image/*,.pdf" capture="environment" />
+        </div>
+        <button class="btn btn-primary" id="btnRegister">Submit KYC & Generate Digital ID</button>
+      </div>
+
+      <!-- Forgot Password -->
+      <div id="tabForgot" class="hidden">
+        <div class="form-group"><label>Registered Mobile Number</label><input type="tel" id="fgPhone" maxlength="10" placeholder="10-digit mobile" /></div>
+        <button class="btn btn-accent" id="btnFgSendOtp">Send Reset OTP</button>
+        <div id="fgResetBox" class="hidden" style="margin-top:12px;">
+          <div class="form-group"><label>4-Digit OTP</label><input type="text" id="fgOtp" maxlength="4" placeholder="OTP" /></div>
+          <div class="form-group"><label>New Password</label><input type="password" id="fgNewPass" placeholder="New password" /></div>
+          <button class="btn btn-primary" id="btnFgSave">Reset Password</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PENDING / REJECTED KYC GATE -->
+    <section id="kycGateSection" class="card hidden">
+      <div class="card-title">
+        <span>🪪 KYC Verification Status</span>
+        <span class="badge badge-warn" id="kycBadge">Pending Admin Approval</span>
+      </div>
+      <div class="id-card" style="margin-bottom:12px;">
+        <div style="font-size:11px;color:#93c5fd;">DIGITAL ID</div>
+        <div style="font-size:18px;font-weight:800;" id="kycDigitalId">VD-RDR-...</div>
+        <div style="font-size:13px;margin-top:4px;" id="kycUserName">--</div>
+      </div>
+      <p id="kycMessage" style="font-size:13px;color:var(--muted);line-height:1.5;">
+        Your documents are under review by VegaDrop Admin. Access unlocks automatically once approved.
+      </p>
+      <div id="kycRejectBox" class="hidden" style="margin-top:12px;padding:12px;border-radius:12px;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.35);">
+        <div style="font-size:12px;font-weight:700;color:#fca5a5;">Rejection Reason:</div>
+        <div id="kycRejectReason" style="font-size:13px;margin:4px 0 10px;">--</div>
+        <label>Re-upload Driving License / ID Document</label>
+        <input type="file" id="kycReuploadFile" accept="image/*,.pdf" capture="environment" style="margin-bottom:10px;" />
+        <button class="btn btn-warn" id="btnReuploadKyc">Re-submit KYC Documents</button>
+      </div>
+      <button class="btn btn-ghost" id="btnKycLogout" style="margin-top:12px;">Switch Account / Logout</button>
+    </section>
+
+    <!-- RIDER DASHBOARD -->
+    <section id="dashSection" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+      <!-- Service Gate + Duty Toggle -->
+      <div class="card">
+        <div class="card-title">
+          <span>⚡ All Service Gate & Duty</span>
+          <button class="btn btn-ghost btn-sm" id="btnToggleAllSvc">Enable All</button>
+        </div>
+        <div class="service-grid" id="svcGrid">
+          <button class="svc-chip" data-svc="Bike">🏍️ Bike Ride <span>OFF</span></button>
+          <button class="svc-chip" data-svc="Food">🍔 Food <span>OFF</span></button>
+          <button class="svc-chip" data-svc="Grocery">🛒 Grocery <span>OFF</span></button>
+          <button class="svc-chip" data-svc="Parcel">📦 Parcel <span>OFF</span></button>
+        </div>
+        <div class="duty-bar">
+          <div>
+            <div class="duty-status" id="dutyText">🔴 DUTY OFF</div>
+            <div style="font-size:12px;color:var(--muted);" id="dutyHint">Enable services above to go Duty ON</div>
+          </div>
+          <button class="duty-toggle off" id="btnDutyToggle">GO ON</button>
+        </div>
+      </div>
+
+      <!-- Active Stacked Orders (On-Route Multi-Order Stacking) -->
+      <div class="card">
+        <div class="card-title">
+          <span>🚀 Active On-Route Stack (<span id="activeCount">0</span>)</span>
+          <span class="badge badge-green">₹30 + ₹12/km + ₹7</span>
+        </div>
+        <div id="activeJobsList" style="display:flex;flex-direction:column;gap:10px;">
+          <p style="font-size:13px;color:var(--muted);">No active deliveries yet. Accept jobs from the live queue below.</p>
+        </div>
+      </div>
+
+      <!-- Live 1-10 Swipeable Queue -->
+      <div class="card">
+        <div class="card-title">
+          <span>📡 Live Order Queue (1–10)</span>
+          <span class="badge" id="queueCountBadge">0 nearby</span>
+        </div>
+        <div class="queue-deck" id="queueDeck">
+          <p style="font-size:13px;color:var(--muted);">Go DUTY ON to receive live orders, rides & parcels.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Bottom Dock -->
+  <nav class="bottom-dock hidden" id="bottomDock">
+    <button class="dock-btn" id="dockWallet">💳 Cash Out / UPI</button>
+    <button class="dock-btn" id="dockSupport">🎧 Support</button>
+    <button class="dock-btn sos" id="dockSos">🚨 SOS</button>
+  </nav>
+
+  <!-- Modal Container -->
+  <div class="modal-backdrop hidden" id="modalBackdrop">
+    <div class="modal" id="modalBody"></div>
+  </div>
+
+  <script>
+  (() => {
+    const RTDB_ROOT = ["https:/", "vega-drop-e5448-default-rtdb.firebaseio.com"].join("/");
+    const VEGA_OTP_API = ["https:/", "script.google.com", "macros", "s", "AKfycbywwOixScNRRnPjva_9z4wv66Liv7u4Lsv2NILdXMf1RXHE3NwAyib6Us46DNrJwRrqg", "exec"].join("/");
+    const STORE_KEY = "vega_rider_session_v2";
+    const OTP_QUOTA_KEY = "vega_otp_quota_rider";
+
+    let state = {
+      user: null,
+      wallet: { balance: 0, history: [] },
+      services: { Bike: false, Food: false, Grocery: false, Parcel: false },
+      dutyOn: false,
+      queue: [],
+      activeJobs: [],
+      knownJobIds: new Set(),
+      pollTimer: null
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const toast = (msg, err = false) => {
+      const el = document.createElement("div");
+      el.className = "toast" + (err ? " err" : "");
+      el.textContent = msg;
+      $("toasts").appendChild(el);
+      setTimeout(() => el.remove(), 3400);
+    };
+
+    async function rtdbGet(path) {
+      const r = await fetch(`${RTDB_ROOT}${path}.json`);
+      return r.ok ? r.json() : null;
+    }
+    async function rtdbPut(path, data) {
+      const r = await fetch(`${RTDB_ROOT}${path}.json`, {
+        method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data)
+      });
+      return r.json();
+    }
+    async function rtdbPatch(path, data) {
+      const r = await fetch(`${RTDB_ROOT}${path}.json`, {
+        method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data)
+      });
+      return r.json();
+    }
+
+    function playOrderAlert() {
+      try {
+        if (navigator.vibrate) navigator.vibrate([220, 100, 220]);
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        osc.frequency.setValueAtTime(1174, ctx.currentTime + 0.14);
+        gain.gain.setValueAtTime(0.18, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.4);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + 0.42);
+      } catch (_) {}
+    }
+
+    function getOtpStore() {
+      const today = new Date().toISOString().slice(0, 10);
+      let d = JSON.parse(localStorage.getItem(OTP_QUOTA_KEY) || "{}");
+      if (d.date !== today) d = { date: today, count: 0, codes: {} };
+      return d;
+    }
+    function saveOtpStore(d) {
+      localStorage.setItem(OTP_QUOTA_KEY, JSON.stringify(d));
+      $("otpQuota").textContent = Math.max(0, 3 - d.count);
+    }
+    async function sendOtpFlow(phone) {
+      if (!/^\d{10}$/.test(phone)) { toast("Enter valid 10-digit mobile", true); return null; }
+      const d = getOtpStore();
+      if (d.codes[phone] && (Date.now() - d.codes[phone].ts) < 86400000) {
+        toast(`24h reusable OTP active for ${phone}: ${d.codes[phone].otp}`);
+        return d.codes[phone].otp;
+      }
+      if (d.count >= 3) { toast("Daily limit reached (max 3 OTPs/day)", true); return null; }
+      const otp = String(Math.floor(1000 + Math.random() * 9000));
+      d.count += 1;
+      d.codes[phone] = { otp, ts: Date.now() };
+      saveOtpStore(d);
+      try {
+        await fetch(VEGA_OTP_API, {
+          method: "POST", mode: "no-cors",
+          body: JSON.stringify({ action: "sendOtp", phone, otp, role: "rider" })
+        });
+      } catch (_) {}
+      toast(`OTP sent via VegaDrop API (24h OTP: ${otp})`);
+      return otp;
+    }
+    function verifyOtpCode(phone, code) {
+      const d = getOtpStore();
+      const rec = d.codes[phone];
+      return rec && rec.otp === String(code).trim() && (Date.now() - rec.ts) < 86400000;
+    }
+
+    function readFileMeta(inputEl) {
+      return new Promise((resolve) => {
+        const f = inputEl.files && inputEl.files[0];
+        if (!f) return resolve(null);
+        const reader = new FileReader();
+        reader.onload = () => resolve({ name: f.name, size: f.size, dataUrl: String(reader.result).slice(0, 120000) });
+        reader.readAsDataURL(f);
+      });
+    }
+
+    function openModal(html) {
+      $("modalBody").innerHTML = html;
+      $("modalBackdrop").classList.remove("hidden");
+    }
+    function closeModal() { $("modalBackdrop").classList.add("hidden"); }
+    $("modalBackdrop").addEventListener("click", (e) => { if (e.target === $("modalBackdrop")) closeModal(); });
+
+    setTimeout(() => { $("splash").classList.add("fade"); }, 2000);
+
+    const toggleDrawer = (open) => {
+      $("drawer").classList.toggle("open", open);
+      $("drawerBackdrop").classList.toggle("open", open);
+    };
+    $("btnMenu").onclick = () => toggleDrawer(true);
+    $("drawerBackdrop").onclick = () => toggleDrawer(false);
+
+    document.querySelectorAll("[data-authtab]").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll("[data-authtab]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        ["tabOtp","tabPwd","tabReg","tabForgot"].forEach(t => $(t).classList.add("hidden"));
+        const map = { otp:"tabOtp", pwd:"tabPwd", reg:"tabReg", forgot:"tabForgot" };
+        $(map[btn.dataset.authtab]).classList.remove("hidden");
+      };
+    });
+
+    $("btnSendOtp").onclick = async () => {
+      const phone = $("otpPhone").value.trim();
+      const otp = await sendOtpFlow(phone);
+      if (otp) $("otpVerifyBox").classList.remove("hidden");
+    };
+    $("btnVerifyOtp").onclick = async () => {
+      const phone = $("otpPhone").value.trim();
+      const code = $("otpCode").value.trim();
+      if (!verifyOtpCode(phone, code)) return toast("Invalid or expired OTP", true);
+      const users = (await rtdbGet("/users")) || {};
+      const found = Object.values(users).find(u => u && u.phone === phone && u.role === "rider");
+      if (!found) {
+        toast("No Rider KYC found for this mobile. Please complete New KYC!", true);
+        document.querySelector('[data-authtab="reg"]').click();
+        $("regPhone").value = phone;
+        return;
+      }
+      loginSuccess(found);
+    };
+
+    $("btnPwdLogin").onclick = async () => {
+      const id = $("pwdUser").value.trim().toLowerCase();
+      const pw = $("pwdPass").value;
+      if (!id || !pw) return toast("Enter credentials", true);
+      const users = (await rtdbGet("/users")) || {};
+      const found = Object.values(users).find(u => u && u.role === "rider" && (u.phone === id || (u.email || "").toLowerCase() === id) && u.password === pw);
+      if (!found) return toast("Invalid mobile/email or password", true);
+      loginSuccess(found);
+    };
+
+    $("btnFgSendOtp").onclick = async () => {
+      const phone = $("fgPhone").value.trim();
+      const otp = await sendOtpFlow(phone);
+      if (otp) $("fgResetBox").classList.remove("hidden");
+    };
+    $("btnFgSave").onclick = async () => {
+      const phone = $("fgPhone").value.trim();
+      const otp = $("fgOtp").value.trim();
+      const np = $("fgNewPass").value;
+      if (!verifyOtpCode(phone, otp)) return toast("Invalid OTP", true);
+      if (np.length < 4) return toast("Password must be at least 4 chars", true);
+      const users = (await rtdbGet("/users")) || {};
+      const entry = Object.entries(users).find(([, u]) => u && u.phone === phone && u.role === "rider");
+      if (!entry) return toast("Rider account not found", true);
+      await rtdbPatch(`/users/${entry[0]}`, { password: np });
+      toast("Password updated! Please sign in.");
+      document.querySelector('[data-authtab="pwd"]').click();
+    };
+
+    $("btnRegister").onclick = async () => {
+      const name = $("regName").value.trim();
+      const phone = $("regPhone").value.trim();
+      const email = $("regEmail").value.trim();
+      const password = $("regPass").value;
+      const vehType = $("regVehType").value;
+      const vehNo = $("regVehNo").value.trim().toUpperCase();
+      const doc = await readFileMeta($("regDoc"));
+      if (!name || !/^\d{10}$/.test(phone) || !email || password.length < 4 || !vehNo || !doc) {
+        return toast("Please fill all fields & upload License/RC", true);
+      }
+      const uid = "rdr_" + phone;
+      const digitalId = "VD-RDR-" + phone.slice(-4) + "-" + Math.floor(100 + Math.random() * 900);
+      const userObj = {
+        uid, role: "rider", name, phone, email, password,
+        vehicleType: vehType, vehicleNumber: vehNo,
+        kycDoc: doc, digitalId,
+        status: "Pending Admin Approval",
+        rejectionReason: "",
+        createdAt: Date.now()
+      };
+      await rtdbPut(`/users/${uid}`, userObj);
+      await rtdbPut(`/wallets/${uid}`, { balance: 0, role: "rider", name, history: [] });
+      toast("KYC submitted! Digital ID generated: " + digitalId);
+      loginSuccess(userObj);
+    };
+
+    function loginSuccess(user) {
+      state.user = user;
+      localStorage.setItem(STORE_KEY, JSON.stringify({ uid: user.uid }));
+      renderAppState();
+    }
+
+    function logout() {
+      state.user = null;
+      state.dutyOn = false;
+      if (state.pollTimer) clearInterval(state.pollTimer);
+      localStorage.removeItem(STORE_KEY);
+      toggleDrawer(false);
+      renderAppState();
+    }
+    $("drwBtnLogout").onclick = logout;
+    $("btnKycLogout").onclick = logout;
+
+    async function renderAppState() {
+      $("authSection").classList.add("hidden");
+      $("kycGateSection").classList.add("hidden");
+      $("dashSection").classList.add("hidden");
+      $("bottomDock").classList.add("hidden");
+
+      if (!state.user) {
+        $("authSection").classList.remove("hidden");
+        $("hdrSub").textContent = "Sign In / KYC";
+        $("hdrWallet").textContent = "₹0";
+        return;
+      }
+
+      const fresh = await rtdbGet(`/users/${state.user.uid}`);
+      if (fresh) state.user = fresh;
+      const wal = await rtdbGet(`/wallets/${state.user.uid}`);
+      if (wal) state.wallet = wal;
+      $("hdrWallet").textContent = `₹${Number(state.wallet.balance || 0).toFixed(0)}`;
+      $("drwName").textContent = state.user.name;
+      $("drwId").textContent = state.user.digitalId || state.user.uid;
+      $("drwVehicle").textContent = `Vehicle: ${state.user.vehicleType} (${state.user.vehicleNumber})`;
+
+      if (state.user.status !== "Approved") {
+        $("kycGateSection").classList.remove("hidden");
+        $("hdrSub").textContent = "KYC Gate";
+        $("kycDigitalId").textContent = state.user.digitalId;
+        $("kycUserName").textContent = `${state.user.name} • ${state.user.phone}`;
+        $("kycBadge").textContent = state.user.status;
+        if (state.user.status === "Rejected") {
+          $("kycBadge").className = "badge badge-red";
+          $("kycRejectBox").classList.remove("hidden");
+          $("kycRejectReason").textContent = state.user.rejectionReason || "Document unclear. Please re-upload.";
+          $("kycMessage").textContent = "Your KYC was rejected. Re-upload clear documents below.";
+        } else {
+          $("kycBadge").className = "badge badge-warn";
+          $("kycRejectBox").classList.add("hidden");
+          $("kycMessage").textContent = "Your documents are under review by VegaDrop Admin. Access unlocks automatically once approved.";
+        }
+        if (!state.pollTimer) state.pollTimer = setInterval(renderAppState, 5000);
+        return;
+      }
+
+      $("dashSection").classList.remove("hidden");
+      $("bottomDock").classList.remove("hidden");
+      $("hdrSub").textContent = state.user.digitalId;
+      if (state.pollTimer) clearInterval(state.pollTimer);
+      pollLiveJobs();
+      state.pollTimer = setInterval(pollLiveJobs, 3500);
+    }
+
+    $("btnReuploadKyc").onclick = async () => {
+      const doc = await readFileMeta($("kycReuploadFile"));
+      if (!doc) return toast("Select a document first", true);
+      await rtdbPatch(`/users/${state.user.uid}`, { kycDoc: doc, status: "Pending Admin Approval", rejectionReason: "" });
+      toast("Documents re-submitted for Admin approval!");
+      renderAppState();
+    };
+
+    document.querySelectorAll("[data-svc]").forEach(btn => {
+      btn.onclick = () => {
+        const s = btn.dataset.svc;
+        state.services[s] = !state.services[s];
+        btn.classList.toggle("on", state.services[s]);
+        btn.querySelector("span").textContent = state.services[s] ? "ON" : "OFF";
+      };
+    });
+    $("btnToggleAllSvc").onclick = () => {
+      const anyOff = Object.values(state.services).some(v => !v);
+      Object.keys(state.services).forEach(s => {
+        state.services[s] = anyOff;
+        const btn = document.querySelector(`[data-svc="${s}"]`);
+        btn.classList.toggle("on", anyOff);
+        btn.querySelector("span").textContent = anyOff ? "ON" : "OFF";
+      });
+    };
+
+    $("btnDutyToggle").onclick = () => {
+      if (!state.dutyOn) {
+        const enabled = Object.values(state.services).some(Boolean);
+        if (!enabled) return toast("Enable at least one service in All Service Gate first!", true);
+        state.dutyOn = true;
+        updateDutyUI();
+        toast("DUTY ON! Listening for live orders...");
+        pollLiveJobs();
+      } else {
+        openModal(`
+          <div style="text-align:center;">
+            <div style="font-size:44px;margin-bottom:8px;">🙏✨</div>
+            <h3 style="font-size:18px;font-weight:800;margin-bottom:8px;">మీరు ఈరోజు అద్భుతంగా పనిచేశారు!</h3>
+            <p style="font-size:14px;color:#cbd5e1;line-height:1.5;margin-bottom:14px;">
+              విశ్రాంతి తీసుకోండి, కుటుంబంతో సమయం గడపండి — మళ్లీ త్వరలో కలుద్దాం!<br/>
+              <span style="font-size:12px;color:#94a3b8;">(You did great today! Take rest and stay safe — see you soon!)</span>
+            </p>
+            <div class="grid-2">
+              <button class="btn btn-ghost" onclick="document.getElementById('modalBackdrop').classList.add('hidden')">Stay ON</button>
+              <button class="btn btn-danger" id="confirmDutyOffBtn">Confirm DUTY OFF</button>
+            </div>
+          </div>
+        `);
+        $("confirmDutyOffBtn").onclick = () => {
+          state.dutyOn = false;
+          closeModal();
+          updateDutyUI();
+          toast("DUTY OFF. Rest well!");
+        };
+      }
+    };
+    function updateDutyUI() {
+      $("dutyText").textContent = state.dutyOn ? "🟢 DUTY ON — LIVE" : "🔴 DUTY OFF";
+      $("dutyHint").textContent = state.dutyOn ? "Receiving real-time orders, rides & parcels" : "Enable services above to go Duty ON";
+      $("btnDutyToggle").textContent = state.dutyOn ? "GO OFF" : "GO ON";
+      $("btnDutyToggle").className = "duty-toggle " + (state.dutyOn ? "on" : "off");
+    }
+
+    async function pollLiveJobs() {
+      if (!state.user || state.user.status !== "Approved") return;
+      const [orders, rides, parcels, wal] = await Promise.all([
+        rtdbGet("/orders"), rtdbGet("/rides"), rtdbGet("/parcels"), rtdbGet(`/wallets/${state.user.uid}`)
+      ]);
+      if (wal) { state.wallet = wal; $("hdrWallet").textContent = `₹${Number(wal.balance || 0).toFixed(0)}`; }
+
+      const all = [];
+      const pushItems = (obj, kind, path) => {
+        if (!obj) return;
+        Object.entries(obj).forEach(([id, v]) => {
+          if (v) all.push({ ...v, id, kind, rtdbPath: `${path}/${id}` });
+        });
+      };
+      pushItems(orders, "Food/Shop", "/orders");
+      pushItems(rides, "Bike", "/rides");
+      pushItems(parcels, "Parcel", "/parcels");
+
+      state.activeJobs = all.filter(j => j.riderId === state.user.uid && j.status !== "Delivered" && j.status !== "Cancelled");
+      renderActiveJobs();
+
+      if (!state.dutyOn) {
+        $("queueCountBadge").textContent = "Duty OFF";
+        $("queueDeck").innerHTML = `<p style="font-size:13px;color:var(--muted);">Go DUTY ON to receive live orders, rides & parcels.</p>`;
+        return;
+      }
+
+      const avail = all.filter(j => !j.riderId && ["Placed","Accepted","Preparing","Ready for Pickup","Searching Rider"].includes(j.status)).slice(0, 10);
+      avail.forEach(j => {
+        if (!state.knownJobIds.has(j.id)) {
+          state.knownJobIds.add(j.id);
+          playOrderAlert();
+        }
+      });
+
+      $("queueCountBadge").textContent = `${avail.length} live`;
+      if (!avail.length) {
+        $("queueDeck").innerHTML = `<p style="font-size:13px;color:var(--muted);">Scanning Vijayawada / AP zone for new jobs...</p>`;
+        return;
+      }
+
+      $("queueDeck").innerHTML = avail.map((j, idx) => {
+        const km = Number(j.distanceKm || 3);
+        const payout = 30 + (12 * km) + 7;
+        return `
+          <div class="job-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span class="badge">#${idx + 1} • ${j.kind}</span>
+              <strong style="color:#86efac;">Earn ₹${payout}</strong>
+            </div>
+            <div style="font-size:14px;font-weight:700;">${j.shopName || j.pickup || "Pickup Point"} → ${j.dropAddress || j.drop || "Customer"}</div>
+            <div style="font-size:12px;color:var(--muted);">Order: ${j.id} • ${km} km • Status: ${j.status}</div>
+            <button class="btn btn-primary btn-sm" onclick="window._acceptJob('${j.rtdbPath}')">Accept & Stack Job</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    window._acceptJob = async (rtdbPath) => {
+      const pickupOtp = String(Math.floor(1000 + Math.random() * 9000));
+      await rtdbPatch(rtdbPath, {
+        riderId: state.user.uid,
+        riderName: state.user.name,
+        riderPhone: state.user.phone,
+        riderPickupOtp: pickupOtp,
+        riderStep: "Accepted",
+        status: "Rider Assigned"
+      });
+      toast("Job stacked! Proceed to pickup.");
+      pollLiveJobs();
+    };
+
+    function renderActiveJobs() {
+      $("activeCount").textContent = state.activeJobs.length;
+      if (!state.activeJobs.length) {
+        $("activeJobsList").innerHTML = `<p style="font-size:13px;color:var(--muted);">No active deliveries yet. Accept jobs from the live queue below.</p>`;
+        return;
+      }
+      $("activeJobsList").innerHTML = state.activeJobs.map(j => {
+        const step = j.riderStep || "Accepted";
+        const km = Number(j.distanceKm || 3);
+        const payout = 30 + (12 * km) + 7;
+        let actionHtml = "";
+        if (step === "Accepted") {
+          actionHtml = `<button class="btn btn-accent btn-sm" onclick="window._nextStep('${j.rtdbPath}','Arrived at Hotel')">1. Arrived at Hotel / Pickup</button>`;
+        } else if (step === "Arrived at Hotel") {
+          actionHtml = `<div style="font-size:12px;color:#fcd34d;margin-bottom:6px;">Share Pickup OTP with Shop: <strong>${j.riderPickupOtp || "1234"}</strong></div>
+            <button class="btn btn-warn btn-sm" onclick="window._nextStep('${j.rtdbPath}','Picked Up')">2. Mark Picked Up</button>`;
+        } else if (step === "Picked Up") {
+          actionHtml = `<button class="btn btn-accent btn-sm" onclick="window._nextStep('${j.rtdbPath}','Arrived at Customer')">3. Arrived at Customer</button>`;
+        } else if (step === "Arrived at Customer") {
+          actionHtml = `
+            <div style="display:flex;gap:8px;">
+              <input type="text" id="custOtp_${j.id}" maxlength="4" placeholder="4-digit Customer OTP" style="flex:1;padding:8px;" />
+              <button class="btn btn-primary btn-sm" onclick="window._verifyDeliver('${j.rtdbPath}','${j.id}','${j.deliveryOtp || "0000"}',${payout})">4-5. Verify & Deliver</button>
+            </div>`;
+        }
+        return `
+          <div style="background:#0d1526;border:1px solid var(--border);border-radius:14px;padding:12px;">
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+              <span class="badge badge-green">${step}</span>
+              <span style="font-size:12px;font-weight:700;color:#86efac;">Payout ₹${payout}</span>
+            </div>
+            <div style="font-size:14px;font-weight:700;">${j.shopName || j.pickup || "Pickup"} → ${j.dropAddress || j.drop || "Customer"}</div>
+            <div style="font-size:12px;color:var(--muted);margin:4px 0 8px;">Customer: ${j.customerName || "Customer"} (${j.customerPhone || "--"})</div>
+            ${actionHtml}
+          </div>
+        `;
+      }).join("");
+    }
+
+    window._nextStep = async (rtdbPath, nextStep) => {
+      await rtdbPatch(rtdbPath, { riderStep: nextStep, status: nextStep });
+      toast("Updated: " + nextStep);
+      pollLiveJobs();
+    };
+
+    window._verifyDeliver = async (rtdbPath, id, expectedOtp, payout) => {
+      const entered = ($(`custOtp_${id}`)?.value || "").trim();
+      if (entered !== String(expectedOtp)) {
+        return toast(`Invalid Customer OTP! Expected 4-digit OTP from Customer.`, true);
+      }
+      await rtdbPatch(rtdbPath, { riderStep: "Delivered", status: "Delivered", deliveredAt: Date.now() });
+      const curWal = (await rtdbGet(`/wallets/${state.user.uid}`)) || { balance: 0, history: [] };
+      const newBal = Number(curWal.balance || 0) + Number(payout);
+      const hist = Array.isArray(curWal.history) ? curWal.history : [];
+      hist.unshift({ type: "CREDIT", amount: payout, note: `Delivery ${id} (₹30+₹12/km+₹7)`, ts: Date.now() });
+      await rtdbPatch(`/wallets/${state.user.uid}`, { balance: newBal, history: hist.slice(0, 30) });
+      toast(`Delivered! ₹${payout} credited to your Wallet.`);
+      pollLiveJobs();
+    };
+
+    const openWalletModal = () => {
+      const hist = (state.wallet.history || []).slice(0, 6).map(h =>
+        `<div style="display:flex;justify-content:space-between;font-size:12px;padding:6px 0;border-bottom:1px solid var(--border);">
+          <span>${h.note || h.type}</span><strong style="color:${h.type === 'CREDIT' ? '#86efac' : '#fca5a5'};">${h.type === 'CREDIT' ? '+' : '-'}₹${h.amount}</strong>
+        </div>`).join("") || `<p style="font-size:12px;color:var(--muted);">No transactions yet.</p>`;
+      openModal(`
+        <h3 style="margin-bottom:8px;">💳 Rider Wallet & UPI Cash Out</h3>
+        <div style="font-size:26px;font-weight:800;color:#86efac;margin-bottom:12px;">₹${Number(state.wallet.balance || 0).toFixed(0)}</div>
+        <div class="form-group"><label>UPI ID for Instant Cash Out</label><input type="text" id="cashOutUpi" placeholder="rider@upi" /></div>
+        <div class="form-group"><label>Amount (₹)</label><input type="number" id="cashOutAmt" placeholder="e.g. 200" /></div>
+        <button class="btn btn-primary" id="btnCashOut">Withdraw to UPI</button>
+        <div style="margin-top:14px;font-size:12px;font-weight:700;color:var(--muted);">Recent Activity</div>
+        <div style="margin-top:6px;">${hist}</div>
+      `);
+      $("btnCashOut").onclick = async () => {
+        const upi = $("cashOutUpi").value.trim();
+        const amt = Number($("cashOutAmt").value);
+        if (!upi || amt <= 0 || amt > Number(state.wallet.balance || 0)) return toast("Invalid UPI or insufficient balance", true);
+        const newBal = Number(state.wallet.balance) - amt;
+        const hist = Array.isArray(state.wallet.history) ? state.wallet.history : [];
+        hist.unshift({ type: "DEBIT", amount: amt, note: `UPI Payout (${upi})`, ts: Date.now() });
+        await rtdbPatch(`/wallets/${state.user.uid}`, { balance: newBal, history: hist.slice(0, 30) });
+        closeModal();
+        toast(`₹${amt} transferred to ${upi}`);
+        renderAppState();
+      };
+    };
+
+    const openSupportModal = () => {
+      openModal(`
+        <h3 style="margin-bottom:10px;">🎧 Raise Support Ticket</h3>
+        <div class="form-group"><label>Issue Subject</label><input type="text" id="supSubj" placeholder="e.g. Payout / Customer unreachable" /></div>
+        <div class="form-group"><label>Details</label><textarea id="supDesc" rows="3" placeholder="Describe your issue..."></textarea></div>
+        <button class="btn btn-accent" id="btnSendTicket">Submit Ticket</button>
+      `);
+      $("btnSendTicket").onclick = async () => {
+        const subj = $("supSubj").value.trim();
+        const desc = $("supDesc").value.trim();
+        if (!subj || !desc) return toast("Fill subject and details", true);
+        const tid = "CMP-" + Math.floor(100000 + Math.random() * 900000);
+        await rtdbPut(`/tickets/${tid}`, {
+          id: tid, role: "rider", userId: state.user.uid, userName: state.user.name, phone: state.user.phone,
+          subject: subj, description: desc, status: "Open", createdAt: Date.now()
+        });
+        closeModal();
+        toast("Ticket raised: " + tid);
+      };
+    };
+
+    const openSosModal = () => {
+      openModal(`
+        <h3 style="color:#fca5a5;margin-bottom:8px;">🚨 Emergency SOS</h3>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">Alert VegaDrop Safety Team & Emergency Services immediately.</p>
+        <button class="btn btn-danger" id="btnTriggerSos">Send SOS Alert Now</button>
+      `);
+      $("btnTriggerSos").onclick = async () => {
+        const sid = "CMP-SOS-" + Math.floor(1000 + Math.random() * 9000);
+        await rtdbPut(`/tickets/${sid}`, {
+          id: sid, role: "rider", userId: state.user.uid, userName: state.user.name, phone: state.user.phone,
+          subject: "EMERGENCY SOS", description: "Rider triggered SOS button", status: "Open", priority: "HIGH", createdAt: Date.now()
+        });
+        closeModal();
+        toast("SOS Alert sent to Support Command!", true);
+      };
+    };
+
+    $("dockWallet").onclick = $("drwBtnWallet").onclick = () => { toggleDrawer(false); openWalletModal(); };
+    $("dockSupport").onclick = $("drwBtnSupport").onclick = () => { toggleDrawer(false); openSupportModal(); };
+    $("dockSos").onclick = $("drwBtnSos").onclick = () => { toggleDrawer(false); openSosModal(); };
+
+    saveOtpStore(getOtpStore());
+    const saved = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
+    if (saved && saved.uid) {
+      rtdbGet(`/users/${saved.uid}`).then(u => {
+        if (u) state.user = u;
+        renderAppState();
+      });
+    } else {
+      renderAppState();
+    }
+  })();
+  </script>
+</body>
+</html>
