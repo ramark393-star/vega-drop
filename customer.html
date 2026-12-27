@@ -10,6 +10,7 @@
   <script src="vega-sync-bridge.js"></script>
   <script src="vega-gps.js"></script>
   <script src="vega-location.js"></script>
+  <script src="vega-splash.js"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <style>
@@ -204,6 +205,7 @@
     .p-vendor { font-size: 10.5px; color: var(--muted); font-weight: 700; }
     .p-title { font-size: 13px; font-weight: 800; line-height: 1.3; margin: 2px 0 4px; }
     .p-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 9px; padding-top: 7px; border-top: 1px solid #f1f5f9; }
+    .p-foot strong { display: inline-block; padding: 4px 8px; border-radius: 8px; background: #fff7ed; color: #c2410c; }
     .btn-add { background: #fff; color: var(--green-bright); border: 1.5px solid var(--green-bright); padding: 5px 12px; border-radius: 8px; font-size: 12px; font-weight: 900; cursor: pointer; }
     .qty-box { display: inline-flex; align-items: center; background: var(--green-bright); color: #fff; border-radius: 8px; overflow: hidden; }
     .qty-box button { background: none; border: none; color: #fff; font-weight: 900; padding: 5px 9px; cursor: pointer; font-size: 14px; }
@@ -321,11 +323,38 @@
     .b-nav {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 48;
       background: #fff; border-top: 1px solid var(--border);
-      display: grid; grid-template-columns: repeat(7, 1fr); padding: 6px 2px;
+      display: grid; grid-template-columns: repeat(6, 1fr); padding: 6px 2px;
     }
     .nav-btn { background: none; border: none; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10px; font-weight: 800; color: var(--muted); cursor: pointer; }
     .nav-btn.active { color: var(--brand); }
     .nav-btn span:first-child { font-size: 17px; }
+    .topbar { background: linear-gradient(125deg, #fb923c, #f97316 58%, #ea580c); border: 0; box-shadow: 0 8px 24px rgba(194, 65, 12, .2); }
+    .menu-trigger, .notif-btn, .wallet-badge { background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.24); color: #fff; }
+    .loc-bar { background: rgba(255,255,255,.14); border-color: rgba(255,255,255,.2); }
+    .search-wrap { margin-top: 10px; }
+    .search-wrap input { height: 46px; border-radius: 14px; box-shadow: 0 3px 12px rgba(124,45,18,.12); }
+    .container { max-width: 900px; padding: 16px; }
+    .card, .shop-card, .ord-card { border-radius: 16px; box-shadow: 0 5px 18px rgba(15,23,42,.07); }
+    .prod-grid { gap: 12px; }
+    .p-card { border-radius: 16px; padding: 12px; box-shadow: 0 5px 18px rgba(15,23,42,.06); }
+    .p-thumb { height: 116px; border-radius: 12px; background: linear-gradient(145deg,#fff7ed,#f1f5f9); }
+    .p-foot { align-items: center; }
+    .btn-add { background: #fff7ed; border-color: #f97316; color: #c2410c; }
+    .b-nav { box-shadow: 0 -8px 24px rgba(15,23,42,.08); padding: 8px 3px max(8px, env(safe-area-inset-bottom)); }
+    .nav-btn { gap: 4px; font-size: 10.5px; }
+    .home-category-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; margin: 0 0 12px; }
+    .home-category { min-height: 82px; border: 1px solid #ffedd5; border-radius: 15px; background: #fff; color: #334155; box-shadow: 0 4px 14px rgba(15,23,42,.05); font-size: 11px; font-weight: 800; cursor: pointer; }
+    .home-category span { display: block; font-size: 25px; margin-bottom: 5px; }
+    .deal-carousel { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-bottom: 12px; }
+    .deal-carousel::-webkit-scrollbar { display: none; }
+    .deal-card { flex: 0 0 min(82%, 370px); min-height: 118px; scroll-snap-align: start; display: flex; align-items: center; justify-content: space-between; gap: 12px; overflow: hidden; border-radius: 18px; padding: 17px; color: #fff; background: linear-gradient(120deg,#9a3412,#f97316); box-shadow: 0 8px 20px rgba(194,65,12,.18); }
+    .deal-card:nth-child(2) { background: linear-gradient(120deg,#14532d,#22a45a); }
+    .deal-card:nth-child(3) { background: linear-gradient(120deg,#1e3a8a,#3b82f6); }
+    .deal-card strong { display: block; font-size: 16px; line-height: 1.25; }
+    .deal-card small { display: block; margin-top: 6px; color: rgba(255,255,255,.84); font-size: 11px; }
+    .deal-art { font-size: 38px; }
+    .drawer-logo-mark { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 12px; background: linear-gradient(135deg,#ff9a26,#f97316); color: #fff; font-weight: 900; font-size: 20px; }
+    @media (max-width: 420px) { .home-category-row { gap: 6px; } .home-category { font-size: 10px; } }
   </style>
 </head>
 <body>
@@ -378,10 +407,7 @@
       <div class="tb-row">
         <div class="tb-left">
           <button class="menu-trigger" type="button" onclick="toggleDrawer(true)">☰</button>
-          <div>
-            <div style="font-size:16px;font-weight:900;letter-spacing:0.4px;">VEGA DROP</div>
-            <div style="font-size:10px;color:#94a3b8;font-weight:600;" id="activeAreaSub">Detecting Location...</div>
-          </div>
+          <div id="activeAreaSub" style="font-size:11px;color:#fff;font-weight:700;">Detecting Location...</div>
         </div>
         <div class="tb-right">
           <button class="notif-btn" type="button" onclick="openNotifModal()" aria-label="Notifications">
@@ -412,12 +438,11 @@
         <div>
           <div class="drawer-top">
             <div style="display:flex;justify-content:space-between;align-items:center;">
-              <strong style="font-size:18px;">VEGA DROP</strong>
+                <span class="drawer-logo-mark" aria-label="Vega Drop logo">V</span>
               <button style="background:none;border:none;color:#fff;font-size:18px;cursor:pointer;" onclick="toggleDrawer(false)">✕</button>
             </div>
             <div style="font-size:13.5px;font-weight:800;margin-top:8px;" id="drawerName">Customer</div>
             <div style="font-size:12px;color:#cbd5e1;" id="drawerPhone">+91</div>
-            <div style="font-size:11px;color:#ff9e44;margin-top:4px;">Maddineni Technologies</div>
           </div>
 
           <div class="d-link" onclick="toggleDrawer(false); switchTab('home')">
@@ -476,6 +501,18 @@
 
       <!-- 0. HOME DASHBOARD PANEL -->
       <section id="panel-home">
+
+        <div class="deal-carousel" aria-label="Featured services">
+          <div class="deal-card"><div><strong>Good food, close by</strong><small>Discover local favorites, delivered fresh.</small></div><span class="deal-art">🍽️</span></div>
+          <div class="deal-card"><div><strong>Fresh picks for today</strong><small>Shop groceries and daily essentials nearby.</small></div><span class="deal-art">🥬</span></div>
+          <div class="deal-card"><div><strong>Your neighborhood store</strong><small>Explore useful finds from local shops.</small></div><span class="deal-art">🛍️</span></div>
+        </div>
+        <div class="home-category-row" aria-label="Shop by category">
+          <button class="home-category" type="button" onclick="switchTab('food')"><span>🍛</span>Food</button>
+          <button class="home-category" type="button" onclick="switchTab('mart')"><span>🥦</span>Groceries</button>
+          <button class="home-category" type="button" onclick="switchTab('shop')"><span>🛍️</span>Local stores</button>
+          <button class="home-category" type="button" onclick="switchTab('ride')"><span>🛵</span>Rides</button>
+        </div>
 
         <!-- LIVE ADMIN PUBLISHED BANNER -->
         <div id="adminLiveBannerBox" class="admin-live-banner">
