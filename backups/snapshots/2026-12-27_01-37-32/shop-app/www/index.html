@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>VegaDrop Shop • Maddineni Technologies</title>
+  <style>
+    :root {
+      --bg: #070b14; --surface: #101726; --card: #162033; --border: #25334d;
+      --primary: #00e5a3; --primary-dark: #00b882; --accent: #38bdf8;
+      --warn: #f59e0b; --danger: #ef4444; --text: #f8fafc; --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 80px; }
+    .hidden { display: none !important; }
+    button { cursor: pointer; border: none; border-radius: 12px; font-weight: 700; transition: 0.18s ease; }
+    input, select, textarea { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 11px 13px; font-size: 14px; outline: none; }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+
+    #splash-screen {
+      position: fixed; inset: 0; z-index: 9999; background: radial-gradient(circle at top, #0f2942, #070b14 70%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px;
+      animation: fadeOut 0.4s ease 1.8s forwards;
+    }
+    @keyframes fadeOut { to { opacity: 0; visibility: hidden; } }
+    @keyframes pulseGlow { 0%, 100% { transform: scale(1); box-shadow: 0 0 24px rgba(0,229,163,0.35); } 50% { transform: scale(1.06); box-shadow: 0 0 40px rgba(0,229,163,0.65); } }
+    .splash-logo { width: 84px; height: 84px; border-radius: 24px; background: linear-gradient(135deg, var(--primary), var(--accent)); display: flex; align-items: center; justify-content: center; font-size: 38px; font-weight: 900; color: #05101c; margin-bottom: 18px; animation: pulseGlow 1.5s infinite; }
+    .splash-title { font-size: 26px; font-weight: 900; letter-spacing: 1.5px; color: var(--primary); }
+    .splash-sub { font-size: 12px; color: var(--muted); letter-spacing: 2px; margin-top: 6px; text-transform: uppercase; }
+    .splash-india { margin-top: 14px; font-size: 12px; color: var(--accent); background: rgba(56,189,248,0.12); padding: 5px 12px; border-radius: 999px; border: 1px solid rgba(56,189,248,0.3); }
+    .splash-bar { width: 180px; height: 4px; background: var(--surface); border-radius: 99px; overflow: hidden; margin-top: 22px; }
+    .splash-fill { width: 0%; height: 100%; background: linear-gradient(90deg, var(--primary), var(--accent)); animation: loadBar 1.7s ease forwards; }
+    @keyframes loadBar { to { width: 100%; } }
+
+    .topbar { position: sticky; top: 0; z-index: 50; background: rgba(16, 23, 38, 0.94); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-dot { width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(135deg, var(--primary), var(--accent)); color: #05101c; font-weight: 900; display: grid; place-items: center; }
+    .brand h1 { font-size: 16px; font-weight: 800; }
+    .brand small { display: block; font-size: 11px; color: var(--muted); }
+
+    .container { max-width: 720px; margin: 0 auto; padding: 16px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+    .subcard { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 13px; margin-bottom: 10px; }
+    .btn-primary { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: #05101c; padding: 12px 16px; font-size: 14px; width: 100%; }
+    .btn-secondary { background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 10px 14px; font-size: 13px; }
+    .btn-danger { background: rgba(239,68,68,0.16); color: #fca5a5; border: 1px solid rgba(239,68,68,0.4); padding: 9px 13px; font-size: 13px; }
+    .btn-sm { padding: 7px 11px; font-size: 12px; border-radius: 9px; }
+
+    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+    .auth-tab { padding: 10px; background: var(--card); color: var(--muted); border: 1px solid var(--border); }
+    .auth-tab.active { background: rgba(0,229,163,0.15); color: var(--primary); border-color: var(--primary); }
+    .field { margin-bottom: 11px; }
+    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+
+    .badge { font-size: 11px; padding: 3px 9px; border-radius: 999px; font-weight: 700; }
+    .badge-open { background: rgba(0,229,163,0.16); color: var(--primary); }
+    .badge-closed { background: rgba(239,68,68,0.16); color: #fca5a5; }
+    .badge-warn { background: rgba(245,158,11,0.16); color: #fcd34d; }
+    .badge-info { background: rgba(56,189,248,0.16); color: var(--accent); }
+
+    .cat-checks { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .cat-chip { padding: 8px 12px; border-radius: 10px; background: var(--card); border: 1px solid var(--border); color: var(--muted); font-size: 12px; }
+    .cat-chip.active { background: rgba(0,229,163,0.15); border-color: var(--primary); color: var(--primary); }
+
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 55; background: var(--surface); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px 4px; }
+    .nav-btn { background: transparent; color: var(--muted); padding: 6px 4px; font-size: 11px; border-radius: 10px; }
+    .nav-btn.active { color: var(--primary); }
+    .nav-btn span { display: block; font-size: 17px; margin-bottom: 2px; }
+
+    .modal-bg { position: fixed; inset: 0; z-index: 120; background: rgba(0,0,0,0.72); display: flex; align-items: center; justify-content: center; padding: 14px; }
+    .modal-box { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; width: 100%; max-width: 460px; padding: 18px; }
+    .toast { position: fixed; top: 70px; left: 50%; transform: translateX(-50%); z-index: 200; background: #1e293b; color: #fff; border: 1px solid var(--primary); padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div id="splash-screen">
+    <div class="splash-logo">S</div>
+    <div class="splash-title">VEGADROP</div>
+    <div class="splash-sub">MADDINENI TECHNOLOGIES</div>
+    <div class="splash-india">🇮🇳 Made in India, Andhra Pradesh</div>
+    <div class="splash-bar"><div class="splash-fill"></div></div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-dot">S</div>
+      <div>
+        <h1>VegaDrop Shop</h1>
+        <small id="hdr-shop">Partner Portal</small>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <span id="hdr-status" class="badge badge-closed hidden">CLOSED</span>
+      <button id="hdr-logout" class="btn-secondary btn-sm hidden" onclick="logoutShop()">Logout</button>
+    </div>
+  </header>
+
+  <main id="auth-view" class="container">
+    <div class="card">
+      <h2 style="font-size:20px;margin-bottom:4px;">Shop Partner Login</h2>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">OTP / Password & KYC Verification</p>
+      <div class="auth-tabs">
+        <button id="tab-login" class="auth-tab active" onclick="switchAuthTab('login')">Sign In</button>
+        <button id="tab-reg" class="auth-tab" onclick="switchAuthTab('register')">Register Shop</button>
+      </div>
+
+      <div id="login-form">
+        <div class="field"><label>Registered Mobile (10 digits)</label><input id="login-phone" type="tel" maxlength="10" placeholder="9876543210" /></div>
+        <div class="field"><label>Password (or use OTP)</label><input id="login-pass" type="password" placeholder="Password" /></div>
+        <div id="login-otp-wrap" class="field hidden"><label>OTP</label><input id="login-otp" type="text" maxlength="6" placeholder="6-digit OTP" /></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button class="btn-primary" onclick="loginShop()">Sign In</button>
+          <button class="btn-secondary" onclick="sendLoginOtp()">Send OTP</button>
+        </div>
+        <button id="btn-verify-otp" class="btn-primary hidden" style="margin-top:8px;" onclick="verifyLoginOtp()">Verify OTP & Sign In</button>
+      </div>
+
+      <div id="reg-form" class="hidden">
+        <div class="field"><label>Shop Name</label><input id="reg-name" type="text" placeholder="Sri Sai Tiffins" /></div>
+        <div class="field"><label>Owner Mobile (10 digits)</label><input id="reg-phone" type="tel" maxlength="10" placeholder="9876543210" /></div>
+        <div class="field"><label>Email (for OTP)</label><input id="reg-email" type="email" placeholder="shop@example.com" /></div>
+        <div class="field"><label>Password</label><input id="reg-pass" type="password" placeholder="Create password" /></div>
+        <div class="field"><label>Shop Address / City</label><input id="reg-addr" type="text" placeholder="Benz Circle, Vijayawada" /></div>
+        <div class="field"><label>FSSAI / GST / PAN KYC ID</label><input id="reg-kyc" type="text" placeholder="KYC Document Number" /></div>
+        <div id="reg-otp-wrap" class="field hidden"><label>Verification OTP</label><input id="reg-otp" type="text" maxlength="6" placeholder="Enter OTP" /></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button class="btn-secondary" onclick="sendRegOtp()">1. Send OTP</button>
+          <button class="btn-primary" onclick="registerShop()">2. Submit KYC</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <main id="pending-view" class="container hidden">
+    <div class="card" style="text-align:center;padding:28px 18px;">
+      <div style="font-size:40px;margin-bottom:10px;">⏳</div>
+      <h2>Pending Admin Approval</h2>
+      <p id="pending-msg" style="font-size:13px;color:var(--muted);margin:10px 0 18px;">Your shop KYC registration is under review by VegaDrop Admin.</p>
+      <button class="btn-primary" onclick="recheckApproval()">Refresh Approval Status</button>
+    </div>
+  </main>
+
+  <main id="app-view" class="container hidden">
+    <section id="sec-orders">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+          <div>
+            <h3 id="dash-shop-name">My Shop</h3>
+            <small style="color:var(--muted);">Toggle status to receive live orders</small>
+          </div>
+          <button id="toggle-open-btn" class="btn-primary" style="width:auto;padding:10px 16px;" onclick="promptShopToggle()">Go OPEN</button>
+        </div>
+        <div style="margin-top:12px;">
+          <small style="color:var(--muted);font-weight:700;">Active Categories (At least 1 required to go OPEN):</small>
+          <div class="cat-checks">
+            <button class="cat-chip" data-cat="Food" onclick="toggleCategory('Food', this)">🍔 Food</button>
+            <button class="cat-chip" data-cat="Grocery" onclick="toggleCategory('Grocery', this)">🥦 Grocery</button>
+            <button class="cat-chip" data-cat="Shopping Store" onclick="toggleCategory('Shopping Store', this)">🛍️ Shopping Store</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <h3>Incoming Orders Queue (1–10)</h3>
+          <button class="btn-secondary btn-sm" onclick="refreshShopOrders()">Refresh</button>
+        </div>
+        <div id="orders-queue"><p style="color:var(--muted);font-size:13px;">No incoming orders yet.</p></div>
+      </div>
+    </section>
+
+    <section id="sec-menu" class="hidden">
+      <div class="card">
+        <h3 style="margin-bottom:10px;">Shop Offer Banner</h3>
+        <div style="display:flex;gap:8px;">
+          <input id="offer-input" type="text" placeholder="e.g. 20% OFF on orders above ₹299" />
+          <button class="btn-primary" style="width:auto;" onclick="saveOffer()">Save</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:10px;">Add Product / Menu Item</h3>
+        <div class="field"><label>Item Name</label><input id="item-name" type="text" placeholder="Chicken Biryani / Fresh Tomatoes" /></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div class="field"><label>Price (₹)</label><input id="item-price" type="number" min="1" placeholder="180" /></div>
+          <div class="field"><label>Category</label><select id="item-cat"><option>Food</option><option>Grocery</option><option>Shopping Store</option></select></div>
+        </div>
+        <button class="btn-primary" onclick="addMenuItem()">Add Item</button>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:10px;">Catalog Items</h3>
+        <div id="menu-list"></div>
+      </div>
+    </section>
+
+    <section id="sec-history" class="hidden">
+      <div class="card">
+        <h3 style="margin-bottom:10px;">Completed & Past Orders</h3>
+        <div id="past-orders"></div>
+      </div>
+    </section>
+
+    <section id="sec-support" class="hidden">
+      <div class="card">
+        <h3 style="margin-bottom:10px;">Create Support Ticket (CMP)</h3>
+        <div class="field"><label>Order ID (Optional)</label><input id="sup-ref" type="text" placeholder="ORD-..." /></div>
+        <div class="field"><label>Description</label><textarea id="sup-desc" rows="3" placeholder="Describe your issue..."></textarea></div>
+        <button class="btn-primary" onclick="createTicket()">Submit Ticket</button>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:8px;">My Tickets</h3>
+        <div id="my-tickets"></div>
+      </div>
+    </section>
+  </main>
+
+  <nav id="bottom-nav" class="bottom-nav hidden">
+    <button class="nav-btn active" onclick="switchNav('orders', this)"><span>📦</span>Orders</button>
+    <button class="nav-btn" onclick="switchNav('menu', this)"><span>🍽️</span>Menu</button>
+    <button class="nav-btn" onclick="switchNav('history', this)"><span>🧾</span>History</button>
+    <button class="nav-btn" onclick="switchNav('support', this)"><span>🎧</span>Support</button>
+  </nav>
+
+  <!-- Toggle Confirm Modal -->
+  <div id="toggle-modal" class="modal-bg hidden">
+    <div class="modal-box">
+      <h3 id="tm-title" style="margin-bottom:8px;">Go OPEN Now?</h3>
+      <p id="tm-desc" style="font-size:13px;color:var(--muted);margin-bottom:14px;">Customers nearby are looking for great items! Going OPEN lets you receive instant orders.</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button class="btn-secondary" onclick="closeToggleModal()">Cancel</button>
+        <button class="btn-primary" onclick="confirmShopToggle()">Yes, Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rider Pickup OTP Modal -->
+  <div id="otp-modal" class="modal-bg hidden">
+    <div class="modal-box">
+      <h3 style="margin-bottom:8px;">Verify Rider Pickup OTP</h3>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:10px;">Ask the VegaDrop Rider for the Pickup OTP before handing over the order.</p>
+      <div class="field"><input id="pickup-otp-input" type="text" maxlength="6" placeholder="Enter 4-digit OTP" /></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button class="btn-secondary" onclick="closeOtpModal()">Cancel</button>
+        <button class="btn-primary" onclick="confirmHandover()">Verify & Hand Over</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const RTDB_ROOT = "https://" + "vega-drop-e5448-default-rtdb" + ".firebaseio.com";
+    const VEGA_OTP_API = "https://" + "script.google." + "com/macros/s/AKfycbyww0ixScNRRnPjva_9z4wv66Liv7u4Lsv2NILdXMf1RXHE3NwAyib6Us46DNrJwRrqg/exec";
+
+    let shop = null;
+    let pollTimer = null;
+    let handoverOrderId = null;
+    let handoverExpectedOtp = null;
+
+    setTimeout(() => { const s = document.getElementById("splash-screen"); if (s) s.classList.add("hidden"); }, 2200);
+
+    function toast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg; t.classList.remove("hidden");
+      setTimeout(() => t.classList.add("hidden"), 2800);
+    }
+
+    async function rtdbGet(path) { const r = await fetch(`${RTDB_ROOT}${path}.json`); return r.ok ? r.json() : null; }
+    async function rtdbPut(path, data) { const r = await fetch(`${RTDB_ROOT}${path}.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) }); return r.json(); }
+    async function rtdbPatch(path, data) { const r = await fetch(`${RTDB_ROOT}${path}.json`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) }); return r.json(); }
+    async function rtdbDelete(path) { const r = await fetch(`${RTDB_ROOT}${path}.json`, { method: "DELETE" }); return r.json(); }
+
+    function switchAuthTab(m) {
+      document.getElementById("tab-login").classList.toggle("active", m === "login");
+      document.getElementById("tab-reg").classList.toggle("active", m === "register");
+      document.getElementById("login-form").classList.toggle("hidden", m !== "login");
+      document.getElementById("reg-form").classList.toggle("hidden", m !== "register");
+    }
+
+    async function callOtpApi(payload) {
+      try { const r = await fetch(VEGA_OTP_API, { method: "POST", body: JSON.stringify(payload) }); return await r.json(); }
+      catch (e) { return { ok: false }; }
+    }
+
+    async function sendLoginOtp() {
+      const phone = document.getElementById("login-phone").value.trim();
+      if (!/^\d{10}$/.test(phone)) return toast("Enter valid 10-digit phone");
+      const s = await rtdbGet(`/shops/${phone}`);
+      if (!s) return toast("Shop not found. Please register.");
+      toast("Sending OTP...");
+      await callOtpApi({ action: "send", phone, email: s.email || "", role: "shop" });
+      document.getElementById("login-otp-wrap").classList.remove("hidden");
+      document.getElementById("btn-verify-otp").classList.remove("hidden");
+    }
+
+    async function verifyLoginOtp() {
+      const phone = document.getElementById("login-phone").value.trim();
+      const otp = document.getElementById("login-otp").value.trim();
+      const res = await callOtpApi({ action: "verify", phone, otp });
+      if (res && (res.ok || res.verified || res.status === "verified")) {
+        const s = await rtdbGet(`/shops/${phone}`);
+        if (s) openShopSession(s);
+      } else toast("Invalid OTP");
+    }
+
+    async function loginShop() {
+      const phone = document.getElementById("login-phone").value.trim();
+      const pass = document.getElementById("login-pass").value;
+      if (!/^\d{10}$/.test(phone)) return toast("Enter valid 10-digit phone");
+      const s = await rtdbGet(`/shops/${phone}`);
+      if (!s) return toast("Shop not found. Please register.");
+      if (s.password && s.password !== pass) return toast("Incorrect password");
+      openShopSession(s);
+    }
+
+    async function sendRegOtp() {
+      const phone = document.getElementById("reg-phone").value.trim();
+      const email = document.getElementById("reg-email").value.trim();
+      if (!/^\d{10}$/.test(phone)) return toast("Enter valid 10-digit phone");
+      toast("Sending OTP...");
+      await callOtpApi({ action: "send", phone, email, role: "shop" });
+      document.getElementById("reg-otp-wrap").classList.remove("hidden");
+      toast("OTP sent!");
+    }
+
+    async function registerShop() {
+      const name = document.getElementById("reg-name").value.trim();
+      const phone = document.getElementById("reg-phone").value.trim();
+      const email = document.getElementById("reg-email").value.trim();
+      const password = document.getElementById("reg-pass").value;
+      const address = document.getElementById("reg-addr").value.trim();
+      const kyc = document.getElementById("reg-kyc").value.trim();
+      if (!name || !/^\d{10}$/.test(phone) || !password || !address || !kyc) return toast("Fill all fields & KYC");
+      const profile = {
+        id: phone, phone, name, email, password, address, kyc,
+        kycStatus: "Pending", isOpen: false, categories: ["Food"], menu: {}, offer: "", createdAt: Date.now()
+      };
+      await rtdbPut(`/shops/${phone}`, profile);
+      toast("Shop submitted for Admin Approval!");
+      openShopSession(profile);
+    }
+
+    function openShopSession(s) {
+      shop = s;
+      localStorage.setItem("vega_shop_session", JSON.stringify(s));
+      document.getElementById("auth-view").classList.add("hidden");
+      document.getElementById("hdr-logout").classList.remove("hidden");
+      document.getElementById("hdr-shop").textContent = `${s.name} • ${s.phone}`;
+
+      if (s.kycStatus !== "Approved" && s.status !== "Approved") {
+        document.getElementById("pending-view").classList.remove("hidden");
+        document.getElementById("app-view").classList.add("hidden");
+        document.getElementById("bottom-nav").classList.add("hidden");
+        if (s.kycStatus === "Rejected") {
+          document.getElementById("pending-msg").textContent = `KYC Rejected: ${s.rejectionReason || "Please contact support."}`;
+        }
+        return;
+      }
+
+      document.getElementById("pending-view").classList.add("hidden");
+      document.getElementById("app-view").classList.remove("hidden");
+      document.getElementById("bottom-nav").classList.remove("hidden");
+      document.getElementById("hdr-status").classList.remove("hidden");
+      document.getElementById("dash-shop-name").textContent = s.name;
+      document.getElementById("offer-input").value = s.offer || "";
+      syncShopStatusUI();
+      renderMenu();
+      refreshShopOrders();
+      loadTickets();
+      if (pollTimer) clearInterval(pollTimer);
+      pollTimer = setInterval(refreshShopOrders, 6000);
+    }
+
+    async function recheckApproval() {
+      if (!shop) return;
+      const fresh = await rtdbGet(`/shops/${shop.phone}`);
+      if (fresh) openShopSession(fresh);
+    }
+
+    function logoutShop() { localStorage.removeItem("vega_shop_session"); location.reload(); }
+
+    function syncShopStatusUI() {
+      const open = !!shop.isOpen;
+      const badge = document.getElementById("hdr-status");
+      badge.textContent = open ? "OPEN" : "CLOSED";
+      badge.className = `badge ${open ? "badge-open" : "badge-closed"}`;
+      document.getElementById("toggle-open-btn").textContent = open ? "Go CLOSED" : "Go OPEN";
+      const cats = Array.isArray(shop.categories) ? shop.categories : [];
+      document.querySelectorAll(".cat-chip").forEach(ch => ch.classList.toggle("active", cats.includes(ch.dataset.cat)));
+    }
+
+    async function toggleCategory(cat, btn) {
+      let cats = Array.isArray(shop.categories) ? [...shop.categories] : [];
+      if (cats.includes(cat)) cats = cats.filter(c => c !== cat);
+      else cats.push(cat);
+      shop.categories = cats;
+      if (cats.length === 0 && shop.isOpen) {
+        shop.isOpen = false;
+        toast("At least 1 category required! Shop set to CLOSED.");
+      }
+      await rtdbPatch(`/shops/${shop.phone}`, { categories: cats, isOpen: shop.isOpen });
+      syncShopStatusUI();
+    }
+
+    function promptShopToggle() {
+      const cats = Array.isArray(shop.categories) ? shop.categories : [];
+      if (!shop.isOpen && cats.length === 0) return toast("Select at least 1 active category first!");
+      document.getElementById("tm-title").textContent = shop.isOpen ? "Close Shop Temporarily?" : "Go OPEN & Receive Orders!";
+      document.getElementById("tm-desc").textContent = shop.isOpen
+        ? "Customers won't be able to place new orders while CLOSED. Finish any active orders first!"
+        : "Great! Customers in your area can now browse your menu and place orders immediately.";
+      document.getElementById("toggle-modal").classList.remove("hidden");
+    }
+    function closeToggleModal() { document.getElementById("toggle-modal").classList.add("hidden"); }
+
+    async function confirmShopToggle() {
+      shop.isOpen = !shop.isOpen;
+      await rtdbPatch(`/shops/${shop.phone}`, { isOpen: shop.isOpen });
+      syncShopStatusUI();
+      closeToggleModal();
+      toast(shop.isOpen ? "Shop is now OPEN!" : "Shop is now CLOSED");
+    }
+
+    async function refreshShopOrders() {
+      if (!shop) return;
+      const data = await rtdbGet("/orders");
+      const mine = Object.entries(data || {}).map(([k, v]) => ({ ...v, id: v.id || k }))
+        .filter(o => o.shopId === shop.phone || o.shopId === shop.id)
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+      const active = mine.filter(o => !["Handed Over", "Delivered", "Rejected", "Cancelled"].includes(o.status)).slice(0, 10);
+      const qBox = document.getElementById("orders-queue");
+      qBox.innerHTML = active.length ? active.map(o => {
+        const itemsText = (o.items || []).map(i => `${i.name} x${i.qty}`).join(", ");
+        let actions = "";
+        if (o.status === "Pending") {
+          actions = `<button class="btn-primary btn-sm" onclick="setOrderStatus('${o.id}','Accepted')">Accept</button>
+                     <button class="btn-danger btn-sm" onclick="setOrderStatus('${o.id}','Rejected')">Reject</button>`;
+        } else if (o.status === "Accepted") {
+          actions = `<button class="btn-primary btn-sm" onclick="setOrderStatus('${o.id}','Preparing')">Start Preparing</button>`;
+        } else if (o.status === "Preparing") {
+          actions = `<button class="btn-primary btn-sm" onclick="setOrderStatus('${o.id}','Ready for Pickup')">Ready for Pickup</button>`;
+        } else if (o.status === "Ready for Pickup") {
+          actions = `<button class="btn-primary btn-sm" onclick="openHandover('${o.id}','${o.pickupOtp || o.deliveryOtp || ""}')">Verify Rider OTP & Hand Over</button>`;
+        }
+        return `<div class="subcard">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <strong>${o.id} • ₹${o.total}</strong>
+            <span class="badge badge-info">${o.status}</span>
+          </div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">${itemsText}<br/>Customer: ${o.customerName || ""} (${o.customerPhone || ""})</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">${actions}</div>
+        </div>`;
+      }).join("") : `<p style="color:var(--muted);font-size:13px;">No incoming orders right now.</p>`;
+
+      const past = mine.filter(o => ["Handed Over", "Delivered", "Rejected", "Cancelled"].includes(o.status)).slice(0, 10);
+      document.getElementById("past-orders").innerHTML = past.length ? past.map(o => `
+        <div class="subcard">
+          <div style="display:flex;justify-content:space-between;"><strong>${o.id}</strong><span class="badge badge-warn">${o.status}</span></div>
+          <div style="font-size:12px;color:var(--muted);">₹${o.total} • ${o.customerName || ""}</div>
+        </div>`).join("") : `<p style="color:var(--muted);font-size:13px;">No past orders.</p>`;
+    }
+
+    async function setOrderStatus(id, status) {
+      const patch = { status, updatedAt: Date.now() };
+      if (status === "Accepted") patch.pickupOtp = Math.floor(1000 + Math.random() * 9000);
+      await rtdbPatch(`/orders/${id}`, patch);
+      toast(`Order ${id} → ${status}`);
+      refreshShopOrders();
+    }
+
+    function openHandover(id, expectedOtp) {
+      handoverOrderId = id;
+      handoverExpectedOtp = String(expectedOtp || "");
+      document.getElementById("pickup-otp-input").value = "";
+      document.getElementById("otp-modal").classList.remove("hidden");
+    }
+    function closeOtpModal() { document.getElementById("otp-modal").classList.add("hidden"); }
+    async function confirmHandover() {
+      const entered = document.getElementById("pickup-otp-input").value.trim();
+      if (!entered || (handoverExpectedOtp && entered !== handoverExpectedOtp)) return toast("Incorrect Pickup OTP");
+      await rtdbPatch(`/orders/${handoverOrderId}`, { status: "Handed Over", handedOverAt: Date.now() });
+      closeOtpModal();
+      toast("Order handed over to Rider!");
+      refreshShopOrders();
+    }
+
+    async function saveOffer() {
+      const offer = document.getElementById("offer-input").value.trim();
+      shop.offer = offer;
+      await rtdbPatch(`/shops/${shop.phone}`, { offer });
+      toast("Offer updated!");
+    }
+
+    async function addMenuItem() {
+      const name = document.getElementById("item-name").value.trim();
+      const price = Number(document.getElementById("item-price").value);
+      const category = document.getElementById("item-cat").value;
+      if (!name || !price) return toast("Enter item name & price");
+      const iid = "ITM" + Date.now().toString().slice(-5);
+      if (!shop.menu) shop.menu = {};
+      shop.menu[iid] = { name, price, category, available: true };
+      await rtdbPut(`/shops/${shop.phone}/menu/${iid}`, shop.menu[iid]);
+      document.getElementById("item-name").value = "";
+      document.getElementById("item-price").value = "";
+      renderMenu();
+      toast("Item added!");
+    }
+
+    async function deleteMenuItem(iid) {
+      delete shop.menu[iid];
+      await rtdbDelete(`/shops/${shop.phone}/menu/${iid}`);
+      renderMenu();
+      toast("Item removed");
+    }
+
+    function renderMenu() {
+      const items = Object.entries(shop.menu || {});
+      document.getElementById("menu-list").innerHTML = items.length ? items.map(([id, it]) => `
+        <div class="subcard" style="display:flex;justify-content:space-between;align-items:center;">
+          <div><strong>${it.name}</strong><div style="font-size:12px;color:var(--primary);">₹${it.price} • ${it.category || ""}</div></div>
+          <button class="btn-danger btn-sm" onclick="deleteMenuItem('${id}')">Delete</button>
+        </div>`).join("") : `<p style="color:var(--muted);font-size:13px;">No menu items yet.</p>`;
+    }
+
+    async function createTicket() {
+      const orderId = document.getElementById("sup-ref").value.trim();
+      const description = document.getElementById("sup-desc").value.trim();
+      if (!description) return toast("Enter description");
+      const tid = "CMP-" + Date.now().toString().slice(-6);
+      await rtdbPut(`/tickets/${tid}`, {
+        id: tid, role: "shop", userPhone: shop.phone, userName: shop.name,
+        orderId, category: "Shop Support", description, status: "Open", createdAt: Date.now()
+      });
+      document.getElementById("sup-desc").value = "";
+      toast(`Ticket ${tid} submitted!`);
+      loadTickets();
+    }
+
+    async function loadTickets() {
+      if (!shop) return;
+      const data = await rtdbGet("/tickets");
+      const mine = Object.entries(data || {}).map(([k, v]) => ({ ...v, id: v.id || k }))
+        .filter(t => t.userPhone === shop.phone).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0, 10);
+      document.getElementById("my-tickets").innerHTML = mine.length ? mine.map(t => `
+        <div class="subcard">
+          <div style="display:flex;justify-content:space-between;"><strong>${t.id}</strong><span class="badge badge-info">${t.status}</span></div>
+          <div style="font-size:12px;color:var(--muted);">${t.description}</div>
+        </div>`).join("") : `<p style="color:var(--muted);font-size:13px;">No tickets.</p>`;
+    }
+
+    function switchNav(tab, btn) {
+      ["orders", "menu", "history", "support"].forEach(t => document.getElementById("sec-" + t).classList.toggle("hidden", t !== tab));
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+    }
+
+    const saved = localStorage.getItem("vega_shop_session");
+    if (saved) { try { openShopSession(JSON.parse(saved)); } catch (e) {} }
+  </script>
+</body>
+</html>

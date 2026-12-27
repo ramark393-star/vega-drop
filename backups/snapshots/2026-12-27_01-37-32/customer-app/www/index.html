@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Vega Drop Customer • Maddineni Technologies</title>
+  <link rel="stylesheet" href="css/app.css" />
+</head><!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>VegaDrop Customer • Maddineni Technologies</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --surface: #101726;
+      --card: #162033;
+      --border: #25334d;
+      --primary: #00e5a3;
+      --primary-dark: #00b882;
+      --accent: #38bdf8;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 84px; }
+    .hidden { display: none !important; }
+    button { cursor: pointer; border: none; border-radius: 12px; font-weight: 700; transition: 0.18s ease; }
+    button:active { transform: scale(0.97); }
+    input, select, textarea { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 11px 13px; font-size: 14px; outline: none; }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+
+    #splash-screen {
+      position: fixed; inset: 0; z-index: 9999; background: radial-gradient(circle at top, #0f2942, #070b14 70%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px;
+      animation: fadeOut 0.4s ease 1.8s forwards;
+    }
+    @keyframes fadeOut { to { opacity: 0; visibility: hidden; } }
+    @keyframes pulseGlow { 0%, 100% { transform: scale(1); box-shadow: 0 0 24px rgba(0,229,163,0.35); } 50% { transform: scale(1.06); box-shadow: 0 0 40px rgba(0,229,163,0.65); } }
+    .splash-logo {
+      width: 84px; height: 84px; border-radius: 24px; background: linear-gradient(135deg, var(--primary), var(--accent));
+      display: flex; align-items: center; justify-content: center; font-size: 38px; font-weight: 900; color: #05101c;
+      margin-bottom: 18px; animation: pulseGlow 1.5s infinite;
+    }
+    .splash-title { font-size: 26px; font-weight: 900; letter-spacing: 1.5px; color: var(--primary); }
+    .splash-sub { font-size: 12px; color: var(--muted); letter-spacing: 2px; margin-top: 6px; text-transform: uppercase; }
+    .splash-india { margin-top: 14px; font-size: 12px; color: var(--accent); background: rgba(56,189,248,0.12); padding: 5px 12px; border-radius: 999px; border: 1px solid rgba(56,189,248,0.3); }
+    .splash-bar { width: 180px; height: 4px; background: var(--surface); border-radius: 99px; overflow: hidden; margin-top: 22px; }
+    .splash-fill { width: 0%; height: 100%; background: linear-gradient(90deg, var(--primary), var(--accent)); animation: loadBar 1.7s ease forwards; }
+    @keyframes loadBar { to { width: 100%; } }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 50; background: rgba(16, 23, 38, 0.94); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border); padding: 12px 16px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-dot { width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(135deg, var(--primary), var(--accent)); color: #05101c; font-weight: 900; display: grid; place-items: center; }
+    .brand h1 { font-size: 16px; font-weight: 800; }
+    .brand small { display: block; font-size: 11px; color: var(--muted); }
+    .wallet-pill { background: rgba(0,229,163,0.12); color: var(--primary); border: 1px solid rgba(0,229,163,0.35); padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 800; }
+
+    .container { max-width: 720px; margin: 0 auto; padding: 16px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+    .btn-primary { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: #05101c; padding: 12px 16px; font-size: 14px; width: 100%; }
+    .btn-secondary { background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 10px 14px; font-size: 13px; }
+    .btn-danger { background: rgba(239,68,68,0.16); color: #fca5a5; border: 1px solid rgba(239,68,68,0.4); padding: 9px 13px; font-size: 13px; }
+    .btn-sm { padding: 7px 11px; font-size: 12px; border-radius: 9px; }
+
+    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+    .auth-tab { padding: 10px; background: var(--card); color: var(--muted); border: 1px solid var(--border); }
+    .auth-tab.active { background: rgba(0,229,163,0.15); color: var(--primary); border-color: var(--primary); }
+    .field { margin-bottom: 11px; }
+    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+
+    .cat-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 14px; }
+    @media (max-width: 540px) { .cat-grid { grid-template-columns: repeat(3, 1fr); } }
+    .cat-btn { background: var(--surface); border: 1px solid var(--border); color: var(--muted); padding: 10px 6px; text-align: center; font-size: 12px; border-radius: 14px; }
+    .cat-btn.active { background: rgba(0,229,163,0.14); border-color: var(--primary); color: var(--primary); }
+    .cat-btn span { display: block; font-size: 20px; margin-bottom: 4px; }
+
+    .shop-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+    .shop-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .badge { font-size: 11px; padding: 3px 9px; border-radius: 999px; font-weight: 700; }
+    .badge-open { background: rgba(0,229,163,0.16); color: var(--primary); }
+    .badge-closed { background: rgba(239,68,68,0.16); color: #fca5a5; }
+    .badge-info { background: rgba(56,189,248,0.16); color: var(--accent); }
+    .badge-warn { background: rgba(245,158,11,0.16); color: #fcd34d; }
+
+    .item-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid rgba(255,255,255,0.06); }
+    .qty-box { display: flex; align-items: center; gap: 8px; }
+    .qty-btn { width: 28px; height: 28px; border-radius: 8px; background: var(--surface); color: var(--text); border: 1px solid var(--border); font-weight: 800; }
+
+    .cart-bar {
+      position: fixed; bottom: 68px; left: 12px; right: 12px; max-width: 696px; margin: 0 auto; z-index: 60;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: #05101c;
+      padding: 12px 16px; border-radius: 14px; display: flex; justify-content: space-between; align-items: center;
+      box-shadow: 0 10px 28px rgba(0,229,163,0.3); font-weight: 800;
+    }
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 55; background: var(--surface); border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px 4px;
+    }
+    .nav-btn { background: transparent; color: var(--muted); padding: 6px 4px; font-size: 11px; border-radius: 10px; }
+    .nav-btn.active { color: var(--primary); }
+    .nav-btn span { display: block; font-size: 17px; margin-bottom: 2px; }
+
+    .modal-bg { position: fixed; inset: 0; z-index: 120; background: rgba(0,0,0,0.72); display: flex; align-items: flex-end; justify-content: center; padding: 12px; }
+    .modal-box { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; width: 100%; max-width: 560px; max-height: 88vh; overflow-y: auto; padding: 18px; }
+    .otp-banner { background: rgba(0,229,163,0.12); border: 1px dashed var(--primary); border-radius: 12px; padding: 12px; text-align: center; margin: 10px 0; }
+    .otp-code { font-size: 26px; font-weight: 900; letter-spacing: 6px; color: var(--primary); }
+    .toast { position: fixed; top: 70px; left: 50%; transform: translateX(-50%); z-index: 200; background: #1e293b; color: #fff; border: 1px solid var(--primary); padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 700; box-shadow: 0 8px 24px rgba(0,0,0,0.4); }
+  </style>
+</head>
+<body>
+  <div id="splash-screen">
+    <div class="splash-logo">V</div>
+    <div class="splash-title">VEGADROP</div>
+    <div class="splash-sub">MADDINENI TECHNOLOGIES</div>
+    <div class="splash-india">🇮🇳 Made in India, Andhra Pradesh</div>
+    <div class="splash-bar"><div class="splash-fill"></div></div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-dot">V</div>
+      <div>
+        <h1>VegaDrop Customer</h1>
+        <small id="hdr-user">Maddineni Technologies</small>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <div id="hdr-wallet" class="wallet-pill hidden">₹0</div>
+      <button id="hdr-logout" class="btn-secondary btn-sm hidden" onclick="logoutUser()">Logout</button>
+    </div>
+  </header>
+
+  <main id="auth-view" class="container">
+    <div class="card">
+      <h2 style="font-size:20px;margin-bottom:4px;">Welcome to VegaDrop</h2>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">Sign in or register with OTP / Password & KYC</p>
+      <div class="auth-tabs">
+        <button id="tab-login" class="auth-tab active" onclick="switchAuthTab('login')">Sign In</button>
+        <button id="tab-reg" class="auth-tab" onclick="switchAuthTab('register')">Register / KYC</button>
+      </div>
+
+      <div id="login-form">
+        <div class="field"><label>Mobile Number (10 digits)</label><input id="login-phone" type="tel" maxlength="10" placeholder="9876543210" /></div>
+        <div class="field"><label>Password (or leave blank for OTP Login)</label><input id="login-pass" type="password" placeholder="Enter password" /></div>
+        <div id="login-otp-wrap" class="field hidden"><label>Enter OTP</label><input id="login-otp" type="text" maxlength="6" placeholder="6-digit OTP" /></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button class="btn-primary" onclick="loginWithPassword()">Sign In</button>
+          <button class="btn-secondary" onclick="sendLoginOtp()">Send OTP</button>
+        </div>
+        <button id="btn-verify-login-otp" class="btn-primary hidden" style="margin-top:8px;" onclick="verifyLoginOtp()">Verify OTP & Sign In</button>
+      </div>
+
+      <div id="reg-form" class="hidden">
+        <div class="field"><label>Full Name</label><input id="reg-name" type="text" placeholder="Full Name" /></div>
+        <div class="field"><label>Mobile Number (10 digits)</label><input id="reg-phone" type="tel" maxlength="10" placeholder="9876543210" /></div>
+        <div class="field"><label>Email (for OTP)</label><input id="reg-email" type="email" placeholder="you@example.com" /></div>
+        <div class="field"><label>Password</label><input id="reg-pass" type="password" placeholder="Create password" /></div>
+        <div class="field"><label>Delivery Address / City</label><input id="reg-addr" type="text" placeholder="Vijayawada, AP" /></div>
+        <div class="field"><label>KYC ID (Aadhaar Last 4 / PAN)</label><input id="reg-kyc" type="text" placeholder="e.g. 1234 or ABCDE1234F" /></div>
+        <div id="reg-otp-wrap" class="field hidden"><label>Verification OTP</label><input id="reg-otp" type="text" maxlength="6" placeholder="Enter OTP" /></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button class="btn-secondary" onclick="sendRegOtp()">1. Send OTP</button>
+          <button class="btn-primary" onclick="completeRegistration()">2. Register & Verify</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <main id="app-view" class="container hidden">
+    <section id="sec-home">
+      <div class="cat-grid">
+        <button class="cat-btn active" onclick="selectCategory('Food', this)"><span>🍔</span>Food</button>
+        <button class="cat-btn" onclick="selectCategory('Grocery', this)"><span>🥦</span>Grocery</button>
+        <button class="cat-btn" onclick="selectCategory('Shopping Store', this)"><span>🛍️</span>Shopping</button>
+        <button class="cat-btn" onclick="selectCategory('Bike Ride', this)"><span>🏍️</span>Bike Ride</button>
+        <button class="cat-btn" onclick="selectCategory('Parcel', this)"><span>📦</span>Parcel</button>
+      </div>
+
+      <div id="shop-search-wrap" class="card" style="padding:12px;">
+        <input id="search-input" type="text" placeholder="Search shops, dishes, or products..." oninput="renderShops()" />
+      </div>
+
+      <div id="ride-parcel-box" class="card hidden">
+        <h3 id="rp-title" style="margin-bottom:10px;">Book a Bike Ride</h3>
+        <div class="field"><label>Pickup Location</label><input id="rp-pickup" type="text" placeholder="Enter pickup address" /></div>
+        <div class="field"><label>Drop Location</label><input id="rp-drop" type="text" placeholder="Enter drop address" /></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div class="field"><label>Estimated Distance (KM)</label><input id="rp-km" type="number" min="1" value="3" oninput="calcRpFare()" /></div>
+          <div class="field"><label>Payment Mode</label><select id="rp-pay"><option value="COD">COD</option><option value="Wallet">Wallet</option><option value="UPI QR">UPI QR</option></select></div>
+        </div>
+        <div id="rp-parcel-extra" class="field hidden"><label>Parcel Details / Weight</label><input id="rp-note" type="text" placeholder="Documents / Small Box (2 kg)" /></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin:8px 0 12px;">
+          <span style="color:var(--muted);font-size:13px;">Estimated Fare</span>
+          <strong id="rp-fare" style="font-size:20px;color:var(--primary);">₹55</strong>
+        </div>
+        <button class="btn-primary" onclick="submitRideOrParcel()">Confirm Booking</button>
+      </div>
+
+      <div id="shops-list"></div>
+    </section>
+
+    <section id="sec-track" class="hidden">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <h3>Live Order / Ride Tracking</h3>
+          <button class="btn-secondary btn-sm" onclick="refreshOrders()">Refresh</button>
+        </div>
+        <div id="live-track-box"><p style="color:var(--muted);font-size:13px;">No active orders right now.</p></div>
+      </div>
+    </section>
+
+    <section id="sec-history" class="hidden">
+      <div class="card">
+        <h3 style="margin-bottom:10px;">Order History (Latest 10)</h3>
+        <div id="history-list"></div>
+      </div>
+    </section>
+
+    <section id="sec-support" class="hidden">
+      <div class="card">
+        <h3 style="margin-bottom:10px;">Raise Support Ticket (CMP)</h3>
+        <div class="field"><label>Order / Ride / Parcel ID (Optional)</label><input id="sup-ref" type="text" placeholder="ORD-..." /></div>
+        <div class="field"><label>Issue Category</label>
+          <select id="sup-cat">
+            <option>Order Delayed</option>
+            <option>Missing / Wrong Item</option>
+            <option>Payment / Refund</option>
+            <option>Rider / Delivery Issue</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="field"><label>Description</label><textarea id="sup-desc" rows="3" placeholder="Describe your issue..."></textarea></div>
+        <button class="btn-primary" onclick="createSupportTicket()">Submit Ticket</button>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:8px;">My Tickets</h3>
+        <div id="my-tickets"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="cart-bar" class="cart-bar hidden" onclick="openCheckoutModal()">
+    <span id="cart-summary">0 items • ₹0</span>
+    <span>Checkout →</span>
+  </div>
+
+  <nav id="bottom-nav" class="bottom-nav hidden">
+    <button class="nav-btn active" onclick="switchNav('home', this)"><span>🏠</span>Explore</button>
+    <button class="nav-btn" onclick="switchNav('track', this)"><span>📍</span>Track</button>
+    <button class="nav-btn" onclick="switchNav('history', this)"><span>🧾</span>History</button>
+    <button class="nav-btn" onclick="switchNav('support', this)"><span>🎧</span>Support</button>
+  </nav>
+
+  <div id="checkout-modal" class="modal-bg hidden">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h3>Checkout</h3>
+        <button class="btn-secondary btn-sm" onclick="closeCheckoutModal()">Close</button>
+      </div>
+      <div id="checkout-items"></div>
+      <div class="field" style="margin-top:10px;"><label>Delivery Address</label><input id="chk-addr" type="text" /></div>
+      <div class="field">
+        <label>Payment Method</label>
+        <select id="chk-pay" onchange="toggleUpiQr()">
+          <option value="COD">Cash on Delivery (COD)</option>
+          <option value="Wallet">VegaDrop Wallet</option>
+          <option value="UPI QR">UPI QR</option>
+        </select>
+      </div>
+      <div id="upi-qr-box" class="otp-banner hidden">
+        <div style="font-size:12px;color:var(--muted);">Scan & Pay via UPI</div>
+        <div style="font-size:16px;font-weight:800;color:var(--accent);margin:6px 0;">vegadrop@upi</div>
+        <div style="font-size:11px;color:var(--muted);">Maddineni Technologies • Instant Verification</div>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-weight:800;margin:12px 0;">
+        <span>Total Payable (incl. Delivery)</span>
+        <span id="chk-total" style="color:var(--primary);">₹0</span>
+      </div>
+      <button class="btn-primary" onclick="placeOrder()">Place Order</button>
+    </div>
+  </div>
+
+  <script>
+    const RTDB_ROOT = "https://" + "vega-drop-e5448-default-rtdb" + ".firebaseio.com";
+    const VEGA_OTP_API = "https://" + "script.google." + "com/macros/s/AKfycbyww0ixScNRRnPjva_9z4wv66Liv7u4Lsv2NILdXMf1RXHE3NwAyib6Us46DNrJwRrqg/exec";
+
+    let user = null;
+    let walletBalance = 0;
+    let activeCategory = "Food";
+    let shopsData = {};
+    let configData = { baseFare: 25, perKm: 10 };
+    let cart = { shopId: null, shopName: "", items: {} };
+    let pollTimer = null;
+
+    setTimeout(() => { const s = document.getElementById("splash-screen"); if (s) s.classList.add("hidden"); }, 2200);
+
+    function toast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg; t.classList.remove("hidden");
+      setTimeout(() => t.classList.add("hidden"), 2800);
+    }
+
+    async function rtdbGet(path) {
+      const r = await fetch(`${RTDB_ROOT}${path}.json`);
+      return r.ok ? r.json() : null;
+    }
+    async function rtdbPut(path, data) {
+      const r = await fetch(`${RTDB_ROOT}${path}.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
+      return r.json();
+    }
+    async function rtdbPatch(path, data) {
+      const r = await fetch(`${RTDB_ROOT}${path}.json`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
+      return r.json();
+    }
+
+    function switchAuthTab(mode) {
+      document.getElementById("tab-login").classList.toggle("active", mode === "login");
+      document.getElementById("tab-reg").classList.toggle("active", mode === "register");
+      document.getElementById("login-form").classList.toggle("hidden", mode !== "login");
+      document.getElementById("reg-form").classList.toggle("hidden", mode !== "register");
+    }
+
+    async function callOtpApi(payload) {
+      try {
+        const res = await fetch(VEGA_OTP_API, { method: "POST", body: JSON.stringify(payload) });
+        return await res.json();
+      } catch (e) {
+        return { ok: false, error: e.message };
+      }
+    }
+
+    async function sendLoginOtp() {
+      const phone = document.getElementById("login-phone").value.trim();
+      if (!/^\d{10}$/.test(phone)) return toast("Enter valid 10-digit phone");
+      const u = await rtdbGet(`/users/${phone}`);
+      if (!u) return toast("Account not found. Please register.");
+      toast("Sending OTP...");
+      await callOtpApi({ action: "send", phone, email: u.email || "", role: "customer" });
+      document.getElementById("login-otp-wrap").classList.remove("hidden");
+      document.getElementById("btn-verify-login-otp").classList.remove("hidden");
+      toast("OTP sent to registered email/phone");
+    }
+
+    async function verifyLoginOtp() {
+      const phone = document.getElementById("login-phone").value.trim();
+      const otp = document.getElementById("login-otp").value.trim();
+      if (!otp) return toast("Enter OTP");
+      const res = await callOtpApi({ action: "verify", phone, otp });
+      if (res && (res.ok || res.verified || res.status === "verified")) {
+        const u = await rtdbGet(`/users/${phone}`);
+        if (u) startSession(u);
+      } else {
+        toast("Invalid or expired OTP");
+      }
+    }
+
+    async function loginWithPassword() {
+      const phone = document.getElementById("login-phone").value.trim();
+      const pass = document.getElementById("login-pass").value;
+      if (!/^\d{10}$/.test(phone)) return toast("Enter valid 10-digit phone");
+      const u = await rtdbGet(`/users/${phone}`);
+      if (!u) return toast("Account not found. Please register.");
+      if (u.password && u.password !== pass) return toast("Incorrect password");
+      startSession(u);
+    }
+
+    async function sendRegOtp() {
+      const phone = document.getElementById("reg-phone").value.trim();
+      const email = document.getElementById("reg-email").value.trim();
+      if (!/^\d{10}$/.test(phone)) return toast("Enter valid 10-digit phone");
+      toast("Sending OTP...");
+      await callOtpApi({ action: "send", phone, email, role: "customer" });
+      document.getElementById("reg-otp-wrap").classList.remove("hidden");
+      toast("OTP sent! Enter OTP & click Register");
+    }
+
+    async function completeRegistration() {
+      const name = document.getElementById("reg-name").value.trim();
+      const phone = document.getElementById("reg-phone").value.trim();
+      const email = document.getElementById("reg-email").value.trim();
+      const password = document.getElementById("reg-pass").value;
+      const address = document.getElementById("reg-addr").value.trim();
+      const kyc = document.getElementById("reg-kyc").value.trim();
+      const otp = document.getElementById("reg-otp").value.trim();
+      if (!name || !/^\d{10}$/.test(phone) || !password || !address || !kyc) return toast("Fill all required fields & KYC");
+      if (otp) {
+        const res = await callOtpApi({ action: "verify", phone, otp });
+        if (res && res.ok === false && res.error) return toast("OTP verification failed");
+      }
+      const profile = { name, phone, email, password, address, kyc, role: "customer", kycVerified: true, createdAt: Date.now() };
+      await rtdbPut(`/users/${phone}`, profile);
+      const w = await rtdbGet(`/wallets/${phone}`);
+      if (!w) await rtdbPut(`/wallets/${phone}`, { balance: 0, updatedAt: Date.now() });
+      toast("Registration successful!");
+      startSession(profile);
+    }
+
+    function startSession(u) {
+      user = u;
+      localStorage.setItem("vega_customer_session", JSON.stringify(u));
+      document.getElementById("auth-view").classList.add("hidden");
+      document.getElementById("app-view").classList.remove("hidden");
+      document.getElementById("bottom-nav").classList.remove("hidden");
+      document.getElementById("hdr-wallet").classList.remove("hidden");
+      document.getElementById("hdr-logout").classList.remove("hidden");
+      document.getElementById("hdr-user").textContent = `${u.name} • ${u.phone}`;
+      document.getElementById("chk-addr").value = u.address || "";
+      document.getElementById("rp-pickup").value = u.address || "";
+      loadInitialData();
+      if (pollTimer) clearInterval(pollTimer);
+      pollTimer = setInterval(refreshOrders, 6000);
+    }
+
+    function logoutUser() {
+      localStorage.removeItem("vega_customer_session");
+      location.reload();
+    }
+
+    async function loadInitialData() {
+      const [cfg, sh, wal] = await Promise.all([rtdbGet("/config"), rtdbGet("/shops"), rtdbGet(`/wallets/${user.phone}`)]);
+      if (cfg) configData = { baseFare: Number(cfg.baseFare || 25), perKm: Number(cfg.perKm || 10) };
+      shopsData = sh || {};
+      walletBalance = wal && typeof wal.balance === "number" ? wal.balance : 0;
+      document.getElementById("hdr-wallet").textContent = `₹${walletBalance}`;
+      calcRpFare();
+      renderShops();
+      refreshOrders();
+      loadTickets();
+    }
+
+    function selectCategory(cat, btn) {
+      activeCategory = cat;
+      document.querySelectorAll(".cat-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      const isRP = cat === "Bike Ride" || cat === "Parcel";
+      document.getElementById("ride-parcel-box").classList.toggle("hidden", !isRP);
+      document.getElementById("shop-search-wrap").classList.toggle("hidden", isRP);
+      document.getElementById("shops-list").classList.toggle("hidden", isRP);
+      document.getElementById("rp-title").textContent = cat === "Bike Ride" ? "Book a Bike Ride" : "Send a Parcel";
+      document.getElementById("rp-parcel-extra").classList.toggle("hidden", cat !== "Parcel");
+      calcRpFare();
+      if (!isRP) renderShops();
+    }
+
+    function calcRpFare() {
+      const km = Math.max(1, Number(document.getElementById("rp-km").value || 1));
+      const fare = configData.baseFare + km * configData.perKm;
+      document.getElementById("rp-fare").textContent = `₹${fare}`;
+      return fare;
+    }
+
+    async function submitRideOrParcel() {
+      const pickup = document.getElementById("rp-pickup").value.trim();
+      const drop = document.getElementById("rp-drop").value.trim();
+      const km = Math.max(1, Number(document.getElementById("rp-km").value || 1));
+      const payMode = document.getElementById("rp-pay").value;
+      const note = document.getElementById("rp-note").value.trim();
+      if (!pickup || !drop) return toast("Enter pickup & drop locations");
+      const fare = calcRpFare();
+      if (payMode === "Wallet" && walletBalance < fare) return toast("Insufficient wallet balance");
+      if (payMode === "Wallet") {
+        walletBalance -= fare;
+        await rtdbPatch(`/wallets/${user.phone}`, { balance: walletBalance, updatedAt: Date.now() });
+        document.getElementById("hdr-wallet").textContent = `₹${walletBalance}`;
+      }
+      const otp = Math.floor(1000 + Math.random() * 9000);
+      const isRide = activeCategory === "Bike Ride";
+      const id = (isRide ? "RID-" : "PCL-") + Date.now().toString().slice(-6);
+      const path = isRide ? `/rides/${id}` : `/parcels/${id}`;
+      await rtdbPut(path, {
+        id, type: activeCategory, customerPhone: user.phone, customerName: user.name,
+        pickup, drop, km, fare, total: fare, paymentMethod: payMode, note,
+        deliveryOtp: otp, status: "Pending", createdAt: Date.now()
+      });
+      toast(`${activeCategory} booked! Delivery OTP: ${otp}`);
+      switchNav("track", document.querySelectorAll(".nav-btn")[1]);
+      refreshOrders();
+    }
+
+    function renderShops() {
+      const q = (document.getElementById("search-input").value || "").toLowerCase();
+      const list = document.getElementById("shops-list");
+      const entries = Object.entries(shopsData).filter(([id, s]) => {
+        if (!s || typeof s !== "object") return false;
+        const cats = Array.isArray(s.categories) ? s.categories : [s.category || "Food"];
+        if (!cats.includes(activeCategory)) return false;
+        const items = s.menu || s.products || {};
+        const itemText = Object.values(items).map(i => (i.name || "")).join(" ").toLowerCase();
+        return !q || (s.name || "").toLowerCase().includes(q) || itemText.includes(q);
+      });
+      if (!entries.length) {
+        list.innerHTML = `<div class="card"><p style="color:var(--muted);font-size:13px;">No ${activeCategory} shops matched.</p></div>`;
+        return;
+      }
+      list.innerHTML = entries.map(([sid, s]) => {
+        const isOpen = s.isOpen !== false;
+        const items = s.menu || s.products || {};
+        const itemHtml = Object.entries(items).map(([iid, it]) => {
+          const qty = (cart.shopId === sid && cart.items[iid]) ? cart.items[iid].qty : 0;
+          return `<div class="item-row">
+            <div><div style="font-weight:700;font-size:14px;">${it.name || iid}</div><div style="font-size:12px;color:var(--primary);">₹${it.price || 0}</div></div>
+            <div class="qty-box">
+              <button class="qty-btn" onclick="updateCart('${sid}','${(s.name||sid).replace(/'/g,"")}','${iid}','${(it.name||iid).replace(/'/g,"")}',${Number(it.price||0)},-1)">-</button>
+              <span>${qty}</span>
+              <button class="qty-btn" onclick="updateCart('${sid}','${(s.name||sid).replace(/'/g,"")}','${iid}','${(it.name||iid).replace(/'/g,"")}',${Number(it.price||0)},1)">+</button>
+            </div>
+          </div>`;
+        }).join("") || `<p style="font-size:12px;color:var(--muted);">No items listed yet.</p>`;
+        return `<div class="shop-card">
+          <div class="shop-head">
+            <div><strong>${s.name || sid}</strong><div style="font-size:12px;color:var(--muted);">${s.address || "Andhra Pradesh"}</div></div>
+            <span class="badge ${isOpen ? "badge-open" : "badge-closed"}">${isOpen ? "OPEN" : "CLOSED"}</span>
+          </div>
+          ${itemHtml}
+        </div>`;
+      }).join("");
+    }
+
+    function updateCart(sid, sname, iid, iname, price, delta) {
+      if (cart.shopId && cart.shopId !== sid && Object.keys(cart.items).length > 0) {
+        cart = { shopId: sid, shopName: sname, items: {} };
+        toast("Cart switched to " + sname);
+      }
+      cart.shopId = sid; cart.shopName = sname;
+      const cur = cart.items[iid] ? cart.items[iid].qty : 0;
+      const next = Math.max(0, cur + delta);
+      if (next === 0) delete cart.items[iid];
+      else cart.items[iid] = { name: iname, price, qty: next };
+      updateCartBar();
+      renderShops();
+    }
+
+    function updateCartBar() {
+      const vals = Object.values(cart.items);
+      const count = vals.reduce((a, b) => a + b.qty, 0);
+      const sub = vals.reduce((a, b) => a + b.qty * b.price, 0);
+      const bar = document.getElementById("cart-bar");
+      bar.classList.toggle("hidden", count === 0);
+      document.getElementById("cart-summary").textContent = `${count} items • ₹${sub}`;
+    }
+
+    function openCheckoutModal() {
+      const vals = Object.values(cart.items);
+      const sub = vals.reduce((a, b) => a + b.qty * b.price, 0);
+      const total = sub + configData.baseFare;
+      document.getElementById("checkout-items").innerHTML = vals.map(i => `<div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;"><span>${i.name} x${i.qty}</span><span>₹${i.qty*i.price}</span></div>`).join("") +
+        `<div style="display:flex;justify-content:space-between;font-size:13px;color:var(--muted);"><span>Delivery Fee</span><span>₹${configData.baseFare}</span></div>`;
+      document.getElementById("chk-total").textContent = `₹${total}`;
+      document.getElementById("checkout-modal").classList.remove("hidden");
+    }
+    function closeCheckoutModal() { document.getElementById("checkout-modal").classList.add("hidden"); }
+    function toggleUpiQr() { document.getElementById("upi-qr-box").classList.toggle("hidden", document.getElementById("chk-pay").value !== "UPI QR"); }
+
+    async function placeOrder() {
+      const addr = document.getElementById("chk-addr").value.trim();
+      const pay = document.getElementById("chk-pay").value;
+      if (!addr) return toast("Enter delivery address");
+      const vals = Object.values(cart.items);
+      const sub = vals.reduce((a, b) => a + b.qty * b.price, 0);
+      const total = sub + configData.baseFare;
+      if (pay === "Wallet" && walletBalance < total) return toast("Insufficient wallet balance");
+      if (pay === "Wallet") {
+        walletBalance -= total;
+        await rtdbPatch(`/wallets/${user.phone}`, { balance: walletBalance, updatedAt: Date.now() });
+        document.getElementById("hdr-wallet").textContent = `₹${walletBalance}`;
+      }
+      const id = "ORD-" + Date.now().toString().slice(-6);
+      const otp = Math.floor(1000 + Math.random() * 9000);
+      await rtdbPut(`/orders/${id}`, {
+        id, category: activeCategory, shopId: cart.shopId, shopName: cart.shopName,
+        customerPhone: user.phone, customerName: user.name, address: addr,
+        items: vals, subtotal: sub, deliveryFee: configData.baseFare, total,
+        paymentMethod: pay, deliveryOtp: otp, status: "Pending", createdAt: Date.now()
+      });
+      cart = { shopId: null, shopName: "", items: {} };
+      updateCartBar(); closeCheckoutModal(); renderShops();
+      toast(`Order ${id} placed! OTP: ${otp}`);
+      switchNav("track", document.querySelectorAll(".nav-btn")[1]);
+      refreshOrders();
+    }
+
+    async function refreshOrders() {
+      if (!user) return;
+      const [ords, rides, parcels] = await Promise.all([rtdbGet("/orders"), rtdbGet("/rides"), rtdbGet("/parcels")]);
+      const all = [];
+      const collect = (obj, node) => Object.entries(obj || {}).forEach(([k, v]) => {
+        if (v && v.customerPhone === user.phone) all.push({ ...v, id: v.id || k, _node: node });
+      });
+      collect(ords, "orders"); collect(rides, "rides"); collect(parcels, "parcels");
+      all.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+      const active = all.find(o => !["Delivered", "Completed", "Cancelled", "Rejected"].includes(o.status));
+      const trackBox = document.getElementById("live-track-box");
+      if (active) {
+        trackBox.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <strong>${active.id} (${active.category || active.type})</strong>
+            <span class="badge badge-info">${active.status}</span>
+          </div>
+          <div style="font-size:13px;color:var(--muted);margin-bottom:8px;">${active.shopName ? "Shop: " + active.shopName : (active.pickup + " → " + active.drop)} • Total: ₹${active.total}</div>
+          <div class="otp-banner">
+            <div style="font-size:11px;color:var(--muted);">SHARE DELIVERY OTP WITH RIDER</div>
+            <div class="otp-code">${active.deliveryOtp || "----"}</div>
+          </div>
+          ${active.riderName ? `<div style="font-size:13px;margin:8px 0;">Rider: <strong>${active.riderName}</strong> (${active.riderPhone || ""})</div>` : ""}
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+            <button class="btn-secondary btn-sm" onclick="tipRider('${active._node}','${active.id}',20)">Tip Rider ₹20</button>
+            <button class="btn-secondary btn-sm" onclick="tipRider('${active._node}','${active.id}',50)">Tip ₹50</button>
+            <button class="btn-danger btn-sm" onclick="prefillTicket('${active.id}')">Report Issue</button>
+          </div>`;
+      } else {
+        trackBox.innerHTML = `<p style="color:var(--muted);font-size:13px;">No active orders right now.</p>`;
+      }
+
+      const hist = all.slice(0, 10);
+      document.getElementById("history-list").innerHTML = hist.length ? hist.map(o => `
+        <div class="shop-card">
+          <div class="shop-head">
+            <strong>${o.id}</strong>
+            <span class="badge ${o.status === "Delivered" || o.status === "Completed" ? "badge-open" : "badge-warn"}">${o.status}</span>
+          </div>
+          <div style="font-size:12px;color:var(--muted);">${o.shopName || (o.pickup + " → " + o.drop)} • ₹${o.total} • OTP: ${o.deliveryOtp || "-"}</div>
+          <button class="btn-secondary btn-sm" style="margin-top:8px;" onclick="prefillTicket('${o.id}')">Raise Support Ticket</button>
+        </div>`).join("") : `<p style="color:var(--muted);font-size:13px;">No orders yet.</p>`;
+    }
+
+    async function tipRider(node, id, amt) {
+      await rtdbPatch(`/${node}/${id}`, { riderTip: amt });
+      toast(`Added ₹${amt} tip for rider!`);
+    }
+
+    function prefillTicket(id) {
+      document.getElementById("sup-ref").value = id;
+      switchNav("support", document.querySelectorAll(".nav-btn")[3]);
+    }
+
+    async function createSupportTicket() {
+      const refId = document.getElementById("sup-ref").value.trim();
+      const category = document.getElementById("sup-cat").value;
+      const description = document.getElementById("sup-desc").value.trim();
+      if (!description) return toast("Enter issue description");
+      const tid = "CMP-" + Date.now().toString().slice(-6);
+      await rtdbPut(`/tickets/${tid}`, {
+        id: tid, role: "customer", userPhone: user.phone, userName: user.name,
+        orderId: refId, category, description, status: "Open", createdAt: Date.now()
+      });
+      document.getElementById("sup-desc").value = "";
+      toast(`Ticket ${tid} created!`);
+      loadTickets();
+    }
+
+    async function loadTickets() {
+      if (!user) return;
+      const data = await rtdbGet("/tickets");
+      const mine = Object.entries(data || {}).map(([k, v]) => ({ ...v, id: v.id || k }))
+        .filter(t => t.userPhone === user.phone).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0, 10);
+      document.getElementById("my-tickets").innerHTML = mine.length ? mine.map(t => `
+        <div class="shop-card">
+          <div class="shop-head"><strong>${t.id}</strong><span class="badge badge-info">${t.status}</span></div>
+          <div style="font-size:12px;color:var(--muted);">${t.category} • ${t.description}</div>
+          ${t.resolution ? `<div style="font-size:12px;color:var(--primary);margin-top:4px;">Resolution: ${t.resolution}</div>` : ""}
+        </div>`).join("") : `<p style="color:var(--muted);font-size:13px;">No support tickets.</p>`;
+    }
+
+    function switchNav(tab, btn) {
+      ["home", "track", "history", "support"].forEach(t => document.getElementById("sec-" + t).classList.toggle("hidden", t !== tab));
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      if (tab === "track" || tab === "history") refreshOrders();
+      if (tab === "support") loadTickets();
+    }
+
+    const saved = localStorage.getItem("vega_customer_session");
+    if (saved) { try { startSession(JSON.parse(saved)); } catch (e) {} }
+  </script>
+</body>
+</html>
+<body>
+  <!-- 2-Second Animated Startup Splash Screen -->
+  <div id="vega-splash-screen" style="position:fixed;inset:0;z-index:99999;background:radial-gradient(circle at top,#1e293b 0%,#0b1120 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;transition:opacity 0.45s ease,visibility 0.45s ease;">
+    <style>
+      @keyframes vegaPulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(245,158,11,0.45)}50%{transform:scale(1.06);box-shadow:0 0 32px 6px rgba(245,158,11,0.25)}}
+      @keyframes vegaLoad{0%{width:0%}100%{width:100%}}
+      @keyframes vegaFadeUp{0%{opacity:0;transform:translateY(10px)}100%{opacity:1;transform:translateY(0)}}
+    </style>
+    <div style="width:76px;height:76px;border-radius:22px;background:linear-gradient(135deg,#f59e0b,#d97706);display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:900;color:#0b1120;margin-bottom:20px;animation:vegaPulse 1.6s ease-in-out infinite;">V</div>
+    <div style="font-size:18px;font-weight:800;letter-spacing:1.4px;color:#f8fafc;animation:vegaFadeUp 0.6s ease-out both;">VEGADROP &bull; MADDINENI TECHNOLOGIES</div>
+    <div style="font-size:13px;font-weight:600;color:#f59e0b;margin-top:8px;letter-spacing:0.6px;animation:vegaFadeUp 0.8s ease-out both;">Made in India, Andhra Pradesh</div>
+    <div style="width:180px;height:4px;background:rgba(255,255,255,0.12);border-radius:999px;overflow:hidden;margin-top:26px;">
+      <div style="height:100%;background:linear-gradient(90deg,#f59e0b,#fbbf24);border-radius:999px;animation:vegaLoad 2s linear forwards;"></div>
+    </div>
+  </div>
+  <script>
+    (function(){
+      var splash=document.getElementById('vega-splash-screen');
+      if(!splash)return;
+      setTimeout(function(){
+        splash.style.opacity='0';
+        splash.style.visibility='hidden';
+        setTimeout(function(){if(splash&&splash.parentNode)splash.parentNode.removeChild(splash);},480);
+      },2000);
+    })();
+  </script>
+
+  <div id="app-shell">
+    <header class="vega-header">
+      <div class="brand-banner">
+        <div class="brand-title">VEGA DROP <span class="badge">CUSTOMER</span></div>
+        <div class="brand-sub">Maddineni Technologies • Made in India, Andhra Pradesh</div>
+      </div>
+      <div class="ticker-wrap">
+        <div class="ticker-track" id="header-ticker">
+          Vega Drop Customer • Bike Rides, Food, Grocery, Parcel &amp; Shopping Store • Live Firebase RTDB Sync • Maddineni Technologies
+        </div>
+      </div>
+      <div class="header-controls">
+        <button class="hdr-btn" id="btn-menu" aria-label="Menu">☰</button>
+        <button class="hdr-btn mode-pill" id="btn-mode-toggle">📍 <span id="mode-label">Vijayawada • Delivery</span></button>
+        <button class="hdr-btn" id="btn-bell" aria-label="Notifications">🔔<span class="dot hidden" id="bell-dot"></span></button>
+        <button class="hdr-btn" id="btn-help" aria-label="Help">❓</button>
+      </div>
+    </header>
+
+    <section id="auth-view" class="panel">
+      <h2>Customer Sign In</h2>
+      <p class="muted">OTP login (max 3 OTPs/day) or Username/Password fallback</p>
+      <div class="auth-tabs">
+        <button class="tab-btn active" data-auth="otp">Mobile / Email OTP</button>
+        <button class="tab-btn" data-auth="pass">Username &amp; Password</button>
+      </div>
+      <div id="auth-otp-box">
+        <label>Phone or Email</label>
+        <input id="otp-identifier" type="text" placeholder="Enter registered phone or email" />
+        <div class="row-gap">
+          <button class="btn primary" id="btn-send-otp">Send OTP (<span id="otp-remaining">3</span> left today)</button>
+        </div>
+        <div id="otp-verify-row" class="hidden">
+          <label>Enter 6-Digit OTP</label>
+          <input id="otp-code" type="text" maxlength="6" placeholder="6-digit OTP" />
+          <button class="btn success" id="btn-verify-otp">Verify &amp; Continue</button>
+        </div>
+      </div>
+      <div id="auth-pass-box" class="hidden">
+        <label>Username / Customer ID</label>
+        <input id="login-user" type="text" placeholder="Customer username" />
+        <label>Password</label>
+        <input id="login-pass" type="password" placeholder="Password" />
+        <button class="btn primary" id="btn-login-pass">Sign In</button>
+      </div>
+      <div id="auth-status" class="status-msg"></div>
+    </section>
+
+    <main id="main-view" class="hidden">
+      <section class="metrics-row" id="metrics-row">
+        <div class="metric-card"><span class="m-lbl">Wallet</span><strong id="m-wallet">₹0</strong></div>
+        <div class="metric-card"><span class="m-lbl">Active</span><strong id="m-active">0</strong></div>
+        <div class="metric-card"><span class="m-lbl">Total Orders</span><strong id="m-total">0</strong></div>
+        <div class="metric-card"><span class="m-lbl">Rewards</span><strong id="m-rewards">0 pts</strong></div>
+      </section>
+
+      <section class="panel">
+        <div class="cat-grid" id="category-bar">
+          <button class="cat-btn active" data-cat="bike">🏍️ Bike Ride</button>
+          <button class="cat-btn" data-cat="food">🍔 Food</button>
+          <button class="cat-btn" data-cat="grocery">🛒 Grocery</button>
+          <button class="cat-btn" data-cat="parcel">📦 Parcel</button>
+          <button class="cat-btn" data-cat="shopping">🛍️ Shopping Store</button>
+        </div>
+        <div class="search-row">
+          <input id="catalog-search" type="search" placeholder="Search nearby shops, dishes, items..." />
+          <button class="btn" id="btn-refresh-rtdb">↻ Sync</button>
+        </div>
+      </section>
+
+      <section id="ride-parcel-panel" class="panel hidden">
+        <h3 id="rp-title">Book Bike Ride</h3>
+        <input id="rp-pickup" type="text" placeholder="Pickup location" />
+        <input id="rp-drop" type="text" placeholder="Drop location" />
+        <input id="rp-notes" type="text" placeholder="Landmark / Package note (optional)" />
+        <div class="row-between">
+          <span class="muted" id="rp-fare-est">Est. Fare: Calculated on RTDB tariff</span>
+          <button class="btn primary" id="btn-book-rp">Confirm Booking</button>
+        </div>
+      </section>
+
+      <section id="catalog-panel" class="panel">
+        <div class="row-between">
+          <h3>Nearby Shops &amp; Catalog</h3>
+          <span class="muted" id="shop-count">0 live</span>
+        </div>
+        <div id="catalog-list" class="scroll-list"></div>
+      </section>
+
+      <section id="cart-panel" class="panel">
+        <div class="row-between">
+          <h3>Multi-Item Cart (<span id="cart-count">0</span>)</h3>
+          <strong id="cart-total">₹0</strong>
+        </div>
+        <div id="cart-items" class="cart-list"></div>
+        <div class="checkout-bar">
+          <select id="pay-method">
+            <option value="UPI_QR">UPI QR</option>
+            <option value="COD">Cash on Delivery (COD)</option>
+          </select>
+          <button class="btn success" id="btn-checkout">Place Order</button>
+        </div>
+      </section>
+
+      <section id="tracking-panel" class="panel">
+        <h3>Live Order Tracking</h3>
+        <div id="tracking-list" class="scroll-list"></div>
+      </section>
+    </main>
+
+    <footer class="bottom-bar">
+      <button class="bot-btn" id="btn-wallet-upi">💳 Wallet / UPI</button>
+      <button class="bot-btn" id="btn-support">🎧 Support</button>
+      <button class="bot-btn danger" id="btn-sos">🚨 SOS</button>
+    </footer>
+  </div>
+
+  <div id="drawer" class="drawer hidden">
+    <div class="drawer-head">
+      <strong>Customer Menu</strong>
+      <button class="hdr-btn" id="btn-drawer-close">✕</button>
+    </div>
+    <button class="drawer-item" id="nav-profile">👤 Profile &amp; Addresses</button>
+    <button class="drawer-item" id="nav-orders">📦 Order History</button>
+    <button class="drawer-item" id="nav-perms">🛡️ Permissions</button>
+    <button class="drawer-item danger" id="nav-logout">🚪 Logout</button>
+  </div>
+
+  <div id="modal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-head"><strong id="modal-title">Info</strong><button class="hdr-btn" id="btn-modal-close">✕</button></div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="capacitor.js"></script>
+  <script src="js/permissions.js"></script>
+  <script src="js/vega-core.js"></script>
+  <script src="js/ui-controller.js"></script>
+</body>
+</html>
