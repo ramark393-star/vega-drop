@@ -66,7 +66,7 @@
     .badge-maint { background: rgba(239,68,68,0.16); color: #fca5a5; }
     .badge-warn { background: rgba(245,158,11,0.16); color: #fcd34d; }
 
-    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 55; background: var(--surface); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px 4px; }
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 55; background: var(--surface); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 4px; }
     .nav-btn { background: transparent; color: var(--muted); padding: 6px 4px; font-size: 11px; border-radius: 10px; }
     .nav-btn.active { color: var(--primary); }
     .nav-btn span { display: block; font-size: 17px; margin-bottom: 2px; }
@@ -166,6 +166,23 @@
       </div>
     </section>
 
+    <section id="sec-catalog" class="hidden">
+      <div class="card">
+        <h3 style="margin-bottom:8px;">Partner / Affiliate Catalogs &amp; ONDC</h3>
+        <p style="font-size:12px;color:var(--muted);margin-bottom:12px;">Connect multiple public catalog feeds, set a per-partner margin, then publish live products under VEGA DROP. Protected marketplaces require an authorized partner feed or server-side connector.</p>
+        <div class="field"><label>Partner / Brand Name</label><input id="partner-name" type="text" placeholder="Shescale, ONDC, Amazon..." /></div>
+        <div class="field"><label>Store / Catalog / Feed URL</label><input id="partner-url" type="url" placeholder="https://store.vegadrop.in" /></div>
+        <div class="field"><label>Customer Category</label><select id="partner-category"><option value="shop">Store / Shopping</option><option value="food">Food</option><option value="mart">Grocery / Mart</option></select></div>
+        <div class="field"><label>Commission / Margin (%)</label><input id="partner-margin" type="number" min="0" max="100" value="15" /></div>
+        <button id="partner-save" class="btn-primary" type="button">Save Partner Catalog</button>
+        <div id="partner-status" style="font-size:12px;margin-top:8px;color:var(--muted);"></div>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:8px;">Configured Catalogs</h3>
+        <div id="partner-list"></div>
+      </div>
+    </section>
+
     <!-- UNIVERSAL WALLET -->
     <section id="sec-wallet" class="hidden">
       <div class="card">
@@ -189,21 +206,25 @@
     <button class="nav-btn active" onclick="switchNav('ops', this)"><span>📊</span>Monitor</button>
     <button class="nav-btn" onclick="switchNav('kyc', this)"><span>🪪</span>KYC</button>
     <button class="nav-btn" onclick="switchNav('config', this)"><span>⚙️</span>Rates</button>
+    <button class="nav-btn" onclick="switchNav('catalog', this)"><span>🛍️</span>Catalogs</button>
     <button class="nav-btn" onclick="switchNav('wallet', this)"><span>💰</span>Wallets</button>
   </nav>
 
+  <script src="partner-catalog.js"></script>
   <script>
-    const RTDB_ROOT = "https://" + "vega-drop-e5448-default-rtdb" + ".firebaseio.com";
+    const RTDB_ROOT = (window.FIREBASE_RTDB_URL || window.VEGA_CONFIG && window.VEGA_CONFIG.FIREBASE_RTDB_URL ||
+      ("https://" + "vega-drop-e5448-default-rtdb" + ".firebaseio.com")).replace(/\/+$/, "");
     let adminUser = null;
     let sysStatus = "LIVE";
     let pollTimer = null;
+    let partnerCatalogs = {};
 
     setTimeout(() => { const s = document.getElementById("splash-screen"); if (s) s.classList.add("hidden"); }, 2200);
     function toast(msg) { const t = document.getElementById("toast"); t.textContent = msg; t.classList.remove("hidden"); setTimeout(() => t.classList.add("hidden"), 2800); }
 
-    async function rtdbGet(path) { const r = await fetch(`${RTDB_ROOT}${path}.json`); return r.ok ? r.json() : null; }
-    async function rtdbPut(path, data) { const r = await fetch(`${RTDB_ROOT}${path}.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) }); return r.json(); }
-    async function rtdbPatch(path, data) { const r = await fetch(`${RTDB_ROOT}${path}.json`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) }); return r.json(); }
+    async function rtdbGet(path) { const r = await fetch(`${RTDB_ROOT}${path}.json`); if (!r.ok) throw new Error(`RTDB HTTP ${r.status}`); return r.json(); }
+    async function rtdbPut(path, data) { const r = await fetch(`${RTDB_ROOT}${path}.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) }); const result = await r.json(); if (!r.ok || result && result.error) throw new Error(result.error || `RTDB HTTP ${r.status}`); return result; }
+    async function rtdbPatch(path, data) { const r = await fetch(`${RTDB_ROOT}${path}.json`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) }); const result = await r.json(); if (!r.ok || result && result.error) throw new Error(result.error || `RTDB HTTP ${r.status}`); return result; }
 
     async function sendAdminOtp() {
       const phone = document.getElementById("adm-phone").value.trim();
@@ -253,6 +274,7 @@
       document.getElementById("hdr-logout").classList.remove("hidden");
       document.getElementById("hdr-admin").textContent = `${a.name || "Admin"} • ${a.phone}`;
       loadAllAdminData();
+      loadPartnerCatalogs();
       if (pollTimer) clearInterval(pollTimer);
       pollTimer = setInterval(loadAllAdminData, 8000);
     }
@@ -365,8 +387,157 @@
       loadAllAdminData();
     }
 
+    function htmlSafe(value) {
+      return String(value == null ? "" : value).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function renderPartnerCatalogs() {
+      const list = document.getElementById("partner-list");
+      const entries = Object.entries(partnerCatalogs || {});
+      list.innerHTML = entries.length ? entries.map(([id, source]) => `
+        <div class="subcard">
+          <strong>${htmlSafe(source.name || id)}</strong> • ${Number(source.commissionPct || 0)}% • ${source.active === false ? "Paused" : "Live"}
+          <div style="font-size:11px;color:var(--muted);word-break:break-all;margin:5px 0;">${htmlSafe(source.url || "")}</div>
+          <div style="font-size:11px;color:var(--muted);">${Number(source.productCount || 0)} products${source.lastSyncError ? " • " + htmlSafe(source.lastSyncError) : ""}</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+            <button class="btn-secondary btn-sm" data-catalog-edit="${htmlSafe(id)}" type="button">Edit</button>
+            <button class="btn-primary btn-sm" data-catalog-sync="${htmlSafe(id)}" type="button">Publish / Sync</button>
+            <button class="btn-secondary btn-sm" data-catalog-toggle="${htmlSafe(id)}" type="button">${source.active === false ? "Resume" : "Pause"}</button>
+            <button class="btn-danger btn-sm" data-catalog-delete="${htmlSafe(id)}" type="button">Remove</button>
+          </div>
+        </div>`).join("") : '<p style="font-size:12px;color:var(--muted);">No partner catalogs configured.</p>';
+    }
+
+    async function loadPartnerCatalogs() {
+      try {
+        partnerCatalogs = await rtdbGet("/settings/partnerCatalogs") || {};
+        renderPartnerCatalogs();
+      } catch (error) {
+        document.getElementById("partner-status").textContent = "Unable to load partner catalogs: " + (error.message || error);
+      }
+    }
+
+    async function savePartnerCatalog() {
+      const name = document.getElementById("partner-name").value.trim();
+      const rawUrl = document.getElementById("partner-url").value.trim();
+      const margin = Number(document.getElementById("partner-margin").value);
+      const status = document.getElementById("partner-status");
+      if (!name || !rawUrl) { status.textContent = "Enter a partner name and catalog URL."; return; }
+      if (!Number.isFinite(margin) || margin < 0 || margin > 100) { status.textContent = "Margin must be between 0% and 100%."; return; }
+      try {
+        const url = new URL(rawUrl);
+        if (!["http:", "https:"].includes(url.protocol) || url.username || url.password) throw new Error("Use a public HTTP(S) URL without embedded credentials.");
+        const id = document.getElementById("partner-save").dataset.editId || ("CAT_" + Date.now().toString(36).toUpperCase());
+        const previous = partnerCatalogs[id] || {};
+        const source = {
+          id, name, url: url.href, category: document.getElementById("partner-category").value,
+          commissionPct: margin, active: previous.active !== false, productCount: previous.productCount || 0,
+          lastSyncedAt: previous.lastSyncedAt || 0, updatedAt: Date.now()
+        };
+        await rtdbPut("/settings/partnerCatalogs/" + id, source);
+        partnerCatalogs[id] = source;
+        document.getElementById("partner-save").dataset.editId = "";
+        document.getElementById("partner-name").value = "";
+        document.getElementById("partner-url").value = "";
+        document.getElementById("partner-margin").value = "15";
+        status.textContent = "Saved " + name + ".";
+        renderPartnerCatalogs();
+      } catch (error) { status.textContent = error.message || "Unable to save catalog."; }
+    }
+
+    async function syncPartnerCatalog(id) {
+      const source = partnerCatalogs[id];
+      const status = document.getElementById("partner-status");
+      if (!source || source.active === false) { status.textContent = "Resume this catalog before publishing."; return; }
+      status.textContent = "Reading partner feed...";
+      try {
+        const fetched = await window.VegaPartnerCatalog.fetchProducts(source.url);
+        const products = fetched.filter(item => item.name && item.price > 0 && item.imageUrl);
+        if (!products.length) throw new Error("The feed contains no products with a title, price, and image. Nothing was published.");
+        const current = await rtdbGet("/products") || {};
+        const patch = {};
+        products.forEach(item => {
+          const productId = window.VegaPartnerCatalog.productId(id, item.key);
+          const price = Math.round(item.price * (1 + Number(source.commissionPct || 0) / 100) * 100) / 100;
+          patch[productId] = {
+            id: productId, name: item.name, category: source.category || "shop", tag: "all",
+            shopName: "VEGA DROP", brand: "VEGA DROP", partnerName: source.name,
+            imageUrl: item.imageUrl, basePrice: item.price, marginPct: Number(source.commissionPct || 0),
+            price, mrp: Math.max(price, item.mrp || item.price), affiliateUrl: item.url || source.url,
+            sourceUrl: source.url, partnerCatalogId: id, active: true, updatedAt: Date.now()
+          };
+        });
+        Object.keys(current).forEach(key => {
+          if (current[key] && current[key].partnerCatalogId === id && !patch[key]) patch[key] = null;
+          const legacy = [current[key] && current[key].shopName, current[key] && current[key].sourceUrl,
+            current[key] && current[key].catalogUrl, current[key] && current[key].affiliateUrl].join(" ").toLowerCase();
+          if (/store\.vegadrop\.in/.test(source.url.toLowerCase()) && /store\.vegadrop\.in/.test(legacy) &&
+              /unsplash/i.test(String(current[key] && current[key].imageUrl || "")) &&
+              /bag|backpack/i.test(String(current[key] && current[key].name || "") + " " + String(current[key] && current[key].imageUrl || ""))) {
+            patch[key] = null;
+          }
+        });
+        await rtdbPatch("/products", patch);
+        source.productCount = products.length;
+        source.lastSyncedAt = Date.now();
+        source.lastSyncError = "";
+        await rtdbPut("/settings/partnerCatalogs/" + id, source);
+        partnerCatalogs[id] = source;
+        status.textContent = "Published " + products.length + " VEGA DROP products. Entries without real images were skipped.";
+        renderPartnerCatalogs();
+        loadAllAdminData();
+      } catch (error) {
+        source.lastSyncError = String(error.message || "Catalog sync failed.").slice(0, 500);
+        try { await rtdbPut("/settings/partnerCatalogs/" + id, source); }
+        catch (saveError) { source.lastSyncError += " Sync status could not be saved: " + String(saveError.message || saveError).slice(0, 180); }
+        status.textContent = source.lastSyncError;
+        renderPartnerCatalogs();
+      }
+    }
+
+    document.getElementById("partner-save").addEventListener("click", savePartnerCatalog);
+    document.getElementById("partner-list").addEventListener("click", async event => {
+      const button = event.target.closest("button");
+      if (!button) return;
+      const id = button.dataset.catalogEdit || button.dataset.catalogSync || button.dataset.catalogToggle || button.dataset.catalogDelete;
+      const source = partnerCatalogs[id];
+      if (!source) return;
+      try {
+        if (button.dataset.catalogEdit) {
+          document.getElementById("partner-save").dataset.editId = id;
+          document.getElementById("partner-name").value = source.name || "";
+          document.getElementById("partner-url").value = source.url || "";
+          document.getElementById("partner-category").value = source.category || "shop";
+          document.getElementById("partner-margin").value = Number(source.commissionPct) || 0;
+        } else if (button.dataset.catalogSync) {
+          await syncPartnerCatalog(id);
+        } else if (button.dataset.catalogToggle) {
+          const active = source.active === false;
+          await rtdbPut("/settings/partnerCatalogs/" + id, { ...source, active });
+          const products = await rtdbGet("/products") || {};
+          const updates = {};
+          Object.keys(products).forEach(key => {
+            if (products[key] && products[key].partnerCatalogId === id) updates[key] = { ...products[key], active };
+          });
+          if (Object.keys(updates).length) await rtdbPatch("/products", updates);
+          partnerCatalogs[id] = { ...source, active };
+          renderPartnerCatalogs();
+        } else if (button.dataset.catalogDelete && confirm("Remove this partner catalog and its published products?")) {
+          const products = await rtdbGet("/products") || {};
+          const removals = {};
+          Object.keys(products).forEach(key => { if (products[key] && products[key].partnerCatalogId === id) removals[key] = null; });
+          if (Object.keys(removals).length) await rtdbPatch("/products", removals);
+          await rtdbPut("/settings/partnerCatalogs/" + id, null);
+          delete partnerCatalogs[id];
+          renderPartnerCatalogs();
+        }
+      } catch (error) {
+        document.getElementById("partner-status").textContent = error.message || "Unable to update partner catalog.";
+      }
+    });
+
     function switchNav(tab, btn) {
-      ["ops", "kyc", "config", "wallet"].forEach(t => document.getElementById("sec-" + t).classList.toggle("hidden", t !== tab));
+      ["ops", "kyc", "config", "catalog", "wallet"].forEach(t => document.getElementById("sec-" + t).classList.toggle("hidden", t !== tab));
       document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
       if (btn) btn.classList.add("active");
     }

@@ -93,6 +93,12 @@
     .tb-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .tb-left { display: flex; align-items: center; gap: 10px; }
     .tb-right { display: flex; align-items: center; gap: 7px; }
+    .tb-row { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+    .tb-left { min-width: 0; }
+    .tb-right { justify-self: end; }
+    .location-line { min-width: 0; display: flex; align-items: center; gap: 4px; border: 0; padding: 0; background: transparent; color: #fff; text-align: left; cursor: pointer; }
+    .location-line #activeAreaSub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .wallet-badge { justify-self: center; white-space: nowrap; }
     .menu-trigger {
       width: 36px; height: 36px; border-radius: 9px; border: 1px solid #334155;
       background: #131a2b; color: #fff; font-size: 18px; font-weight: 900; cursor: pointer;
@@ -161,6 +167,7 @@
       color: #fff; box-shadow: 0 6px 20px rgba(11, 15, 25, 0.18); border: 1px solid #1e293b;
     }
     .admin-live-banner img { width: 100%; max-height: 175px; object-fit: cover; display: block; }
+    .admin-live-banner video { width: 100%; max-height: 220px; object-fit: cover; display: block; background: #0b0f19; }
     .admin-banner-body { padding: 13px 15px; }
 
     /* Refer Banner */
@@ -331,11 +338,13 @@
     .topbar { background: linear-gradient(125deg, #fb923c, #f97316 58%, #ea580c); border: 0; box-shadow: 0 8px 24px rgba(194, 65, 12, .2); }
     .menu-trigger, .notif-btn, .wallet-badge { background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.24); color: #fff; }
     .loc-bar { background: rgba(255,255,255,.14); border-color: rgba(255,255,255,.2); }
-    .search-wrap { margin-top: 10px; }
+    .search-wrap { margin-top: 4px; }
     .search-wrap input { height: 46px; border-radius: 14px; box-shadow: 0 3px 12px rgba(124,45,18,.12); }
     .container { max-width: 900px; padding: 16px; }
     .card, .shop-card, .ord-card { border-radius: 16px; box-shadow: 0 5px 18px rgba(15,23,42,.07); }
-    .prod-grid { gap: 12px; }
+    .prod-grid { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 2px 1px 8px; scrollbar-width: none; }
+    .prod-grid::-webkit-scrollbar { display: none; }
+    .prod-grid > .p-card { flex: 0 0 min(44vw, 190px); min-width: 150px; scroll-snap-align: start; }
     .p-card { border-radius: 16px; padding: 12px; box-shadow: 0 5px 18px rgba(15,23,42,.06); }
     .p-thumb { height: 116px; border-radius: 12px; background: linear-gradient(145deg,#fff7ed,#f1f5f9); }
     .p-foot { align-items: center; }
@@ -407,22 +416,17 @@
       <div class="tb-row">
         <div class="tb-left">
           <button class="menu-trigger" type="button" onclick="toggleDrawer(true)">☰</button>
-          <div id="activeAreaSub" style="font-size:11px;color:#fff;font-weight:700;">Detecting Location...</div>
+          <button class="location-line" type="button" onclick="detectLiveGps('header', true)" aria-label="Detect current location">
+            📍 <span id="activeAreaSub" style="font-size:11px;color:#fff;font-weight:700;">Detecting Location...</span>
+          </button>
+          <button class="location-line" type="button" onclick="event.stopPropagation();openProfileModal('home')" aria-label="Choose a saved address">⌄</button>
         </div>
+        <button class="wallet-badge" type="button" onclick="openWallet()">👛 ₹<span id="hdrWallet">0</span></button>
         <div class="tb-right">
           <button class="notif-btn" type="button" onclick="openNotifModal()" aria-label="Notifications">
             🔔<span id="notifBadge" class="notif-dot">0</span>
           </button>
-          <div class="wallet-badge" onclick="openWallet()">
-            👛 ₹<span id="hdrWallet">0</span>
-          </div>
         </div>
-      </div>
-
-      <!-- Saved Address Selector Bar -->
-      <div class="loc-bar" onclick="openProfileModal('home')">
-        <div class="loc-txt">📍 <span id="activeSlotBadge" style="color:#fde047;font-weight:900;">[SAVED]</span> <span id="hdrAddress">Tap to select Home / Job / Others Address</span></div>
-        <button class="gps-tag" type="button" onclick="event.stopPropagation(); detectLiveGps('header', true)">📡 GPS</button>
       </div>
 
       <div class="search-wrap">
@@ -517,6 +521,7 @@
         <!-- LIVE ADMIN PUBLISHED BANNER -->
         <div id="adminLiveBannerBox" class="admin-live-banner">
           <img id="adminBannerImg" class="hidden" alt="Vega Drop Announcement" />
+          <video id="adminBannerVideo" class="hidden" muted autoplay playsinline loop controls></video>
           <div class="admin-banner-body">
             <span id="adminBannerTag" style="display:inline-block;background:rgba(255,255,255,0.18);padding:2px 8px;border-radius:6px;font-size:10px;font-weight:800;margin-bottom:5px;">LIVE UPDATE</span>
             <div id="adminBannerTitle" style="font-size:17px;font-weight:900;">Welcome to VEGA DROP</div>
@@ -806,7 +811,6 @@
       <button class="nav-btn" data-nav="mart" onclick="switchTab('mart')"><span>🛒</span><span>Mart</span></button>
       <button class="nav-btn" data-nav="shop" onclick="switchTab('shop')"><span>🛍️</span><span>Store</span></button>
       <button class="nav-btn" data-nav="parcel" onclick="switchTab('parcel')"><span>📦</span><span>Parcel</span></button>
-      <button class="nav-btn" data-nav="refer" onclick="openReferModal()"><span>🎁</span><span>Refer</span></button>
     </nav>
   </div>
 
@@ -1187,6 +1191,26 @@
     let captainMarker = null;
     let notificationsLog = [];
 
+    const PRODUCT_IMAGE_FALLBACK = 'data:image/svg+xml,' + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220"><rect width="320" height="220" fill="#fff7ed"/><path d="M110 84h100l12 100H98z" fill="#fed7aa"/><path d="M133 87V66a27 27 0 0 1 54 0v21" fill="none" stroke="#c2410c" stroke-width="10" stroke-linecap="round"/><circle cx="160" cy="132" r="8" fill="#c2410c"/></svg>'
+    );
+    function escapeCatalogHtml(value) {
+      return String(value == null ? '' : value).replace(/[&<>"']/g, function (char) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char];
+      });
+    }
+    function safeMediaUrl(value) {
+      try {
+        const url = new URL(String(value || ''), location.href);
+        return ['http:', 'https:'].includes(url.protocol) ? url.href : '';
+      } catch (_) { return ''; }
+    }
+    function safeProductImage(value) {
+      const raw = String(value || '').trim();
+      if (/^data:image\/(?:png|jpe?g|gif|webp);base64,/i.test(raw)) return raw;
+      return safeMediaUrl(raw);
+    }
+
     function el(id) { return document.getElementById(id); }
 
     /* =========================================================
@@ -1382,12 +1406,32 @@
 
         if (bannerRes.ok) {
           const b = await bannerRes.json();
+          const bannerBox = el('adminLiveBannerBox');
+          if (b && b.active === false) {
+            bannerBox.classList.add('hidden');
+            return;
+          }
           if (b && typeof b === 'object' && b.active !== false) {
+            bannerBox.classList.remove('hidden');
             if (b.tag) el('adminBannerTag').textContent = b.tag;
             if (b.title) el('adminBannerTitle').textContent = b.title;
             if (b.subtitle) el('adminBannerSub').textContent = b.subtitle;
-            if (b.imageUrl) {
-              el('adminBannerImg').src = b.imageUrl;
+            const videoUrl = safeMediaUrl(b.videoUrl);
+            const imageUrl = safeMediaUrl(b.imageUrl);
+            const video = el('adminBannerVideo');
+            const image = el('adminBannerImg');
+            if (videoUrl) {
+              video.src = videoUrl;
+              video.classList.remove('hidden');
+              image.classList.add('hidden');
+              video.load();
+              const playback = video.play();
+              if (playback && playback.catch) playback.catch(() => {});
+            } else if (imageUrl) {
+              video.pause();
+              video.removeAttribute('src');
+              video.classList.add('hidden');
+              image.src = imageUrl;
               el('adminBannerImg').classList.remove('hidden');
             }
           }
@@ -1543,8 +1587,6 @@
         return;
       }
       activeSlotKey = slotKey;
-      const labels = { home: '[HOME]', job: '[JOB]', others: '[OTHERS]' };
-      el('activeSlotBadge').textContent = labels[slotKey] || '[SAVED]';
 
       ['home', 'job', 'others'].forEach(k => {
         const card = el('card-slot-' + k);
@@ -1559,6 +1601,7 @@
         pincode: slot.pincode || '',
         fullAddress: slot.address
       });
+      el('activeAreaSub').textContent = `${slot.area || slot.city || slot.address.split(',')[0]} • ${slotKey.charAt(0).toUpperCase() + slotKey.slice(1)}`;
 
       if (notifyUser) {
         closeModal('profileModal');
@@ -1877,7 +1920,6 @@
       localStorage.setItem('vega_live_loc', JSON.stringify(userLocation));
 
       if (target === 'header') {
-        el('hdrAddress').textContent = locObj.fullAddress;
         el('activeAreaSub').textContent = `${locObj.area || locObj.city || 'Active Area'} • Ready`;
         el('zoneNameBadge').textContent = locObj.area || locObj.city || 'Active Area';
         el('foodAreaBadge').textContent = `${locObj.area || locObj.city || 'Local'} Kitchens`;
@@ -1902,8 +1944,7 @@
       }
 
       if (target === 'header') {
-        el('activeSlotBadge').textContent = '[GPS]';
-        el('hdrAddress').textContent = 'Detecting GPS...';
+        el('activeAreaSub').textContent = 'Detecting Location...';
       }
 
       navigator.geolocation.getCurrentPosition(
@@ -1920,10 +1961,9 @@
           });
         },
         () => {
+          el('activeAreaSub').textContent = userLocation.fullAddress || 'Location unavailable • Tap to choose';
           if (interactiveAlert) {
             alert('Please enable Location (GPS) permission in your phone settings.');
-          } else {
-            el('hdrAddress').textContent = userLocation.fullAddress || 'Tap here to select Saved Address';
           }
         },
         { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
@@ -2262,12 +2302,14 @@
         });
         el('grid-' + cat).innerHTML = items.map(it => {
           const qty = cart[it.id] || 0;
+          const imageUrl = safeProductImage(it.imageUrl) || PRODUCT_IMAGE_FALLBACK;
+          const name = escapeCatalogHtml(it.name);
           return `
             <div class="p-card">
-              <div class="p-thumb">${it.imageUrl ? `<img src="${it.imageUrl}" alt="${it.name}"/>` : it.ico}</div>
+              <div class="p-thumb"><img src="${escapeCatalogHtml(imageUrl)}" alt="${name}" loading="lazy" onerror="this.onerror=null;this.src='${PRODUCT_IMAGE_FALLBACK}'"/></div>
               <div>
-                <div class="p-vendor">${it.vendor}</div>
-                <div class="p-title">${it.name}</div>
+                <div class="p-vendor">${escapeCatalogHtml(it.vendor)}</div>
+                <div class="p-title">${name}</div>
                 <div class="p-foot">
                   <div><strong>₹${it.price}</strong></div>
                   ${qty === 0

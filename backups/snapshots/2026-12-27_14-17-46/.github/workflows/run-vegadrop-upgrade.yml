@@ -1,0 +1,26 @@
+name: Run Vega Drop Upgrade
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  upgrade:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate all 8 files
+        run: |
+          node upgrade-part1.mjs
+          node upgrade-part2.mjs
+      - name: Validate JS syntax and HTML structure
+        run: |
+          node --check vega-core.js
+          node --check vega-sync-bridge.js
+          node -e "const fs=require('fs'),{execSync}=require('child_process');for(const f of ['index.html','customer.html','shop.html','rider.html','support.html','admin.html']){const c=fs.readFileSync(f,'utf8');if(!c.includes('vega-core.js')||!c.includes('vega-sync-bridge.js')||!c.includes('vd-bottom-nav'))throw new Error(f);const m=c.match(/<script>([\s\S]*?)<\/script>/);if(m){fs.writeFileSync('/tmp/c.js',m[1]);execSync('node --check /tmp/c.js');}}console.log('ALL 8 FILES VALIDATED');"
+      - name: Clean up temp scripts and commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm -f upgrade-part1.mjs upgrade-part2.mjs .github/workflows/upgrade-vegadrop-core.yml .github/workflows/upgrade-vegadrop-apps.yml
+          git add -A
+          git diff --cached --quiet || (git commit -m "Upgrade all 6 Vega Drop portals and core sync files (v2026.12.pro.ui)" && git push)
