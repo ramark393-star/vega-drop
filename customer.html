@@ -358,237 +358,264 @@
   <script src="vega-otp.js"></script>
   <script src="vega-sync-bridge.js"></script>
   <script>
-    (function () {
-      var currentSession = null;
-      var foodItems = [
-        { id: 'f1', name: 'Andhra Chicken Biryani', price: 220 },
-        { id: 'f2', name: 'Special Veg Meals', price: 140 },
-        { id: 'f3', name: 'Ghee Masala Dosa', price: 85 },
-        { id: 'f4', name: 'Paneer Butter Masala', price: 190 }
-      ];
-      var martItems = [
-        { id: 'm1', name: 'Fresh Milk (1L)', price: 62 },
-        { id: 'm2', name: 'Sona Masoori Rice (5kg)', price: 310 },
-        { id: 'm3', name: 'Farm Eggs (12 pcs)', price: 84 },
-        { id: 'm4', name: 'Fresh Vegetables Pack', price: 120 }
-      ];
-      var foodCart = {};
-      var martCart = {};
+  (function () {
+    var currentSession = null;
+    var foodItems = [
+      { id: 'f1', name: 'Andhra Chicken Biryani', price: 220 },
+      { id: 'f2', name: 'Special Veg Meals', price: 140 },
+      { id: 'f3', name: 'Ghee Masala Dosa', price: 85 },
+      { id: 'f4', name: 'Paneer Butter Masala', price: 190 }
+    ];
+    var martItems = [
+      { id: 'm1', name: 'Fresh Milk (1L)', price: 62 },
+      { id: 'm2', name: 'Sona Masoori Rice (5kg)', price: 310 },
+      { id: 'm3', name: 'Farm Eggs (12 pcs)', price: 84 },
+      { id: 'm4', name: 'Fresh Vegetables Pack', price: 120 }
+    ];
+    var foodCart = {};
+    var martCart = {};
 
-      function el(id) { return document.getElementById(id); }
+    function el(id) { return document.getElementById(id); }
 
-      function setMsg(id, msg, ok) {
-        var node = el(id);
-        node.textContent = msg || '';
-        node.className = 'status-msg ' + (msg ? (ok ? 'status-ok' : 'status-err') : '');
-      }
+    function setMsg(id, msg, ok) {
+      var node = el(id);
+      node.textContent = msg || '';
+      node.className = 'status-msg ' + (msg ? (ok ? 'status-ok' : 'status-err') : '');
+    }
 
-      function renderCatalog(items, cart, containerId, summaryId, totalId) {
-        var root = el(containerId);
-        root.innerHTML = '';
-        items.forEach(function (item) {
-          var qty = cart[item.id] || 0;
-          var card = document.createElement('div');
-          card.className = 'item-card';
-          card.innerHTML =
-            '<div><div class="item-title">' + item.name + '</div><div class="item-price">₹' + item.price + '</div></div>' +
-            '<div style="display:flex; gap:6px; align-items:center;">' +
+    function renderCatalog(items, cart, containerId, summaryId, totalId) {
+      var root = el(containerId);
+      root.innerHTML = '';
+      items.forEach(function (item) {
+        var qty = cart[item.id] || 0;
+        var card = document.createElement('div');
+        card.className = 'item-card';
+        card.innerHTML =
+          '<div><div class="item-title">' + item.name + '</div><div class="item-price">₹' + item.price + '</div></div>' +
+          '<div style="display:flex; gap:6px; align-items:center;">' +
             '<button class="btn btn-outline" style="padding:6px;" data-act="dec" data-id="' + item.id + '" type="button">-</button>' +
             '<span style="font-weight:800; min-width:20px; text-align:center;">' + qty + '</span>' +
             '<button class="btn" style="padding:6px;" data-act="inc" data-id="' + item.id + '" type="button">+</button>' +
-            '</div>';
-          card.querySelector('[data-act="dec"]').onclick = function () {
-            if ((cart[item.id] || 0) > 0) cart[item.id]--;
-            renderCatalog(items, cart, containerId, summaryId, totalId);
-          };
-          card.querySelector('[data-act="inc"]').onclick = function () {
-            cart[item.id] = (cart[item.id] || 0) + 1;
-            renderCatalog(items, cart, containerId, summaryId, totalId);
-          };
-          root.appendChild(card);
-        });
-        var count = 0, total = 0;
-        items.forEach(function (it) {
-          var q = cart[it.id] || 0;
-          count += q;
-          total += q * it.price;
-        });
-        el(summaryId).textContent = count + ' item(s) selected';
-        el(totalId).textContent = '₹' + total;
-      }
-
-      function updateRideFare() {
-        var sel = el('rideVehicle');
-        var rate = Number(sel.options[sel.selectedIndex].getAttribute('data-rate')) || 10;
-        var km = Math.max(1, Number(el('rideKm').value) || 1);
-        var fare = 20 + rate * km;
-        el('rideFareLabel').textContent = '₹' + fare;
-        return fare;
-      }
-
-      function showApp(session) {
-        currentSession = session;
-        el('authSection').classList.add('hidden');
-        el('appSection').classList.remove('hidden');
-        el('userBar').classList.remove('hidden');
-        el('userPhoneLabel').textContent = session.e164 || ('+' + session.phone);
-        renderCatalog(foodItems, foodCart, 'foodCatalog', 'foodCartSummary', 'foodTotalLabel');
-        renderCatalog(martItems, martCart, 'martCatalog', 'martCartSummary', 'martTotalLabel');
-        updateRideFare();
-        loadMyOrders();
-      }
-
-      function showAuth() {
-        currentSession = null;
-        el('authSection').classList.remove('hidden');
-        el('appSection').classList.add('hidden');
-        el('userBar').classList.add('hidden');
-      }
-
-      async function loadMyOrders() {
-        if (!currentSession) return;
-        try {
-          var all = await VegaSyncBridge.listOrders();
-          var mine = all.filter(function (o) {
-            return o.customerPhone === currentSession.phone;
-          });
-          var root = el('ordersList');
-          if (!mine.length) {
-            root.innerHTML = '<p class="sub" style="margin:0;">No orders yet. Book a Ride, Food, Mart, or Parcel above.</p>';
-            return;
-          }
-          root.innerHTML = '';
-          mine.slice(0, 15).forEach(function (o) {
-            var st = o.status || 'PENDING';
-            var isDone = st === 'DELIVERED';
-            var div = document.createElement('div');
-            div.className = 'order-card';
-            div.innerHTML =
-              '<div class="order-top">' +
-                '<strong>' + (o.service || 'ORDER').toUpperCase() + ' • ' + o.id + '</strong>' +
-                '<span class="badge ' + (isDone ? 'badge-green' : '') + '">' + st + '</span>' +
-              '</div>' +
-              '<div style="font-size:13px; color:#334155;">' + (o.summary || '') + '</div>' +
-              '<div style="font-size:12px; color:#64748b; margin-top:4px;">Total: ₹' + (o.amount || 0) + ' • Delivery OTP: <strong>' + (o.deliveryOtp || '----') + '</strong>' + (o.riderPhone ? ' • Rider: +' + o.riderPhone : '') + '</div>' +
-              '<div class="timeline">' +
-                '<span class="done">Placed</span>' +
-                '<span class="' + (['ACCEPTED','PICKED_UP','DELIVERED'].indexOf(st) >= 0 ? 'done' : '') + '">Accepted</span>' +
-                '<span class="' + (['PICKED_UP','DELIVERED'].indexOf(st) >= 0 ? 'done' : '') + '">On the Way</span>' +
-                '<span class="' + (st === 'DELIVERED' ? 'done' : '') + '">Delivered</span>' +
-              '</div>';
-            root.appendChild(div);
-          });
-        } catch (err) {
-          el('ordersList').innerHTML = '<p class="status-err">Unable to load orders right now.</p>';
-        }
-      }
-
-      document.querySelectorAll('.service-tab').forEach(function (tab) {
-        tab.onclick = function () {
-          document.querySelectorAll('.service-tab').forEach(function (t) { t.classList.remove('active'); });
-          document.querySelectorAll('.service-panel').forEach(function (p) { p.classList.add('hidden'); });
-          tab.classList.add('active');
-          el('panel-' + tab.getAttribute('data-service')).classList.remove('hidden');
+          '</div>';
+        card.querySelector('[data-act="dec"]').onclick = function () {
+          if ((cart[item.id] || 0) > 0) cart[item.id]--;
+          renderCatalog(items, cart, containerId, summaryId, totalId);
         };
+        card.querySelector('[data-act="inc"]').onclick = function () {
+          cart[item.id] = (cart[item.id] || 0) + 1;
+          renderCatalog(items, cart, containerId, summaryId, totalId);
+        };
+        root.appendChild(card);
       });
+      var count = 0, total = 0;
+      items.forEach(function (it) {
+        var q = cart[it.id] || 0;
+        count += q;
+        total += q * it.price;
+      });
+      el(summaryId).textContent = count + ' item(s) selected';
+      el(totalId).textContent = '₹' + total;
+    }
 
-      el('rideVehicle').onchange = updateRideFare;
-      el('rideKm').oninput = updateRideFare;
+    function updateRideFare() {
+      var sel = el('rideVehicle');
+      var rate = Number(sel.options[sel.selectedIndex].getAttribute('data-rate')) || 10;
+      var km = Math.max(1, Number(el('rideKm').value) || 1);
+      var fare = 20 + rate * km;
+      el('rideFareLabel').textContent = '₹' + fare;
+      return fare;
+    }
 
-      el('sendOtpBtn').onclick = async function () {
-        setMsg('authStatus', 'Sending WhatsApp OTP...', true);
-        el('sendOtpBtn').disabled = true;
-        var res = await VegaOTP.sendOTP(el('phoneInput').value, 'customer');
-        el('sendOtpBtn').disabled = false;
-        if (res.ok) {
-          el('otpStep').classList.remove('hidden');
-          setMsg('authStatus', 'OTP sent to your WhatsApp. Enter it below.', true);
-        } else {
-          setMsg('authStatus', res.error || 'Failed to send OTP.', false);
+    function showApp(session) {
+      currentSession = session;
+      el('authSection').classList.add('hidden');
+      el('appSection').classList.remove('hidden');
+      el('userBar').classList.remove('hidden');
+      el('userPhoneLabel').textContent = session.e164 || ('+' + session.phone);
+      renderCatalog(foodItems, foodCart, 'foodCatalog', 'foodCartSummary', 'foodTotalLabel');
+      renderCatalog(martItems, martCart, 'martCatalog', 'martCartSummary', 'martTotalLabel');
+      updateRideFare();
+      loadMyOrders();
+    }
+
+    function showAuth() {
+      currentSession = null;
+      el('authSection').classList.remove('hidden');
+      el('appSection').classList.add('hidden');
+      el('userBar').classList.add('hidden');
+    }
+
+    async function loadMyOrders() {
+      if (!currentSession) return;
+      try {
+        var all = await VegaSyncBridge.listOrders();
+        var mine = all.filter(function (o) {
+          return o.customerPhone === currentSession.phone;
+        });
+        var root = el('ordersList');
+        if (!mine.length) {
+          root.innerHTML = '<p class="sub" style="margin:0;">No orders yet. Book a Ride, Food, Mart, or Parcel above.</p>';
+          return;
         }
-      };
+        root.innerHTML = '';
+        mine.slice(0, 15).forEach(function (o) {
+          var st = o.status || 'PENDING';
+          var isDone = st === 'DELIVERED';
+          var div = document.createElement('div');
+          div.className = 'order-card';
+          div.innerHTML =
+            '<div class="order-top">' +
+              '<strong>' + (o.service || 'ORDER').toUpperCase() + ' • ' + o.id + '</strong>' +
+              '<span class="badge ' + (isDone ? 'badge-green' : '') + '">' + st + '</span>' +
+            '</div>' +
+            '<div style="font-size:13px; color:#334155;">' + (o.summary || '') + '</div>' +
+            '<div style="font-size:12px; color:#64748b; margin-top:4px;">Total: ₹' + (o.amount || 0) + ' • Delivery OTP: <strong>' + (o.deliveryOtp || '----') + '</strong>' + (o.riderPhone ? ' • Rider: +' + o.riderPhone : '') + '</div>' +
+            '<div class="timeline">' +
+              '<span class="done">Placed</span>' +
+              '<span class="' + (['ACCEPTED','PICKED_UP','DELIVERED'].indexOf(st) >= 0 ? 'done' : '') + '">Accepted</span>' +
+              '<span class="' + (['PICKED_UP','DELIVERED'].indexOf(st) >= 0 ? 'done' : '') + '">On the Way</span>' +
+              '<span class="' + (st === 'DELIVERED' ? 'done' : '') + '">Delivered</span>' +
+            '</div>';
+          root.appendChild(div);
+        });
+      } catch (err) {
+        el('ordersList').innerHTML = '<p class="status-err">Unable to load orders right now.</p>';
+      }
+    }
 
-      el('verifyOtpBtn').onclick = async function () {
-        setMsg('authStatus', 'Verifying OTP...', true);
-        el('verifyOtpBtn').disabled = true;
-        var res = await VegaOTP.verifyOTP(el('phoneInput').value, el('otpInput').value, 'customer');
-        el('verifyOtpBtn').disabled = false;
-        if (res.ok && res.verified === true) {
+    document.querySelectorAll('.service-tab').forEach(function (tab) {
+      tab.onclick = function () {
+        document.querySelectorAll('.service-tab').forEach(function (t) { t.classList.remove('active'); });
+        document.querySelectorAll('.service-panel').forEach(function (p) { p.classList.add('hidden'); });
+        tab.classList.add('active');
+        el('panel-' + tab.getAttribute('data-service')).classList.remove('hidden');
+      };
+    });
+
+    el('rideVehicle').onchange = updateRideFare;
+    el('rideKm').oninput = updateRideFare;
+
+    function withOtpTimeout(promise, ms) {
+      return Promise.race([
+        promise,
+        new Promise(function (_, reject) {
+          setTimeout(function () {
+            reject(new Error('Request timed out after 15s. Please try again.'));
+          }, ms || 15000);
+        })
+      ]);
+    }
+
+    el('sendOtpBtn').onclick = async function () {
+      setMsg('authStatus', 'Sending WhatsApp OTP...', true);
+      el('sendOtpBtn').disabled = true;
+      try {
+        var res = await withOtpTimeout(
+          VegaSync.sendWhatsAppOtp(el('phoneInput').value, 'customer'),
+          15000
+        );
+        if (res && res.ok) {
+          el('otpStep').classList.remove('hidden');
+          setMsg('authStatus', res.message || 'OTP sent to your WhatsApp. Enter it below.', true);
+        } else {
+          setMsg('authStatus', (res && (res.message || res.error)) || 'Failed to send OTP.', false);
+        }
+      } catch (err) {
+        setMsg('authStatus', (err && err.message) || 'Failed to send OTP.', false);
+      } finally {
+        el('sendOtpBtn').disabled = false;
+      }
+    };
+
+    el('verifyOtpBtn').onclick = async function () {
+      setMsg('authStatus', 'Verifying OTP...', true);
+      el('verifyOtpBtn').disabled = true;
+      try {
+        var res = await withOtpTimeout(
+          VegaSync.verifyWhatsAppOtp(el('phoneInput').value, el('otpInput').value, 'customer'),
+          15000
+        );
+        if (res && res.ok) {
           setMsg('authStatus', '', true);
           showApp(res.session);
         } else {
-          setMsg('authStatus', res.error || 'Invalid or expired OTP.', false);
+          setMsg('authStatus', (res && (res.message || res.error)) || 'Invalid or expired OTP.', false);
         }
-      };
-
-      el('logoutBtn').onclick = function () {
-        VegaOTP.logout('customer');
-        showAuth();
-      };
-
-      async function submitOrder(service, summary, amount, pickup, drop) {
-        if (!currentSession) return;
-        setMsg('orderActionStatus', 'Placing your order...', true);
-        try {
-          var res = await VegaSyncBridge.placeOrder({
-            service: service,
-            customerPhone: currentSession.phone,
-            summary: summary,
-            amount: amount,
-            pickup: pickup || '',
-            drop: drop || ''
-          });
-          setMsg('orderActionStatus', 'Order placed! ID: ' + res.orderId + ' (Delivery OTP: ' + res.order.deliveryOtp + ')', true);
-          loadMyOrders();
-        } catch (err) {
-          setMsg('orderActionStatus', err.message || 'Failed to place order.', false);
-        }
+      } catch (err) {
+        setMsg('authStatus', (err && err.message) || 'Invalid or expired OTP.', false);
+      } finally {
+        el('verifyOtpBtn').disabled = false;
       }
+    };
 
-      el('bookRideBtn').onclick = function () {
-        var pickup = el('ridePickup').value.trim();
-        var drop = el('rideDrop').value.trim();
-        if (!pickup || !drop) return setMsg('orderActionStatus', 'Please enter pickup and drop locations.', false);
-        var fare = updateRideFare();
-        submitOrder('Ride', el('rideVehicle').value + ': ' + pickup + ' -> ' + drop, fare, pickup, drop);
-      };
+    el('logoutBtn').onclick = function () {
+      VegaOTP.logout('customer');
+      showAuth();
+    };
 
-      el('orderFoodBtn').onclick = function () {
-        var addr = el('foodAddress').value.trim();
-        var chosen = foodItems.filter(function (i) { return (foodCart[i.id] || 0) > 0; });
-        if (!chosen.length) return setMsg('orderActionStatus', 'Select at least one food item.', false);
-        if (!addr) return setMsg('orderActionStatus', 'Enter your delivery address.', false);
-        var total = chosen.reduce(function (s, i) { return s + i.price * foodCart[i.id]; }, 0);
-        var summary = chosen.map(function (i) { return foodCart[i.id] + 'x ' + i.name; }).join(', ') + ' -> ' + addr;
-        submitOrder('Food', summary, total, 'Partner Kitchen', addr);
-      };
+    async function submitOrder(service, summary, amount, pickup, drop) {
+      if (!currentSession) return;
+      setMsg('orderActionStatus', 'Placing your order...', true);
+      try {
+        var res = await VegaSyncBridge.placeOrder({
+          service: service,
+          customerPhone: currentSession.phone,
+          summary: summary,
+          amount: amount,
+          pickup: pickup || '',
+          drop: drop || ''
+        });
+        setMsg('orderActionStatus', 'Order placed! ID: ' + res.orderId + ' (Delivery OTP: ' + res.order.deliveryOtp + ')', true);
+        loadMyOrders();
+      } catch (err) {
+        setMsg('orderActionStatus', err.message || 'Failed to place order.', false);
+      }
+    }
 
-      el('orderMartBtn').onclick = function () {
-        var addr = el('martAddress').value.trim();
-        var chosen = martItems.filter(function (i) { return (martCart[i.id] || 0) > 0; });
-        if (!chosen.length) return setMsg('orderActionStatus', 'Select at least one grocery item.', false);
-        if (!addr) return setMsg('orderActionStatus', 'Enter your delivery address.', false);
-        var total = chosen.reduce(function (s, i) { return s + i.price * martCart[i.id]; }, 0);
-        var summary = chosen.map(function (i) { return martCart[i.id] + 'x ' + i.name; }).join(', ') + ' -> ' + addr;
-        submitOrder('Mart', summary, total, 'Vega Mart Hub', addr);
-      };
+    el('bookRideBtn').onclick = function () {
+      var pickup = el('ridePickup').value.trim();
+      var drop = el('rideDrop').value.trim();
+      if (!pickup || !drop) return setMsg('orderActionStatus', 'Please enter pickup and drop locations.', false);
+      var fare = updateRideFare();
+      submitOrder('Ride', el('rideVehicle').value + ': ' + pickup + ' -> ' + drop, fare, pickup, drop);
+    };
 
-      el('orderParcelBtn').onclick = function () {
-        var p = el('parcelPickup').value.trim();
-        var d = el('parcelDrop').value.trim();
-        if (!p || !d) return setMsg('orderActionStatus', 'Enter parcel pickup and drop addresses.', false);
-        var sel = el('parcelWeight');
-        var price = Number(sel.options[sel.selectedIndex].getAttribute('data-price')) || 49;
-        var notes = el('parcelNotes').value.trim() || 'Parcel';
-        submitOrder('Parcel', sel.value + ' (' + notes + '): ' + p + ' -> ' + d, price, p, d);
-      };
+    el('orderFoodBtn').onclick = function () {
+      var addr = el('foodAddress').value.trim();
+      var chosen = foodItems.filter(function (i) { return (foodCart[i.id] || 0) > 0; });
+      if (!chosen.length) return setMsg('orderActionStatus', 'Select at least one food item.', false);
+      if (!addr) return setMsg('orderActionStatus', 'Enter your delivery address.', false);
+      var total = chosen.reduce(function (s, i) { return s + i.price * foodCart[i.id]; }, 0);
+      var summary = chosen.map(function (i) { return foodCart[i.id] + 'x ' + i.name; }).join(', ') + ' -> ' + addr;
+      submitOrder('Food', summary, total, 'Partner Kitchen', addr);
+    };
 
-      el('refreshOrdersBtn').onclick = loadMyOrders;
+    el('orderMartBtn').onclick = function () {
+      var addr = el('martAddress').value.trim();
+      var chosen = martItems.filter(function (i) { return (martCart[i.id] || 0) > 0; });
+      if (!chosen.length) return setMsg('orderActionStatus', 'Select at least one grocery item.', false);
+      if (!addr) return setMsg('orderActionStatus', 'Enter your delivery address.', false);
+      var total = chosen.reduce(function (s, i) { return s + i.price * martCart[i.id]; }, 0);
+      var summary = chosen.map(function (i) { return martCart[i.id] + 'x ' + i.name; }).join(', ') + ' -> ' + addr;
+      submitOrder('Mart', summary, total, 'Vega Mart Hub', addr);
+    };
 
-      var existing = VegaOTP.getSession('customer');
-      if (existing) showApp(existing);
-      setInterval(function () { if (currentSession) loadMyOrders(); }, 8000);
-    })();
+    el('orderParcelBtn').onclick = function () {
+      var p = el('parcelPickup').value.trim();
+      var d = el('parcelDrop').value.trim();
+      if (!p || !d) return setMsg('orderActionStatus', 'Enter parcel pickup and drop addresses.', false);
+      var sel = el('parcelWeight');
+      var price = Number(sel.options[sel.selectedIndex].getAttribute('data-price')) || 49;
+      var notes = el('parcelNotes').value.trim() || 'Parcel';
+      submitOrder('Parcel', sel.value + ' (' + notes + '): ' + p + ' -> ' + d, price, p, d);
+    };
+
+    el('refreshOrdersBtn').onclick = loadMyOrders;
+
+    var existing = VegaOTP.getSession('customer');
+    if (existing) showApp(existing);
+    setInterval(function () { if (currentSession) loadMyOrders(); }, 8000);
+  })();
   </script>
 </body>
 </html>
