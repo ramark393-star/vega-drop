@@ -4,6 +4,53 @@
   var Core = global.VegaCustomerCore;
   var Perms = global.VegaPermissions;
   function $(id) { return document.getElementById(id); }
+  var IMAGE_FALLBACK = 'data:image/svg+xml,' + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220"><rect width="320" height="220" fill="#fff7ed"/><path d="M110 84h100l12 100H98z" fill="#fed7aa"/><path d="M133 87V66a27 27 0 0 1 54 0v21" fill="none" stroke="#c2410c" stroke-width="10" stroke-linecap="round"/><circle cx="160" cy="132" r="8" fill="#c2410c"/></svg>'
+  );
+
+  function escapeHtml(value) {
+    return String(value == null ? "" : value).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function safeImageUrl(value) {
+    var raw = String(value || "").trim();
+    if (/^data:image\/(?:png|jpe?g|gif|webp);base64,/i.test(raw)) return raw;
+    try {
+      var url = new URL(raw, global.location.href);
+      return url.protocol === "http:" || url.protocol === "https:" ? url.href : "";
+    } catch (e) { return ""; }
+  }
+
+  function renderFeaturedPromo() {
+    var banner = Core.getState().settings.customerBanner;
+    var rails = document.querySelectorAll(".promo-rail");
+    if (!rails.length) return;
+    if (!banner || banner.active === false) {
+      document.querySelectorAll(".partner-promo-card").forEach(function (card) { card.remove(); });
+      return;
+    }
+    var imageUrl = safeImageUrl(banner.imageUrl);
+    var videoUrl = safeImageUrl(banner.videoUrl);
+    var media = videoUrl
+      ? '<video src="' + escapeHtml(videoUrl) + '" autoplay muted playsinline loop controls></video>'
+      : (imageUrl ? '<img src="' + escapeHtml(imageUrl) + '" alt="" loading="lazy" onerror="this.onerror=null;this.src=\'' + IMAGE_FALLBACK + '\'">' : "");
+    Array.prototype.forEach.call(rails, function (rail, index) {
+      var old = rail.querySelector(".partner-promo-card");
+      if (old) old.remove();
+      var card = document.createElement("div");
+      card.className = "promo-card partner-promo-card";
+      card.innerHTML = '<div><strong>' + escapeHtml(banner.title || banner.tag || "Partner promotion") +
+        '</strong><small>' + escapeHtml(banner.subtitle || "") + '</small></div>' + media;
+      rail.appendChild(card);
+      var video = card.querySelector("video");
+      if (video && index === 0) {
+        var playback = video.play();
+        if (playback && playback.catch) playback.catch(function () {});
+      }
+    });
+  }
 
   function openModal(title, html) {
     $("modal-title").textContent = title;
@@ -20,6 +67,7 @@
     var u = st.user || {};
     var active = st.orders.filter(function (o) { return o.status !== "DELIVERED" && o.status !== "CANCELLED"; });
     $("m-wallet").textContent = "₹" + Number(u.wallet || 0);
+    $("hdr-wallet-value").textContent = String(Number(u.wallet || 0));
     $("m-active").textContent = String(active.length);
     $("m-total").textContent = String(st.orders.length);
     $("m-rewards").textContent = Number(u.rewards || 0) + " pts";
@@ -35,15 +83,21 @@
     $("cart-panel").classList.toggle("hidden", isRp);
     if (isRp) return;
 
+    var categoryAliases = { grocery: ["grocery", "mart"], shopping: ["shopping", "shop"] };
+    var acceptedCategories = categoryAliases[st.category] || [st.category];
+    var matchesCategory = function (category) {
+      var value = String(category || "").toLowerCase();
+      return !value || acceptedCategories.some(function (alias) { return value.indexOf(alias) !== -1; });
+    };
     var shops = st.shops.filter(function (s) {
-      var catMatch = !s.category || String(s.category).toLowerCase().indexOf(st.category) !== -1;
+      var catMatch = matchesCategory(s.category);
       var qMatch = !q || String(s.name || "").toLowerCase().indexOf(q) !== -1;
       return catMatch && qMatch;
     });
     $("shop-count").textContent = shops.length + " live";
     var items = st.products.filter(function (p) {
-      var catMatch = !p.category || String(p.category).toLowerCase().indexOf(st.category) !== -1;
-      var qMatch = !q || String(p.name || "").toLowerCase().indexOf(q) !== -1;
+      var catMatch = matchesCategory(p.category) && p.active !== false;
+      var qMatch = !q || (String(p.name || "").toLowerCase() + " " + String(p.shopName || "").toLowerCase()).indexOf(q) !== -1;
       return catMatch && qMatch;
     });
 
@@ -53,12 +107,14 @@
     }
 
     $("catalog-list").innerHTML = items.map(function (p) {
-      return '<div class="item-card row-between">' +
-        '<div><strong>' + (p.name || "Item") + '</strong><div class="muted">' + (p.shopName || "Vega Drop Partner") + ' • ₹' + Number(p.price || 0) + '</div></div>' +
-        '<button class="btn primary" data-add="' + p.id + '">+ Add</button>' +
+      var image = safeImageUrl(p.imageUrl) || IMAGE_FALLBACK;
+      return '<div class="item-card catalog-product">' +
+        '<img src="' + escapeHtml(image) + '" alt="' + escapeHtml(p.name || "Product") + '" loading="lazy" onerror="this.onerror=null;this.src=\'' + IMAGE_FALLBACK + '\'">' +
+        '<strong>' + escapeHtml(p.name || "Item") + '</strong><div class="muted">' + escapeHtml(p.shopName || "VEGA DROP") + ' • ₹' + Number(p.price || 0) + '</div>' +
+        '<button class="btn primary" data-add="' + escapeHtml(p.id) + '">+ Add</button>' +
       '</div>';
     }).join("") || shops.map(function (s) {
-      return '<div class="item-card"><strong>' + (s.name || s.id) + '</strong><div class="muted">' + (s.address || "Andhra Pradesh") + ' • ' + (s.isOpen ? "OPEN" : "CLOSED") + '</div></div>';
+      return '<div class="item-card catalog-product"><strong>' + escapeHtml(s.name || s.id) + '</strong><div class="muted">' + escapeHtml(s.address || "Andhra Pradesh") + ' • ' + (s.isOpen ? "OPEN" : "CLOSED") + '</div></div>';
     }).join("");
   }
 
@@ -106,14 +162,29 @@
       renderCatalog();
       renderCart();
       renderTrackingAndHistory();
+      renderFeaturedPromo();
     });
   }
 
   function enterApp() {
     $("auth-view").classList.add("hidden");
     $("main-view").classList.remove("hidden");
-    if (Perms && Perms.initAll) Perms.initAll();
+    if (Perms && Perms.initAll) {
+      Perms.initAll().then(function () {
+        updateLocationLabel();
+      });
+    }
     refreshAll();
+  }
+
+  function updateLocationLabel() {
+    var gps = Perms && Perms.getState ? Perms.getState().gps : null;
+    var mode = Core.getState().mode;
+    if (gps && gps.ready) {
+      $("mode-label").textContent = Number(gps.lat).toFixed(4) + ", " + Number(gps.lng).toFixed(4) + " • " + mode;
+    } else {
+      $("mode-label").textContent = "Location unavailable • " + mode;
+    }
   }
 
   function bindEvents() {
@@ -197,16 +268,37 @@
     $("btn-mode-toggle").addEventListener("click", function () {
       var st = Core.getState();
       st.mode = st.mode === "Delivery" ? "Pickup" : "Delivery";
-      $("mode-label").textContent = "Vijayawada • " + st.mode;
+      if (Perms && Perms.requestGps) {
+        Perms.requestGps().then(updateLocationLabel);
+      } else {
+        $("mode-label").textContent = "Location unavailable • " + st.mode;
+      }
+    });
+
+    $("btn-wallet-header").addEventListener("click", function () {
+      var user = Core.getState().user || {};
+      openModal("Vega Drop Wallet", "<p>Available balance: <strong>₹" + Number(user.wallet || 0) + "</strong></p><p class='muted'>Wallet top-up options are available from Wallet / UPI.</p>");
+    });
+    $("btn-wallet-upi").addEventListener("click", function () {
+      $("btn-wallet-header").click();
     });
 
     $("btn-menu").addEventListener("click", function () {
-      var u = Core.getState().user;
-      openModal("Customer Menu", "<p>Account: <strong>" + (u ? (u.name || u.id) : "Guest") + "</strong></p><p>Vega Drop • Maddineni Technologies<br/>Made in India, Andhra Pradesh</p><button class='btn danger' id='btn-logout-now'>Sign Out</button>");
-      setTimeout(function () {
-        var b = $("btn-logout-now");
-        if (b) b.addEventListener("click", function () { Core.logout(); closeModal(); $("main-view").classList.add("hidden"); $("auth-view").classList.remove("hidden"); });
-      }, 0);
+      $("drawer").classList.remove("hidden");
+    });
+
+    $("btn-drawer-close").addEventListener("click", function () { $("drawer").classList.add("hidden"); });
+    $("nav-logout").addEventListener("click", function () {
+      Core.logout();
+      $("drawer").classList.add("hidden");
+      $("main-view").classList.add("hidden");
+      $("auth-view").classList.remove("hidden");
+    });
+
+    $("nav-referral").addEventListener("click", function () {
+      var user = Core.getState().user || {};
+      openModal("Refer & Earn", "<p>Your Vega Drop referral code: <strong>" + escapeHtml(user.phone || user.id || "VEGA") + "</strong></p>");
+      $("drawer").classList.add("hidden");
     });
 
     $("btn-bell").addEventListener("click", function () {
