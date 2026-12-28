@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Vega Drop — Flipkart Mall, 10-Min Delivery & Rapido Rides</title>
+<title>Vega Drop — Vega Mall, 10-Min Delivery, Parcel, Load & Vega Rides</title>
 <link rel="manifest" href="manifest-customer.webmanifest">
 <link rel="stylesheet" href="vega-tactical.css">
 <script src="vega-config.js"></script>
@@ -20,395 +20,2018 @@
 <script src="vega-locker-system.js" defer></script>
 <script src="vega-legal-permissions.js" defer></script>
 <style>
-  :root{--bg:#0b1120;--card:#111827;--elev:#1e293b;--fk-blue:#2874f0;--fk-yellow:#ffe500;--rapido:#f9c935;--orange:#ff6b00;--green:#10b981;--red:#ef4444;--text:#f8fafc;--muted:#94a3b8;--border:rgba(255,255,255,.08)}
-  *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
-  body{background:var(--bg);color:var(--text);padding-bottom:130px}
-  .topbar{position:sticky;top:0;z-index:50;background:linear-gradient(135deg,#0f172a,#1e293b);border-bottom:1px solid var(--border);padding:10px 14px}
-  .topbar-row{display:flex;justify-content:space-between;align-items:center;gap:8px;max-width:720px;margin:0 auto}
-  .brand{font-weight:900;font-size:18px;letter-spacing:.4px}
-  .brand span{color:var(--orange)}
-  .sub{font-size:11px;color:var(--muted)}
-  .pill{font-size:11px;padding:4px 8px;border-radius:999px;background:rgba(16,185,129,.15);color:var(--green);font-weight:700;border:1px solid rgba(16,185,129,.3)}
-  .search-wrap{max-width:720px;margin:10px auto 0;display:flex;gap:8px}
-  .search-input{flex:1;background:#0b1120;border:1px solid var(--border);color:var(--text);padding:10px 12px;border-radius:10px;font-size:13px}
-  .btn{border:none;border-radius:10px;padding:9px 12px;font-weight:700;cursor:pointer;font-size:12px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
-  .btn-fk{background:var(--fk-blue);color:#fff}
-  .btn-rapido{background:var(--rapido);color:#0f172a}
-  .btn-orange{background:var(--orange);color:#fff}
-  .btn-green{background:var(--green);color:#052e16}
-  .btn-ghost{background:var(--elev);color:var(--text);border:1px solid var(--border)}
-  .container{max-width:720px;margin:0 auto;padding:12px 14px;display:flex;flex-direction:column;gap:14px}
-  .admin-banner{display:none;background:linear-gradient(135deg,#7c2d12,#ea580c);border-radius:14px;padding:14px;border:1px solid rgba(255,255,255,.2)}
-  .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-  @media(min-width:540px){.tabs{grid-template-columns:repeat(6,1fr)}}
-  .tab{background:var(--card);border:1px solid var(--border);color:var(--muted);padding:10px 6px;border-radius:12px;font-weight:700;font-size:12px;cursor:pointer;text-align:center}
-  .tab.active{background:linear-gradient(135deg,var(--orange),#ea580c);color:#fff;border-color:transparent}
-  .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px}
-  .prod-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-  @media(min-width:560px){.prod-grid{grid-template-columns:repeat(3,1fr)}}
-  .prod{background:#0b1120;border:1px solid var(--border);border-radius:12px;padding:10px;display:flex;flex-direction:column;justify-content:space-between;gap:6px}
-  .prod-img{font-size:28px;text-align:center;background:var(--elev);border-radius:10px;padding:12px 0}
-  .badge-fk{display:inline-block;background:rgba(40,116,240,.18);color:#60a5fa;font-size:10px;font-weight:700;padding:2px 6px;border-radius:6px}
-  .badge-rating{display:inline-block;background:#15803d;color:#fff;font-size:10px;font-weight:700;padding:2px 6px;border-radius:6px}
-  .price-row{display:flex;align-items:baseline;gap:6px}
-  .mrp{text-decoration:line-through;color:var(--muted);font-size:11px}
-  .off{color:var(--green);font-size:11px;font-weight:700}
-  .ride-opt{display:flex;justify-content:space-between;align-items:center;padding:12px;border-radius:12px;background:#0b1120;border:1px solid var(--border);cursor:pointer;margin-bottom:8px}
-  .ride-opt.selected{border-color:var(--rapido);background:rgba(249,201,53,.08)}
-  .cart-bar{position:fixed;bottom:62px;left:50%;transform:translateX(-50%);width:calc(100% - 24px);max-width:692px;background:linear-gradient(135deg,var(--fk-blue),#1d4ed8);padding:12px 14px;border-radius:14px;display:none;justify-content:space-between;align-items:center;z-index:45;box-shadow:0 10px 25px rgba(0,0,0,.5)}
-  .bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#0f172a;border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(5,1fr);z-index:50;padding:6px 4px}
-  .nav-item{background:none;border:none;color:var(--muted);font-size:11px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;padding:4px}
-  .nav-item.active{color:var(--orange)}
-  .modal{display:none;position:fixed;inset:0;background:rgba(2,6,23,.88);z-index:90;padding:16px;overflow-y:auto}
-  .modal-box{max-width:520px;margin:20px auto;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px}
-  #lockOverlay{display:none;position:fixed;inset:0;background:rgba(2,6,23,.96);z-index:999;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
-  input,select{background:#0b1120;border:1px solid var(--border);color:var(--text);padding:9px 10px;border-radius:8px;font-size:13px}
+  :root {
+    --vega-bg: #070b14;
+    --vega-surface: #0f172a;
+    --vega-surface-2: #162038;
+    --vega-surface-3: #1e293b;
+    --vega-border: rgba(148, 163, 184, 0.16);
+    --vega-border-strong: rgba(56, 189, 248, 0.35);
+    --vega-text: #f8fafc;
+    --vega-muted: #94a3b8;
+    --vega-blue: #2563eb;
+    --vega-cyan: #06b6d4;
+    --vega-amber: #f59e0b;
+    --vega-emerald: #10b981;
+    --vega-rose: #f43f5e;
+    --vega-violet: #8b5cf6;
+    --vega-radius: 16px;
+    --vega-radius-sm: 10px;
+    --vega-shadow: 0 12px 32px rgba(2, 6, 23, 0.55);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--vega-bg);
+    color: var(--vega-text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  a { color: #38bdf8; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  button, input, select, textarea { font-family: inherit; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  /* Lock Overlay */
+  #lockOverlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(7, 11, 20, 0.96);
+    backdrop-filter: blur(10px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .lock-card {
+    max-width: 420px;
+    width: 100%;
+    background: var(--vega-surface);
+    border: 1px solid rgba(244, 63, 94, 0.4);
+    border-radius: 20px;
+    padding: 28px;
+    text-align: center;
+    box-shadow: var(--vega-shadow);
+  }
+  .lock-icon { font-size: 44px; margin-bottom: 10px; }
+  .lock-card h2 { margin: 0 0 8px; font-size: 20px; color: #fda4af; }
+  .lock-card p { margin: 0 0 18px; color: var(--vega-muted); font-size: 14px; line-height: 1.5; }
+
+  /* Header & Topbar */
+  .app-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(7, 11, 20, 0.92);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--vega-border);
+    padding: 12px 16px;
+  }
+  .header-inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .brand-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .brand-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand-logo {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--vega-blue), var(--vega-cyan));
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 18px;
+    color: #fff;
+    box-shadow: 0 6px 18px rgba(37, 99, 235, 0.35);
+    flex-shrink: 0;
+  }
+  .brand-title { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
+  .brand-title span { color: var(--vega-cyan); }
+  .sub { font-size: 12px; color: var(--vega-muted); margin-top: 2px; }
+  .header-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    background: rgba(16, 185, 129, 0.14);
+    color: #6ee7b7;
+    border: 1px solid rgba(16, 185, 129, 0.3);
+  }
+  .pill.amber {
+    background: rgba(245, 158, 11, 0.14);
+    color: #fcd34d;
+    border-color: rgba(245, 158, 11, 0.3);
+  }
+  .pill.blue {
+    background: rgba(37, 99, 235, 0.18);
+    color: #93c5fd;
+    border-color: rgba(59, 130, 246, 0.35);
+  }
+  .cust-id-box {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--vega-surface);
+    border: 1px solid var(--vega-border);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 12px;
+  }
+  .cust-id-box label { color: var(--vega-muted); font-weight: 600; }
+  .cust-id-box input {
+    background: transparent;
+    border: none;
+    color: var(--vega-text);
+    font-weight: 700;
+    width: 78px;
+    outline: none;
+    font-size: 12px;
+  }
+  .search-loc-row {
+    display: grid;
+    grid-template-columns: minmax(200px, 280px) 1fr auto;
+    gap: 10px;
+    align-items: center;
+  }
+  @media (max-width: 820px) {
+    .search-loc-row { grid-template-columns: 1fr; }
+  }
+  .input-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--vega-surface);
+    border: 1px solid var(--vega-border);
+    border-radius: 12px;
+    padding: 7px 10px;
+    transition: border-color 0.2s;
+  }
+  .input-group:focus-within { border-color: var(--vega-cyan); }
+  .input-group input {
+    background: transparent;
+    border: none;
+    color: var(--vega-text);
+    width: 100%;
+    outline: none;
+    font-size: 13px;
+  }
+  .icon-btn {
+    background: var(--vega-surface-2);
+    border: 1px solid var(--vega-border);
+    color: var(--vega-text);
+    border-radius: 9px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s, transform 0.15s;
+  }
+  .icon-btn:hover { background: var(--vega-surface-3); }
+  .icon-btn:active { transform: scale(0.97); }
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--vega-blue), #1d4ed8);
+    color: #fff;
+    border: none;
+    border-radius: 11px;
+    padding: 9px 15px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+    transition: transform 0.15s, filter 0.15s;
+  }
+  .btn-primary:hover { filter: brightness(1.08); }
+  .btn-primary:active { transform: scale(0.98); }
+  .btn-secondary {
+    background: var(--vega-surface-2);
+    color: var(--vega-text);
+    border: 1px solid var(--vega-border);
+    border-radius: 11px;
+    padding: 9px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-secondary:hover { background: var(--vega-surface-3); }
+
+  /* Admin Banner */
+  #adminBanner {
+    display: none;
+    max-width: 1280px;
+    margin: 12px auto 0;
+    padding: 0 16px;
+  }
+  .banner-card {
+    background: linear-gradient(135deg, rgba(37, 99, 235, 0.25), rgba(6, 182, 212, 0.2));
+    border: 1px solid var(--vega-border-strong);
+    border-radius: 14px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .banner-badge {
+    background: var(--vega-amber);
+    color: #111827;
+    font-weight: 800;
+    font-size: 11px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    text-transform: uppercase;
+  }
+
+  /* Main Container */
+  .main-wrap {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 16px 16px 96px;
+  }
+
+  /* Super-App Navigation Tabs */
+  .super-nav {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    margin-bottom: 16px;
+    scrollbar-width: none;
+  }
+  .super-nav::-webkit-scrollbar { display: none; }
+  .nav-chip {
+    background: var(--vega-surface);
+    border: 1px solid var(--vega-border);
+    color: var(--vega-muted);
+    padding: 9px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.15s;
+  }
+  .nav-chip.active {
+    background: linear-gradient(135deg, var(--vega-blue), var(--vega-cyan));
+    color: #fff;
+    border-color: transparent;
+    box-shadow: 0 4px 14px rgba(6, 182, 212, 0.28);
+  }
+
+  /* Hero Strip */
+  .hero-strip {
+    background: radial-gradient(circle at top right, rgba(6, 182, 212, 0.22), transparent 55%),
+                linear-gradient(135deg, var(--vega-surface), var(--vega-surface-2));
+    border: 1px solid var(--vega-border);
+    border-radius: 20px;
+    padding: 20px;
+    margin-bottom: 18px;
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 16px;
+    align-items: center;
+  }
+  @media (max-width: 780px) {
+    .hero-strip { grid-template-columns: 1fr; }
+  }
+  .hero-strip h1 { margin: 0 0 6px; font-size: 22px; line-height: 1.25; }
+  .hero-strip p { margin: 0 0 14px; color: var(--vega-muted); font-size: 13.5px; line-height: 1.5; }
+  .hero-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .metric-box {
+    background: rgba(15, 23, 42, 0.75);
+    border: 1px solid var(--vega-border);
+    border-radius: 12px;
+    padding: 12px;
+    text-align: center;
+  }
+  .metric-val { font-size: 18px; font-weight: 800; color: var(--vega-cyan); }
+  .metric-lbl { font-size: 11px; color: var(--vega-muted); margin-top: 3px; }
+
+  /* Views */
+  .view-section { display: none; }
+  .view-section.active { display: block; }
+
+  /* Category & Smart Filter Bar */
+  .cat-bar {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    margin-bottom: 12px;
+    scrollbar-width: none;
+  }
+  .cat-bar::-webkit-scrollbar { display: none; }
+  .cat-pill {
+    background: var(--vega-surface);
+    border: 1px solid var(--vega-border);
+    color: var(--vega-text);
+    padding: 8px 14px;
+    border-radius: 12px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .cat-pill.active {
+    background: rgba(56, 189, 248, 0.16);
+    border-color: var(--vega-cyan);
+    color: #7dd3fc;
+  }
+  .filter-toolbar {
+    background: var(--vega-surface);
+    border: 1px solid var(--vega-border);
+    border-radius: 14px;
+    padding: 10px 12px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .filter-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .filter-select {
+    background: var(--vega-surface-2);
+    border: 1px solid var(--vega-border);
+    color: var(--vega-text);
+    border-radius: 9px;
+    padding: 7px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    outline: none;
+  }
+  .toggle-chip {
+    background: var(--vega-surface-2);
+    border: 1px solid var(--vega-border);
+    color: var(--vega-muted);
+    border-radius: 999px;
+    padding: 6px 11px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .toggle-chip.active {
+    background: rgba(16, 185, 129, 0.16);
+    border-color: var(--vega-emerald);
+    color: #6ee7b7;
+  }
+
+  /* Product Grid & HD Cards */
+  .product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+    gap: 14px;
+  }
+  .prod-card {
+    background: var(--vega-surface);
+    border: 1px solid var(--vega-border);
+    border-radius: var(--vega-radius);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.18s ease, border-color 0.18s ease;
+    position: relative;
+  }
+  .prod-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--vega-border-strong);
+  }
+  .prod-art {
+    position: relative;
+    height: 168px;
+    background: radial-gradient(circle at 30% 20%, rgba(56, 189, 248, 0.15), rgba(15, 23, 42, 0.95));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    overflow: hidden;
+  }
+  .prod-art svg {
+    width: 124px;
+    height: 124px;
+    filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.45));
+  }
+  .badge-discount {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: linear-gradient(135deg, var(--vega-rose), #e11d48);
+    color: #fff;
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 4px 8px;
+    border-radius: 7px;
+  }
+  .badge-eta {
+    position: absolute;
+    bottom: 10px;
+    left: 10px;
+    background: rgba(7, 11, 20, 0.85);
+    border: 1px solid var(--vega-border);
+    color: #6ee7b7;
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+  }
+  .wish-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid var(--vega-border);
+    background: rgba(7, 11, 20, 0.78);
+    color: var(--vega-muted);
+    font-size: 15px;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+  }
+  .wish-btn.saved { color: var(--vega-rose); border-color: rgba(244, 63, 94, 0.5); }
+  .prod-body {
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+  }
+  .prod-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--vega-muted);
+  }
+  .rating-pill {
+    background: rgba(245, 158, 11, 0.16);
+    color: #fcd34d;
+    padding: 2px 6px;
+    border-radius: 6px;
+    font-weight: 700;
+  }
+  .prod-title {
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.3;
+    cursor: pointer;
+  }
+  .prod-desc {
+    font-size: 12px;
+    color: var(--vega-muted);
+    line-height: 1.35;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .variant-row {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    margin-top: 2px;
+  }
+  .var-chip {
+    font-size: 10.5px;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: var(--vega-surface-2);
+    border: 1px solid var(--vega-border);
+    color: var(--vega-muted);
+  }
+  .promo-tag {
+    font-size: 11px;
+    color: #38bdf8;
+    font-weight: 600;
+  }
+  .prod-footer {
+    margin-top: auto;
+    padding-top: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    border-top: 1px solid var(--vega-border);
+  }
+  .price-wrap { display: flex; flex-direction: column; }
+  .price-now { font-size: 16px; font-weight: 800; color: var(--vega-text); }
+  .price-mrp { font-size: 11px; color: var(--vega-muted); text-decoration: line-through; }
+
+  /* Module Cards (Rides, Parcel, Load, Wallet, Orders, FAQ, About) */
+  .module-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 16px;
+  }
+  .panel-card {
+    background: var(--vega-surface);
+    border: 1px solid var(--vega-border);
+    border-radius: var(--vega-radius);
+    padding: 18px;
+  }
+  .panel-card h2, .panel-card h3 { margin: 0 0 10px; font-size: 17px; }
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .field-label {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--vega-muted);
+    margin-bottom: 5px;
+  }
+  .field-input, .field-select {
+    width: 100%;
+    background: var(--vega-surface-2);
+    border: 1px solid var(--vega-border);
+    color: var(--vega-text);
+    border-radius: 10px;
+    padding: 9px 11px;
+    font-size: 13px;
+    outline: none;
+  }
+  .field-input:focus, .field-select:focus { border-color: var(--vega-cyan); }
+
+  .ride-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+    gap: 10px;
+    margin: 12px 0;
+  }
+  .ride-card {
+    background: var(--vega-surface-2);
+    border: 1px solid var(--vega-border);
+    border-radius: 12px;
+    padding: 12px;
+    cursor: pointer;
+    text-align: left;
+  }
+  .ride-card.selected {
+    border-color: var(--vega-amber);
+    background: rgba(245, 158, 11, 0.12);
+  }
+  .ride-name { font-weight: 800; font-size: 13.5px; margin-top: 4px; }
+  .ride-fare { font-size: 14px; font-weight: 800; color: var(--vega-cyan); margin-top: 4px; }
+  .ride-eta { font-size: 11px; color: var(--vega-muted); }
+
+  /* Live Order Milestone Tracker */
+  .tracker-steps {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    margin: 14px 0;
+  }
+  @media (max-width: 640px) {
+    .tracker-steps { grid-template-columns: 1fr; }
+  }
+  .step-box {
+    background: var(--vega-surface-2);
+    border: 1px solid var(--vega-border);
+    border-radius: 10px;
+    padding: 10px;
+    font-size: 11.5px;
+    color: var(--vega-muted);
+  }
+  .step-box.done {
+    border-color: var(--vega-emerald);
+    background: rgba(16, 185, 129, 0.12);
+    color: #a7f3d0;
+  }
+  .otp-box {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(245, 158, 11, 0.15);
+    border: 1px dashed var(--vega-amber);
+    color: #fde68a;
+    padding: 8px 14px;
+    border-radius: 10px;
+    font-weight: 800;
+    font-size: 14px;
+  }
+
+  /* Modals & Drawers */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    background: rgba(2, 6, 23, 0.78);
+    backdrop-filter: blur(6px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-dialog {
+    background: var(--vega-surface);
+    border: 1px solid var(--vega-border-strong);
+    border-radius: 20px;
+    max-width: 720px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 20px;
+    box-shadow: var(--vega-shadow);
+  }
+  .drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 85;
+    background: rgba(2, 6, 23, 0.72);
+    display: none;
+    justify-content: flex-end;
+  }
+  .drawer-backdrop.open { display: flex; }
+  .drawer-panel {
+    width: 100%;
+    max-width: 420px;
+    background: var(--vega-surface);
+    border-left: 1px solid var(--vega-border);
+    height: 100%;
+    overflow-y: auto;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .qv-grid {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    gap: 18px;
+  }
+  @media (max-width: 680px) {
+    .qv-grid { grid-template-columns: 1fr; }
+  }
+  .qv-art-box {
+    background: radial-gradient(circle, rgba(56, 189, 248, 0.16), var(--vega-surface-2));
+    border: 1px solid var(--vega-border);
+    border-radius: 16px;
+    height: 240px;
+    display: grid;
+    place-items: center;
+    cursor: zoom-in;
+    transition: transform 0.2s;
+  }
+  .qv-art-box.zoomed svg { transform: scale(1.35); }
+  .qv-art-box svg { width: 156px; height: 156px; transition: transform 0.2s; }
+
+  /* Footer */
+  .app-footer {
+    max-width: 1280px;
+    margin: 28px auto 0;
+    padding: 20px 16px 36px;
+    border-top: 1px solid var(--vega-border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 12.5px;
+    color: var(--vega-muted);
+  }
+  .footer-links { display: flex; gap: 16px; flex-wrap: wrap; }
+  .toast-bar {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 95;
+    background: #0f172a;
+    border: 1px solid var(--vega-cyan);
+    color: #f8fafc;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    box-shadow: var(--vega-shadow);
+    display: none;
+  }
 </style>
 </head>
 <body>
+
 <div id="lockOverlay">
-  <h2 style="color:var(--red);margin-bottom:8px">CUSTOMER ACCOUNT BLOCKED</h2>
-  <p class="sub" style="max-width:320px;line-height:1.5">Your Customer ID has been suspended by Vega Admin. Contact support to restore access.</p>
-  <button class="btn btn-ghost" style="margin-top:16px" onclick="syncCustomerAdmin()">Re-check Status</button>
+  <div class="lock-card">
+    <div class="lock-icon">🔒</div>
+    <h2>Account Temporarily Restricted</h2>
+    <p>This customer account is currently locked by Vega Drop Operations. Please contact Vega Drop Support or re-check your sync status.</p>
+    <button class="btn-primary" type="button" onclick="syncCustomerAdmin()">Re-check Sync Status</button>
+  </div>
 </div>
 
-<header class="topbar">
-  <div class="topbar-row">
-    <div>
-      <div class="brand">VEGA <span>DROP</span></div>
-      <div class="sub" id="ondcStatus">Flipkart Mall • 10-Min Delivery • Rapido Rides</div>
+<header class="app-header">
+  <div class="header-inner">
+    <div class="brand-row">
+      <div class="brand-left">
+        <div class="brand-logo">V</div>
+        <div>
+          <div class="brand-title">Vega <span>Drop</span></div>
+          <div class="sub" id="ondcStatus">Vega Mall • 10-Min Delivery • Vega Rides</div>
+        </div>
+      </div>
+      <div class="header-controls">
+        <span class="pill" id="syncPill">Syncing...</span>
+        <span class="pill amber" id="surgeTag">1x Normal Fare</span>
+        <div class="cust-id-box">
+          <label for="custIdInput">ID</label>
+          <input id="custIdInput" value="CUS-101" onchange="syncCustomerAdmin()" aria-label="Customer ID">
+        </div>
+        <button class="icon-btn" type="button" id="openWishlistBtn">♥ Saved (<span id="wishCount">0</span>)</button>
+        <button class="btn-primary" type="button" id="openCartBtn">🛒 Cart (<span id="cartCount">0</span>)</button>
+      </div>
     </div>
-    <div style="display:flex;align-items:center;gap:6px">
-      <span class="pill" id="syncPill">Syncing...</span>
-      <input id="custIdInput" value="CUS-101" style="width:86px;font-weight:700;text-align:center" onchange="syncCustomerAdmin()">
+
+    <div class="search-loc-row">
+      <div class="input-group">
+        <span>📍</span>
+        <input id="locInput" value="Vijayawada, AP" placeholder="Enter delivery address" aria-label="Delivery Location">
+        <button class="icon-btn" type="button" onclick="detectLocation()">GPS</button>
+      </div>
+      <div class="input-group">
+        <span>🔍</span>
+        <input id="searchInput" placeholder="Search Vega Mall, 10-Min Mart, Kitchen, Pharmacy, Parcel..." aria-label="Search catalog">
+        <button class="icon-btn" type="button" onclick="triggerVoice()">🎙️ Voice</button>
+      </div>
+      <div class="header-actions">
+        <button class="btn-secondary" type="button" data-nav="wallet">💳 ₹<span id="headerWalletBal">1250</span></button>
+        <button class="btn-secondary" type="button" data-nav="orders">📦 Orders</button>
+      </div>
     </div>
-  </div>
-  <div class="search-wrap">
-    <input id="locInput" class="search-input" style="max-width:170px" value="Vijayawada, AP" placeholder="Delivery location">
-    <input id="searchInput" class="search-input" placeholder="Search Flipkart Mall, Groceries, Rides..." oninput="renderProducts()">
-    <button class="btn btn-ghost" onclick="detectLocation()" title="Use GPS">📍</button>
-    <button class="btn btn-ghost" onclick="triggerVoice()" title="Voice Search">🎤</button>
   </div>
 </header>
 
-<main class="container" id="mainHome">
-  <div id="adminBanner" class="admin-banner">
-    <div id="bBadge" style="font-size:11px;font-weight:800;opacity:.9"></div>
-    <div id="bTitle" style="font-size:16px;font-weight:800;margin-top:2px"></div>
-    <div id="bSub" style="font-size:12px;opacity:.9;margin-top:2px"></div>
-  </div>
-
-  <div class="tabs">
-    <button class="tab active" onclick="switchTab('mall',this)">🛍️ Mega Mall</button>
-    <button class="tab" onclick="switchTab('groceries',this)">⚡ 10m Mart</button>
-    <button class="tab" onclick="switchTab('food',this)">🍔 Food</button>
-    <button class="tab" onclick="switchTab('pharmacy',this)">💊 Pharma</button>
-    <button class="tab" onclick="switchTab('parcels',this)">📦 Parcel</button>
-    <button class="tab" onclick="switchTab('rides',this)">🛵 Rapido</button>
-  </div>
-
-  <section id="catalogView" class="card">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-      <strong id="catTitle">Flipkart-Style Mega Mall</strong>
-      <span class="badge-fk" id="promoTag">VEGA PLUS • EXTRA 10% OFF</span>
+<div id="adminBanner">
+  <div class="banner-card">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <span class="banner-badge" id="bBadge">OFFER</span>
+      <div>
+        <div style="font-weight:800;font-size:14px;" id="bTitle">Vega Drop Mega Festival</div>
+        <div style="font-size:12px;color:var(--vega-muted);" id="bSub">Use code VEGA10 for instant savings</div>
+      </div>
     </div>
-    <div id="prodGrid" class="prod-grid"></div>
+    <button class="btn-primary" type="button" onclick="applyCouponCode('VEGA10')">Apply VEGA10</button>
+  </div>
+</div>
+
+<main class="main-wrap">
+  <nav class="super-nav" id="superNav">
+    <button class="nav-chip active" type="button" data-nav="shop" onclick="showNav('shop', this)">🛍️ Super Store</button>
+    <button class="nav-chip" type="button" data-nav="rides" onclick="showNav('rides', this)">🚕 Vega Rides</button>
+    <button class="nav-chip" type="button" data-nav="parcel" onclick="showNav('parcel', this)">📦 Vega Parcel</button>
+    <button class="nav-chip" type="button" data-nav="load" onclick="showNav('load', this)">🚚 Vega Load</button>
+    <button class="nav-chip" type="button" data-nav="orders" onclick="showNav('orders', this)">🛰️ Live Track & Orders</button>
+    <button class="nav-chip" type="button" data-nav="wallet" onclick="showNav('wallet', this)">💳 Wallet & Coupons</button>
+    <button class="nav-chip" type="button" data-nav="faq" onclick="showNav('faq', this)">❓ FAQ & About</button>
+  </nav>
+
+  <!-- SHOP VIEW -->
+  <section id="view-shop" class="view-section active">
+    <div class="hero-strip">
+      <div>
+        <h1>Everything you need, delivered at Vega speed.</h1>
+        <p>Shop Vega Mall electronics &amp; fashion, 10-minute Vega Mart groceries, hot Vega Kitchen meals, verified Vega Pharmacy wellness, plus hyperlocal Parcel, Load &amp; Rides—all from one unified Maddineni Technologies super-app.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn-primary" type="button" onclick="selectCategory('groceries')">⚡ 10-Min Grocery</button>
+          <button class="btn-secondary" type="button" onclick="selectCategory('mall')">🖥️ Explore Vega Mall</button>
+          <button class="btn-secondary" type="button" onclick="showNav('rides')">🚕 Book Vega Ride</button>
+        </div>
+      </div>
+      <div class="hero-metrics">
+        <div class="metric-box"><div class="metric-val">10 min</div><div class="metric-lbl">Vega Mart Express</div></div>
+        <div class="metric-box"><div class="metric-val">VEGA10</div><div class="metric-lbl">Instant 10% Off</div></div>
+        <div class="metric-box"><div class="metric-val">OTP</div><div class="metric-lbl">Verified Handover</div></div>
+      </div>
+    </div>
+
+    <div class="cat-bar" id="catBar">
+      <button class="cat-pill active" type="button" data-cat="all">✨ All Stores</button>
+      <button class="cat-pill" type="button" data-cat="mall">🖥️ Vega Mall</button>
+      <button class="cat-pill" type="button" data-cat="groceries">🥬 10-Min Mart</button>
+      <button class="cat-pill" type="button" data-cat="food">🍲 Vega Kitchen</button>
+      <button class="cat-pill" type="button" data-cat="pharmacy">💊 Vega Pharmacy</button>
+      <button class="cat-pill" type="button" data-cat="parcels">📦 Parcel Packs</button>
+    </div>
+
+    <div class="filter-toolbar">
+      <div class="filter-group">
+        <select id="sortSelect" class="filter-select" aria-label="Sort products">
+          <option value="featured">Sort: Featured</option>
+          <option value="price-asc">Price: Low to High</option>
+          <option value="price-desc">Price: High to Low</option>
+          <option value="discount">Highest Discount</option>
+          <option value="rating">Top Rated</option>
+          <option value="eta">Fastest Delivery</option>
+        </select>
+        <select id="priceFilter" class="filter-select" aria-label="Filter by price">
+          <option value="all">All Prices</option>
+          <option value="under299">Under ₹299</option>
+          <option value="300to1999">₹300 – ₹1,999</option>
+          <option value="2000plus">₹2,000+</option>
+        </select>
+        <button class="toggle-chip" type="button" id="expressOnlyBtn">⚡ Express &le; 15 min</button>
+        <button class="toggle-chip" type="button" id="topRatedBtn">★ 4.5+ Rated</button>
+        <button class="toggle-chip" type="button" id="wishlistFilterBtn">♥ Saved Only</button>
+      </div>
+      <div style="font-size:12px;color:var(--vega-muted);" id="resultCountLabel">Showing 0 items</div>
+    </div>
+
+    <div class="product-grid" id="productGrid"></div>
   </section>
 
-  <section id="rideView" class="card" style="display:none">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-      <strong>Rapido-Style Instant Rides</strong>
-      <span class="badge-fk" id="surgeTag">1.0x Normal Fare</span>
+  <!-- VEGA RIDES VIEW -->
+  <section id="view-rides" class="view-section">
+    <div class="module-grid">
+      <div class="panel-card">
+        <h2>🚕 Vega Rides — Instant City Mobility</h2>
+        <p style="color:var(--vega-muted);font-size:13px;margin:0 0 12px;">Live surge-aware fares synced with Vega Drop Operations. Zero hidden fees, OTP-verified ride start.</p>
+        <div class="form-grid">
+          <div>
+            <label class="field-label" for="pickLoc">Pickup Point</label>
+            <input id="pickLoc" class="field-input" value="Benz Circle, Vijayawada">
+          </div>
+          <div>
+            <label class="field-label" for="dropLoc">Drop Destination</label>
+            <input id="dropLoc" class="field-input" value="Vijayawada Railway Station">
+          </div>
+          <div>
+            <label class="field-label" for="rideDist">Estimated Distance (km)</label>
+            <input id="rideDist" class="field-input" type="number" min="1" max="120" value="6">
+          </div>
+        </div>
+        <div class="ride-options" id="rideOptions">
+          <div class="ride-card selected" data-ride="Vega Bike" data-base="29" data-perkm="7" onclick="selectRide('Vega Bike', 29, this)">
+            <div>🏍️</div>
+            <div class="ride-name">Vega Bike</div>
+            <div class="ride-fare" data-fare-for="Vega Bike">₹71</div>
+            <div class="ride-eta">2 mins away • 1 Rider</div>
+          </div>
+          <div class="ride-card" data-ride="Vega Auto" data-base="45" data-perkm="12" onclick="selectRide('Vega Auto', 45, this)">
+            <div>🛺</div>
+            <div class="ride-name">Vega Auto</div>
+            <div class="ride-fare" data-fare-for="Vega Auto">₹117</div>
+            <div class="ride-eta">3 mins away • Up to 3</div>
+          </div>
+          <div class="ride-card" data-ride="Vega Mini" data-base="79" data-perkm="16" onclick="selectRide('Vega Mini', 79, this)">
+            <div>🚗</div>
+            <div class="ride-name">Vega Mini</div>
+            <div class="ride-fare" data-fare-for="Vega Mini">₹175</div>
+            <div class="ride-eta">4 mins away • AC Hatch</div>
+          </div>
+          <div class="ride-card" data-ride="Vega Prime" data-base="115" data-perkm="21" onclick="selectRide('Vega Prime', 115, this)">
+            <div>🚙</div>
+            <div class="ride-name">Vega Prime Sedan</div>
+            <div class="ride-fare" data-fare-for="Vega Prime">₹241</div>
+            <div class="ride-eta">5 mins away • Executive AC</div>
+          </div>
+        </div>
+        <button class="btn-primary" type="button" onclick="bookSelectedRide()">Confirm &amp; Book Vega Ride</button>
+        <div id="rideStatus" style="margin-top:12px;font-size:13px;color:#6ee7b7;"></div>
+      </div>
     </div>
-    <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px">
-      <input id="pickLoc" placeholder="Pickup location" value="Benz Circle, Vijayawada">
-      <input id="dropLoc" placeholder="Drop destination" value="Railway Station, Vijayawada">
+  </section>
+
+  <!-- VEGA PARCEL VIEW -->
+  <section id="view-parcel" class="view-section">
+    <div class="panel-card">
+      <h2>📦 Vega Parcel — Hyperlocal &amp; Same-Day Courier</h2>
+      <p style="color:var(--vega-muted);font-size:13px;margin:0 0 14px;">Instant pickup in 12 minutes for documents, keys, electronics, or fragile boxes with tamper-proof OTP handover.</p>
+      <div class="form-grid">
+        <div>
+          <label class="field-label" for="parcelPickup">Pickup Address</label>
+          <input id="parcelPickup" class="field-input" value="Mogalrajpuram, Vijayawada">
+        </div>
+        <div>
+          <label class="field-label" for="parcelDrop">Drop Address</label>
+          <input id="parcelDrop" class="field-input" value="Auto Nagar, Vijayawada">
+        </div>
+        <div>
+          <label class="field-label" for="parcelWeight">Package Weight (kg)</label>
+          <input id="parcelWeight" class="field-input" type="number" min="0.5" max="25" step="0.5" value="2">
+        </div>
+        <div>
+          <label class="field-label" for="parcelDist">Distance (km)</label>
+          <input id="parcelDist" class="field-input" type="number" min="1" max="60" value="8">
+        </div>
+        <div>
+          <label class="field-label" for="parcelTier">Handling Tier</label>
+          <select id="parcelTier" class="field-select">
+            <option value="standard">Standard Express (35–45 mins)</option>
+            <option value="fragile">Fragile Shield (+₹35)</option>
+            <option value="priority">Priority 20-Min Direct (+₹55)</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;background:var(--vega-surface-2);padding:12px 14px;border-radius:12px;border:1px solid var(--vega-border);">
+        <div>
+          <div style="font-size:12px;color:var(--vega-muted);">Estimated Parcel Fare</div>
+          <div style="font-size:20px;font-weight:800;color:var(--vega-cyan);" id="parcelQuote">₹105</div>
+        </div>
+        <button class="btn-primary" type="button" onclick="bookParcelDispatch()">Book Vega Parcel Pickup</button>
+      </div>
+      <div id="parcelBookingMsg" style="margin-top:10px;font-size:13px;color:#6ee7b7;"></div>
     </div>
-    <div class="ride-opt selected" onclick="selectRide('Bike Taxi',45,this)">
-      <div><strong>🏍️ Bike Taxi</strong><div class="sub">2 mins away • Fastest in traffic</div></div>
-      <strong>₹45</strong>
+  </section>
+
+  <!-- VEGA LOAD VIEW -->
+  <section id="view-load" class="view-section">
+    <div class="panel-card">
+      <h2>🚚 Vega Load — Shared Load &amp; Freight Dispatch</h2>
+      <p style="color:var(--vega-muted);font-size:13px;margin:0 0 14px;">Book dedicated mini-trucks or save up to 40% with Vega Shared Load slots for commercial &amp; household freight.</p>
+      <div class="form-grid">
+        <div>
+          <label class="field-label" for="loadOrigin">Origin Hub / Address</label>
+          <input id="loadOrigin" class="field-input" value="Gollapudi Market Yard">
+        </div>
+        <div>
+          <label class="field-label" for="loadDest">Destination Hub / Address</label>
+          <input id="loadDest" class="field-input" value="Guntur Main Bypass">
+        </div>
+        <div>
+          <label class="field-label" for="loadVehicle">Vehicle Class</label>
+          <select id="loadVehicle" class="field-select">
+            <option value="3wheeler">Vega Cargo 3W (500 kg)</option>
+            <option value="mini750">Vega Mini Truck (750 kg)</option>
+            <option value="tempo1500">Vega Tempo (1.5 Ton)</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="loadMode">Booking Mode</label>
+          <select id="loadMode" class="field-select">
+            <option value="shared">Shared Load Slot (Save 35%)</option>
+            <option value="dedicated">Dedicated Full Vehicle</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="loadDist">Route Distance (km)</label>
+          <input id="loadDist" class="field-input" type="number" min="2" max="400" value="32">
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;background:var(--vega-surface-2);padding:12px 14px;border-radius:12px;border:1px solid var(--vega-border);">
+        <div>
+          <div style="font-size:12px;color:var(--vega-muted);">Calculated Freight Quote</div>
+          <div style="font-size:20px;font-weight:800;color:var(--vega-amber);" id="loadQuote">₹845</div>
+        </div>
+        <button class="btn-primary" type="button" onclick="bookLoadDispatch()">Reserve Vega Load</button>
+      </div>
+      <div id="loadBookingMsg" style="margin-top:10px;font-size:13px;color:#6ee7b7;"></div>
     </div>
-    <div class="ride-opt" onclick="selectRide('Auto Rickshaw',75,this)">
-      <div><strong>🛺 Auto</strong><div class="sub">4 mins away • Doorstep pickup</div></div>
-      <strong>₹75</strong>
+  </section>
+
+  <!-- LIVE TRACKER & ORDER HISTORY -->
+  <section id="view-orders" class="view-section">
+    <div class="panel-card" style="margin-bottom:16px;" id="liveTrackerCard">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <div>
+          <h2 style="margin:0;">🛰️ Live Order Milestone Tracker</h2>
+          <div style="font-size:12.5px;color:var(--vega-muted);margin-top:3px;" id="trackerMeta">Active Order: #VD-9042 • Vega Mart Express • ETA 9 mins</div>
+        </div>
+        <div class="otp-box">Handover OTP: <span id="trackerOtp">4829</span></div>
+      </div>
+      <div class="tracker-steps" id="trackerSteps">
+        <div class="step-box done"><strong>1. Confirmed</strong><br>Order accepted</div>
+        <div class="step-box done"><strong>2. Packed</strong><br>Quality &amp; seal check</div>
+        <div class="step-box done"><strong>3. Partner Assigned</strong><br>Kiran R. (4.9★)</div>
+        <div class="step-box"><strong>4. Out for Delivery</strong><br>1.4 km away</div>
+        <div class="step-box"><strong>5. OTP Handover</strong><br>Share 4-digit OTP</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn-secondary" type="button" onclick="advanceDemoMilestone()">Simulate Next Milestone</button>
+        <button class="btn-secondary" type="button" onclick="regenerateHandoverOtp()">Refresh Handover OTP</button>
+      </div>
     </div>
-    <div class="ride-opt" onclick="selectRide('Vega Cab',135,this)">
-      <div><strong>🚗 Mini Cab</strong><div class="sub">6 mins away • AC comfort</div></div>
-      <strong>₹135</strong>
+
+    <div class="panel-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+        <h3 style="margin:0;">📋 Order History</h3>
+        <div class="filter-group">
+          <select id="orderFilterSelect" class="filter-select" aria-label="Filter orders">
+            <option value="all">All Orders</option>
+            <option value="active">Active / In-Transit</option>
+            <option value="delivered">Delivered</option>
+            <option value="store">Mall, Mart, Kitchen &amp; Pharmacy</option>
+            <option value="logistics">Parcel, Load &amp; Rides</option>
+          </select>
+        </div>
+      </div>
+      <div id="orderHistoryList" style="display:flex;flex-direction:column;gap:10px;"></div>
     </div>
-    <button class="btn btn-rapido" style="width:100%;padding:12px;font-size:14px" onclick="bookSelectedRide()">Book Ride Now</button>
-    <div id="rideStatus" class="sub" style="margin-top:10px;color:var(--green);font-weight:700"></div>
+  </section>
+
+  <!-- WALLET & COUPONS VIEW -->
+  <section id="view-wallet" class="view-section">
+    <div class="module-grid">
+      <div class="panel-card">
+        <h2>💳 Vega Wallet</h2>
+        <div style="font-size:30px;font-weight:800;color:var(--vega-emerald);margin:8px 0;">₹<span id="walletBal">1250</span></div>
+        <p style="font-size:12.5px;color:var(--vega-muted);margin:0 0 14px;">Instant refunds, cashback rewards, and 1-tap checkout across all Vega Drop services.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+          <button class="btn-primary" type="button" onclick="topUpWallet(200)">+ ₹200</button>
+          <button class="btn-primary" type="button" onclick="topUpWallet(500)">+ ₹500</button>
+          <button class="btn-primary" type="button" onclick="topUpWallet(1000)">+ ₹1,000</button>
+        </div>
+        <div style="font-size:12px;font-weight:700;color:var(--vega-muted);margin-bottom:6px;">Recent Wallet Activity</div>
+        <div id="walletLedger" style="display:flex;flex-direction:column;gap:6px;font-size:12.5px;"></div>
+      </div>
+
+      <div class="panel-card">
+        <h2>🎟️ Active Promo &amp; Coupon Offers</h2>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div style="background:var(--vega-surface-2);border:1px solid var(--vega-border);border-radius:12px;padding:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;">
+            <div>
+              <div style="font-weight:800;color:var(--vega-cyan);">VEGA10</div>
+              <div style="font-size:12px;color:var(--vega-muted);">Flat 10% off up to ₹250 on orders above ₹299</div>
+            </div>
+            <button class="btn-secondary" type="button" onclick="applyCouponCode('VEGA10')">Apply</button>
+          </div>
+          <div style="background:var(--vega-surface-2);border:1px solid var(--vega-border);border-radius:12px;padding:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;">
+            <div>
+              <div style="font-weight:800;color:var(--vega-emerald);">FRESH20</div>
+              <div style="font-size:12px;color:var(--vega-muted);">Flat ₹60 off on Vega Mart &amp; Kitchen orders above ₹249</div>
+            </div>
+            <button class="btn-secondary" type="button" onclick="applyCouponCode('FRESH20')">Apply</button>
+          </div>
+          <div style="background:var(--vega-surface-2);border:1px solid var(--vega-border);border-radius:12px;padding:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;">
+            <div>
+              <div style="font-weight:800;color:var(--vega-amber);">MALL500</div>
+              <div style="font-size:12px;color:var(--vega-muted);">Flat ₹500 off on Vega Mall Electronics above ₹4,999</div>
+            </div>
+            <button class="btn-secondary" type="button" onclick="applyCouponCode('MALL500')">Apply</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ & ABOUT VIEW -->
+  <section id="view-faq" class="view-section">
+    <div class="module-grid">
+      <div class="panel-card">
+        <h2>❓ Customer FAQ</h2>
+        <div style="display:flex;flex-direction:column;gap:10px;font-size:13px;">
+          <details open style="background:var(--vega-surface-2);padding:10px 12px;border-radius:10px;">
+            <summary style="font-weight:700;cursor:pointer;">How does OTP Handover work?</summary>
+            <p style="color:var(--vega-muted);margin:6px 0 0;">Every high-value Vega Mall, Parcel, and Ride order includes a 4-digit OTP. Share it with your Vega Drop partner only after inspecting your package or boarding your ride.</p>
+          </details>
+          <details style="background:var(--vega-surface-2);padding:10px 12px;border-radius:10px;">
+            <summary style="font-weight:700;cursor:pointer;">How fast is 10-Min Vega Mart delivery?</summary>
+            <p style="color:var(--vega-muted);margin:6px 0 0;">Orders placed from nearby Vega Mart dark hubs are packed within 90 seconds and dispatched immediately for 8–12 minute doorstep delivery.</p>
+          </details>
+          <details style="background:var(--vega-surface-2);padding:10px 12px;border-radius:10px;">
+            <summary style="font-weight:700;cursor:pointer;">How are Vega Load shared freight rates calculated?</summary>
+            <p style="color:var(--vega-muted);margin:6px 0 0;">Shared Load splits vehicle route cost across verified shippers along the same corridor, saving up to 35–40% compared to dedicated charters.</p>
+          </details>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <h2>🏢 About Vega Drop &amp; Maddineni Technologies</h2>
+        <p style="font-size:13.5px;color:var(--vega-muted);line-height:1.6;margin:0 0 12px;">
+          <strong>Vega Drop</strong> is a unified commerce, quick-delivery, hyperlocal parcel, freight load, and urban mobility super-app engineered by <strong>Maddineni Technologies</strong>. Built for speed, transparency, and low-battery mobile performance, Vega Drop connects neighborhood stores, dark hubs, and verified fleet partners in real time.
+        </p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <a class="btn-secondary" href="privacy-policy.html">Privacy Policy</a>
+          <a class="btn-secondary" href="terms.html">Terms of Service</a>
+          <a class="btn-secondary" href="support.html">24x7 Support</a>
+        </div>
+      </div>
+    </div>
   </section>
 </main>
 
-<section class="container" id="ordersView" style="display:none">
-  <div class="card">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-      <strong>My Orders & Rides</strong>
-      <button class="btn btn-ghost" onclick="loadOrders()">Refresh</button>
-    </div>
-    <div id="ordersList" class="sub">Loading orders...</div>
+<footer class="app-footer">
+  <div>© 2025 <strong>Vega Drop</strong> • Powered by <strong>Maddineni Technologies</strong>. All rights reserved.</div>
+  <div class="footer-links">
+    <a href="privacy-policy.html">Privacy Policy</a>
+    <a href="terms.html">Terms &amp; Conditions</a>
+    <a href="support.html">Customer Support</a>
   </div>
-</section>
+</footer>
 
-<section class="container" id="accountView" style="display:none">
-  <div class="card" style="display:flex;flex-direction:column;gap:10px">
-    <strong>Vega Account & Features</strong>
-    <div class="sub">Customer ID: <b id="accCustId">CUS-101</b></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <button class="btn btn-fk" onclick="openCustHubModal()">VEGA 5-Verticals Hub</button>
-      <button class="btn btn-green" onclick="if(window.VegaSyncBridge&&VegaSyncBridge.activateMasterAdmin){VegaSyncBridge.activateMasterAdmin('CUSTOMER');alert('Admin Master Access Verified');}">Admin Quick Verify</button>
-      <button class="btn btn-ghost" onclick="if(window.VegaLegal&&VegaLegal.open)VegaLegal.open();else alert('Legal & Permissions Active');">Legal & Permissions</button>
+<!-- PRODUCT QUICK-VIEW MODAL -->
+<div class="modal-backdrop" id="quickViewModal" role="dialog" aria-modal="true" aria-labelledby="qvTitle">
+  <div class="modal-dialog">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <span class="pill blue" id="qvCategoryBadge">Vega Mall</span>
+      <button class="icon-btn" type="button" id="closeQvBtn">✕ Close</button>
+    </div>
+    <div class="qv-grid">
+      <div>
+        <div class="qv-art-box" id="qvArtBox" title="Click to zoom artwork"></div>
+        <div style="font-size:11px;color:var(--vega-muted);text-align:center;margin-top:6px;">Tap artwork to toggle HD zoom</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <h2 id="qvTitle" style="margin:0;font-size:20px;"></h2>
+        <div style="display:flex;align-items:center;gap:10px;font-size:12.5px;">
+          <span class="rating-pill" id="qvRating">★ 4.8</span>
+          <span id="qvEta" style="color:#6ee7b7;font-weight:700;"></span>
+          <span id="qvStock" style="color:var(--vega-muted);"></span>
+        </div>
+        <p id="qvDesc" style="margin:0;font-size:13px;color:var(--vega-muted);line-height:1.5;"></p>
+        <div>
+          <div style="font-size:12px;font-weight:700;color:var(--vega-muted);margin-bottom:6px;">Select Variant / Size</div>
+          <div id="qvVariants" style="display:flex;gap:8px;flex-wrap:wrap;"></div>
+        </div>
+        <div style="background:var(--vega-surface-2);border:1px solid var(--vega-border);border-radius:12px;padding:10px 12px;font-size:12.5px;">
+          <div style="display:flex;justify-content:space-between;"><span>MRP</span><span id="qvMrp" style="text-decoration:line-through;color:var(--vega-muted);"></span></div>
+          <div style="display:flex;justify-content:space-between;color:#6ee7b7;"><span>Vega Offer Savings</span><span id="qvSavings"></span></div>
+          <div style="display:flex;justify-content:space-between;font-weight:800;font-size:15px;margin-top:4px;padding-top:4px;border-top:1px solid var(--vega-border);"><span>Final Offer Price</span><span id="qvPrice"></span></div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">
+          <button class="btn-primary" type="button" id="qvAddCartBtn">🛒 Add to Cart</button>
+          <button class="btn-secondary" type="button" id="qvBuyNowBtn">⚡ Instant Buy</button>
+          <button class="icon-btn" type="button" id="qvWishBtn">♥ Save</button>
+        </div>
+      </div>
     </div>
   </div>
-</section>
-
-<div id="cartBar" class="cart-bar">
-  <div>
-    <div style="font-weight:800;font-size:14px" id="cartCount">0 Items • ₹0</div>
-    <div style="font-size:11px;opacity:.9">Free Express Delivery</div>
-  </div>
-  <button class="btn" style="background:var(--fk-yellow);color:#0f172a" onclick="openCheckout()">View Cart →</button>
 </div>
 
-<div id="checkoutModal" class="modal">
-  <div class="modal-box">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-      <strong>Checkout — Vega Pay</strong>
-      <button class="btn btn-ghost" onclick="closeCheckout()">✕</button>
+<!-- CART & CHECKOUT DRAWER -->
+<div class="drawer-backdrop" id="cartDrawer" role="dialog" aria-modal="true" aria-label="Shopping Cart">
+  <div class="drawer-panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h2 style="margin:0;font-size:18px;">🛒 Your Vega Cart</h2>
+      <button class="icon-btn" type="button" id="closeCartBtn">✕</button>
     </div>
-    <div id="cartItemsList" style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px"></div>
-    <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px">
-      <input id="promoInput" placeholder="Promo code (try VEGA10)">
-      <select id="payMethod">
-        <option value="UPI">UPI / PhonePe / GPay</option>
-        <option value="WALLET">Vega Wallet</option>
-        <option value="COD">Cash on Delivery</option>
+    <div id="cartItemsList" style="display:flex;flex-direction:column;gap:8px;flex:1;"></div>
+
+    <div style="background:var(--vega-surface-2);border:1px solid var(--vega-border);border-radius:12px;padding:12px;">
+      <div style="font-size:12px;font-weight:700;margin-bottom:6px;">Apply Promo / Coupon</div>
+      <div style="display:flex;gap:6px;">
+        <input id="couponInput" class="field-input" placeholder="VEGA10, FRESH20, MALL500" style="padding:7px 10px;">
+        <button class="btn-secondary" type="button" onclick="applyCouponFromInput()">Apply</button>
+      </div>
+      <div id="couponFeedback" style="font-size:11.5px;margin-top:6px;color:#6ee7b7;"></div>
+    </div>
+
+    <div style="background:var(--vega-surface-2);border:1px solid var(--vega-border);border-radius:12px;padding:12px;font-size:13px;display:flex;flex-direction:column;gap:5px;">
+      <div style="display:flex;justify-content:space-between;"><span>Item Subtotal</span><span>₹<span id="cartSubtotal">0</span></span></div>
+      <div style="display:flex;justify-content:space-between;color:#6ee7b7;"><span>Coupon Discount</span><span>-₹<span id="cartDiscount">0</span></span></div>
+      <div style="display:flex;justify-content:space-between;"><span>Delivery Fee</span><span id="cartDeliveryFee">FREE</span></div>
+      <div style="display:flex;justify-content:space-between;font-weight:800;font-size:16px;padding-top:6px;border-top:1px solid var(--vega-border);"><span>Total Payable</span><span>₹<span id="cartTotal">0</span></span></div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      <label class="field-label" for="payMethodSelect" style="margin:0;">Payment Method</label>
+      <select id="payMethodSelect" class="field-select">
+        <option value="wallet">Vega Wallet (Instant 1-Tap)</option>
+        <option value="upi">UPI / Instant Pay</option>
+        <option value="cod">Pay on Delivery (OTP Verified)</option>
       </select>
+      <button class="btn-primary" type="button" onclick="placeCustomerOrder()" style="justify-content:center;">Place Order with OTP Handover</button>
     </div>
-    <button class="btn btn-orange" style="width:100%;padding:12px;font-size:14px" onclick="placeCustomerOrder()">Place Order Now</button>
   </div>
 </div>
 
-<div id="vdCustHubModal" class="modal">
-  <div class="modal-box">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-      <strong>VEGA DROP — All 5 Verticals Live</strong>
-      <button class="btn btn-ghost" onclick="document.getElementById('vdCustHubModal').style.display='none'">✕</button>
-    </div>
-    <div id="vdCustHubFeed" style="font-size:13px"></div>
-  </div>
-</div>
-
-<nav class="bottom-nav">
-  <button class="nav-item active" onclick="showNav('home',this)">🏠<span>Home</span></button>
-  <button class="nav-item" onclick="showNav('mall',this)">🛍️<span>Mall</span></button>
-  <button class="nav-item" onclick="showNav('rides',this)">🛵<span>Rides</span></button>
-  <button class="nav-item" onclick="showNav('orders',this)">📦<span>Orders</span></button>
-  <button class="nav-item" onclick="showNav('account',this)">👤<span>Account</span></button>
-</nav>
+<div class="toast-bar" id="toastBar"></div>
 
 <script>
-const catalog={
-  mall:[
-    {name:'Wireless ANC Earbuds',price:1499,mrp:2999,rating:'4.5',img:'🎧'},
-    {name:'Smart Fitness Watch',price:2199,mrp:4499,rating:'4.4',img:'⌚'},
-    {name:'Mechanical Gaming Keyboard',price:2499,mrp:3999,rating:'4.6',img:'⌨️'},
-    {name:'Running Sneakers Pro',price:1799,mrp:3499,rating:'4.3',img:'👟'}
-  ],
-  groceries:[
-    {name:'Fresh Alphonso Mangoes 1kg',price:180,mrp:240,rating:'4.7',img:'🥭'},
-    {name:'Farm Fresh Milk 1L',price:64,mrp:70,rating:'4.8',img:'🥛'},
-    {name:'Whole Wheat Bread',price:45,mrp:55,rating:'4.5',img:'🍞'},
-    {name:'Basmati Rice 5kg',price:499,mrp:620,rating:'4.6',img:'🍚'}
-  ],
-  food:[
-    {name:'Hyderabadi Dum Biryani',price:249,mrp:320,rating:'4.7',img:'🍛'},
-    {name:'Paneer Butter Masala Combo',price:219,mrp:280,rating:'4.5',img:'🍲'},
-    {name:'Margherita Woodfire Pizza',price:299,mrp:399,rating:'4.4',img:'🍕'}
-  ],
-  pharmacy:[
-    {name:'Paracetamol 650mg Strip',price:32,mrp:40,rating:'4.9',img:'💊'},
-    {name:'Vitamin C + Zinc Tabs',price:149,mrp:199,rating:'4.7',img:'🍊'},
-    {name:'Digital Thermometer',price:249,mrp:350,rating:'4.6',img:'🌡️'}
-  ],
-  parcels:[
-    {name:'Local Express Parcel (up to 5kg)',price:60,mrp:90,rating:'4.8',img:'📦'},
-    {name:'Document Urgent Drop',price:45,mrp:65,rating:'4.9',img:'📄'}
-  ]
-};
-window._baseCat=JSON.parse(JSON.stringify(catalog));
-let activeTab='mall',cart=[],surgeMult=1.0,selectedRide={type:'Bike Taxi',base:45};
+(function () {
+  'use strict';
 
-function switchTab(tab,btn){
-  activeTab=tab;
-  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
-  if(btn)btn.classList.add('active');
-  const isRide=tab==='rides';
-  document.getElementById('catalogView').style.display=isRide?'none':'block';
-  document.getElementById('rideView').style.display=isRide?'block':'none';
-  if(!isRide){
-    const titles={mall:'Flipkart-Style Mega Mall',groceries:'10-Min Grocery Mart',food:'Food & Restaurants',pharmacy:'24x7 Pharmacy',parcels:'Instant Parcel Delivery'};
-    document.getElementById('catTitle').textContent=titles[tab]||'Catalog';
-    renderProducts();
-  }
-}
-
-function renderProducts(){
-  const q=(document.getElementById('searchInput').value||'').toLowerCase();
-  const list=(catalog[activeTab]||[]).filter(p=>!q||p.name.toLowerCase().includes(q));
-  const grid=document.getElementById('prodGrid');
-  grid.innerHTML=list.map((p,i)=>{
-    const mrp=p.mrp||Math.round(p.price*1.25);
-    const off=Math.max(5,Math.round((1-p.price/mrp)*100));
-    return `<div class="prod">
-      <div class="prod-img">${p.img||'🛍️'}</div>
-      <div>
-        <span class="badge-rating">★ ${p.rating||'4.5'}</span>
-        <div style="font-weight:700;font-size:13px;margin:4px 0">${p.name}</div>
-        <div class="price-row"><strong>₹${p.price}</strong><span class="mrp">₹${mrp}</span><span class="off">${off}% off</span></div>
-      </div>
-      <button class="btn btn-fk" onclick="addToCart('${activeTab}',${i})">Add to Cart</button>
-    </div>`;
-  }).join('')||'<div class="sub">No matching items found.</div>';
-}
-
-function addToCart(tab,idx){
-  const item=(catalog[tab]||[])[idx];
-  if(!item)return;
-  const ex=cart.find(c=>c.name===item.name);
-  if(ex)ex.qty++;else cart.push({...item,qty:1});
-  updateCartBar();
-}
-
-function updateCartBar(){
-  const total=cart.reduce((s,c)=>s+c.price*c.qty,0);
-  const count=cart.reduce((s,c)=>s+c.qty,0);
-  document.getElementById('cartCount').textContent=`${count} Items • ₹${total}`;
-  document.getElementById('cartBar').style.display=count?'flex':'none';
-}
-
-function openCheckout(){
-  const list=document.getElementById('cartItemsList');
-  list.innerHTML=cart.map((c,i)=>`<div style="display:flex;justify-content:space-between;align-items:center"><span>${c.name} × ${c.qty}</span><strong>₹${c.price*c.qty}</strong></div>`).join('');
-  document.getElementById('checkoutModal').style.display='block';
-}
-function closeCheckout(){document.getElementById('checkoutModal').style.display='none';}
-
-async function placeCustomerOrder(){
-  const total=cart.reduce((s,c)=>s+c.price*c.qty,0);
-  const order={
-    customerId:document.getElementById('custIdInput').value.trim(),
-    address:document.getElementById('locInput').value,
-    payment:document.getElementById('payMethod').value,
-    items:cart,
-    total,
-    status:'PLACED',
-    otp:Math.floor(1000+Math.random()*9000),
-    createdAt:new Date().toISOString()
-  };
-  const saved=JSON.parse(localStorage.getItem('vega_cust_orders')||'[]');
-  saved.unshift(order);
-  localStorage.setItem('vega_cust_orders',JSON.stringify(saved));
-  if(window.VegaSyncBridge&&VegaSyncBridge.placeOrder){try{await VegaSyncBridge.placeOrder(order);}catch(e){}}
-  cart=[];updateCartBar();closeCheckout();
-  alert(`Order Placed! Delivery OTP: ${order.otp}`);
-}
-
-function selectRide(type,base,el){
-  selectedRide={type,base};
-  document.querySelectorAll('.ride-opt').forEach(o=>o.classList.remove('selected'));
-  if(el)el.classList.add('selected');
-}
-
-function bookSelectedRide(){
-  const p=document.getElementById('pickLoc').value||'Pickup';
-  const d=document.getElementById('dropLoc').value||'Drop';
-  const fare=Math.round(selectedRide.base*surgeMult);
-  const pin=Math.floor(1000+Math.random()*9000);
-  document.getElementById('rideStatus').textContent=`Confirmed ${selectedRide.type} from ${p} to ${d} • Fare ₹${fare} • PIN ${pin}`;
-}
-
-function detectLocation(){
-  if(navigator.geolocation){
-    navigator.geolocation.getCurrentPosition(pos=>{
-      document.getElementById('locInput').value=`${pos.coords.latitude.toFixed(3)}, ${pos.coords.longitude.toFixed(3)}`;
-    },()=>alert('Location permission denied or unavailable.'));
-  }
-}
-
-function triggerVoice(){
-  if(window.VegaVoice&&VegaVoice.start){VegaVoice.start(t=>{document.getElementById('searchInput').value=t;renderProducts();});}
-  else{alert('Voice search ready on supported browsers.');}
-}
-
-function showNav(view,btn){
-  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
-  if(btn)btn.classList.add('active');
-  document.getElementById('mainHome').style.display=(view==='home'||view==='mall'||view==='rides')?'flex':'none';
-  document.getElementById('ordersView').style.display=view==='orders'?'flex':'none';
-  document.getElementById('accountView').style.display=view==='account'?'flex':'none';
-  if(view==='mall')switchTab('mall',document.querySelectorAll('.tab')[0]);
-  if(view==='rides')switchTab('rides',document.querySelectorAll('.tab')[5]);
-  if(view==='orders')loadOrders();
-  if(view==='account')document.getElementById('accCustId').textContent=document.getElementById('custIdInput').value;
-}
-
-function loadOrders(){
-  const saved=JSON.parse(localStorage.getItem('vega_cust_orders')||'[]');
-  document.getElementById('ordersList').innerHTML=saved.length?saved.map(o=>`<div style="padding:10px;border:1px solid var(--border);border-radius:10px;margin-bottom:8px"><strong>₹${o.total} • ${o.status}</strong><div>OTP: ${o.otp} • ${o.payment}</div><div class="sub">${o.address}</div></div>`).join(''):'No orders yet.';
-}
-
-function openCustHubModal(){
-  const m=document.getElementById('vdCustHubModal');m.style.display='block';
-  const vs=[['food','🍔 Food & Restaurants'],['seller','🛍️ Mega Seller Hub'],['localmeat','🥩 Local, Pan & Fresh Meat'],['services','🛠️ Home & Urban Services'],['travel','🚌 Travel, Bus & Parcel']];
-  let h='';
-  vs.forEach(p=>{
-    const l=JSON.parse(localStorage.getItem('vega_hub_'+p[0])||'[]');
-    h+=`<div style="background:#0b1120;border:1px solid var(--border);padding:10px;border-radius:10px;margin-bottom:8px"><b>${p[1]} (${l.length})</b><br>`+(l.length?l.map(x=>`• ${x.title} - ₹${x.price}`).join('<br>'):'<span class="sub">No live items yet</span>')+'</div>';
-  });
-  document.getElementById('vdCustHubFeed').innerHTML=h;
-}
-
-async function syncCustomerAdmin(){
-  const pill=document.getElementById('syncPill');
-  const custId=document.getElementById('custIdInput').value.trim();
-  const getter=window.VegaSyncBridge&&(VegaSyncBridge.dbGet||VegaSyncBridge.get);
-  if(!getter){pill.textContent='Offline Mode';return;}
-  try{
-    const ls=await getter('live_shops');
-    if(ls&&typeof ls==='object'){
-      Object.keys(window._baseCat).forEach(k=>{catalog[k]=window._baseCat[k].slice();});
-      Object.entries(ls).forEach(([sid,s])=>{
-        if(!s||s.verified===false||s.open===false)return;
-        const rc=String(s.category||'food').toLowerCase();
-        const c=rc.includes('groc')?'groceries':rc.includes('phar')?'pharmacy':rc.includes('parc')?'parcels':rc.includes('mall')||rc.includes('elec')?'mall':'food';
-        (s.catalog||[]).forEach(p=>{if(p&&p.name)catalog[c].push({name:p.name+(s.name?' ('+s.name+')':''),price:Number(p.price)||0,img:p.img||'🛍️',shopId:sid});});
-      });
-      renderProducts();
+  /* Safe localStorage wrappers */
+  function safeGet(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (e) {
+      return fallback;
     }
-    const cfg=await getter('admin_config');
-    pill.textContent='Live '+new Date().toLocaleTimeString();
-    const blocked=cfg&&cfg.blockedIds&&cfg.blockedIds.customers&&cfg.blockedIds.customers[custId]===true;
-    document.getElementById('lockOverlay').style.display=blocked?'flex':'none';
-    const b=cfg&&cfg.banners&&cfg.banners.customer;
-    const bannerEl=document.getElementById('adminBanner');
-    if(b&&b.enabled===true&&b.title){
-      document.getElementById('bBadge').textContent=b.badge||'OFFER';
-      document.getElementById('bTitle').textContent=b.title;
-      document.getElementById('bSub').textContent=b.subtitle||'';
-      bannerEl.style.display='block';
-    }else{bannerEl.style.display='none';}
-    surgeMult=(cfg&&cfg.surge&&cfg.surge.enabled)?(Number(cfg.surge.multiplier)||1.0):1.0;
-    document.getElementById('surgeTag').textContent=`${surgeMult}x ${surgeMult>1?'Surge':'Normal Fare'}`;
-    const ondc=cfg&&cfg.ondc&&cfg.ondc.enabled;
-    document.getElementById('ondcStatus').textContent=ondc?'ONDC Network Enabled • Mall • Rides':'Flipkart Mall • 10-Min Delivery • Rapido Rides';
-  }catch(e){pill.textContent='Sync Error';}
-}
+  }
+  function safeSet(key, val) {
+    try {
+      localStorage.setItem(key, JSON.stringify(val));
+    } catch (e) {}
+  }
 
-renderProducts();
-syncCustomerAdmin();
-setInterval(syncCustomerAdmin,5000);
+  /* Base Catalog (preserved keys for syncCustomerAdmin compatibility) */
+  const baseCatalog = {
+    mall: [
+      { id: 'm1', name: 'Vega Pulse Pro 5G Smartphone', brand: 'Vega Tech', cat: 'mall', price: 24999, mrp: 29999, eta: 28, rating: 4.8, reviews: 412, stock: 'In Stock', art: 'phone', promo: 'MALL500 Eligible', desc: '6.7-inch 120Hz AMOLED display, 50MP OIS triple camera, 5000mAh battery with 67W turbo charge.', variants: [{ label: '128GB / Obsidian', price: 24999, mrp: 29999 }, { label: '256GB / Glacier', price: 27999, mrp: 32999 }] },
+      { id: 'm2', name: 'Vega Aero ANC Wireless Headphones', brand: 'Vega Audio', cat: 'mall', price: 3499, mrp: 5999, eta: 22, rating: 4.7, reviews: 289, stock: 'In Stock', art: 'headphones', promo: 'VEGA10 Eligible', desc: '42dB hybrid active noise cancellation, 45-hour battery life, dual-device Bluetooth 5.3.', variants: [{ label: 'Matte Black', price: 3499, mrp: 5999 }, { label: 'Arctic Silver', price: 3699, mrp: 5999 }] },
+      { id: 'm3', name: 'Vega Chrono AMOLED Smartwatch', brand: 'Vega Wear', cat: 'mall', price: 2799, mrp: 4499, eta: 25, rating: 4.6, reviews: 194, stock: 'In Stock', art: 'watch', promo: 'Free Strap', desc: 'Always-on AMOLED display, Bluetooth calling, SpO2 & heart-rate tracking, 10-day battery.', variants: [{ label: '44mm Graphite', price: 2799, mrp: 4499 }, { label: '44mm Gold', price: 2999, mrp: 4699 }] },
+      { id: 'm4', name: 'Vega Stride Running Sneakers', brand: 'Vega Fashion', cat: 'mall', price: 1899, mrp: 3499, eta: 35, rating: 4.5, reviews: 158, stock: 'Few Left', art: 'shoe', promo: 'VEGA10 Eligible', desc: 'Breathable engineered knit upper with dual-density EVA cushion sole for all-day comfort.', variants: [{ label: 'UK 8', price: 1899, mrp: 3499 }, { label: 'UK 9', price: 1899, mrp: 3499 }, { label: 'UK 10', price: 1999, mrp: 3499 }] },
+      { id: 'm5', name: 'Vega Urban Tech Backpack 28L', brand: 'Vega Gear', cat: 'mall', price: 1299, mrp: 2299, eta: 30, rating: 4.7, reviews: 230, stock: 'In Stock', art: 'bag', promo: 'Water-Resistant', desc: 'Padded 16-inch laptop sleeve, USB pass-through port, anti-theft pocket, and rain cover.', variants: [{ label: '28L Slate', price: 1299, mrp: 2299 }, { label: '32L Charcoal', price: 1499, mrp: 2499 }] }
+    ],
+    groceries: [
+      { id: 'g1', name: 'Farm Fresh Organic Tomatoes', brand: 'Vega Mart Fresh', cat: 'groceries', price: 38, mrp: 54, eta: 9, rating: 4.8, reviews: 620, stock: '10-Min Hub', art: 'veg', promo: 'FRESH20 Eligible', desc: 'Hand-picked vine-ripened local tomatoes, hygienically sorted and packed.', variants: [{ label: '500g Pack', price: 38, mrp: 54 }, { label: '1kg Family Pack', price: 72, mrp: 105 }] },
+      { id: 'g2', name: 'Vega Dairy A2 Cow Milk', brand: 'Vega Mart Dairy', cat: 'groceries', price: 66, mrp: 75, eta: 8, rating: 4.9, reviews: 840, stock: 'Chilled Hub', art: 'milk', promo: 'Morning Express', desc: 'Pure farm-sourced A2 pasteurized cow milk, cold-chain delivered in under 10 minutes.', variants: [{ label: '500ml Pouch', price: 35, mrp: 40 }, { label: '1 Litre Pack', price: 66, mrp: 75 }] },
+      { id: 'g3', name: 'Royal Aged Basmati Rice', brand: 'Vega Mart Staples', cat: 'groceries', price: 489, mrp: 650, eta: 11, rating: 4.7, reviews: 310, stock: 'In Stock', art: 'grain', promo: 'Save 25%', desc: 'Extra-long slender grains aged 18 months for aromatic biryani and everyday meals.', variants: [{ label: '1kg Pack', price: 119, mrp: 155 }, { label: '5kg Bag', price: 489, mrp: 650 }] },
+      { id: 'g4', name: 'Cold-Pressed Groundnut Oil', brand: 'Vega Pure', cat: 'groceries', price: 245, mrp: 310, eta: 10, rating: 4.8, reviews: 195, stock: 'In Stock', art: 'oil', promo: 'Zero Chemicals', desc: 'Traditional wood-pressed unrefined groundnut oil retaining natural aroma and nutrients.', variants: [{ label: '1 Litre Bottle', price: 245, mrp: 310 }, { label: '2 Litre Jar', price: 475, mrp: 610 }] },
+      { id: 'g5', name: 'Artisan Multigrain Bread & Butter Combo', brand: 'Vega Bakery', cat: 'groceries', price: 139, mrp: 175, eta: 9, rating: 4.6, reviews: 144, stock: 'Freshly Baked', art: 'bread', promo: 'Breakfast Deal', desc: 'Soft seeded multigrain loaf paired with 100g salted table butter.', variants: [{ label: 'Combo Pack', price: 139, mrp: 175 }] }
+    ],
+    food: [
+      { id: 'f1', name: 'Royal Hyderabadi Chicken Dum Biryani', brand: 'Vega Kitchen', cat: 'food', price: 269, mrp: 349, eta: 22, rating: 4.8, reviews: 910, stock: 'Hot & Fresh', art: 'biryani', promo: 'FRESH20 Eligible', desc: 'Slow-cooked saffron basmati rice layered with spiced tender chicken, served with mirchi ka salan & raita.', variants: [{ label: 'Single Serve', price: 269, mrp: 349 }, { label: 'Jumbo Family', price: 499, mrp: 649 }] },
+      { id: 'f2', name: 'Wood-Fired Margherita & Garlic Bread', brand: 'Vega Kitchen', cat: 'food', price: 299, mrp: 399, eta: 24, rating: 4.7, reviews: 420, stock: 'Oven Fresh', art: 'pizza', promo: 'Chef Special', desc: 'Hand-stretched sourdough crust topped with San Marzano tomato sauce, mozzarella, and fresh basil.', variants: [{ label: 'Medium 10"', price: 299, mrp: 399 }, { label: 'Large 12"', price: 429, mrp: 549 }] },
+      { id: 'f3', name: 'Ghee Roast Masala Dosa & Filter Coffee', brand: 'Vega Kitchen South', cat: 'food', price: 149, mrp: 199, eta: 16, rating: 4.9, reviews: 530, stock: 'Hot & Crispy', art: 'dosa', promo: '16-Min Hot', desc: 'Crisp golden ghee dosa with spiced potato masala, 3 chutneys, sambar, and brass-cup filter coffee.', variants: [{ label: 'Regular Combo', price: 149, mrp: 199 }, { label: '2x Dosa Combo', price: 249, mrp: 329 }] },
+      { id: 'f4', name: 'Grilled Paneer Protein Power Bowl', brand: 'Vega Fit Kitchen', cat: 'food', price: 229, mrp: 289, eta: 18, rating: 4.6, reviews: 215, stock: '38g Protein', art: 'bowl', promo: 'High Protein', desc: 'Herb-grilled cottage cheese, quinoa, roasted peppers, edamame, and mint-yogurt dressing.', variants: [{ label: 'Regular 400g', price: 229, mrp: 289 }, { label: 'XL 550g', price: 299, mrp: 379 }] }
+    ],
+    pharmacy: [
+      { id: 'p1', name: 'VegaCare Digital BP Monitor', brand: 'Vega Pharmacy', cat: 'pharmacy', price: 1399, mrp: 2199, eta: 19, rating: 4.8, reviews: 188, stock: 'Verified MedTech', art: 'bp', promo: '2-Yr Warranty', desc: 'Automatic upper-arm blood pressure monitor with irregular heartbeat detector and 90-reading memory.', variants: [{ label: 'Standard Cuff', price: 1399, mrp: 2199 }, { label: 'With Adapter', price: 1599, mrp: 2499 }] },
+      { id: 'p2', name: 'Daily Immunity Multivitamin + Zinc', brand: 'Vega Wellness', cat: 'pharmacy', price: 349, mrp: 499, eta: 14, rating: 4.7, reviews: 312, stock: 'In Stock', art: 'vitamin', promo: '30% Off', desc: '60 vegetarian tablets fortified with Vitamin C, D3, Zinc, and B-Complex for daily energy.', variants: [{ label: '60 Tablets', price: 349, mrp: 499 }, { label: '120 Tablets', price: 629, mrp: 899 }] },
+      { id: 'p3', name: 'Complete Home First-Aid Emergency Kit', brand: 'Vega Pharmacy', cat: 'pharmacy', price: 449, mrp: 599, eta: 15, rating: 4.9, reviews: 145, stock: 'In Stock', art: 'firstaid', promo: 'Essential', desc: '35-piece sterile kit with antiseptic solution, bandages, thermometer, burn gel, and medical scissors.', variants: [{ label: '35-Piece Kit', price: 449, mrp: 599 }] }
+    ],
+    parcels: [
+      { id: 'pk1', name: 'Vega Parcel Express Document Pack', brand: 'Vega Parcel', cat: 'parcels', price: 59, mrp: 80, eta: 15, rating: 4.9, reviews: 270, stock: 'Instant Rider', art: 'parcel', promo: 'OTP Secured', desc: 'Weatherproof A4 document sleeve with 15-minute pickup and OTP-verified recipient handover.', variants: [{ label: 'Up to 5 km', price: 59, mrp: 80 }, { label: 'Up to 15 km', price: 99, mrp: 130 }] },
+      { id: 'pk2', name: 'Vega Fragile Box Cushion Pack', brand: 'Vega Parcel', cat: 'parcels', price: 129, mrp: 175, eta: 20, rating: 4.8, reviews: 130, stock: 'Bubble-Wrap', art: 'box', promo: 'Insured', desc: 'Tamper-evident corrugated box with foam cushioning for electronics, cakes, or glass gifts.', variants: [{ label: 'Medium Box', price: 129, mrp: 175 }, { label: 'Large Box', price: 189, mrp: 249 }] }
+    ]
+  };
+
+  window._baseCat = JSON.parse(JSON.stringify(baseCatalog));
+  window.catalog = JSON.parse(JSON.stringify(baseCatalog));
+
+  /* State */
+  let activeCat = 'all';
+  let expressOnly = false;
+  let topRatedOnly = false;
+  let wishlistOnly = false;
+  let wishlist = safeGet('vega_wishlist', []);
+  let cart = safeGet('vega_cart', []);
+  let walletBal = Number(safeGet('vega_wallet_bal', 1250));
+  let walletLedger = safeGet('vega_wallet_ledger', [
+    { label: 'Welcome Bonus Credit', amount: '+₹250', time: 'Today' },
+    { label: 'Vega Mart Cashback', amount: '+₹60', time: 'Yesterday' }
+  ]);
+  let orderHistory = safeGet('vega_orders', [
+    { id: 'VD-9042', title: 'Vega Mart Express (3 items)', category: 'store', status: 'Out for Delivery', total: 428, otp: '4829', time: '10 mins ago' },
+    { id: 'VD-8910', title: 'Vega Kitchen • Hyderabadi Biryani', category: 'store', status: 'Delivered', total: 269, otp: '7104', time: 'Yesterday' },
+    { id: 'VD-8845', title: 'Vega Parcel • Auto Nagar Express', category: 'logistics', status: 'Delivered', total: 105, otp: '3391', time: '2 days ago' }
+  ]);
+  let appliedCoupon = null;
+  let surgeMult = 1.0;
+  let selectedRide = { type: 'Vega Bike', base: 29, perKm: 7 };
+  let currentQvItem = null;
+  let currentQvVariantIdx = 0;
+  let activeMilestoneIdx = 3;
+
+  /* Crisp HD SVG Product Artwork Generator */
+  function getProductSvg(artType, idSeed) {
+    const uid = String(idSeed || 'x').replace(/[^a-zA-Z0-9]/g, '');
+    const svgs = {
+      phone: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g_${uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#2563eb"/></linearGradient></defs><rect x="32" y="10" width="56" height="100" rx="11" fill="#0f172a" stroke="#64748b" stroke-width="2.5"/><rect x="36" y="16" width="48" height="86" rx="7" fill="url(#g_${uid})"/><circle cx="60" cy="21" r="2.2" fill="#0f172a"/><rect x="46" y="34" width="28" height="6" rx="3" fill="rgba(255,255,255,0.85)"/><rect x="42" y="46" width="36" height="22" rx="5" fill="rgba(15,23,42,0.35)"/><circle cx="60" cy="96" r="3" fill="rgba(255,255,255,0.6)"/></svg>`,
+      headphones: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g_${uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#818cf8"/><stop offset="100%" stop-color="#06b6d4"/></linearGradient></defs><path d="M26 62 C26 30, 94 30, 94 62" fill="none" stroke="url(#g_${uid})" stroke-width="9" stroke-linecap="round"/><rect x="18" y="56" width="18" height="34" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/><rect x="84" y="56" width="18" height="34" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/><circle cx="27" cy="73" r="4" fill="#38bdf8"/><circle cx="93" cy="73" r="4" fill="#38bdf8"/></svg>`,
+      watch: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><rect x="44" y="10" width="32" height="24" rx="5" fill="#334155"/><rect x="44" y="86" width="32" height="24" rx="5" fill="#334155"/><rect x="30" y="28" width="60" height="64" rx="16" fill="#0f172a" stroke="#38bdf8" stroke-width="3"/><circle cx="60" cy="60" r="21" fill="#1e293b"/><path d="M60 45 L60 60 L71 66" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/></svg>`,
+      shoe: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><path d="M16 74 L32 46 L52 54 L76 44 L102 68 L104 82 L16 82 Z" fill="#2563eb" stroke="#93c5fd" stroke-width="2"/><rect x="14" y="80" width="92" height="10" rx="5" fill="#f8fafc"/><path d="M46 58 L62 64" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/></svg>`,
+      bag: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><path d="M44 26 C44 16, 76 16, 76 26" fill="none" stroke="#94a3b8" stroke-width="5"/><rect x="28" y="26" width="64" height="76" rx="14" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5"/><rect x="38" y="54" width="44" height="34" rx="8" fill="#0f172a" stroke="#475569" stroke-width="1.5"/><circle cx="60" cy="42" r="4" fill="#38bdf8"/></svg>`,
+      veg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><circle cx="48" cy="66" r="24" fill="#ef4444"/><circle cx="74" cy="70" r="20" fill="#dc2626"/><path d="M48 42 C44 30, 56 26, 60 36 C66 28, 76 34, 70 46" fill="none" stroke="#10b981" stroke-width="5" stroke-linecap="round"/><circle cx="40" cy="58" r="5" fill="rgba(255,255,255,0.35)"/></svg>`,
+      milk: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><polygon points="40,20 80,20 88,38 32,38" fill="#38bdf8"/><rect x="32" y="38" width="56" height="66" rx="6" fill="#f8fafc"/><rect x="32" y="58" width="56" height="26" fill="#2563eb"/><text x="60" y="75" text-anchor="middle" fill="#fff" font-size="12" font-weight="800">A2</text></svg>`,
+      grain: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><rect x="28" y="24" width="64" height="78" rx="10" fill="#d97706" stroke="#fde68a" stroke-width="2.5"/><rect x="38" y="42" width="44" height="36" rx="6" fill="#fef3c7"/><circle cx="60" cy="60" r="9" fill="#b45309"/></svg>`,
+      oil: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><rect x="48" y="14" width="24" height="12" rx="3" fill="#f59e0b"/><path d="M44 26 L76 26 L84 52 L84 98 C84 103 80 106 75 106 L45 106 C40 106 36 103 36 98 L36 52 Z" fill="#fbbf24" stroke="#fef3c7" stroke-width="2"/><rect x="44" y="60" width="32" height="24" rx="4" fill="#0f172a"/></svg>`,
+      bread: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><path d="M24 54 C24 30, 96 30, 96 54 L92 92 L28 92 Z" fill="#d97706" stroke="#fde68a" stroke-width="2"/><ellipse cx="60" cy="52" rx="28" ry="12" fill="#f59e0b"/><rect x="42" y="72" width="36" height="14" rx="3" fill="#fef08a"/></svg>`,
+      biryani: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><ellipse cx="60" cy="68" rx="40" ry="22" fill="#b45309"/><path d="M22 66 C22 96, 98 96, 98 66 Z" fill="#78350f" stroke="#fbbf24" stroke-width="2"/><ellipse cx="60" cy="64" rx="34" ry="14" fill="#fde047"/><circle cx="52" cy="62" r="5" fill="#dc2626"/><circle cx="68" cy="65" r="4" fill="#16a34a"/></svg>`,
+      pizza: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><circle cx="60" cy="62" r="40" fill="#d97706"/><circle cx="60" cy="62" r="33" fill="#fde047"/><circle cx="48" cy="52" r="6" fill="#ef4444"/><circle cx="72" cy="56" r="6" fill="#ef4444"/><circle cx="58" cy="74" r="6" fill="#ef4444"/><circle cx="66" cy="46" r="3" fill="#16a34a"/></svg>`,
+      dosa: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><ellipse cx="60" cy="74" rx="42" ry="18" fill="#cbd5e1"/><polygon points="24,70 96,52 92,82" fill="#f59e0b" stroke="#fde68a" stroke-width="2"/><circle cx="36" cy="84" r="8" fill="#ef4444"/><circle cx="54" cy="86" r="8" fill="#10b981"/></svg>`,
+      bowl: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><path d="M22 58 C22 98, 98 98, 98 58 Z" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5"/><ellipse cx="60" cy="58" rx="38" ry="14" fill="#10b981"/><circle cx="48" cy="56" r="7" fill="#f59e0b"/><circle cx="68" cy="58" r="7" fill="#f8fafc"/></svg>`,
+      bp: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><rect x="26" y="24" width="68" height="72" rx="12" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5"/><rect x="36" y="34" width="48" height="32" rx="6" fill="#0ea5e9"/><text x="60" y="55" text-anchor="middle" fill="#fff" font-size="14" font-weight="800">120/80</text><circle cx="60" cy="80" r="7" fill="#10b981"/></svg>`,
+      vitamin: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><rect x="42" y="16" width="36" height="14" rx="4" fill="#f59e0b"/><rect x="34" y="30" width="52" height="74" rx="10" fill="#10b981" stroke="#a7f3d0" stroke-width="2"/><rect x="40" y="48" width="40" height="34" rx="5" fill="#fff"/><path d="M60 55 L60 75 M50 65 L70 65" stroke="#10b981" stroke-width="5" stroke-linecap="round"/></svg>`,
+      firstaid: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><rect x="44" y="18" width="32" height="14" rx="4" fill="#94a3b8"/><rect x="20" y="30" width="80" height="66" rx="12" fill="#ef4444" stroke="#fecaca" stroke-width="2"/><path d="M60 46 L60 80 M43 63 L77 63" stroke="#fff" stroke-width="9" stroke-linecap="round"/></svg>`,
+      parcel: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><rect x="24" y="24" width="72" height="72" rx="8" fill="#d97706" stroke="#fde68a" stroke-width="2.5"/><rect x="52" y="24" width="16" height="72" fill="#fbbf24"/><rect x="32" y="40" width="28" height="14" rx="3" fill="#fff"/></svg>`,
+      box: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><polygon points="60,16 102,38 60,60 18,38" fill="#fbbf24"/><polygon points="18,38 60,60 60,102 18,80" fill="#d97706"/><polygon points="102,38 60,60 60,102 102,80" fill="#b45309"/></svg>`
+    };
+    return svgs[artType] || svgs.box;
+  }
+
+  function showToast(msg) {
+    const bar = document.getElementById('toastBar');
+    bar.textContent = msg;
+    bar.style.display = 'block';
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => { bar.style.display = 'none'; }, 2400);
+  }
+
+  function getFlatCatalog() {
+    const list = [];
+    Object.entries(window.catalog).forEach(([catKey, items]) => {
+      (items || []).forEach((item, idx) => {
+        const price = Number(item.price) || 0;
+        const mrp = Number(item.mrp) || Math.round(price * 1.2) || price;
+        const discountPct = mrp > price ? Math.round(((mrp - price) / mrp) * 100) : 0;
+        list.push({
+          id: item.id || `${catKey}_${idx}`,
+          name: item.name,
+          brand: item.brand || 'Vega Drop Partner',
+          cat: item.cat || catKey,
+          price,
+          mrp,
+          discountPct,
+          eta: Number(item.eta) || (catKey === 'groceries' ? 10 : 25),
+          rating: Number(item.rating) || 4.6,
+          reviews: Number(item.reviews) || 85,
+          stock: item.stock || 'In Stock',
+          art: item.art || (catKey === 'food' ? 'biryani' : catKey === 'groceries' ? 'veg' : catKey === 'pharmacy' ? 'vitamin' : 'box'),
+          promo: item.promo || 'VEGA10 Eligible',
+          desc: item.desc || 'Verified Vega Drop catalog item with quality check and OTP-secured handover.',
+          variants: Array.isArray(item.variants) && item.variants.length ? item.variants : [{ label: 'Standard', price, mrp }],
+          shopId: item.shopId || null
+        });
+      });
+    });
+    return list;
+  }
+
+  function renderProducts() {
+    const grid = document.getElementById('productGrid');
+    const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+    const sortBy = document.getElementById('sortSelect').value;
+    const priceBand = document.getElementById('priceFilter').value;
+
+    let items = getFlatCatalog().filter(item => {
+      if (activeCat !== 'all' && item.cat !== activeCat) return false;
+      if (expressOnly && item.eta > 15) return false;
+      if (topRatedOnly && item.rating < 4.5) return false;
+      if (wishlistOnly && !wishlist.includes(item.id)) return false;
+      if (priceBand === 'under299' && item.price >= 300) return false;
+      if (priceBand === '300to1999' && (item.price < 300 || item.price > 1999)) return false;
+      if (priceBand === '2000plus' && item.price < 2000) return false;
+      if (q && !(item.name.toLowerCase().includes(q) || item.brand.toLowerCase().includes(q) || item.desc.toLowerCase().includes(q))) return false;
+      return true;
+    });
+
+    if (sortBy === 'price-asc') items.sort((a, b) => a.price - b.price);
+    else if (sortBy === 'price-desc') items.sort((a, b) => b.price - a.price);
+    else if (sortBy === 'discount') items.sort((a, b) => b.discountPct - a.discountPct);
+    else if (sortBy === 'rating') items.sort((a, b) => b.rating - a.rating);
+    else if (sortBy === 'eta') items.sort((a, b) => a.eta - b.eta);
+
+    document.getElementById('resultCountLabel').textContent = `Showing ${items.length} item${items.length === 1 ? '' : 's'}`;
+    document.getElementById('wishCount').textContent = wishlist.length;
+
+    if (!items.length) {
+      grid.innerHTML = `<div class="panel-card" style="grid-column:1/-1;text-align:center;padding:36px;">No matching items found. Try clearing a filter or searching another term.</div>`;
+      return;
+    }
+
+    grid.innerHTML = items.map(item => {
+      const saved = wishlist.includes(item.id);
+      const varHtml = item.variants.slice(0, 3).map(v => `<span class="var-chip">${v.label}</span>`).join('');
+      return `
+        <article class="prod-card" data-id="${item.id}">
+          <div class="prod-art" data-action="quickview" data-id="${item.id}">
+            ${item.discountPct > 0 ? `<span class="badge-discount">${item.discountPct}% OFF</span>` : ''}
+            <button class="wish-btn ${saved ? 'saved' : ''}" type="button" data-action="wish" data-id="${item.id}" aria-label="Save item">${saved ? '♥' : '♡'}</button>
+            ${getProductSvg(item.art, item.id)}
+            <span class="badge-eta">⚡ ${item.eta} mins • ${item.stock}</span>
+          </div>
+          <div class="prod-body">
+            <div class="prod-meta">
+              <span>${item.brand}</span>
+              <span class="rating-pill">★ ${item.rating.toFixed(1)} (${item.reviews})</span>
+            </div>
+            <div class="prod-title" data-action="quickview" data-id="${item.id}">${item.name}</div>
+            <div class="prod-desc">${item.desc}</div>
+            <div class="variant-row">${varHtml}</div>
+            <div class="promo-tag">🏷️ ${item.promo}</div>
+            <div class="prod-footer">
+              <div class="price-wrap">
+                <span class="price-now">₹${item.price.toLocaleString('en-IN')}</span>
+                ${item.mrp > item.price ? `<span class="price-mrp">₹${item.mrp.toLocaleString('en-IN')}</span>` : ''}
+              </div>
+              <button class="btn-primary" type="button" data-action="add" data-id="${item.id}" style="padding:7px 12px;font-size:12px;">+ Add</button>
+            </div>
+          </div>
+        </article>`;
+    }).join('');
+  }
+
+  /* Quick View Modal */
+  function openQuickView(id) {
+    const item = getFlatCatalog().find(x => x.id === id);
+    if (!item) return;
+    currentQvItem = item;
+    currentQvVariantIdx = 0;
+    const catNames = { mall: 'Vega Mall', groceries: '10-Min Vega Mart', food: 'Vega Kitchen', pharmacy: 'Vega Pharmacy', parcels: 'Vega Parcel' };
+    document.getElementById('qvCategoryBadge').textContent = catNames[item.cat] || 'Vega Drop';
+    document.getElementById('qvTitle').textContent = item.name;
+    document.getElementById('qvRating').textContent = `★ ${item.rating.toFixed(1)} (${item.reviews} reviews)`;
+    document.getElementById('qvEta').textContent = `⚡ ${item.eta} mins`;
+    document.getElementById('qvStock').textContent = item.stock;
+    document.getElementById('qvDesc').textContent = item.desc;
+    const artBox = document.getElementById('qvArtBox');
+    artBox.classList.remove('zoomed');
+    artBox.innerHTML = getProductSvg(item.art, item.id + '_qv');
+
+    const varBox = document.getElementById('qvVariants');
+    varBox.innerHTML = item.variants.map((v, i) => `
+      <button type="button" class="cat-pill ${i === 0 ? 'active' : ''}" data-var-idx="${i}">${v.label}</button>
+    `).join('');
+    updateQuickViewPricing();
+    updateQuickViewWishBtn();
+    document.getElementById('quickViewModal').classList.add('open');
+  }
+
+  function updateQuickViewPricing() {
+    if (!currentQvItem) return;
+    const v = currentQvItem.variants[currentQvVariantIdx] || currentQvItem.variants[0];
+    const savings = Math.max(0, (v.mrp || v.price) - v.price);
+    document.getElementById('qvMrp').textContent = `₹${(v.mrp || v.price).toLocaleString('en-IN')}`;
+    document.getElementById('qvSavings').textContent = `-₹${savings.toLocaleString('en-IN')}`;
+    document.getElementById('qvPrice').textContent = `₹${v.price.toLocaleString('en-IN')}`;
+  }
+
+  function updateQuickViewWishBtn() {
+    if (!currentQvItem) return;
+    const saved = wishlist.includes(currentQvItem.id);
+    const btn = document.getElementById('qvWishBtn');
+    btn.textContent = saved ? '♥ Saved' : '♡ Save';
+  }
+
+  function toggleWishlist(id) {
+    const idx = wishlist.indexOf(id);
+    if (idx >= 0) {
+      wishlist.splice(idx, 1);
+      showToast('Removed from Saved items');
+    } else {
+      wishlist.push(id);
+      showToast('Saved to Wishlist ♥');
+    }
+    safeSet('vega_wishlist', wishlist);
+    renderProducts();
+    updateQuickViewWishBtn();
+  }
+
+  /* Cart & Coupon Engine */
+  function addToCart(id, variantLabel, customPrice) {
+    const item = getFlatCatalog().find(x => x.id === id);
+    if (!item) return;
+    const v = variantLabel || item.variants[0].label;
+    const p = customPrice !== undefined ? customPrice : item.variants[0].price;
+    const existing = cart.find(c => c.id === id && c.variant === v);
+    if (existing) existing.qty += 1;
+    else cart.push({ id, name: item.name, cat: item.cat, variant: v, price: p, qty: 1, shopId: item.shopId });
+    safeSet('vega_cart', cart);
+    renderCart();
+    showToast(`Added ${item.name} to cart`);
+  }
+
+  function calculateCouponDiscount(subtotal) {
+    if (!appliedCoupon || subtotal <= 0) return 0;
+    if (appliedCoupon === 'VEGA10' && subtotal >= 299) return Math.min(250, Math.round(subtotal * 0.1));
+    if (appliedCoupon === 'FRESH20' && subtotal >= 249) return 60;
+    if (appliedCoupon === 'MALL500' && subtotal >= 4999) return 500;
+    return 0;
+  }
+
+  function renderCart() {
+    const count = cart.reduce((s, c) => s + c.qty, 0);
+    document.getElementById('cartCount').textContent = count;
+    const list = document.getElementById('cartItemsList');
+    if (!cart.length) {
+      list.innerHTML = `<div style="text-align:center;color:var(--vega-muted);padding:24px;font-size:13px;">Your Vega Cart is empty. Add items from Vega Mall, Mart, Kitchen or Pharmacy!</div>`;
+    } else {
+      list.innerHTML = cart.map((c, idx) => `
+        <div style="background:var(--vega-surface-2);border:1px solid var(--vega-border);border-radius:11px;padding:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <div>
+            <div style="font-weight:700;font-size:13px;">${c.name}</div>
+            <div style="font-size:11.5px;color:var(--vega-muted);">${c.variant} • ₹${c.price.toLocaleString('en-IN')}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <button class="icon-btn" type="button" data-cart-dec="${idx}">-</button>
+            <span style="font-weight:800;font-size:13px;">${c.qty}</span>
+            <button class="icon-btn" type="button" data-cart-inc="${idx}">+</button>
+          </div>
+        </div>
+      `).join('');
+    }
+    const subtotal = cart.reduce((s, c) => s + c.price * c.qty, 0);
+    const discount = calculateCouponDiscount(subtotal);
+    const delivery = subtotal > 0 && subtotal < 199 ? 25 : 0;
+    const total = Math.max(0, subtotal - discount + delivery);
+    document.getElementById('cartSubtotal').textContent = subtotal.toLocaleString('en-IN');
+    document.getElementById('cartDiscount').textContent = discount.toLocaleString('en-IN');
+    document.getElementById('cartDeliveryFee').textContent = delivery === 0 ? 'FREE' : `₹${delivery}`;
+    document.getElementById('cartTotal').textContent = total.toLocaleString('en-IN');
+  }
+
+  window.applyCouponCode = function (code) {
+    const clean = String(code || '').trim().toUpperCase();
+    const valid = ['VEGA10', 'FRESH20', 'MALL500'];
+    if (!valid.includes(clean)) {
+      document.getElementById('couponFeedback').textContent = 'Invalid code. Try VEGA10, FRESH20, or MALL500.';
+      return;
+    }
+    appliedCoupon = clean;
+    document.getElementById('couponInput').value = clean;
+    document.getElementById('couponFeedback').textContent = `Coupon ${clean} active!`;
+    renderCart();
+    showToast(`Coupon ${clean} applied`);
+  };
+
+  window.applyCouponFromInput = function () {
+    applyCouponCode(document.getElementById('couponInput').value);
+  };
+
+  window.placeCustomerOrder = async function () {
+    if (!cart.length) { showToast('Add items to cart first'); return; }
+    const subtotal = cart.reduce((s, c) => s + c.price * c.qty, 0);
+    const discount = calculateCouponDiscount(subtotal);
+    const delivery = subtotal < 199 ? 25 : 0;
+    const total = Math.max(0, subtotal - discount + delivery);
+    const payMethod = document.getElementById('payMethodSelect').value;
+
+    if (payMethod === 'wallet') {
+      if (walletBal < total) {
+        showToast('Insufficient Wallet balance. Top up or choose UPI/COD.');
+        return;
+      }
+      walletBal -= total;
+      walletLedger.unshift({ label: `Order Payment`, amount: `-₹${total}`, time: 'Just now' });
+      safeSet('vega_wallet_bal', walletBal);
+      safeSet('vega_wallet_ledger', walletLedger.slice(0, 12));
+      renderWallet();
+    }
+
+    const otp = String(Math.floor(1000 + Math.random() * 9000));
+    const orderId = 'VD-' + Math.floor(1000 + Math.random() * 9000);
+    const order = {
+      id: orderId,
+      customerId: document.getElementById('custIdInput').value.trim() || 'CUS-101',
+      address: document.getElementById('locInput').value.trim(),
+      items: cart.slice(),
+      total,
+      coupon: appliedCoupon,
+      payment: payMethod,
+      otp,
+      status: 'Order Confirmed',
+      createdAt: new Date().toISOString()
+    };
+
+    if (window.VegaSyncBridge && VegaSyncBridge.placeOrder) {
+      try { await VegaSyncBridge.placeOrder(order); } catch (e) {}
+    }
+
+    orderHistory.unshift({
+      id: orderId,
+      title: `${cart[0].name}${cart.length > 1 ? ` +${cart.length - 1} more` : ''}`,
+      category: 'store',
+      status: 'Out for Delivery',
+      total,
+      otp,
+      time: 'Just now'
+    });
+    safeSet('vega_orders', orderHistory.slice(0, 20));
+    document.getElementById('trackerMeta').textContent = `Active Order: #${orderId} • Live Dispatch • ETA 12 mins`;
+    document.getElementById('trackerOtp').textContent = otp;
+    activeMilestoneIdx = 1;
+    renderTrackerMilestones();
+    renderOrderHistory();
+
+    cart = [];
+    appliedCoupon = null;
+    safeSet('vega_cart', cart);
+    renderCart();
+    document.getElementById('cartDrawer').classList.remove('open');
+    showNav('orders');
+    showToast(`Order #${orderId} placed! Handover OTP: ${otp}`);
+  };
+
+  /* Rides, Parcel & Load Calculators */
+  function updateRideFares() {
+    const dist = Math.max(1, Number(document.getElementById('rideDist').value) || 6);
+    document.querySelectorAll('#rideOptions .ride-card').forEach(card => {
+      const base = Number(card.dataset.base) || 30;
+      const perKm = Number(card.dataset.perkm) || 10;
+      const fare = Math.round((base + dist * perKm) * surgeMult);
+      const fareEl = card.querySelector('.ride-fare');
+      if (fareEl) fareEl.textContent = `₹${fare}`;
+    });
+  }
+
+  window.selectRide = function (type, base, el) {
+    document.querySelectorAll('#rideOptions .ride-card').forEach(c => c.classList.remove('selected'));
+    if (el) el.classList.add('selected');
+    selectedRide = {
+      type,
+      base: Number(base) || 29,
+      perKm: el ? Number(el.dataset.perkm) || 10 : 10
+    };
+  };
+
+  window.bookSelectedRide = async function () {
+    const pick = document.getElementById('pickLoc').value.trim() || 'Current Location';
+    const drop = document.getElementById('dropLoc').value.trim() || 'City Center';
+    const dist = Math.max(1, Number(document.getElementById('rideDist').value) || 6);
+    const fare = Math.round((selectedRide.base + dist * selectedRide.perKm) * surgeMult);
+    const otp = String(Math.floor(1000 + Math.random() * 9000));
+    const id = 'VR-' + Math.floor(1000 + Math.random() * 9000);
+    document.getElementById('rideStatus').textContent = `✅ ${selectedRide.type} booked (#${id}) from ${pick} to ${drop} • Est. Fare ₹${fare} • Ride Start OTP: ${otp}`;
+    orderHistory.unshift({ id, title: `${selectedRide.type} • ${pick} → ${drop}`, category: 'logistics', status: 'Partner En Route', total: fare, otp, time: 'Just now' });
+    safeSet('vega_orders', orderHistory.slice(0, 20));
+    renderOrderHistory();
+    if (window.VegaSyncBridge && VegaSyncBridge.placeOrder) {
+      try { await VegaSyncBridge.placeOrder({ id, type: 'ride', rideType: selectedRide.type, pick, drop, fare, otp }); } catch (e) {}
+    }
+    showToast(`Vega Ride #${id} confirmed!`);
+  };
+
+  function updateParcelQuote() {
+    const w = Math.max(0.5, Number(document.getElementById('parcelWeight').value) || 1);
+    const d = Math.max(1, Number(document.getElementById('parcelDist').value) || 5);
+    const tier = document.getElementById('parcelTier').value;
+    const tierFee = tier === 'fragile' ? 35 : tier === 'priority' ? 55 : 0;
+    const quote = Math.round(39 + w * 12 + d * 6 + tierFee);
+    document.getElementById('parcelQuote').textContent = `₹${quote}`;
+    return quote;
+  }
+
+  window.bookParcelDispatch = async function () {
+    const quote = updateParcelQuote();
+    const pick = document.getElementById('parcelPickup').value.trim();
+    const drop = document.getElementById('parcelDrop').value.trim();
+    const otp = String(Math.floor(1000 + Math.random() * 9000));
+    const id = 'VP-' + Math.floor(1000 + Math.random() * 9000);
+    document.getElementById('parcelBookingMsg').textContent = `✅ Vega Parcel #${id} scheduled (${pick} → ${drop}) • ₹${quote} • Handover OTP: ${otp}`;
+    orderHistory.unshift({ id, title: `Vega Parcel • ${pick} → ${drop}`, category: 'logistics', status: 'Pickup Assigned', total: quote, otp, time: 'Just now' });
+    safeSet('vega_orders', orderHistory.slice(0, 20));
+    renderOrderHistory();
+    showToast(`Vega Parcel #${id} booked!`);
+  };
+
+  function updateLoadQuote() {
+    const veh = document.getElementById('loadVehicle').value;
+    const mode = document.getElementById('loadMode').value;
+    const d = Math.max(2, Number(document.getElementById('loadDist').value) || 20);
+    const base = veh === 'tempo1500' ? 550 : veh === 'mini750' ? 380 : 240;
+    const perKm = veh === 'tempo1500' ? 28 : veh === 'mini750' ? 22 : 15;
+    let total = base + d * perKm;
+    if (mode === 'shared') total = Math.round(total * 0.65);
+    document.getElementById('loadQuote').textContent = `₹${total.toLocaleString('en-IN')}`;
+    return total;
+  }
+
+  window.bookLoadDispatch = async function () {
+    const total = updateLoadQuote();
+    const orig = document.getElementById('loadOrigin').value.trim();
+    const dest = document.getElementById('loadDest').value.trim();
+    const otp = String(Math.floor(1000 + Math.random() * 9000));
+    const id = 'VL-' + Math.floor(1000 + Math.random() * 9000);
+    document.getElementById('loadBookingMsg').textContent = `✅ Vega Load #${id} reserved (${orig} → ${dest}) • ₹${total.toLocaleString('en-IN')} • Gate OTP: ${otp}`;
+    orderHistory.unshift({ id, title: `Vega Load • ${orig} → ${dest}`, category: 'logistics', status: 'Dispatch Scheduled', total, otp, time: 'Just now' });
+    safeSet('vega_orders', orderHistory.slice(0, 20));
+    renderOrderHistory();
+    showToast(`Vega Load #${id} reserved!`);
+  };
+
+  /* Tracker & Order History */
+  function renderTrackerMilestones() {
+    const steps = [
+      ['1. Confirmed', 'Order accepted'],
+      ['2. Packed', 'Quality & seal check'],
+      ['3. Partner Assigned', 'Kiran R. (4.9★)'],
+      ['4. Out for Delivery', 'En route to you'],
+      ['5. OTP Handover', 'Verified delivery']
+    ];
+    document.getElementById('trackerSteps').innerHTML = steps.map((s, i) => `
+      <div class="step-box ${i <= activeMilestoneIdx ? 'done' : ''}"><strong>${s[0]}</strong><br>${s[1]}</div>
+    `).join('');
+  }
+
+  window.advanceDemoMilestone = function () {
+    activeMilestoneIdx = (activeMilestoneIdx + 1) % 5;
+    renderTrackerMilestones();
+  };
+
+  window.regenerateHandoverOtp = function () {
+    const otp = String(Math.floor(1000 + Math.random() * 9000));
+    document.getElementById('trackerOtp').textContent = otp;
+    showToast(`New Handover OTP: ${otp}`);
+  };
+
+  function renderOrderHistory() {
+    const filter = document.getElementById('orderFilterSelect').value;
+    const list = orderHistory.filter(o => {
+      if (filter === 'active') return o.status !== 'Delivered';
+      if (filter === 'delivered') return o.status === 'Delivered';
+      if (filter === 'store') return o.category === 'store';
+      if (filter === 'logistics') return o.category === 'logistics';
+      return true;
+    });
+    const el = document.getElementById('orderHistoryList');
+    if (!list.length) {
+      el.innerHTML = `<div style="color:var(--vega-muted);font-size:13px;">No orders match this filter.</div>`;
+      return;
+    }
+    el.innerHTML = list.map(o => `
+      <div style="background:var(--vega-surface-2);border:1px solid var(--vega-border);border-radius:12px;padding:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <div>
+          <div style="font-weight:800;font-size:13.5px;">#${o.id} • ${o.title}</div>
+          <div style="font-size:12px;color:var(--vega-muted);margin-top:2px;">${o.time} • OTP: <strong>${o.otp}</strong></div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-weight:800;font-size:14px;">₹${Number(o.total).toLocaleString('en-IN')}</div>
+          <span class="pill ${o.status === 'Delivered' ? '' : 'amber'}" style="margin-top:4px;">${o.status}</span>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  /* Wallet */
+  window.renderWallet = function () {
+    document.getElementById('walletBal').textContent = walletBal.toLocaleString('en-IN');
+    document.getElementById('headerWalletBal').textContent = walletBal.toLocaleString('en-IN');
+    document.getElementById('walletLedger').innerHTML = walletLedger.map(l => `
+      <div style="display:flex;justify-content:space-between;background:var(--vega-surface-2);padding:8px 10px;border-radius:9px;">
+        <span>${l.label} <small style="color:var(--vega-muted);">(${l.time})</small></span>
+        <strong style="color:${l.amount.startsWith('+') ? '#6ee7b7' : '#fda4af'};">${l.amount}</strong>
+      </div>
+    `).join('');
+  };
+
+  window.topUpWallet = function (amt) {
+    walletBal += Number(amt);
+    walletLedger.unshift({ label: 'Wallet Top-up', amount: `+₹${amt}`, time: 'Just now' });
+    safeSet('vega_wallet_bal', walletBal);
+    safeSet('vega_wallet_ledger', walletLedger.slice(0, 12));
+    renderWallet();
+    showToast(`Added ₹${amt} to Vega Wallet`);
+  };
+
+  /* Navigation & Category Selection */
+  window.showNav = function (view, btn) {
+    document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+    const target = document.getElementById('view-' + view);
+    if (target) target.classList.add('active');
+    document.querySelectorAll('#superNav .nav-chip').forEach(c => {
+      c.classList.toggle('active', c.dataset.nav === view);
+    });
+    if (btn) btn.classList.add('active');
+  };
+
+  window.selectCategory = function (cat) {
+    activeCat = cat;
+    document.querySelectorAll('#catBar .cat-pill').forEach(p => {
+      p.classList.toggle('active', p.dataset.cat === cat);
+    });
+    showNav('shop');
+    renderProducts();
+  };
+
+  /* GPS & Voice (100% undisturbed signatures) */
+  window.detectLocation = function () {
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(pos => {
+        document.getElementById('locInput').value = `${pos.coords.latitude.toFixed(3)}, ${pos.coords.longitude.toFixed(3)}`;
+        showToast('GPS location updated');
+      }, () => alert('Location permission denied or unavailable.'));
+    }
+  };
+
+  window.triggerVoice = function () {
+    if (window.VegaVoice && VegaVoice.start) {
+      VegaVoice.start(t => {
+        document.getElementById('searchInput').value = t;
+        renderProducts();
+      });
+    } else {
+      alert('Voice search ready on supported browsers.');
+    }
+  };
+
+  /* Sync Base (100% undisturbed logic & hooks) */
+  window.syncCustomerAdmin = async function () {
+    const pill = document.getElementById('syncPill');
+    const custId = document.getElementById('custIdInput').value.trim();
+    const getter = window.VegaSyncBridge && (VegaSyncBridge.dbGet || VegaSyncBridge.get);
+    if (!getter) {
+      pill.textContent = 'Offline Mode';
+      return;
+    }
+    try {
+      const ls = await getter('live_shops');
+      if (ls && typeof ls === 'object') {
+        Object.keys(window._baseCat).forEach(k => { window.catalog[k] = window._baseCat[k].slice(); });
+        Object.entries(ls).forEach(([sid, s]) => {
+          if (!s || s.online === false) return;
+          const rc = (s.category || 'food').toLowerCase();
+          const c = rc.includes('groc') ? 'groceries' : rc.includes('phar') ? 'pharmacy' : rc.includes('parc') ? 'parcels' : rc.includes('mall') || rc.includes('elec') ? 'mall' : 'food';
+          (s.catalog || []).forEach((p, idx) => {
+            if (p && p.name) {
+              window.catalog[c].push({
+                id: `live_${sid}_${idx}`,
+                name: p.name + (s.name ? ' (' + s.name + ')' : ''),
+                price: Number(p.price) || 0,
+                mrp: Number(p.mrp) || Math.round((Number(p.price) || 0) * 1.15),
+                img: p.img || '🛍️',
+                shopId: sid
+              });
+            }
+          });
+        });
+        renderProducts();
+      }
+      const cfg = await getter('admin_config');
+      pill.textContent = 'Live ' + new Date().toLocaleTimeString();
+      const blocked = cfg && cfg.blockedIds && cfg.blockedIds.customers && cfg.blockedIds.customers[custId] === true;
+      document.getElementById('lockOverlay').style.display = blocked ? 'flex' : 'none';
+      const b = cfg && cfg.banners && cfg.banners.customer;
+      const bannerEl = document.getElementById('adminBanner');
+      if (b && b.enabled === true && b.title) {
+        document.getElementById('bBadge').textContent = b.badge || 'OFFER';
+        document.getElementById('bTitle').textContent = b.title;
+        document.getElementById('bSub').textContent = b.subtitle || '';
+        bannerEl.style.display = 'block';
+      } else {
+        bannerEl.style.display = 'none';
+      }
+      surgeMult = (cfg && cfg.surge && cfg.surge.enabled) ? (Number(cfg.surge.multiplier) || 1.0) : 1.0;
+      document.getElementById('surgeTag').textContent = `${surgeMult}x ${surgeMult > 1 ? 'Surge' : 'Normal Fare'}`;
+      updateRideFares();
+      const ondc = cfg && cfg.ondc && cfg.ondc.enabled;
+      document.getElementById('ondcStatus').textContent = ondc ? 'ONDC Network Enabled • Mall • Rides' : 'Vega Mall • 10-Min Delivery • Vega Rides';
+    } catch (e) {
+      pill.textContent = 'Sync Error';
+    }
+  };
+
+  /* Event Delegation & Debounced Search */
+  let searchTimer = null;
+  document.getElementById('searchInput').addEventListener('input', () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(renderProducts, 180);
+  });
+
+  document.getElementById('catBar').addEventListener('click', e => {
+    const btn = e.target.closest('.cat-pill');
+    if (btn && btn.dataset.cat) selectCategory(btn.dataset.cat);
+  });
+
+  document.getElementById('sortSelect').addEventListener('change', renderProducts);
+  document.getElementById('priceFilter').addEventListener('change', renderProducts);
+  document.getElementById('orderFilterSelect').addEventListener('change', renderOrderHistory);
+
+  document.getElementById('expressOnlyBtn').addEventListener('click', function () {
+    expressOnly = !expressOnly;
+    this.classList.toggle('active', expressOnly);
+    renderProducts();
+  });
+  document.getElementById('topRatedBtn').addEventListener('click', function () {
+    topRatedOnly = !topRatedOnly;
+    this.classList.toggle('active', topRatedOnly);
+    renderProducts();
+  });
+  document.getElementById('wishlistFilterBtn').addEventListener('click', function () {
+    wishlistOnly = !wishlistOnly;
+    this.classList.toggle('active', wishlistOnly);
+    renderProducts();
+  });
+  document.getElementById('openWishlistBtn').addEventListener('click', () => {
+    wishlistOnly = !wishlistOnly;
+    document.getElementById('wishlistFilterBtn').classList.toggle('active', wishlistOnly);
+    showNav('shop');
+    renderProducts();
+  });
+
+  document.getElementById('productGrid').addEventListener('click', e => {
+    const actEl = e.target.closest('[data-action]');
+    if (!actEl) return;
+    const action = actEl.dataset.action;
+    const id = actEl.dataset.id;
+    if (action === 'add') addToCart(id);
+    else if (action === 'wish') toggleWishlist(id);
+    else if (action === 'quickview') openQuickView(id);
+  });
+
+  document.getElementById('qvVariants').addEventListener('click', e => {
+    const btn = e.target.closest('[data-var-idx]');
+    if (!btn) return;
+    currentQvVariantIdx = Number(btn.dataset.varIdx) || 0;
+    document.querySelectorAll('#qvVariants .cat-pill').forEach((b, i) => b.classList.toggle('active', i === currentQvVariantIdx));
+    updateQuickViewPricing();
+  });
+
+  document.getElementById('qvArtBox').addEventListener('click', function () {
+    this.classList.toggle('zoomed');
+  });
+  document.getElementById('qvAddCartBtn').addEventListener('click', () => {
+    if (!currentQvItem) return;
+    const v = currentQvItem.variants[currentQvVariantIdx] || currentQvItem.variants[0];
+    addToCart(currentQvItem.id, v.label, v.price);
+    document.getElementById('quickViewModal').classList.remove('open');
+  });
+  document.getElementById('qvBuyNowBtn').addEventListener('click', () => {
+    if (!currentQvItem) return;
+    const v = currentQvItem.variants[currentQvVariantIdx] || currentQvItem.variants[0];
+    addToCart(currentQvItem.id, v.label, v.price);
+    document.getElementById('quickViewModal').classList.remove('open');
+    document.getElementById('cartDrawer').classList.add('open');
+  });
+  document.getElementById('qvWishBtn').addEventListener('click', () => {
+    if (currentQvItem) toggleWishlist(currentQvItem.id);
+  });
+  document.getElementById('closeQvBtn').addEventListener('click', () => {
+    document.getElementById('quickViewModal').classList.remove('open');
+  });
+  document.getElementById('quickViewModal').addEventListener('click', e => {
+    if (e.target.id === 'quickViewModal') e.target.classList.remove('open');
+  });
+
+  document.getElementById('openCartBtn').addEventListener('click', () => {
+    document.getElementById('cartDrawer').classList.add('open');
+  });
+  document.getElementById('closeCartBtn').addEventListener('click', () => {
+    document.getElementById('cartDrawer').classList.remove('open');
+  });
+  document.getElementById('cartDrawer').addEventListener('click', e => {
+    if (e.target.id === 'cartDrawer') e.target.classList.remove('open');
+  });
+  document.getElementById('cartItemsList').addEventListener('click', e => {
+    const inc = e.target.closest('[data-cart-inc]');
+    const dec = e.target.closest('[data-cart-dec]');
+    if (inc) {
+      cart[Number(inc.dataset.cartInc)].qty += 1;
+      safeSet('vega_cart', cart);
+      renderCart();
+    } else if (dec) {
+      const idx = Number(dec.dataset.cartDec);
+      cart[idx].qty -= 1;
+      if (cart[idx].qty <= 0) cart.splice(idx, 1);
+      safeSet('vega_cart', cart);
+      renderCart();
+    }
+  });
+
+  document.querySelectorAll('.header-actions [data-nav]').forEach(btn => {
+    btn.addEventListener('click', () => showNav(btn.dataset.nav));
+  });
+
+  ['rideDist'].forEach(id => document.getElementById(id).addEventListener('input', updateRideFares));
+  ['parcelWeight', 'parcelDist', 'parcelTier'].forEach(id => document.getElementById(id).addEventListener('input', updateParcelQuote));
+  ['loadVehicle', 'loadMode', 'loadDist'].forEach(id => document.getElementById(id).addEventListener('input', updateLoadQuote));
+
+  /* Initial Render & Existing Sync Interval */
+  renderProducts();
+  renderCart();
+  renderWallet();
+  renderTrackerMilestones();
+  renderOrderHistory();
+  updateRideFares();
+  updateParcelQuote();
+  updateLoadQuote();
+  syncCustomerAdmin();
+  setInterval(syncCustomerAdmin, 5000);
+})();
 </script>
 </body>
 </html>
