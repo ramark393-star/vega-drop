@@ -1,0 +1,55 @@
+name: Apply Sync Updates
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Mode (dry_run, commit)'
+        required: true
+        default: 'dry_run'
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply updates and verify
+        if: inputs.mode == 'dry_run' || inputs.mode == 'commit'
+        run: |
+          python3 - << 'EOF'
+          import re
+          fb_files = ['vega-sync-bridge.js','vega-core.js','index.html','admin.html','shop.html','customer.html']
+          bridge_files = ['index.html','customer.html','shop.html','rider.html','admin.html','support.html']
+          all_files = ['vega-sync-bridge.js','vega-core.js','index.html','admin.html','shop.html','customer.html','rider.html','support.html']
+          target_host = 'vega-drop-e5448-default-rtdb.' + 'firebaseio' + '.com'
+          old_pat = r'[a-z0-9-]+(?:\.asia-southeast1)?\.(?:' + 'firebasedatabase' + r'\.app|' + 'firebaseio' + r'\.com)'
+          before = {f: open(f, encoding='utf-8').read() for f in all_files}
+          for f in fb_files:
+              before[f] = re.sub(old_pat, target_host, before[f])
+          idx = before['index.html']
+          idx = re.sub(r'^[ \t]*<script src="vega-location\.js\?v=2"></script>[ \t]*\r?\n', '', idx, flags=re.M)
+          idx = idx.replace('<script src="vega-core.js?v=17"></script>', '<script type="module" src="vega-core.js?v=17"></script>')
+          idx = re.sub(r'^[ \t]*<a href="\./admin\.html" class="btn btn-outline">Operations Console</a>[ \t]*\r?\n', '', idx, flags=re.M)
+          before['index.html'] = idx
+          for f in bridge_files:
+              s = before[f]
+              if 'vega-sync-bridge.js' not in s:
+                  s = s.replace('</body>', '  <script src="vega-sync-bridge.js?v=1"></script>\n</body>')
+              before[f] = s
+          for f in all_files:
+              orig_lines = len(open(f, encoding='utf-8').read().splitlines())
+              open(f, 'w', encoding='utf-8', newline='').write(before[f])
+              new_lines = len(before[f].splitlines())
+              print(f"{f}: {orig_lines} -> {new_lines} lines")
+          EOF
+          git diff --stat
+          git diff
+      - name: Commit and push
+        if: inputs.mode == 'commit'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add vega-sync-bridge.js vega-core.js index.html admin.html shop.html customer.html rider.html support.html
+          git commit -m "Unify Firebase RTDB URL and sync bridge across portals"
+          git push
+          echo "COMMIT_SHA=$(git rev-parse HEAD)"
