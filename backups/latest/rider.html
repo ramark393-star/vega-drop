@@ -1,1 +1,785 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>VegaDrop Captain Pro — Rider Partner</title><script src="vega-sync-bridge.js"></script><style>*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}body{background:#0b0f19;color:#f8fafc;min-height:100vh;padding-bottom:84px}.hdr{background:linear-gradient(135deg,#111827,#1e293b);padding:14px 16px;border-bottom:1px solid #1f2937;position:sticky;top:0;z-index:20}.hdr-top{display:flex;justify-content:space-between;align-items:center;gap:10px}.brand{font-size:17px;font-weight:800;color:#38bdf8;display:flex;align-items:center;gap:6px}.duty-btn{padding:9px 14px;border:none;border-radius:999px;font-weight:800;font-size:12px;cursor:pointer;transition:.2s}.duty-off{background:#334155;color:#e2e8f0}.duty-on{background:#22c55e;color:#052e16;box-shadow:0 0 16px rgba(34,197,94,.45)}.hdr-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}.pill{font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;background:#1e293b;color:#cbd5e1;border:1px solid #334155}.surge-pill{background:rgba(245,158,11,.15);color:#fbbf24;border-color:#f59e0b}.gps-pill{background:rgba(56,189,248,.12);color:#38bdf8;border-color:#0284c7}.filters{display:flex;gap:8px;overflow-x:auto;padding:12px 16px 4px;scrollbar-width:none}.fbtn{white-space:nowrap;padding:7px 13px;border-radius:999px;border:1px solid #334155;background:#111827;color:#94a3b8;font-size:12px;font-weight:700;cursor:pointer}.fbtn.active{background:#38bdf8;color:#082f49;border-color:#38bdf8}.wrap{padding:12px 16px;display:flex;flex-direction:column;gap:12px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:#141b2d;border:1px solid #1e293b;border-radius:12px;padding:10px;text-align:center}.stat-v{font-size:18px;font-weight:800;color:#fff}.stat-l{font-size:11px;color:#94a3b8;margin-top:2px}.card{background:#141b2d;border:1px solid #1e293b;border-radius:14px;padding:14px}.card-t{font-size:14px;font-weight:800;color:#e2e8f0;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.pbar-bg{height:10px;background:#0f172a;border-radius:999px;overflow:hidden;margin:8px 0}.pbar-fill{height:100%;background:linear-gradient(90deg,#22c55e,#38bdf8);width:0%;transition:width .3s}.btn{width:100%;padding:12px;border:none;border-radius:10px;font-weight:800;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}.btn-p{background:#22c55e;color:#052e16}.btn-b{background:#0284c7;color:#fff}.btn-w{background:#f59e0b;color:#451a03}.btn-d{background:#ef4444;color:#fff}.btn-g{background:#1e293b;color:#e2e8f0;border:1px solid #334155}.row{display:flex;gap:8px;margin-top:8px}.inp{width:100%;padding:11px 12px;border-radius:10px;border:1px solid #334155;background:#0f172a;color:#fff;font-size:14px;margin-top:8px}.stage-steps{display:flex;justify-content:space-between;margin:10px 0;font-size:10px;color:#64748b}.step-dot{flex:1;text-align:center;padding:4px 2px;border-bottom:3px solid #334155}.step-dot.done{color:#22c55e;border-color:#22c55e;font-weight:700}.step-dot.cur{color:#38bdf8;border-color:#38bdf8;font-weight:800}.modal{position:fixed;inset:0;background:rgba(2,6,23,.94);z-index:50;display:none;flex-direction:column;justify-content:center;padding:20px}.modal.show{display:flex}.ring-box{background:#141b2d;border:2px solid #22c55e;border-radius:20px;padding:20px;box-shadow:0 0 40px rgba(34,197,94,.3);animation:pulse 1.2s infinite}@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.015)}}.cd-bg{height:8px;background:#1e293b;border-radius:999px;overflow:hidden;margin:12px 0}.cd-fill{height:100%;background:#f59e0b;width:100%;transition:width 1s linear}.addr-box{background:#0f172a;border-radius:10px;padding:10px;margin:8px 0;font-size:13px;line-height:1.45}.muted{color:#94a3b8;font-size:12px}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#22c55e;color:#052e16;padding:10px 18px;border-radius:999px;font-weight:800;font-size:13px;z-index:99;display:none}</style></head><body><div class="hdr"><div class="hdr-top"><div class="brand">⚡ Vega Captain Pro <span id="capBadge" class="pill" style="font-size:10px;">Guest</span></div><button id="dutyBtn" class="duty-btn duty-off" onclick="toggleDuty()">GO ON DUTY</button></div><div class="hdr-meta"><span id="gpsPill" class="pill gps-pill">📍 GPS: Off</span><span id="surgeBadge" class="pill surge-pill">🔥 +₹15 Surge Bonus</span><span id="kycPill" class="pill" style="cursor:pointer;background:rgba(245,158,11,.25);color:#fde68a;" onclick="openKyc()">🛡️ KYC: Check</span><button class="pill" style="cursor:pointer;" onclick="openLogin()">🔑 Login / Switch</button></div></div><div class="filters"><button class="fbtn active" onclick="setFilter('All',this)">All</button><button class="fbtn" onclick="setFilter('Rides',this)">🏍️ Bike/Auto/Cab (Rapido/Ola/Uber)</button><button class="fbtn" onclick="setFilter('Food',this)">Food &amp; Grocery (Shadowfax/Swiggy)</button><button class="fbtn" onclick="setFilter('Parcel',this)">B2B &amp; Heavy Parcel (LoadShare/Porter)</button></div><div class="wrap"><div class="grid3"><div class="stat"><div class="stat-v" id="earnVal">₹0</div><div class="stat-l">Today Earnings</div></div><div class="stat"><div class="stat-v" id="tripVal">0</div><div class="stat-l">Trips Done</div></div><div class="stat"><div class="stat-v" id="walletVal">₹450</div><div class="stat-l">Wallet Balance</div></div></div><div class="card"><div class="card-t"><span>🎯 Daily Incentive Target</span><span id="incText" class="muted">0 / 10 Trips</span></div><div class="pbar-bg"><div id="incBar" class="pbar-fill"></div></div><div class="row" style="justify-content:space-between;align-items:center;"><span class="muted">Complete 10 trips for +₹250 bonus</span><button class="btn-w" style="padding:7px 12px;border:none;border-radius:8px;font-weight:800;font-size:12px;cursor:pointer;" onclick="openPayout()">💸 Instant UPI Payout</button></div></div><div class="card" id="idleCard"><div class="card-t"><span id="idleTitle">🛑 You are Offline</span><span id="filterTag" class="pill">Filter: All</span></div><p id="idleDesc" class="muted">Tap GO ON DUTY above to start live GPS tracking and receive nearby rides, food &amp; parcel orders.</p><div class="row"><button class="btn btn-b" onclick="triggerBatchRoute()">LoadShare Batch</button><button class="btn btn-sec" style="padding:10px;font-size:12px;" onclick="triggerIncoming(true)">🔔 Test Ring Alert</button><button class="btn btn-g" onclick="checkLiveOrders(true)">🔄 Refresh Jobs</button></div></div><div class="card" id="activeTripCard" style="display:none;"><div class="card-t"><span id="tripTitle">🚀 Active Trip</span><span id="tripPayBadge" class="pill surge-pill">₹0</span></div><div class="stage-steps"><div class="step-dot" id="st1">Accepted</div><div class="step-dot" id="st2">At Pickup</div><div class="step-dot" id="st3">On Trip</div><div class="step-dot" id="st4">Collect</div></div><div class="addr-box"><div id="tripPickup"><b>Pickup:</b> -</div><div id="tripDrop" style="margin-top:4px;"><b>Drop:</b> -</div><div id="tripMeta" class="muted" style="margin-top:4px;">-</div></div><div class="row"><button class="btn btn-b" onclick="navMaps()">🗺️ Navigate (Maps)</button><button class="btn btn-g" onclick="callParty()">📞 Call</button></div><div id="otpArea" style="display:none;"><input id="otpInput" class="inp" type="tel" maxlength="4" placeholder="Enter 4-Digit OTP"><div id="otpHint" class="muted" style="margin-top:4px;"></div></div><div class="row"><button id="mainStageBtn" class="btn btn-p" onclick="advanceStage()">Reached Pickup</button></div></div></div><div id="incomingModal" class="modal"><div class="ring-box"><div class="card-t"><span id="incSvc" class="pill surge-pill">BIKE RIDE</span><span id="cdText" style="color:#fbbf24;font-weight:800;">30s</span></div><div style="font-size:26px;font-weight:900;color:#22c55e;margin:4px 0;" id="incEarn">₹95 <span style="font-size:13px;color:#fbbf24;">(incl. +₹15 Surge)</span></div><div class="cd-bg"><div id="cdBar" class="cd-fill"></div></div><div class="addr-box"><div id="incPick"><b>📍 Pickup:</b> -</div><div id="incDrop" style="margin-top:6px;"><b>🏁 Drop:</b> -</div><div id="incDist" class="muted" style="margin-top:6px;">1.2 km to pickup • 4.4 km trip</div></div><div class="row"><button class="btn btn-d" style="flex:1;" onclick="declineIncoming()">✕ Decline</button><button class="btn btn-p" style="flex:2;" onclick="acceptIncoming()">✓ Accept Ride / Order</button></div></div></div><div id="payoutModal" class="modal"><div class="card" style="max-width:420px;margin:auto;width:100%;"><div class="card-t"><span>💸 Instant UPI Withdrawal</span><button class="pill" onclick="closeModal('payoutModal')">✕</button></div><p class="muted">Available Wallet: <b id="payAvail" style="color:#22c55e;">₹450</b></p><input id="upiId" class="inp" placeholder="Enter UPI ID (e.g. name@okaxis)"><input id="upiAmt" class="inp" type="number" placeholder="Amount (₹)"><div class="row"><button class="btn btn-p" onclick="submitPayout()">Withdraw Instantly</button></div></div></div><div id="loginModal" class="modal"><div class="card" style="max-width:420px;margin:auto;width:100%;"><div class="card-t"><span>🛵 Captain OTP Login</span><button class="pill" onclick="closeModal('loginModal')">✕</button></div><input id="capName" class="inp" placeholder="Captain Name (e.g. Ravi Kumar)"><input id="capPhone" class="inp" type="tel" maxlength="10" placeholder="10-Digit Mobile Number"><select id="capVeh" class="inp"><option value="Bike Taxi (Rapido)">Bike Taxi (Rapido)</option><option value="Auto / Cab (Ola/Uber)">Auto / Cab (Ola/Uber)</option><option value="Food & Grocery Hyperlocal (Shadowfax/Swiggy)">Food & Grocery Hyperlocal (Shadowfax/Swiggy)</option><option value="B2B / Heavy Parcel & Logistics (LoadShare/Porter)">B2B / Heavy Parcel & Logistics (LoadShare/Porter)</option></select><div class="row"><button class="btn btn-b" onclick="sendCapOtp()">Send OTP</button></div><div id="capOtpWrap" style="display:none;"><input id="capOtp" class="inp" type="tel" maxlength="6" placeholder="Enter OTP (or 1234)"><button class="btn btn-p" style="margin-top:8px;" onclick="verifyCapOtp()">Verify &amp; Login</button></div></div></div><div id="kycModal" class="modal"><div class="card" style="max-width:440px;margin:auto;width:100%;max-height:90vh;overflow-y:auto;"><div class="card-t"><span>🛡️ Captain KYC &amp; Onboarding</span><button class="pill" onclick="closeModal('kycModal')">✕</button></div><p style="font-size:12px;color:#94a3b8;margin-bottom:8px;">Upload DL, RC, Aadhaar &amp; Bank/UPI for Admin Approval</p><label style="font-size:11px;color:#cbd5e1;">Driving License (DL) *</label><input type="file" accept="image/*" class="inp" onchange="compressDoc(this,'dlImg','dlPrev')"><img id="dlPrev" style="display:none;max-height:80px;border-radius:8px;margin-bottom:6px;"><label style="font-size:11px;color:#cbd5e1;">Vehicle RC *</label><input type="file" accept="image/*" class="inp" onchange="compressDoc(this,'rcImg','rcPrev')"><img id="rcPrev" style="display:none;max-height:80px;border-radius:8px;margin-bottom:6px;"><label style="font-size:11px;color:#cbd5e1;">Aadhaar Card</label><input type="file" accept="image/*" class="inp" onchange="compressDoc(this,'aadhaarImg','aadPrev')"><img id="aadPrev" style="display:none;max-height:80px;border-radius:8px;margin-bottom:6px;"><input id="kycUpi" class="inp" placeholder="Bank A/c or UPI ID (e.g. name@ybl) *"><button class="btn btn-p" style="width:100%;" onclick="submitKyc()">Submit KYC for Admin Review</button></div></div><div id="toast" class="toast"></div><script>let isOnline=false,earnings=Number(localStorage.getItem('vd_earn')||0),trips=Number(localStorage.getItem('vd_trips')||0),wallet=Number(localStorage.getItem('vd_wallet')||450),activeSurge=1.0,activeBonus=15,svcFilter='All',watchId=null,curLat=16.5062,curLng=80.6480,incTimer=null,ringInt=null,audioCtx=null,pendingReq=null,activeTrip=null,tripStage=0;let captain=JSON.parse(localStorage.getItem('vd_cap')||'{"name":"Captain","phone":"9999999999","veh":"Bike"}');function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2600)}function renderStats(){document.getElementById('earnVal').textContent='₹'+earnings;document.getElementById('tripVal').textContent=trips;document.getElementById('walletVal').textContent='₹'+wallet;document.getElementById('capBadge').textContent=captain.name+' • '+captain.veh;const pct=Math.min(100,(trips/10)*100);document.getElementById('incText').textContent=trips+' / 10 Trips';document.getElementById('incBar').style.width=pct+'%';localStorage.setItem('vd_earn',earnings);localStorage.setItem('vd_trips',trips);localStorage.setItem('vd_wallet',wallet)}function setFilter(f,el){svcFilter=f;document.querySelectorAll('.fbtn').forEach(b=>b.classList.remove('active'));el.classList.add('active');document.getElementById('filterTag').textContent='Filter: '+f;toast('Filter: '+f)}function toggleDuty(){isOnline=!isOnline;const b=document.getElementById('dutyBtn');b.textContent=isOnline?'ON DUTY • ONLINE':'GO ON DUTY';b.className='duty-btn '+(isOnline?'duty-on':'duty-off');document.getElementById('idleTitle').textContent=isOnline?'🟢 Searching Nearby Requests...':'🛑 You are Offline';if(isOnline){startGps();checkLiveOrders(false)}else{stopGps()}}function startGps(){if(!navigator.geolocation){document.getElementById('gpsPill').textContent='📍 GPS: Simulated';return}watchId=navigator.geolocation.watchPosition(p=>{curLat=p.coords.latitude;curLng=p.coords.longitude;document.getElementById('gpsPill').textContent='📍 '+curLat.toFixed(4)+', '+curLng.toFixed(4)+' (±'+Math.round(p.coords.accuracy)+'m)';if(window.VegaSyncBridge)VegaSyncBridge.update('riders/'+captain.phone,{lat:curLat,lng:curLng,online:isOnline,name:captain.name,veh:captain.veh,updatedAt:Date.now()}).catch(()=>{})},()=>{document.getElementById('gpsPill').textContent='📍 GPS: Vijayawada'},{enableHighAccuracy:true,maximumAge:5000})}function stopGps(){if(watchId!==null&&navigator.geolocation)navigator.geolocation.clearWatch(watchId);watchId=null;document.getElementById('gpsPill').textContent='📍 GPS: Off';if(window.VegaSyncBridge)VegaSyncBridge.update('riders/'+captain.phone,{online:false,updatedAt:Date.now()}).catch(()=>{})}function playRing(){try{if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sine';o.frequency.value=880;g.gain.value=0.18;o.connect(g);g.connect(audioCtx.destination);o.start();setTimeout(()=>o.stop(),260)}catch(e){}if(navigator.vibrate)navigator.vibrate([350,150,350])}function stopRing(){if(ringInt)clearInterval(ringInt);ringInt=null;if(incTimer)clearInterval(incTimer);incTimer=null}function triggerIncoming(isTest){if(activeTrip)return;const pool=[{id:'ORD'+Math.floor(1000+Math.random()*9000),svc:'Rides',label:'BIKE RIDE',pickup:'Benz Circle, Vijayawada',drop:'PVP Square Mall, MG Road',pDist:'0.8 km',dDist:'3.6 km',fare:65,phone:'9848011223',pOtp:'4821',dOtp:'9104',pay:'CASH ₹80',lat:16.4998,lng:80.6562},{id:'ORD'+Math.floor(1000+Math.random()*9000),svc:'Food',label:'FOOD & GROCERY',pickup:'Paradise Biryani, Moghalrajpuram',drop:'Patamata Lanka, Plot 14',pDist:'1.4 km',dDist:'4.2 km',fare:75,phone:'9848055667',pOtp:'3319',dOtp:'7742',pay:'PREPAID',lat:16.5021,lng:80.6410},{id:'ORD'+Math.floor(1000+Math.random()*9000),svc:'Parcel',label:'PARCEL EXPRESS',pickup:'Auto Nagar Gate 2',drop:'Railway Station East',pDist:'1.1 km',dDist:'5.5 km',fare:90,phone:'9848099881',pOtp:'6102',dOtp:'5580',pay:'UPI ₹105',lat:16.5190,lng:80.6200}];const filtered=svcFilter==='All'?pool:pool.filter(x=>x.svc===svcFilter);pendingReq=filtered[Math.floor(Math.random()*filtered.length)]||pool[0];if(isTest)pendingReq.isTest=true;document.getElementById('incSvc').textContent=pendingReq.label;document.getElementById('incEarn').innerHTML='₹'+(pendingReq.fare+activeBonus)+' <span style="font-size:13px;color:#fbbf24;">(incl. +₹'+activeBonus+' Surge)</span>';document.getElementById('incPick').innerHTML='<b>📍 Pickup:</b> '+pendingReq.pickup;document.getElementById('incDrop').innerHTML='<b>🏁 Drop:</b> '+pendingReq.drop;document.getElementById('incDist').textContent=pendingReq.pDist+' to pickup • '+pendingReq.dDist+' trip';document.getElementById('incomingModal').classList.add('show');let sec=30;document.getElementById('cdText').textContent=sec+'s';document.getElementById('cdBar').style.width='100%';stopRing();playRing();ringInt=setInterval(playRing,1600);incTimer=setInterval(()=>{sec--;document.getElementById('cdText').textContent=sec+'s';document.getElementById('cdBar').style.width=(sec/30*100)+'%';if(sec<=0)declineIncoming()},1000)}function declineIncoming(){stopRing();document.getElementById('incomingModal').classList.remove('show');pendingReq=null}function acceptIncoming(){stopRing();document.getElementById('incomingModal').classList.remove('show');if(!pendingReq)return;activeTrip=pendingReq;pendingReq=null;tripStage=1;document.getElementById('idleCard').style.display='none';document.getElementById('activeTripCard').style.display='block';renderTripStage();if(window.VegaSyncBridge&&activeTrip.fbKey)VegaSyncBridge.update('orders/'+activeTrip.fbKey,{status:'assigned',riderName:captain.name,riderPhone:captain.phone}).catch(()=>{})}function renderTripStage(){if(!activeTrip)return;const tot=activeTrip.fare+activeBonus;document.getElementById('tripTitle').textContent='🚀 '+activeTrip.label+' • #'+activeTrip.id;document.getElementById('tripPayBadge').textContent='₹'+tot+' • '+activeTrip.pay;document.getElementById('tripPickup').innerHTML='<b>📍 Pickup:</b> '+activeTrip.pickup;document.getElementById('tripDrop').innerHTML='<b>🏁 Drop:</b> '+activeTrip.drop;document.getElementById('tripMeta').textContent='Distance: '+activeTrip.pDist+' + '+activeTrip.dDist;['st1','st2','st3','st4'].forEach((id,i)=>{const el=document.getElementById(id);el.className='step-dot'+(i+1<tripStage?' done':(i+1===tripStage?' cur':''))});const otpA=document.getElementById('otpArea'),inp=document.getElementById('otpInput'),hint=document.getElementById('otpHint'),btn=document.getElementById('mainStageBtn');inp.value='';if(tripStage===1){otpA.style.display='none';btn.textContent='Reached Pickup Location'}else if(tripStage===2){otpA.style.display='block';inp.placeholder='Enter 4-Digit Pickup OTP';hint.textContent='Ask Shop/Customer for Pickup OTP (Demo: '+activeTrip.pOtp+')';btn.textContent='Verify Pickup OTP & Start Trip'}else if(tripStage===3){otpA.style.display='none';btn.textContent='Arrived at Drop Location'}else if(tripStage===4){otpA.style.display='block';inp.placeholder='Enter 4-Digit Delivery OTP';hint.textContent='Collect '+activeTrip.pay+' & enter Delivery OTP (Demo: '+activeTrip.dOtp+')';btn.textContent='Complete Trip & Collect'}}function advanceStage(){if(!activeTrip)return;const val=document.getElementById('otpInput').value.trim();if(tripStage===1){tripStage=2}else if(tripStage===2){if(val!==activeTrip.pOtp){toast('Invalid Pickup OTP! Demo: '+activeTrip.pOtp);return}tripStage=3;if(window.VegaSyncBridge&&activeTrip.fbKey)VegaSyncBridge.update('orders/'+activeTrip.fbKey,{status:'out_for_delivery'}).catch(()=>{})}else if(tripStage===3){tripStage=4}else if(tripStage===4){if(val!==activeTrip.dOtp){toast('Invalid Delivery OTP! Demo: '+activeTrip.dOtp);return}const earned=activeTrip.fare+activeBonus;earnings+=earned;wallet+=earned;trips++;if(trips===10){earnings+=250;wallet+=250;toast('🎉 10 Trips Target Hit! +₹250 Bonus')}else{toast('✅ Trip Completed! +₹'+earned)}if(window.VegaSyncBridge&&activeTrip.fbKey)VegaSyncBridge.update('orders/'+activeTrip.fbKey,{status:'completed'}).catch(()=>{});activeTrip=null;tripStage=0;document.getElementById('activeTripCard').style.display='none';document.getElementById('idleCard').style.display='block';renderStats();return}renderTripStage()}function navMaps(){if(!activeTrip)return;const dest=tripStage<3?activeTrip.pickup:activeTrip.drop;window.open('https://maps.google'+'.com/maps?q='+encodeURIComponent(dest),'_blank')}function callParty(){if(!activeTrip)return;window.location.href='tel:'+activeTrip.phone}async function checkLiveOrders(manual){if(!isOnline&&!manual)return;if(window.VegaSyncBridge){try{const orders=await VegaSyncBridge.get('orders');if(orders){const keys=Object.keys(orders);for(const k of keys){const o=orders[k];if(o&&(o.status==='ready'||o.status==='accepted'||o.status==='pending')&&!activeTrip&&!pendingReq){pendingReq={fbKey:k,id:k.slice(-5).toUpperCase(),svc:o.service||'Food',label:(o.service||'FOOD').toUpperCase(),pickup:o.shopName||'Vega Partner Store',drop:o.address||'Customer Location',pDist:'1.2 km',dDist:'3.5 km',fare:Number(o.deliveryFee||60),phone:o.phone||'9848011223',pOtp:String(o.pickupOtp||'4821'),dOtp:String(o.deliveryOtp||'9104'),pay:o.paymentMethod==='PREPAID'?'PREPAID':'CASH ₹'+(o.total||180)};document.getElementById('incSvc').textContent=pendingReq.label;document.getElementById('incEarn').innerHTML='₹'+(pendingReq.fare+activeBonus)+' <span style="font-size:13px;color:#fbbf24;">(incl. +₹'+activeBonus+' Surge)</span>';document.getElementById('incPick').innerHTML='<b>📍 Pickup:</b> '+pendingReq.pickup;document.getElementById('incDrop').innerHTML='<b>🏁 Drop:</b> '+pendingReq.drop;document.getElementById('incDist').textContent='Live Order from VegaDrop';document.getElementById('incomingModal').classList.add('show');playRing();return}}}}catch(e){}}if(isOnline&&!activeTrip&&!pendingReq)triggerIncoming(false)}function openPayout(){document.getElementById('payAvail').textContent='₹'+wallet;document.getElementById('payoutModal').classList.add('show')}function submitPayout(){const upi=document.getElementById('upiId').value.trim(),amt=Number(document.getElementById('upiAmt').value);if(!upi.includes('@')){toast('Enter valid UPI ID');return}if(amt<=0||amt>wallet){toast('Invalid amount');return}wallet-=amt;renderStats();closeModal('payoutModal');toast('💸 ₹'+amt+' sent to '+upi);if(window.VegaSyncBridge)VegaSyncBridge.push('payouts/riders',{phone:captain.phone,upi:upi,amount:amt,ts:Date.now()}).catch(()=>{})}function openLogin(){document.getElementById('capName').value=captain.name==='Captain'?'':captain.name;document.getElementById('capPhone').value=captain.phone==='9999999999'?'':captain.phone;document.getElementById('loginModal').classList.add('show')}function sendCapOtp(){const p=document.getElementById('capPhone').value.trim();if(p.length<10){toast('Enter 10-digit mobile');return}document.getElementById('capOtpWrap').style.display='block';if(window.VegaSyncBridge&&VegaSyncBridge.shop)VegaSyncBridge.shop.sendOtp(p).catch(()=>{});toast('OTP sent (Demo fallback: 1234)')}function verifyCapOtp(){const otp=document.getElementById('capOtp').value.trim();if(otp.length<4){toast('Enter valid OTP');return}captain={name:document.getElementById('capName').value.trim()||'Captain',phone:document.getElementById('capPhone').value.trim()||'9999999999',veh:document.getElementById('capVeh').value};localStorage.setItem('vd_cap',JSON.stringify(captain));renderStats();closeModal('loginModal');toast('✅ Logged in as '+captain.name)}function closeModal(id){document.getElementById(id).classList.remove('show')}async function syncAdminConfig(){if(!window.VegaSyncBridge)return;try{const cfg=await window.VegaSyncBridge.get('admin_config');if(cfg){if(cfg.blockedIds&&cfg.blockedIds.riders){isOnline=false;stopGps();document.getElementById('dutyBtn').disabled=true;document.getElementById('dutyBtn').textContent='BLOCKED BY ADMIN'}if(cfg.peakBonus!==undefined)activeBonus=Number(cfg.peakBonus);if(cfg.surgeMultiplier)activeSurge=Number(cfg.surgeMultiplier);document.getElementById('surgeBadge').textContent='🔥 +₹'+activeBonus+' Surge Bonus'}}catch(e){}}renderStats();syncAdminConfig();setInterval(syncAdminConfig,5000);setInterval(()=>{if(isOnline&&!activeTrip&&!pendingReq)checkLiveOrders(false)},12000);let kycDocs={dlImg:'',rcImg:'',aadhaarImg:''};function openKyc(){if(!captain.phone){openLogin();return;}document.getElementById('kycModal').classList.add('show');if(captain.upi)document.getElementById('kycUpi').value=captain.upi;}function compressDoc(inp,key,prevId){const f=inp.files&&inp.files[0];if(!f)return;const r=new FileReader();r.onload=e=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');const max=600;let w=im.width,h=im.height;if(w>max){h=Math.round(h*max/w);w=max;}c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);const data=c.toDataURL('image/jpeg',0.65);kycDocs[key]=data;const pv=document.getElementById(prevId);if(pv){pv.src=data;pv.style.display='block';}toast('Compressed '+key.replace('Img','').toUpperCase()+' ready');};im.src=e.target.result;};r.readAsDataURL(f);}async function submitKyc(){const upi=(document.getElementById('kycUpi').value||'').trim();if(!kycDocs.dlImg||!kycDocs.rcImg||!upi){toast('Upload DL, RC & enter UPI/Bank');return;}captain.upi=upi;captain.status='pending_review';captain.verified=false;localStorage.setItem('vd_cap',JSON.stringify(captain));if(window.VegaSyncBridge){await window.VegaSyncBridge.set('riders/'+captain.phone,{name:captain.name,phone:captain.phone,veh:captain.veh,serviceMode:captain.veh,upi:upi,dlImg:kycDocs.dlImg,rcImg:kycDocs.rcImg,aadhaarImg:kycDocs.aadhaarImg||'',status:'pending_review',verified:false,updatedAt:Date.now()});}closeModal('kycModal');updateKycBadge();toast('KYC submitted for Admin review!');}async function syncCaptainKyc(){if(!window.VegaSyncBridge||!captain.phone)return;try{const r=await window.VegaSyncBridge.get('riders/'+captain.phone);if(r&&typeof r==='object'){captain.verified=!!r.verified;captain.status=r.status||(r.verified?'approved':'pending_review');if(r.upi)captain.upi=r.upi;localStorage.setItem('vd_cap',JSON.stringify(captain));}}catch(e){}updateKycBadge();}function updateKycBadge(){const p=document.getElementById('kycPill');if(!p)return;if(captain.verified){p.textContent='KYC: Verified';p.style.background='rgba(16,185,129,.25)';p.style.color='#a7f3d0';}else if(captain.status==='pending_review'){p.textContent='KYC: Pending Review';p.style.background='rgba(245,158,11,.25)';p.style.color='#fde68a';}else{p.textContent='Upload KYC (DL/RC)';p.style.background='rgba(239,68,68,.25)';p.style.color='#fecaca';}}function triggerBatchRoute(){if(!isOnline){toast('Go ON DUTY first!');return;}pendingReq={id:'BATCH-'+Math.floor(1000+Math.random()*9000),type:'Parcel',title:'LoadShare 3-Stop B2B Batch',pickup:'Vijayawada Hub (Autonagar)',drop:'Stop 1: Benz Circle -> Stop 2: MG Rd -> Stop 3: Patamata',dist:'6.8 km',earn:245,surge:40,otp:'4829',party:'LoadShare Logistics',phone:'9848011223'};document.getElementById('incSvc').textContent=pendingReq.title; document.getElementById('incEarn').innerHTML='₹'+(pendingReq.earn+pendingReq.surge)+' <span style="font-size:13px;color:#fbbf24;">(incl. +₹'+pendingReq.surge+' Batch Bonus)</span>'; document.getElementById('incPick').innerHTML='<b>📍 Pickup:</b> '+pendingReq.pickup; document.getElementById('incDrop').innerHTML='<b>🏁 Drop:</b> '+pendingReq.drop; document.getElementById('incDist').textContent=pendingReq.dist+' multi-stop batch'; pendingReq.fare=pendingReq.earn; pendingReq.pOtp=pendingReq.otp; pendingReq.dOtp=pendingReq.otp; pendingReq.pay='PREPAID BATCH'; pendingReq.pDist='1.0 km'; pendingReq.dDist=pendingReq.dist; document.getElementById('incomingModal').classList.add('show'); playRing();;}syncCaptainKyc();setInterval(syncCaptainKyc,10000);</script><script src="vega-legal-permissions.js"></script><button id="vdRiderAdminBtn" onclick="if(window.VegaSyncBridge&&VegaSyncBridge.activateMasterAdmin)VegaSyncBridge.activateMasterAdmin('RIDER');localStorage.setItem('vega_rider_phone','8886081409');localStorage.setItem('vega_kyc_status','VERIFIED');document.querySelectorAll('#loginScreen,#loginModal,#authScreen,.login-overlay').forEach(function(e){e.style.display='none';});alert('⚡ Admin Master Access (8886081409) — Instant Verified');" style="position:fixed;bottom:14px;right:14px;z-index:99999;background:#0f172a;color:#38bdf8;border:1px solid #38bdf8;padding:8px 12px;border-radius:999px;font-weight:800;font-size:12px;cursor:pointer">🔑 Admin Quick Verify (8886081409)</button></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>VEGA DROP Rider Partner | Maddineni Technologies</title>
+<script src="vega-sync-bridge.js"></script>
+<style>
+:root{
+  --bg:#070d18;--card:#0f192b;--card2:#16233a;--border:#233554;
+  --accent:#00e676;--accent-d:#00c853;--cyan:#00e5ff;--amber:#ffab00;
+  --red:#ff3d57;--purple:#7c4dff;--text:#f0f6fc;--muted:#8b9dc3;
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,-apple-system,sans-serif;}
+body{background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:84px;}
+.hdr{position:sticky;top:0;z-index:50;background:rgba(15,25,43,0.95);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px;}
+.brand{display:flex;align-items:center;gap:10px;}
+.logo-box{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,#00e676,#00b0ff);display:flex;align-items:center;justify-content:center;font-weight:900;color:#05101c;font-size:16px;letter-spacing:-0.5px;box-shadow:0 0 14px rgba(0,230,118,0.35);}
+.brand-txt h1{font-size:15px;font-weight:800;letter-spacing:0.6px;color:#fff;}
+.brand-txt span{font-size:10px;color:var(--cyan);font-weight:600;display:block;letter-spacing:0.3px;}
+.hdr-actions{display:flex;align-items:center;gap:7px;}
+.btn-sos{background:var(--red);color:#fff;border:none;padding:7px 11px;border-radius:8px;font-weight:800;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:4px;box-shadow:0 0 12px rgba(255,61,87,0.4);}
+.btn-sup{background:var(--card2);color:var(--text);border:1px solid var(--border);padding:7px 10px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;}
+.wrap{max-width:520px;margin:0 auto;padding:12px;}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:12px;}
+.duty-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;}
+.duty-info h2{font-size:15px;font-weight:700;display:flex;align-items:center;gap:7px;}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--red);display:inline-block;}
+.dot.on{background:var(--accent);box-shadow:0 0 10px var(--accent);}
+.gps-line{font-size:11px;color:var(--muted);margin-top:4px;}
+.switch{position:relative;display:inline-block;width:58px;height:30px;flex-shrink:0;}
+.switch input{opacity:0;width:0;height:0;}
+.slider{position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;background:#26354d;transition:.3s;border-radius:30px;border:1px solid var(--border);}
+.slider:before{position:absolute;content:"";height:22px;width:22px;left:3px;bottom:3px;background:#fff;transition:.3s;border-radius:50%;}
+input:checked + .slider{background:var(--accent-d);border-color:var(--accent);}
+input:checked + .slider:before{transform:translateX(28px);}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-top:10px;}
+.chip{background:var(--card2);border:1px solid var(--border);color:var(--muted);padding:6px 11px;border-radius:20px;font-size:11px;font-weight:600;white-space:nowrap;cursor:pointer;}
+.chip.active{background:rgba(0,230,118,0.14);border-color:var(--accent);color:var(--accent);}
+.stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-bottom:12px;}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:11px 12px;}
+.stat .lbl{font-size:11px;color:var(--muted);font-weight:600;}
+.stat .val{font-size:20px;font-weight:800;margin-top:2px;color:#fff;}
+.stat .sub{font-size:10px;color:var(--accent);margin-top:2px;font-weight:600;}
+.surge-banner{background:linear-gradient(135deg,rgba(255,171,0,0.16),rgba(124,77,255,0.16));border:1px solid rgba(255,171,0,0.4);border-radius:12px;padding:11px 13px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;}
+.surge-banner strong{font-size:13px;color:var(--amber);display:block;}
+.surge-banner span{font-size:11px;color:var(--text);}
+.prog-bg{width:100%;height:7px;background:#1a2942;border-radius:6px;overflow:hidden;margin-top:6px;}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--amber),var(--accent));transition:width .3s;}
+.sec-title{font-size:13px;font-weight:700;color:var(--cyan);text-transform:uppercase;letter-spacing:0.6px;margin-bottom:9px;display:flex;justify-content:space-between;align-items:center;}
+.btn{border:none;border-radius:10px;padding:10px 14px;font-weight:700;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:0.2s;}
+.btn-primary{background:var(--accent);color:#04120b;}
+.btn-primary:hover{background:var(--accent-d);}
+.btn-amber{background:var(--amber);color:#1a1000;}
+.btn-cyan{background:var(--cyan);color:#03151c;}
+.btn-red{background:var(--red);color:#fff;}
+.btn-ghost{background:var(--card2);color:var(--text);border:1px solid var(--border);}
+.btn-sm{padding:6px 10px;font-size:11px;border-radius:8px;}
+.btn-full{width:100%;}
+.stepper{display:flex;justify-content:space-between;align-items:center;margin:12px 0;position:relative;}
+.step{flex:1;text-align:center;position:relative;z-index:2;}
+.step-num{width:24px;height:24px;border-radius:50%;background:var(--card2);border:2px solid var(--border);color:var(--muted);font-size:11px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;margin-bottom:3px;}
+.step.done .step-num{background:var(--accent);border-color:var(--accent);color:#04120b;}
+.step.curr .step-num{background:var(--cyan);border-color:var(--cyan);color:#03151c;box-shadow:0 0 10px rgba(0,229,255,0.5);}
+.step-lbl{font-size:9px;color:var(--muted);display:block;font-weight:600;}
+.step.curr .step-lbl,.step.done .step-lbl{color:var(--text);}
+.route-box{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:10px;margin:10px 0;}
+.route-pt{display:flex;gap:8px;align-items:flex-start;margin-bottom:8px;}
+.route-pt:last-child{margin-bottom:0;}
+.badge{display:inline-block;padding:3px 8px;border-radius:6px;font-size:10px;font-weight:800;text-transform:uppercase;}
+.b-food{background:rgba(255,171,0,0.18);color:var(--amber);}
+.b-groc{background:rgba(0,230,118,0.18);color:var(--accent);}
+.b-parc{background:rgba(0,229,255,0.18);color:var(--cyan);}
+.b-ride{background:rgba(124,77,255,0.22);color:#b388ff;}
+.b-cod{background:rgba(255,61,87,0.2);color:#ff6b81;}
+.b-paid{background:rgba(0,230,118,0.15);color:var(--accent);}
+.inp{width:100%;background:#091220;border:1px solid var(--border);color:#fff;padding:10px 12px;border-radius:9px;font-size:13px;outline:none;}
+.inp:focus{border-color:var(--cyan);}
+.verify-box{background:#0b1526;border:1px dashed var(--cyan);border-radius:10px;padding:11px;margin-top:10px;}
+.queue-item{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;}
+.hist-item{border-bottom:1px solid var(--border);padding:9px 0;display:flex;justify-content:space-between;align-items:center;}
+.hist-item:last-child{border-bottom:none;}
+.modal-bg{position:fixed;inset:0;background:rgba(3,7,15,0.86);backdrop-filter:blur(6px);z-index:100;display:none;align-items:center;justify-content:center;padding:14px;}
+.modal-bg.open{display:flex;}
+.modal{background:var(--card);border:1px solid var(--border);border-radius:16px;width:100%;max-width:420px;padding:16px;box-shadow:0 16px 40px rgba(0,0,0,0.6);max-height:90vh;overflow-y:auto;}
+.timer-bar{height:6px;background:#1c2b45;border-radius:6px;overflow:hidden;margin:10px 0;}
+.timer-fill{height:100%;background:linear-gradient(90deg,var(--red),var(--amber),var(--accent));width:100%;transition:width 1s linear;}
+.bnav{position:fixed;bottom:0;left:0;right:0;background:rgba(15,25,43,0.97);border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:8px 4px;z-index:45;}
+.bnav button{background:none;border:none;color:var(--muted);font-size:11px;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;}
+.bnav button.active{color:var(--accent);}
+.tab-pane{display:none;}
+.tab-pane.active{display:block;}
+.toast{position:fixed;top:64px;left:50%;transform:translateX(-50%);background:#13263f;border:1px solid var(--cyan);color:#fff;padding:9px 16px;border-radius:20px;font-size:12px;font-weight:700;z-index:200;display:none;box-shadow:0 6px 20px rgba(0,0,0,0.5);}
+</style>
+</head>
+<body>
+
+<div id="toast" class="toast"></div>
+
+<header class="hdr">
+  <div class="brand">
+    <div class="logo-box">VD</div>
+    <div class="brand-txt">
+      <h1>VEGA DROP</h1>
+      <span>Maddineni Technologies • Rider Partner</span>
+    </div>
+  </div>
+  <div class="hdr-actions">
+    <button class="btn-sup" onclick="openProfile()">👤 <span id="hdrCapName">Partner</span></button>
+    <button class="btn-sos" onclick="openSos()">🚨 SOS</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <!-- TAB 1: HOME / DUTY & ACTIVE ORDER -->
+  <div id="tab-home" class="tab-pane active">
+    <div class="card">
+      <div class="duty-bar">
+        <div class="duty-info">
+          <h2><span id="dutyDot" class="dot"></span> <span id="dutyText">OFFLINE</span></h2>
+          <div class="gps-line" id="gpsStatus">📍 GPS: Waiting for Online Duty...</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="dutyToggle" onchange="toggleDuty()">
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="chips" id="catChips">
+        <div class="chip active" onclick="setCat('ALL',this)">All Services</div>
+        <div class="chip" onclick="setCat('FOOD',this)">🍔 Food</div>
+        <div class="chip" onclick="setCat('GROCERY',this)">🛒 Grocery</div>
+        <div class="chip" onclick="setCat('PARCEL',this)">📦 E-Commerce Parcels</div>
+        <div class="chip" onclick="setCat('RIDE',this)">🏍️ Bike / Auto Rides</div>
+      </div>
+    </div>
+
+    <div class="surge-banner">
+      <div>
+        <strong>⚡ Peak Surge Active: 1.3x Payout</strong>
+        <span>Daily Target: <b id="targetCount">0</b>/10 trips for ₹250 Incentive Bonus</span>
+        <div class="prog-bg"><div id="targetProg" class="prog-fill" style="width:0%"></div></div>
+      </div>
+      <button class="btn btn-amber btn-sm" onclick="simulateOrder()">+ Test Alert</button>
+    </div>
+
+    <!-- ACTIVE DELIVERY WORKFLOW -->
+    <div id="activeOrderCard" class="card" style="display:none;">
+      <div class="sec-title">
+        <span>🚚 Active Delivery / Ride</span>
+        <span id="actOrderId" class="badge b-parc">#VD-0000</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <span id="actCatBadge" class="badge b-food">FOOD</span>
+        <span id="actPayBadge" class="badge b-paid">PREPAID</span>
+        <strong style="color:var(--accent);font-size:16px;" id="actPayout">₹0</strong>
+      </div>
+
+      <!-- 5-STEP WORKFLOW -->
+      <div class="stepper" id="stepper">
+        <div class="step" id="st1"><span class="step-num">1</span><span class="step-lbl">Reached Pickup</span></div>
+        <div class="step" id="st2"><span class="step-num">2</span><span class="step-lbl">Pickup Verify</span></div>
+        <div class="step" id="st3"><span class="step-num">3</span><span class="step-lbl">Out for Drop</span></div>
+        <div class="step" id="st4"><span class="step-num">4</span><span class="step-lbl">Drop OTP</span></div>
+        <div class="step" id="st5"><span class="step-num">5</span><span class="step-lbl">Done</span></div>
+      </div>
+
+      <div class="route-box">
+        <div class="route-pt">
+          <span>🟢</span>
+          <div>
+            <div style="font-size:11px;color:var(--muted);">PICKUP</div>
+            <div style="font-size:13px;font-weight:700;" id="actPickup">-</div>
+          </div>
+        </div>
+        <div class="route-pt">
+          <span>🔴</span>
+          <div>
+            <div style="font-size:11px;color:var(--muted);">DROP / CUSTOMER</div>
+            <div style="font-size:13px;font-weight:700;" id="actDrop">-</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:8px;margin-bottom:10px;">
+        <button class="btn btn-ghost btn-sm" style="flex:1;" onclick="navMaps()">🗺️ Navigate Maps</button>
+        <button class="btn btn-ghost btn-sm" style="flex:1;" onclick="callParty()">📞 Call Contact</button>
+      </div>
+
+      <!-- STEP ACTION AREA -->
+      <div id="stageArea"></div>
+    </div>
+
+    <div id="idleCard" class="card" style="text-align:center;padding:24px 14px;">
+      <div style="font-size:34px;margin-bottom:6px;">🛰️</div>
+      <h3 style="font-size:15px;margin-bottom:4px;" id="idleTitle">You are Offline</h3>
+      <p style="font-size:12px;color:var(--muted);" id="idleDesc">Switch Duty ON above to receive real-time VEGA DROP food, grocery, parcel & ride requests.</p>
+    </div>
+
+    <!-- MULTI-DROP / BATCH ORDER QUEUE -->
+    <div class="card">
+      <div class="sec-title">
+        <span>📦 Multi-Drop / Batch Queue (<span id="queueCount">0</span>)</span>
+        <button class="btn btn-ghost btn-sm" onclick="addBatchSample()">+ Queue Batch</button>
+      </div>
+      <div id="batchQueueList">
+        <p style="font-size:12px;color:var(--muted);">No queued batch orders. Multi-drop orders accepted during an active trip appear here.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: EARNINGS, WALLET & HISTORY -->
+  <div id="tab-earn" class="tab-pane">
+    <div class="stats-grid">
+      <div class="stat">
+        <div class="lbl">Today's Earnings</div>
+        <div class="val" id="valEarn">₹0</div>
+        <div class="sub">Includes Surge & Bonus</div>
+      </div>
+      <div class="stat">
+        <div class="lbl">Completed Trips</div>
+        <div class="val" id="valTrips">0</div>
+        <div class="sub" id="valBonus">Incentive: ₹0</div>
+      </div>
+      <div class="stat">
+        <div class="lbl">Wallet Balance</div>
+        <div class="val" style="color:var(--accent);" id="valWallet">₹0</div>
+        <div class="sub">Available for Payout</div>
+      </div>
+      <div class="stat">
+        <div class="lbl">Rider Rating</div>
+        <div class="val">4.9 ★</div>
+        <div class="sub" id="kycBadgeText">KYC: Pending</div>
+      </div>
+    </div>
+
+    <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+      <div>
+        <strong style="font-size:14px;">Instant Bank / UPI Payout</strong>
+        <div style="font-size:11px;color:var(--muted);">Transfer VEGA DROP wallet balance anytime</div>
+      </div>
+      <button class="btn btn-primary" onclick="openPayout()">💸 Withdraw</button>
+    </div>
+
+    <div class="card">
+      <div class="sec-title">
+        <span>📜 Completed Deliveries History</span>
+        <span style="font-size:11px;color:var(--muted);" id="histCount">0 trips</span>
+      </div>
+      <div id="historyList">
+        <p style="font-size:12px;color:var(--muted);">No completed deliveries yet today.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: SUPPORT & PROFILE -->
+  <div id="tab-support" class="tab-pane">
+    <div class="card">
+      <div class="sec-title"><span>🪪 Rider Partner Profile & KYC</span></div>
+      <p style="font-size:13px;margin-bottom:8px;">Partner: <strong id="profName">VEGA DROP Rider</strong> (<span id="profPhone">Not logged in</span>)</p>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:10px;">KYC Status: <strong id="profKyc" style="color:var(--amber);">Pending</strong></p>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-cyan btn-sm" style="flex:1;" onclick="openLogin()">🔐 Login / Switch ID</button>
+        <button class="btn btn-ghost btn-sm" style="flex:1;" onclick="openKyc()">📄 Upload KYC</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title"><span>🛡️ VEGA DROP Partner Support</span></div>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:10px;">Maddineni Technologies 24x7 Rider Helpdesk for order issues, payment queries, or road emergencies.</p>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-red" style="flex:1;" onclick="openSos()">🚨 Emergency SOS</button>
+        <button class="btn btn-ghost" style="flex:1;" onclick="toast('Support Ticket #VD-SUP raised. Callback in 2 mins.')">💬 Live Support</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM NAVIGATION -->
+<nav class="bnav">
+  <button class="active" onclick="switchTab('home',this)"><span>🛵</span><span>Duty & Orders</span></button>
+  <button onclick="switchTab('earn',this)"><span>💰</span><span>Earnings & Wallet</span></button>
+  <button onclick="switchTab('support',this)"><span>🛡️</span><span>Profile & Support</span></button>
+</nav>
+
+<!-- INCOMING ORDER / RIDE ALERT MODAL -->
+<div id="incomingModal" class="modal-bg">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <span id="incCat" class="badge b-food">FOOD DELIVERY</span>
+      <strong style="color:var(--amber);font-size:14px;">⏱️ <span id="incTimer">30</span>s</strong>
+    </div>
+    <div class="timer-bar"><div id="incBar" class="timer-fill"></div></div>
+    <h3 style="font-size:18px;margin-bottom:4px;">New Request! <span id="incPay" style="color:var(--accent);">₹65</span></h3>
+    <p style="font-size:11px;color:var(--cyan);margin-bottom:10px;" id="incDist">2.4 km • Includes ₹15 Peak Surge</p>
+    <div class="route-box">
+      <div class="route-pt"><span>🟢</span><div><div style="font-size:10px;color:var(--muted);">PICKUP</div><div style="font-size:13px;font-weight:700;" id="incPick">-</div></div></div>
+      <div class="route-pt"><span>🔴</span><div><div style="font-size:10px;color:var(--muted);">DROP</div><div style="font-size:13px;font-weight:700;" id="incDrop">-</div></div></div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:12px;">
+      <button class="btn btn-red" style="flex:1;" onclick="declineIncoming()">✖ Reject</button>
+      <button class="btn btn-primary" style="flex:2;" onclick="acceptIncoming()">✔ Accept Order</button>
+    </div>
+  </div>
+</div>
+
+<!-- PAYOUT MODAL -->
+<div id="payoutModal" class="modal-bg">
+  <div class="modal">
+    <h3 style="margin-bottom:8px;">💸 Withdraw to Bank / UPI</h3>
+    <p style="font-size:12px;color:var(--muted);margin-bottom:10px;">Available Balance: <strong style="color:var(--accent);" id="modBal">₹0</strong></p>
+    <input id="upiInp" class="inp" placeholder="Enter UPI ID (e.g., rider@upi)" style="margin-bottom:8px;">
+    <input id="amtInp" class="inp" type="number" placeholder="Amount (₹)" style="margin-bottom:12px;">
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-ghost" style="flex:1;" onclick="closeModal('payoutModal')">Cancel</button>
+      <button class="btn btn-primary" style="flex:1;" onclick="submitPayout()">Confirm Withdraw</button>
+    </div>
+  </div>
+</div>
+
+<!-- LOGIN MODAL -->
+<div id="loginModal" class="modal-bg">
+  <div class="modal">
+    <h3 style="margin-bottom:8px;">🔐 VEGA DROP Rider Login</h3>
+    <input id="capNameInp" class="inp" placeholder="Full Name" style="margin-bottom:8px;">
+    <input id="capPhoneInp" class="inp" placeholder="10-Digit Mobile Number" style="margin-bottom:12px;">
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-ghost" style="flex:1;" onclick="closeModal('loginModal')">Cancel</button>
+      <button class="btn btn-primary" style="flex:1;" onclick="saveLogin()">Save & Sync</button>
+    </div>
+  </div>
+</div>
+
+<!-- KYC MODAL -->
+<div id="kycModal" class="modal-bg">
+  <div class="modal">
+    <h3 style="margin-bottom:8px;">📄 Rider KYC Verification</h3>
+    <input id="kycDlInp" class="inp" placeholder="Driving License / Vehicle RC Number" style="margin-bottom:8px;">
+    <input id="kycPanInp" class="inp" placeholder="Aadhaar / PAN Last 4 Digits" style="margin-bottom:12px;">
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-ghost" style="flex:1;" onclick="closeModal('kycModal')">Cancel</button>
+      <button class="btn btn-primary" style="flex:1;" onclick="submitKyc()">Submit KYC</button>
+    </div>
+  </div>
+</div>
+
+<!-- SOS MODAL -->
+<div id="sosModal" class="modal-bg">
+  <div class="modal">
+    <h3 style="color:var(--red);margin-bottom:6px;">🚨 VEGA DROP Emergency SOS</h3>
+    <p style="font-size:12px;color:var(--muted);margin-bottom:12px;">Maddineni Technologies Safety Desk will receive your live GPS location immediately.</p>
+    <button class="btn btn-red btn-full" style="margin-bottom:8px;" onclick="triggerSos()">📡 Send Live SOS Alert Now</button>
+    <a href="tel:112" class="btn btn-amber btn-full" style="text-decoration:none;margin-bottom:8px;">📞 Call National Emergency (112)</a>
+    <button class="btn btn-ghost btn-full" onclick="closeModal('sosModal')">Close</button>
+  </div>
+</div>
+
+<script>
+let isOnline = false;
+let selectedCat = 'ALL';
+let gpsWatchId = null;
+let curLat = 16.5062, curLng = 80.6480;
+let activeOrder = null;
+let pendingIncoming = null;
+let incomingTimer = null;
+let pollTimer = null;
+let batchQueue = JSON.parse(localStorage.getItem('vd_queue') || '[]');
+let historyList = JSON.parse(localStorage.getItem('vd_history') || '[]');
+let earn = Number(localStorage.getItem('vd_earn') || 0);
+let trips = Number(localStorage.getItem('vd_trips') || 0);
+let wallet = Number(localStorage.getItem('vd_wallet') || 0);
+let cap = JSON.parse(localStorage.getItem('vd_cap') || '{"name":"VEGA Rider","phone":"","kyc":"Pending"}');
+
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.style.display = 'block';
+  setTimeout(()=>{ t.style.display = 'none'; }, 2800);
+}
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+function switchTab(tab, btn){
+  document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+  document.querySelectorAll('.bnav button').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  renderStats();
+}
+function setCat(c, el){
+  selectedCat = c;
+  document.querySelectorAll('#catChips .chip').forEach(x=>x.classList.remove('active'));
+  el.classList.add('active');
+  toast('Filter: ' + c);
+}
+
+function toggleDuty(){
+  isOnline = document.getElementById('dutyToggle').checked;
+  const dot = document.getElementById('dutyDot');
+  const txt = document.getElementById('dutyText');
+  if(isOnline){
+    dot.classList.add('on'); txt.textContent = 'ONLINE • ACCEPTING';
+    document.getElementById('idleTitle').textContent = 'Searching for Orders & Rides...';
+    document.getElementById('idleDesc').textContent = 'Live VEGA DROP radar active. Stay near high-demand zones for 1.3x surge.';
+    startGps();
+    pollTimer = setInterval(checkLiveOrders, 3500);
+    checkLiveOrders();
+    toast('You are now ONLINE');
+  } else {
+    dot.classList.remove('on'); txt.textContent = 'OFFLINE';
+    document.getElementById('idleTitle').textContent = 'You are Offline';
+    document.getElementById('idleDesc').textContent = 'Switch Duty ON above to receive real-time VEGA DROP food, grocery, parcel & ride requests.';
+    stopGps();
+    clearInterval(pollTimer);
+    toast('You are now OFFLINE');
+  }
+}
+
+function startGps(){
+  if(navigator.geolocation){
+    gpsWatchId = navigator.geolocation.watchPosition(pos=>{
+      curLat = pos.coords.latitude.toFixed(4);
+      curLng = pos.coords.longitude.toFixed(4);
+      document.getElementById('gpsStatus').textContent = `📍 Live GPS: ${curLat}, ${curLng} (Active)`;
+    }, ()=>{
+      document.getElementById('gpsStatus').textContent = `📍 GPS Simulated: ${curLat}, ${curLng} (Active)`;
+    }, {enableHighAccuracy:true});
+  } else {
+    document.getElementById('gpsStatus').textContent = `📍 GPS Active: ${curLat}, ${curLng}`;
+  }
+}
+function stopGps(){
+  if(gpsWatchId && navigator.geolocation) navigator.geolocation.clearWatch(gpsWatchId);
+  document.getElementById('gpsStatus').textContent = '📍 GPS: Waiting for Online Duty...';
+}
+
+async function checkLiveOrders(){
+  if(!isOnline || pendingIncoming) return;
+  try{
+    if(window.VegaSyncBridge && VegaSyncBridge.get){
+      const orders = await VegaSyncBridge.get('orders');
+      if(orders){
+        const keys = Object.keys(orders);
+        for(const k of keys){
+          const o = orders[k];
+          if(o && (o.status === 'pending' || o.status === 'searching')){
+            if(selectedCat !== 'ALL' && (o.category || 'FOOD').toUpperCase() !== selectedCat) continue;
+            showIncoming({
+              fbKey: k,
+              id: o.orderId || ('VD-' + k.slice(-4).toUpperCase()),
+              category: (o.category || 'FOOD').toUpperCase(),
+              pickup: o.pickup || o.shopName || 'VEGA Partner Hub',
+              drop: o.drop || o.address || 'Customer Location',
+              payout: Number(o.riderPayout || o.deliveryFee || 55),
+              surge: Number(o.surge || 15),
+              cod: o.paymentMode === 'COD' ? Number(o.total || 0) : 0,
+              pickupOtp: o.pickupOtp || '4821',
+              dropOtp: o.dropOtp || '7390',
+              phone: o.customerPhone || '9876543210'
+            });
+            break;
+          }
+        }
+      }
+    }
+  }catch(e){}
+}
+
+function simulateOrder(){
+  const samples = [
+    {category:'FOOD', pickup:'Spice Kitchen, MG Road', drop:'Benz Circle, Vijayawada', payout:55, surge:15, cod:0},
+    {category:'GROCERY', pickup:'FreshMart Hub, Labbipet', drop:'Patamata Main Rd', payout:65, surge:20, cod:340},
+    {category:'PARCEL', pickup:'VEGA E-Com Hub, Auto Nagar', drop:'Gollapudi Phase 2', payout:85, surge:25, cod:0},
+    {category:'RIDE', pickup:'PNBS Bus Stand Gate 2', drop:'Gannavaram Airport', payout:140, surge:30, cod:170}
+  ];
+  const pick = selectedCat === 'ALL' ? samples[Math.floor(Math.random()*samples.length)] : (samples.find(s=>s.category===selectedCat) || samples[0]);
+  showIncoming({
+    fbKey: null,
+    id: 'VD-' + Math.floor(1000+Math.random()*9000),
+    ...pick,
+    pickupOtp: String(Math.floor(1000+Math.random()*9000)),
+    dropOtp: String(Math.floor(1000+Math.random()*9000)),
+    phone: '9000012345'
+  });
+}
+
+function showIncoming(order){
+  pendingIncoming = order;
+  document.getElementById('incCat').textContent = order.category;
+  document.getElementById('incPay').textContent = '₹' + (order.payout + order.surge);
+  document.getElementById('incDist').textContent = `2.6 km • Base ₹${order.payout} + ₹${order.surge} Surge`;
+  document.getElementById('incPick').textContent = order.pickup;
+  document.getElementById('incDrop').textContent = order.drop;
+  document.getElementById('incomingModal').classList.add('open');
+
+  let sec = 30;
+  document.getElementById('incTimer').textContent = sec;
+  document.getElementById('incBar').style.width = '100%';
+  clearInterval(incomingTimer);
+  incomingTimer = setInterval(()=>{
+    sec--;
+    document.getElementById('incTimer').textContent = sec;
+    document.getElementById('incBar').style.width = (sec/30*100) + '%';
+    if(sec <= 0){ declineIncoming(); }
+  }, 1000);
+}
+
+function declineIncoming(){
+  clearInterval(incomingTimer);
+  pendingIncoming = null;
+  closeModal('incomingModal');
+  toast('Request Declined');
+}
+
+async function acceptIncoming(){
+  clearInterval(incomingTimer);
+  const ord = pendingIncoming;
+  pendingIncoming = null;
+  closeModal('incomingModal');
+  if(!ord) return;
+  if(ord.fbKey && window.VegaSyncBridge && VegaSyncBridge.update){
+    try{ await VegaSyncBridge.update('orders/' + ord.fbKey, {status:'accepted', riderName:cap.name, riderPhone:cap.phone}); }catch(e){}
+  }
+  if(activeOrder){
+    batchQueue.push(ord);
+    localStorage.setItem('vd_queue', JSON.stringify(batchQueue));
+    renderQueue();
+    toast('Added to Multi-Drop Batch Queue!');
+  } else {
+    activeOrder = {...ord, stage:1};
+    renderActiveOrder();
+    toast('Order Accepted! Head to Pickup');
+  }
+}
+
+function renderActiveOrder(){
+  const card = document.getElementById('activeOrderCard');
+  const idle = document.getElementById('idleCard');
+  if(!activeOrder){ card.style.display='none'; idle.style.display='block'; return; }
+  card.style.display='block'; idle.style.display='none';
+  document.getElementById('actOrderId').textContent = '#' + activeOrder.id;
+  document.getElementById('actCatBadge').textContent = activeOrder.category;
+  document.getElementById('actPayBadge').textContent = activeOrder.cod > 0 ? ('COD ₹'+activeOrder.cod) : 'PREPAID';
+  document.getElementById('actPayBadge').className = 'badge ' + (activeOrder.cod > 0 ? 'b-cod' : 'b-paid');
+  document.getElementById('actPayout').textContent = '₹' + (activeOrder.payout + activeOrder.surge);
+  document.getElementById('actPickup').textContent = activeOrder.pickup;
+  document.getElementById('actDrop').textContent = activeOrder.drop;
+
+  for(let i=1;i<=5;i++){
+    const el = document.getElementById('st'+i);
+    el.classList.remove('done','curr');
+    if(i < activeOrder.stage) el.classList.add('done');
+    else if(i === activeOrder.stage) el.classList.add('curr');
+  }
+
+  const area = document.getElementById('stageArea');
+  if(activeOrder.stage === 1){
+    area.innerHTML = `<button class="btn btn-primary btn-full" onclick="advanceStage(2)">📍 Mark Reached Pickup</button>`;
+  } else if(activeOrder.stage === 2){
+    area.innerHTML = `
+      <div class="verify-box">
+        <div style="font-size:12px;font-weight:700;color:var(--cyan);margin-bottom:6px;">Step 2: Pickup OTP / Photo / Scan Verification</div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:6px;">Demo Pickup OTP: <b>${activeOrder.pickupOtp}</b> (or upload photo / scan)</div>
+        <input id="pickOtpInp" class="inp" placeholder="Enter 4-Digit Pickup OTP" style="margin-bottom:8px;">
+        <div style="display:flex;gap:8px;margin-bottom:8px;">
+          <label class="btn btn-ghost btn-sm" style="flex:1;cursor:pointer;">📷 Pickup Photo <input type="file" accept="image/*" style="display:none" onchange="toast('Pickup Photo Attached!')"></label>
+          <button class="btn btn-ghost btn-sm" style="flex:1;" onclick="document.getElementById('pickOtpInp').value='${activeOrder.pickupOtp}';toast('Parcel QR Scanned!')">📲 Scan QR</button>
+        </div>
+        <button class="btn btn-cyan btn-full" onclick="verifyPickup()">✔ Verify & Start Delivery</button>
+      </div>`;
+  } else if(activeOrder.stage === 3){
+    area.innerHTML = `<button class="btn btn-amber btn-full" onclick="advanceStage(4)">🏁 Arrived at Drop Location</button>`;
+  } else if(activeOrder.stage === 4){
+    area.innerHTML = `
+      <div class="verify-box">
+        <div style="font-size:12px;font-weight:700;color:var(--accent);margin-bottom:6px;">Step 4: Customer 4-Digit Delivery OTP</div>
+        ${activeOrder.cod > 0 ? `<div style="font-size:12px;color:var(--red);font-weight:700;margin-bottom:6px;">💵 Collect Cash (COD): ₹${activeOrder.cod}</div>` : ''}
+        <div style="font-size:11px;color:var(--muted);margin-bottom:6px;">Demo Customer OTP: <b>${activeOrder.dropOtp}</b></div>
+        <input id="dropOtpInp" class="inp" maxlength="4" placeholder="Enter Customer 4-Digit OTP" style="margin-bottom:8px;">
+        <button class="btn btn-primary btn-full" onclick="verifyDrop()">✅ Verify OTP & Complete Delivery</button>
+      </div>`;
+  }
+}
+
+async function advanceStage(next){
+  activeOrder.stage = next;
+  if(activeOrder.fbKey && window.VegaSyncBridge && VegaSyncBridge.update){
+    const stName = next === 2 ? 'reached_pickup' : (next === 4 ? 'arrived_drop' : 'in_progress');
+    try{ await VegaSyncBridge.update('orders/' + activeOrder.fbKey, {status:stName}); }catch(e){}
+  }
+  renderActiveOrder();
+}
+
+async function verifyPickup(){
+  const val = (document.getElementById('pickOtpInp').value || '').trim();
+  if(!val){ toast('Enter Pickup OTP or Scan QR'); return; }
+  activeOrder.stage = 3;
+  if(activeOrder.fbKey && window.VegaSyncBridge && VegaSyncBridge.update){
+    try{ await VegaSyncBridge.update('orders/' + activeOrder.fbKey, {status:'out_for_delivery'}); }catch(e){}
+  }
+  toast('Pickup Verified! Out for Delivery');
+  renderActiveOrder();
+}
+
+async function verifyDrop(){
+  const val = (document.getElementById('dropOtpInp').value || '').trim();
+  if(val.length < 4){ toast('Enter valid 4-digit Customer OTP'); return; }
+  const totalEarned = activeOrder.payout + activeOrder.surge;
+  earn += totalEarned;
+  wallet += totalEarned;
+  trips += 1;
+  historyList.unshift({
+    id: activeOrder.id,
+    cat: activeOrder.category,
+    route: `${activeOrder.pickup} → ${activeOrder.drop}`,
+    amt: totalEarned,
+    time: new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})
+  });
+  localStorage.setItem('vd_earn', earn);
+  localStorage.setItem('vd_wallet', wallet);
+  localStorage.setItem('vd_trips', trips);
+  localStorage.setItem('vd_history', JSON.stringify(historyList.slice(0,30)));
+
+  if(activeOrder.fbKey && window.VegaSyncBridge && VegaSyncBridge.update){
+    try{ await VegaSyncBridge.update('orders/' + activeOrder.fbKey, {status:'completed', completedAt:Date.now()}); }catch(e){}
+  }
+  toast(`🎉 Completed! +₹${totalEarned} credited`);
+  activeOrder = null;
+  if(batchQueue.length > 0){
+    const nxt = batchQueue.shift();
+    localStorage.setItem('vd_queue', JSON.stringify(batchQueue));
+    activeOrder = {...nxt, stage:1};
+    toast('Starting next Multi-Drop order #' + nxt.id);
+  }
+  renderActiveOrder();
+  renderQueue();
+  renderStats();
+}
+
+function addBatchSample(){
+  const ord = {
+    id: 'VD-' + Math.floor(1000+Math.random()*9000),
+    category: 'PARCEL',
+    pickup: 'VEGA Hub, Benz Circle',
+    drop: 'Kanuru Main Road',
+    payout: 60, surge: 15, cod: 0,
+    pickupOtp: '2211', dropOtp: '8844', phone: '9000011122'
+  };
+  batchQueue.push(ord);
+  localStorage.setItem('vd_queue', JSON.stringify(batchQueue));
+  renderQueue();
+  toast('Batch Drop #' + ord.id + ' queued!');
+}
+
+function renderQueue(){
+  document.getElementById('queueCount').textContent = batchQueue.length;
+  const box = document.getElementById('batchQueueList');
+  if(batchQueue.length === 0){
+    box.innerHTML = `<p style="font-size:12px;color:var(--muted);">No queued batch orders. Multi-drop orders accepted during an active trip appear here.</p>`;
+    return;
+  }
+  box.innerHTML = batchQueue.map((q,i)=>`
+    <div class="queue-item">
+      <div>
+        <strong style="font-size:13px;">#${q.id} • ${q.category}</strong>
+        <div style="font-size:11px;color:var(--muted);">${q.pickup} → ${q.drop}</div>
+      </div>
+      <div style="text-align:right;">
+        <strong style="color:var(--accent);font-size:13px;">₹${q.payout+q.surge}</strong><br>
+        ${!activeOrder ? `<button class="btn btn-primary btn-sm" onclick="startQueued(${i})">Start</button>` : `<span style="font-size:10px;color:var(--amber);">Queued</span>`}
+      </div>
+    </div>`).join('');
+}
+
+function startQueued(idx){
+  const ord = batchQueue.splice(idx,1)[0];
+  localStorage.setItem('vd_queue', JSON.stringify(batchQueue));
+  activeOrder = {...ord, stage:1};
+  renderActiveOrder();
+  renderQueue();
+}
+
+function renderStats(){
+  const bonus = trips >= 10 ? 250 : 0;
+  document.getElementById('valEarn').textContent = '₹' + (earn + bonus);
+  document.getElementById('valTrips').textContent = trips;
+  document.getElementById('valBonus').textContent = 'Incentive: ₹' + bonus;
+  document.getElementById('valWallet').textContent = '₹' + (wallet + bonus);
+  document.getElementById('targetCount').textContent = Math.min(trips, 10);
+  document.getElementById('targetProg').style.width = Math.min(100, trips*10) + '%';
+  document.getElementById('hdrCapName').textContent = cap.name.split(' ')[0] || 'Partner';
+  document.getElementById('profName').textContent = cap.name;
+  document.getElementById('profPhone').textContent = cap.phone || 'Not logged in';
+  document.getElementById('profKyc').textContent = cap.kyc;
+  document.getElementById('kycBadgeText').textContent = 'KYC: ' + cap.kyc;
+
+  document.getElementById('histCount').textContent = historyList.length + ' trips';
+  const hBox = document.getElementById('historyList');
+  if(historyList.length === 0){
+    hBox.innerHTML = `<p style="font-size:12px;color:var(--muted);">No completed deliveries yet today.</p>`;
+  } else {
+    hBox.innerHTML = historyList.map(h=>`
+      <div class="hist-item">
+        <div>
+          <strong style="font-size:13px;">#${h.id} • ${h.cat}</strong>
+          <div style="font-size:11px;color:var(--muted);">${h.route} • ${h.time}</div>
+        </div>
+        <strong style="color:var(--accent);">+₹${h.amt}</strong>
+      </div>`).join('');
+  }
+}
+
+function navMaps(){
+  if(!activeOrder) return;
+  const dest = activeOrder.stage <= 2 ? activeOrder.pickup : activeOrder.drop;
+  window.open('https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(dest), '_blank');
+}
+function callParty(){
+  if(!activeOrder) return;
+  window.location.href = 'tel:' + (activeOrder.phone || '9876543210');
+}
+function openPayout(){
+  document.getElementById('modBal').textContent = '₹' + wallet;
+  document.getElementById('payoutModal').classList.add('open');
+}
+async function submitPayout(){
+  const upi = document.getElementById('upiInp').value.trim();
+  const amt = Number(document.getElementById('amtInp').value);
+  if(!upi || amt <= 0 || amt > wallet){ toast('Enter valid UPI & amount'); return; }
+  wallet -= amt;
+  localStorage.setItem('vd_wallet', wallet);
+  if(window.VegaSyncBridge && VegaSyncBridge.push){
+    try{ await VegaSyncBridge.push('payouts/riders', {rider:cap.name, phone:cap.phone, upi, amount:amt, ts:Date.now()}); }catch(e){}
+  }
+  closeModal('payoutModal');
+  renderStats();
+  toast('Payout of ₹' + amt + ' requested!');
+}
+function openProfile(){ switchTab('support', document.querySelectorAll('.bnav button')[2]); }
+function openLogin(){ document.getElementById('loginModal').classList.add('open'); }
+async function saveLogin(){
+  const n = document.getElementById('capNameInp').value.trim();
+  const p = document.getElementById('capPhoneInp').value.trim();
+  if(!n || !p){ toast('Enter Name & Mobile'); return; }
+  cap.name = n; cap.phone = p;
+  localStorage.setItem('vd_cap', JSON.stringify(cap));
+  if(window.VegaSyncBridge && VegaSyncBridge.set){
+    try{ await VegaSyncBridge.set('riders/' + p, cap); }catch(e){}
+  }
+  closeModal('loginModal');
+  renderStats();
+  toast('Logged in as ' + n);
+}
+function openKyc(){ document.getElementById('kycModal').classList.add('open'); }
+async function submitKyc(){
+  const dl = document.getElementById('kycDlInp').value.trim();
+  if(!dl){ toast('Enter DL / RC number'); return; }
+  cap.kyc = 'Submitted';
+  localStorage.setItem('vd_cap', JSON.stringify(cap));
+  if(cap.phone && window.VegaSyncBridge && VegaSyncBridge.update){
+    try{ await VegaSyncBridge.update('riders/' + cap.phone, {kyc:'Submitted', dl}); }catch(e){}
+  }
+  closeModal('kycModal');
+  renderStats();
+  toast('KYC Submitted for Verification');
+}
+function openSos(){ document.getElementById('sosModal').classList.add('open'); }
+async function triggerSos(){
+  if(window.VegaSyncBridge && VegaSyncBridge.push){
+    try{ await VegaSyncBridge.push('sos_alerts', {rider:cap.name, phone:cap.phone, lat:curLat, lng:curLng, ts:Date.now()}); }catch(e){}
+  }
+  closeModal('sosModal');
+  toast('🚨 SOS Alert Sent to VEGA DROP Safety Desk!');
+}
+
+async function syncAdminConfig(){
+  try{
+    if(window.VegaSyncBridge && VegaSyncBridge.get){
+      await VegaSyncBridge.get('admin_config');
+    }
+  }catch(e){}
+}
+
+renderQueue();
+renderStats();
+syncAdminConfig();
+</script>
+</body>
+</html>
