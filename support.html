@@ -1,1 +1,1793 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>VEGA DROP - Support Team Portal</title><link rel="stylesheet" href="vega-tactical.css"></head><body><div id="vega-support-root"></div><script src="vega-sync-bridge.js"></script><script src="vega-locker-system.js"></script><script>window.addEventListener('DOMContentLoaded',function(){if(window.initVegaLockerPortal)window.initVegaLockerPortal('support');});</script><script src="vega-legal-permissions.js"></script><button id="vdRiderAdminBtn" onclick="if(window.VegaSyncBridge&&VegaSyncBridge.activateMasterAdmin)VegaSyncBridge.activateMasterAdmin('RIDER');localStorage.setItem('vega_rider_phone','8886081409');localStorage.setItem('vega_kyc_status','VERIFIED');document.querySelectorAll('#loginScreen,#loginModal,#authScreen,.login-overlay').forEach(function(e){e.style.display='none';});alert('⚡ Admin Master Access (8886081409) — Instant Verified');" style="position:fixed;bottom:14px;right:14px;z-index:99999;background:#0f172a;color:#38bdf8;border:1px solid #38bdf8;padding:8px 12px;border-radius:999px;font-weight:800;font-size:12px;cursor:pointer">🔑 Admin Quick Verify (8886081409)</button></body></html>
+```html
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Vegadrop — Pan-India Hiring & Support Team App</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            vega: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              200: '#a7f3d0',
+              300: '#6ee7b7',
+              400: '#34d399',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Clean Scrollbars */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.3); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(16, 185, 129, 0.6); }
+
+    /* View Transitions */
+    .view-section { animation: fadeIn 0.2s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Kanban Dropzone Highlight */
+    .kanban-dropzone.drag-over {
+      background: rgba(16, 185, 129, 0.08);
+      border-color: rgba(16, 185, 129, 0.7);
+    }
+
+    /* Accordion */
+    .accordion-content { max-height: 0; overflow: hidden; transition: max-height 0.25s ease-out, opacity 0.2s ease; opacity: 0; }
+    .accordion-item.open .accordion-content { max-height: 500px; opacity: 1; }
+    .accordion-item.open .accordion-chevron { transform: rotate(180deg); }
+
+    /* Pulse indicator */
+    @keyframes pulseRing {
+      0% { transform: scale(0.85); opacity: 0.9; }
+      70% { transform: scale(1.9); opacity: 0; }
+      100% { transform: scale(1.9); opacity: 0; }
+    }
+    .pulse-ring::before {
+      content: ''; position: absolute; inset: 0; border-radius: 9999px;
+      background: #10b981; animation: pulseRing 1.8s infinite;
+    }
+
+    /* Mobile WebView tap highlight cleanup */
+    * { -webkit-tap-highlight-color: transparent; }
+    body { overscroll-behavior-y: none; }
+  </style>
+</head>
+<body class="font-sans bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased overflow-x-hidden selection:bg-emerald-500/30">
+
+  <div class="flex h-screen overflow-hidden">
+    <!-- Mobile Sidebar Overlay -->
+    <div id="sidebarOverlay" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-40 hidden lg:hidden" onclick="toggleMobileSidebar(false)"></div>
+
+    <!-- Desktop Sidebar / Mobile Drawer -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-50 w-64 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col transition-transform duration-200 -translate-x-full lg:translate-x-0 shrink-0">
+      <div class="h-16 px-5 flex items-center justify-between border-b border-slate-200 dark:border-slate-800 shrink-0">
+        <div class="flex items-center gap-3 cursor-pointer" onclick="switchView('dashboard')">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+            <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+          </div>
+          <div>
+            <div class="font-bold text-lg tracking-tight leading-none">Vega<span class="text-emerald-500">drop</span></div>
+            <div class="text-[10px] font-semibold uppercase tracking-widest text-slate-400 mt-0.5">All-India Ops HQ</div>
+          </div>
+        </div>
+        <button class="lg:hidden p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800" onclick="toggleMobileSidebar(false)">✕</button>
+      </div>
+
+      <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-1">
+        <div class="px-3 mb-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">Command Center</div>
+        <button data-nav="dashboard" onclick="switchView('dashboard')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+          <span>Dashboard</span>
+        </button>
+        <button data-nav="hiring" onclick="switchView('hiring')" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition">
+          <div class="flex items-center gap-3">
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span>Hiring ATS</span>
+          </div>
+          <span id="badgeCandidates" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500">0</span>
+        </button>
+        <button data-nav="support" onclick="switchView('support')" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition">
+          <div class="flex items-center gap-3">
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <span>Support Desk</span>
+          </div>
+          <span id="badgeTickets" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-500">0</span>
+        </button>
+        <button data-nav="riders" onclick="switchView('riders')" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition">
+          <div class="flex items-center gap-3">
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><circle cx="18.5" cy="17.5" r="3.5"/><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="15" cy="5" r="1"/><path d="M12 17.5V14l-3-3 4-3 2 3h2"/></svg>
+            <span>Rider Monitor</span>
+          </div>
+          <span id="badgeRiders" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-500">0</span>
+        </button>
+        <button data-nav="payouts" onclick="switchView('payouts')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+          <span>Payouts & Payroll</span>
+        </button>
+        <button data-nav="hubs" onclick="switchView('hubs')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span>Dark Stores & Hubs</span>
+        </button>
+
+        <div class="px-3 pt-4 mb-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">Team & System</div>
+        <button data-nav="roster" onclick="switchView('roster')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span>Shifts & Roster</span>
+        </button>
+        <button data-nav="kb" onclick="switchView('kb')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span>Knowledge Base</span>
+        </button>
+        <button data-nav="settings" onclick="switchView('settings')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Settings & Data</span>
+        </button>
+      </nav>
+
+      <div class="p-3 border-t border-slate-200 dark:border-slate-800 shrink-0">
+        <div class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/70 flex items-center gap-3">
+          <div class="relative shrink-0">
+            <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-emerald-500 to-cyan-500 flex items-center justify-center text-white font-bold text-xs">AK</div>
+            <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-slate-800"></span>
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="text-xs font-semibold truncate">Ananya Krishnan</div>
+            <div class="text-[10px] text-slate-500 dark:text-slate-400 truncate">Ops Lead • All-India</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+      <!-- Top Header -->
+      <header class="h-14 sm:h-16 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-3 sm:px-6 flex items-center justify-between gap-3 shrink-0 z-30">
+        <div class="flex items-center gap-2 sm:gap-3 flex-1 min-w-0">
+          <button class="lg:hidden p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800" onclick="toggleMobileSidebar(true)">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div class="relative w-full max-w-md">
+            <svg class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input id="globalSearch" type="text" placeholder="Search candidates, tickets, riders, SOPs..." onkeyup="handleGlobalSearch(event)"
+              class="w-full pl-9 pr-3 py-1.5 sm:py-2 text-xs sm:text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-emerald-500/60 focus:outline-none transition" />
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <select id="roleSwitcher" onchange="switchRole(this.value)" class="hidden sm:block px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold border border-transparent focus:border-emerald-500/60 focus:outline-none">
+            <option value="Ops Lead">Role: Ops Lead</option>
+            <option value="Recruiter">Role: Recruiter</option>
+            <option value="Support Agent">Role: Support Agent</option>
+          </select>
+          <div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs font-semibold">
+            <span class="relative w-2 h-2 rounded-full bg-emerald-500 pulse-ring"></span>
+            <span>Pan-India Network Live</span>
+          </div>
+          <button onclick="toggleTheme()" title="Toggle Theme" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:text-emerald-500 transition">
+            <svg class="w-4 h-4 sm:w-5 sm:h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+            <svg class="w-4 h-4 sm:w-5 sm:h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+          <button onclick="openAlertTest()" title="Test Alert" class="relative p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:text-emerald-500 transition">
+            <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-500"></span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Scrollable Content -->
+      <main id="mainContent" class="flex-1 overflow-y-auto p-3 sm:p-5 lg:p-6 pb-20 lg:pb-6">
+
+        <!-- 1. EXECUTIVE DASHBOARD -->
+        <section id="view-dashboard" class="view-section space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div>
+              <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Executive Dashboard</h1>
+              <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">All-India quick-commerce & food delivery live operations across 28 states & 8 UTs.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="openNewCandidateModal()" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs sm:text-sm font-semibold shadow-lg shadow-emerald-500/20 transition">+ Add Candidate</button>
+              <button onclick="openNewTicketModal()" class="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-semibold transition">+ New Ticket</button>
+            </div>
+          </div>
+
+          <!-- KPI Cards -->
+          <div id="kpiGrid" class="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3"></div>
+
+          <!-- Charts Grid -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div class="lg:col-span-2 p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h2 class="font-semibold text-sm sm:text-base">Active Hiring Funnel</h2>
+                  <p class="text-xs text-slate-500">Live pipeline distribution across stages</p>
+                </div>
+                <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-500">ATS Live</span>
+              </div>
+              <div id="funnelChart"></div>
+            </div>
+            <div class="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col">
+              <h2 class="font-semibold text-sm sm:text-base">Ticket Resolution</h2>
+              <p class="text-xs text-slate-500 mb-3">SLA compliance & closed ratio</p>
+              <div id="donutChart" class="flex-1 flex flex-col items-center justify-center"></div>
+            </div>
+          </div>
+
+          <!-- Trend Line + Vijayawada Zones -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+              <h2 class="font-semibold text-sm sm:text-base mb-1">Weekly Order & Ticket Volume</h2>
+              <p class="text-xs text-slate-500 mb-4">Last 7 days throughput (SVG trend line)</p>
+              <div id="lineChart" class="w-full h-44"></div>
+            </div>
+            <div class="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+              <h2 class="font-semibold text-sm sm:text-base mb-1">All-India Hub Activity</h2>
+              <p class="text-xs text-slate-500 mb-4">Mumbai, Delhi NCR, Bengaluru, Hyderabad, Vijayawada, Chennai, Kolkata & more</p>
+              <div id="zoneBreakdown" class="space-y-3"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. HIRING & ATS PORTAL -->
+        <section id="view-hiring" class="view-section hidden space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Hiring & ATS Portal</h1>
+              <p class="text-xs sm:text-sm text-slate-500">Drag-and-drop Kanban + Table view with KYC & SMS OTP verification.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="flex p-1 rounded-xl bg-slate-200/70 dark:bg-slate-800">
+                <button id="btnKanban" onclick="setHiringMode('kanban')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 shadow-sm">Kanban</button>
+                <button id="btnTable" onclick="setHiringMode('table')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-500">Table</button>
+              </div>
+              <button onclick="openNewCandidateModal()" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs sm:text-sm font-semibold">+ Add</button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="candSearch" type="text" placeholder="Search name, phone, ID..." oninput="renderHiring()" class="px-3 py-2 text-xs sm:text-sm rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 w-full sm:w-56" />
+            <select id="candZoneFilter" onchange="renderHiring()" class="px-3 py-2 text-xs sm:text-sm rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+              <option value="All">All India Zones</option>
+              <option>Hyderabad</option><option>Vijayawada</option><option>Bengaluru</option><option>Chennai</option>
+              <option>Mumbai</option><option>Delhi NCR</option><option>Kolkata</option><option>Pune</option>
+              <option>Ahmedabad</option><option>Jaipur</option><option>Kochi</option><option>Lucknow</option>
+              <option>Guwahati</option><option>Indore</option><option>Chandigarh</option><option>Bhubaneswar</option>
+            </select>
+            <select id="candRoleFilter" onchange="renderHiring()" class="px-3 py-2 text-xs sm:text-sm rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+              <option value="All">All Roles</option>
+              <option>Rider</option><option>Support Team</option><option>Telecaller</option><option>Others</option>
+            </select>
+            <button id="bulkApproveBtn" onclick="bulkMoveSelected('Approved')" class="hidden px-3 py-2 rounded-xl bg-emerald-500/15 text-emerald-500 text-xs font-bold">Bulk Approve Selected</button>
+          </div>
+
+          <div id="hiringKanban" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-6 gap-3 overflow-x-auto pb-2"></div>
+
+          <div id="hiringTable" class="hidden rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead>
+                  <tr class="border-b border-slate-200 dark:border-slate-800 text-[11px] font-bold uppercase text-slate-500 bg-slate-50 dark:bg-slate-800/40">
+                    <th class="py-3 px-3"><input type="checkbox" onchange="toggleSelectAllCandidates(this.checked)" class="accent-emerald-500 rounded" /></th>
+                    <th class="py-3 px-3">Candidate</th>
+                    <th class="py-3 px-3">Role / Zone</th>
+                    <th class="py-3 px-3">Stage</th>
+                    <th class="py-3 px-3">KYC / OTP</th>
+                    <th class="py-3 px-3 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="hiringTableBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. ADVANCED SUPPORT HELPDESK -->
+        <section id="view-support" class="view-section hidden h-[calc(100vh-8.5rem)] flex flex-col">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3 shrink-0">
+            <div>
+              <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Support Helpdesk</h1>
+              <p class="text-xs text-slate-500">Multi-pane live SLA countdowns, chat simulator, quick replies & escalation.</p>
+            </div>
+            <button onclick="openNewTicketModal()" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs sm:text-sm font-semibold">+ Create Ticket</button>
+          </div>
+          <div class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-3">
+            <div class="lg:col-span-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col min-h-0 overflow-hidden">
+              <div class="p-2.5 border-b border-slate-200 dark:border-slate-800 flex gap-2">
+                <select id="tktPriorityFilter" onchange="renderSupportList()" class="flex-1 px-2 py-1.5 text-xs rounded-lg bg-slate-100 dark:bg-slate-800">
+                  <option value="All">All Priorities</option><option>Urgent</option><option>High</option><option>Medium</option><option>Low</option>
+                </select>
+                <select id="tktStatusFilter" onchange="renderSupportList()" class="flex-1 px-2 py-1.5 text-xs rounded-lg bg-slate-100 dark:bg-slate-800">
+                  <option value="All">All Status</option><option>Open</option><option>In Progress</option><option>Escalated</option><option>Resolved</option>
+                </select>
+              </div>
+              <div id="ticketList" class="flex-1 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800"></div>
+            </div>
+            <div class="lg:col-span-8 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col min-h-0 overflow-hidden">
+              <div id="activeTicketHeader" class="p-3 sm:p-4 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2"></div>
+              <div id="activeTicketMessages" class="flex-1 overflow-y-auto p-3 sm:p-4 space-y-2.5 bg-slate-50/50 dark:bg-slate-950/30"></div>
+              <div class="px-3 py-2 border-t border-slate-200 dark:border-slate-800 flex items-center gap-1.5 overflow-x-auto bg-slate-50 dark:bg-slate-900/80">
+                <span class="text-[10px] font-bold uppercase text-slate-400 shrink-0">Canned:</span>
+                <button onclick="useQuickReply('We apologize for the delay! A ₹100 Vegadrop wallet credit has been processed instantly.')" class="shrink-0 text-[11px] px-2.5 py-1 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-emerald-500">Order Delay Refund</button>
+                <button onclick="useQuickReply('Please toggle Airplane Mode ON/OFF and refresh the Vegadrop Partner App GPS pin.')" class="shrink-0 text-[11px] px-2.5 py-1 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-emerald-500">GPS Fix</button>
+                <button onclick="useQuickReply('Weekly IMPS payout is settled every Tuesday by 6:00 PM IST. Your surge bonus is verified.')" class="shrink-0 text-[11px] px-2.5 py-1 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-emerald-500">Payout Status</button>
+                <button onclick="useQuickReply('Emergency SOS logged. Regional Hub Manager notified immediately. Stay safe!')" class="shrink-0 text-[11px] px-2.5 py-1 rounded-full bg-rose-500/10 text-rose-500 border border-rose-500/20">SOS Protocol</button>
+              </div>
+              <div class="p-2.5 border-t border-slate-200 dark:border-slate-800 space-y-2">
+                <div class="flex items-center justify-between text-xs">
+                  <label class="inline-flex items-center gap-1.5 text-slate-500 cursor-pointer">
+                    <input id="internalNoteChk" type="checkbox" class="accent-amber-500 rounded" />
+                    <span>Internal Agent Note</span>
+                  </label>
+                  <button onclick="escalateActiveTicket()" class="text-rose-500 font-semibold hover:underline">Escalate to Admin ↑</button>
+                </div>
+                <form onsubmit="sendTicketMessage(event)" class="flex gap-2">
+                  <input id="chatInput" type="text" placeholder="Type reply or internal note..." class="flex-1 px-3.5 py-2 text-xs sm:text-sm rounded-xl bg-slate-100 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                  <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs sm:text-sm font-semibold">Send</button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. RIDER OPERATIONS MONITOR -->
+        <section id="view-riders" class="view-section hidden space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Rider Operations Monitor</h1>
+              <p class="text-xs sm:text-sm text-slate-500">Live simulated fleet tracking, full details, misuse penalties & duty block/unblock.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btnAutoGps" onclick="toggleAutoGPS()" class="px-3 py-2 text-xs rounded-xl bg-emerald-500/15 text-emerald-500 font-bold border border-emerald-500/20 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span> Live GPS: ON
+              </button>
+              <button onclick="simulateAllGPS()" class="px-3 py-2 text-xs rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-semibold">Ping All GPS</button>
+              <select id="riderStatusFilter" onchange="renderRiders()" class="px-3 py-2 text-xs rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                <option value="All">All Status</option><option>Online</option><option>On-Delivery</option><option>Offline</option><option value="Blocked">Blocked (Misuse)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Live GPS Fleet Radar Map -->
+          <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 relative overflow-hidden">
+            <div class="flex items-center justify-between mb-3 relative z-10">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span class="text-xs sm:text-sm font-bold text-white tracking-wide">Live Fleet GPS Radar (Simulated)</span>
+              </div>
+              <div class="flex items-center gap-3 text-[10px] font-semibold text-slate-300">
+                <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-400"></span>Online</span>
+                <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-sky-400"></span>On-Delivery</span>
+                <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-rose-500"></span>Blocked</span>
+              </div>
+            </div>
+            <div id="liveGpsMap" class="relative w-full h-56 sm:h-64 rounded-xl bg-slate-950 border border-slate-800/80 overflow-hidden" style="background-image: linear-gradient(rgba(16,185,129,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(16,185,129,0.06) 1px, transparent 1px); background-size: 28px 28px;">
+              <!-- Radar sweep ring -->
+              <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                <div class="w-40 h-40 rounded-full border border-emerald-500/15"></div>
+                <div class="w-72 h-72 rounded-full border border-emerald-500/10 absolute"></div>
+              </div>
+              <div id="gpsPinsLayer" class="absolute inset-0"></div>
+            </div>
+          </div>
+
+          <!-- Restaurant Ready / Unaccepted Orders — Nearby Rider Finder -->
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-amber-500/30 p-4 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-bold flex items-center gap-2 text-amber-600 dark:text-amber-400">
+                  <span class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-ping"></span>
+                  Restaurant Order Ready — Rider Not Accepted
+                </h2>
+                <p class="text-[11px] text-slate-500">Find nearest online riders with Name & Mobile Number and assign instantly.</p>
+              </div>
+              <button onclick="openNearbyRidersModal()" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition shrink-0">
+                + Find Nearby Rider
+              </button>
+            </div>
+            <div id="unacceptedOrdersGrid" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+          </div>
+
+          <div id="ridersGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3"></div>
+        </section>
+
+        <!-- 4B. PAYOUTS & PAYROLL -->
+        <section id="view-payouts" class="view-section hidden space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Payouts & Payroll Ledger</h1>
+              <p class="text-xs sm:text-sm text-slate-500">Weekly Tuesday IMPS settlements, rain surge bonuses & referral commissions.</p>
+            </div>
+            <button onclick="settleAllPending()" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs sm:text-sm font-semibold">Settle All Pending</button>
+          </div>
+          <div id="payoutSummaryCards" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead>
+                  <tr class="border-b border-slate-200 dark:border-slate-800 text-[11px] font-bold uppercase text-slate-500 bg-slate-50 dark:bg-slate-800/40">
+                    <th class="py-3 px-3">Rider</th>
+                    <th class="py-3 px-3">Base Pay</th>
+                    <th class="py-3 px-3">Surge</th>
+                    <th class="py-3 px-3">Referral</th>
+                    <th class="py-3 px-3">Total</th>
+                    <th class="py-3 px-3">Status</th>
+                    <th class="py-3 px-3 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="payoutTableBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4C. DARK STORES & HUBS -->
+        <section id="view-hubs" class="view-section hidden space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h1 class="text-xl sm:text-2xl font-bold tracking-tight">All-India Dark Stores & Hubs</h1>
+              <p class="text-xs sm:text-sm text-slate-500">Live hub capacity, active pickers, thermal bag stock & dispatch SLA nationwide.</p>
+            </div>
+            <button onclick="openBroadcastModal()" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-semibold">Broadcast Alert</button>
+          </div>
+          <div id="hubsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3"></div>
+        </section>
+
+        <!-- 5. TEAM SHIFTS & ROSTER -->
+        <section id="view-roster" class="view-section hidden space-y-4">
+          <div>
+            <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Team Shifts & Roster</h1>
+            <p class="text-xs sm:text-sm text-slate-500">15+ Support & hiring agents directory, shift schedules, and SLA scorecards.</p>
+          </div>
+          <div id="rosterGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3"></div>
+        </section>
+
+        <!-- 6. KNOWLEDGE BASE / SOP HUB -->
+        <section id="view-kb" class="view-section hidden space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Knowledge Base & SOP Hub</h1>
+              <p class="text-xs sm:text-sm text-slate-500">20+ categorized guides for onboarding, payouts, Swiggy/Zomato/Blinkit tie-ups & safety.</p>
+            </div>
+            <input id="kbSearch" type="text" placeholder="Search SOPs..." oninput="renderKB()" class="px-3.5 py-2 text-xs sm:text-sm rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 w-full sm:w-64" />
+          </div>
+          <div id="kbCategoryFilters" class="flex flex-wrap gap-2"></div>
+          <div id="kbList" class="space-y-2.5"></div>
+        </section>
+
+        <!-- 7. SETTINGS & FIREBASE-READY DATA MANAGER -->
+        <section id="view-settings" class="view-section hidden space-y-5 max-w-3xl">
+          <div>
+            <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Settings & Data Manager</h1>
+            <p class="text-xs sm:text-sm text-slate-500">Firebase-ready JSON backup/restore, CSV exports, alerts & localStorage persistence.</p>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4">
+            <h2 class="font-semibold text-sm border-b border-slate-200 dark:border-slate-800 pb-2">Alerts & Appearance</h2>
+            <div class="flex items-center justify-between">
+              <div><div class="text-sm font-medium">Dark Mode UI</div><div class="text-xs text-slate-500">Optimized for OLED mobile WebViews</div></div>
+              <button onclick="toggleTheme()" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">Toggle Theme</button>
+            </div>
+            <div class="flex items-center justify-between">
+              <div><div class="text-sm font-medium">Audio & Vibration Alert Test</div><div class="text-xs text-slate-500">Tests Web Audio beep & mobile vibrate API</div></div>
+              <button onclick="openAlertTest()" class="px-3.5 py-2 rounded-xl bg-emerald-500/15 text-emerald-500 text-xs font-bold">Test Alert</button>
+            </div>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4">
+            <h2 class="font-semibold text-sm border-b border-slate-200 dark:border-slate-800 pb-2">Exports & JSON Backup</h2>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="exportCSV('candidates')" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-semibold">Export Candidates CSV</button>
+              <button onclick="exportCSV('tickets')" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-xs font-semibold">Export Tickets CSV</button>
+              <button onclick="exportJSON()" class="px-4 py-2 rounded-xl bg-slate-800 dark:bg-slate-700 text-white text-xs font-semibold">Download JSON Backup</button>
+              <label class="px-4 py-2 rounded-xl bg-amber-500/15 text-amber-500 text-xs font-semibold cursor-pointer">
+                Restore JSON <input type="file" accept=".json" class="hidden" onchange="importJSON(event)" />
+              </label>
+              <button onclick="resetAllData()" class="px-4 py-2 rounded-xl bg-rose-500/15 text-rose-500 text-xs font-semibold">Reset Mock Data</button>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 h-16 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 flex items-center justify-around px-1 z-40">
+    <button onclick="switchView('dashboard')" class="mob-nav flex flex-col items-center gap-0.5 text-[10px] font-medium text-emerald-500" data-mob="dashboard">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>Home
+    </button>
+    <button onclick="switchView('hiring')" class="mob-nav flex flex-col items-center gap-0.5 text-[10px] font-medium text-slate-400" data-mob="hiring">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Hiring
+    </button>
+    <button onclick="switchView('support')" class="mob-nav flex flex-col items-center gap-0.5 text-[10px] font-medium text-slate-400" data-mob="support">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Support
+    </button>
+    <button onclick="switchView('riders')" class="mob-nav flex flex-col items-center gap-0.5 text-[10px] font-medium text-slate-400" data-mob="riders">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="18.5" cy="17.5" r="3.5"/><circle cx="5.5" cy="17.5" r="3.5"/><path d="M12 17.5V14l-3-3 4-3 2 3h2"/></svg>Riders
+    </button>
+    <button onclick="switchView('kb')" class="mob-nav flex flex-col items-center gap-0.5 text-[10px] font-medium text-slate-400" data-mob="kb">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>SOPs
+    </button>
+  </nav>
+
+  <!-- Reusable Modal -->
+  <div id="modalBackdrop" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-4">
+    <div id="modalContent" class="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl p-4 sm:p-6"></div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-20 lg:bottom-5 right-4 z-[60] flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    const STORAGE_KEY = 'vegadrop_v3_pan_india';
+    const ZONES = [
+      'Hyderabad', 'Vijayawada', 'Bengaluru', 'Chennai',
+      'Mumbai', 'Delhi NCR', 'Kolkata', 'Pune',
+      'Ahmedabad', 'Jaipur', 'Kochi', 'Lucknow',
+      'Guwahati', 'Indore', 'Chandigarh', 'Bhubaneswar'
+    ];
+    const STAGES = ['Applied', 'Phone Screen', 'KYC Review', 'Training', 'Approved', 'Rejected'];
+
+    function generateMockData() {
+      const firstNames = ['Ravi', 'Priyanka', 'Kiran', 'Suresh', 'Lakshmi', 'Irfan', 'Venkat', 'Swathi', 'Manoj', 'Deepthi', 'Nagaraju', 'Haritha', 'Chaitanya', 'Anusha', 'Prasad', 'Bhavani', 'Ramesh', 'Kavitha', 'Sai', 'Sravani', 'Naveen', 'Divya', 'Karthik', 'Meghana', 'Arjun', 'Roja', 'Pavan', 'Teja', 'Srinivas', 'Alekhya', 'Balaji', 'Vamsi'];
+      const lastNames = ['Yarlagadda', 'Muppala', 'Bonthu', 'Ganne', 'Reddy', 'Shaik', 'Rao', 'Chowdary', 'Naidu', 'Varma', 'Patel', 'Kumar', 'Devi', 'Prasad', 'Kona'];
+      const roles = ['Rider', 'Support Team', 'Telecaller', 'Others'];
+
+      const candidates = Array.from({ length: 32 }, (_, i) => {
+        const fn = firstNames[i % firstNames.length];
+        const ln = lastNames[i % lastNames.length];
+        const stage = STAGES[i % STAGES.length];
+        const isDone = stage === 'Approved';
+        return {
+          id: `VD-${1101 + i}`,
+          name: `${fn} ${ln}`,
+          phone: `+91 98480 ${10000 + i * 317}`,
+          role: roles[i % roles.length],
+          zone: ZONES[i % ZONES.length],
+          vehicle: i % 2 === 0 ? 'EV Scooter' : 'Petrol Bike',
+          stage,
+          otpVerified: i % 4 !== 0,
+          kyc: {
+            aadhaar: isDone || i % 2 === 0,
+            pan: isDone || i % 3 !== 0,
+            dl: isDone || i % 2 === 1,
+            rc: isDone || i % 4 === 0,
+            selfie: isDone || i % 3 === 0
+          },
+          remarks: isDone ? 'All checks passed. Welcome kit issued.' : 'Awaiting final document verification.',
+          appliedAt: i < 5 ? 'Today' : `${(i % 6) + 1}d ago`
+        };
+      });
+
+      const subjects = [
+        'Delayed pickup at Benz Circle dark store', 'Customer payment mismatch (UPI deducted)', 'Vehicle breakdown near Auto Nagar',
+        'App GPS pin offset in Kanuru', 'Weekly surge payout missing', 'Damaged grocery item reported',
+        'Order stuck at Preparing stage', 'Referral bonus not credited', 'Account temporarily suspended', 'Wrong delivery address pin'
+      ];
+      const priorities = ['Urgent', 'High', 'Medium', 'Low'];
+      const statuses = ['Open', 'In Progress', 'Escalated', 'Resolved'];
+
+      const tickets = Array.from({ length: 26 }, (_, i) => ({
+        id: `TK-${9001 + i}`,
+        subject: `${subjects[i % subjects.length]} #VDG${440 + i}`,
+        requester: `${firstNames[(i + 3) % firstNames.length]} (${i % 2 === 0 ? 'Rider' : 'Customer'})`,
+        priority: priorities[i % priorities.length],
+        status: statuses[i % statuses.length],
+        zone: ZONES[i % ZONES.length],
+        slaMinutesLeft: (i % 4 === 0 ? 8 : 35) + (i % 15),
+        assignee: 'Ananya Krishnan',
+        messages: [
+          { sender: firstNames[(i + 3) % firstNames.length], role: 'user', text: 'Please resolve this issue urgently, order is affected.', time: '17:42' }
+        ]
+      }));
+
+      const riders = Array.from({ length: 14 }, (_, i) => ({
+        id: `RD-${201 + i}`,
+        name: `${firstNames[(i + 7) % firstNames.length]} ${lastNames[(i + 2) % lastNames.length]}`,
+        phone: `+91 98480 ${20000 + i * 213}`,
+        zone: ZONES[i % ZONES.length],
+        vehicle: i % 2 === 0 ? 'EV Scooter (TS09 EV 44' + (10 + i) + ')' : 'Petrol Bike (AP16 DR 88' + (10 + i) + ')',
+        status: i % 3 === 0 ? 'On-Delivery' : i % 3 === 1 ? 'Online' : 'Offline',
+        dutyBlocked: i === 5,
+        blockReason: i === 5 ? 'Cash-on-Delivery misuse / delayed deposit' : '',
+        misuseCount: i === 5 ? 2 : (i % 4 === 0 ? 1 : 0),
+        penaltyAmount: i === 5 ? 500 : (i % 4 === 0 ? 150 : 0),
+        gps: `${(16.49 + (i * 0.012)).toFixed(4)}° N, ${(80.62 + (i * 0.015)).toFixed(4)}° E`,
+        lastPing: `${(i % 4) + 1}m ago`,
+        activeOrder: i % 3 === 0 ? `#VDG-${770 + i}` : 'Idle',
+        battery: 25 + ((i * 19) % 72),
+        network: i % 5 === 0 ? '3G' : '5G',
+        pref: i % 2 === 0 ? 'Short (<3km)' : 'Long (3-8km)',
+        issue: i % 4 === 0 ? 'Delayed pickup' : i % 7 === 0 ? 'Payment mismatch' : 'None'
+      }));
+
+      const roster = Array.from({ length: 16 }, (_, i) => ({
+        id: `AG-${10 + i}`,
+        name: `${firstNames[(i + 11) % firstNames.length]} ${lastNames[(i + 5) % lastNames.length]}`,
+        role: i % 4 === 0 ? 'Rider Lead' : i % 4 === 1 ? 'Support Team' : i % 4 === 2 ? 'Telecaller' : 'Others',
+        shift: i % 3 === 0 ? 'Morning (06-14)' : i % 3 === 1 ? 'Afternoon (14-22)' : 'Night (22-06)',
+        status: i % 4 === 0 ? 'Away' : i % 5 === 0 ? 'Offline' : 'Online',
+        sla: 88 + (i % 12),
+        resolved: 18 + (i * 4) % 45
+      }));
+
+      const kbCats = ['Onboarding', 'Payouts', 'Referrals', 'Partner Tie-ups', 'Emergency'];
+      const kb = [
+        { cat: 'Onboarding', title: 'Rider KYC & Aadhaar/PAN Verification Checklist', body: 'Verify clear front/back scans of Aadhaar, PAN, valid DL, and RC. Confirm live selfie matches Aadhaar photo before switching stage to Approved.' },
+        { cat: 'Onboarding', title: 'SMS OTP Verification Troubleshooting', body: 'If candidate does not receive OTP within 60s, verify DND status and trigger resend via admin panel.' },
+        { cat: 'Onboarding', title: 'Welcome Kit Issuance (Bag + T-Shirt)', body: 'Record thermal bag serial number and T-shirt size at Vijayawada Benz Circle or Kanuru hub.' },
+        { cat: 'Onboarding', title: 'EV Scooter Onboarding Requirements', body: 'Low-speed EVs (<25kmph) do not require DL, only Aadhaar, PAN, and Live Selfie.' },
+        { cat: 'Payouts', title: 'Weekly Tuesday IMPS Bank Settlement', body: 'Rider payouts settle automatically every Tuesday by 6:00 PM IST. Minimum payout threshold is ₹100.' },
+        { cat: 'Payouts', title: 'Rain & Peak Hour Surge Calculation', body: 'Base pay ₹25/order + ₹8/km beyond 2km. Rain surge adds ₹15–₹30 per completed drop.' },
+        { cat: 'Payouts', title: 'Bank Account Change & Penny Drop', body: 'Updated IFSC/Account requires ₹1 penny-drop verification before next settlement cycle.' },
+        { cat: 'Payouts', title: 'Handling Failed Withdrawal Requests', body: 'Check IMPS UTR status; reversed transfers reflect within 48 business hours.' },
+        { cat: 'Referrals', title: 'Rider Referral Commission Tiers', body: 'Referrer earns ₹500 after referred rider completes 25 deliveries within 14 days of onboarding.' },
+        { cat: 'Referrals', title: 'Dark Store Picker Referral Bonus', body: '₹750 bonus paid after 30 active shifts completed at assigned Vijayawada hub.' },
+        { cat: 'Referrals', title: 'Tracking Invalid/Duplicate Referrals', body: 'Same Aadhaar or device IMEI disqualifies referral bonus automatically.' },
+        { cat: 'Referrals', title: 'Referral Payout Schedule', body: 'Referral commissions are credited with the subsequent Tuesday weekly payout.' },
+        { cat: 'Partner Tie-ups', title: 'Swiggy / Instamart Escalation Desk', body: 'Use Partner Ops code BZA-SWG-01 for cross-platform fleet rebalancing during peak surges.' },
+        { cat: 'Partner Tie-ups', title: 'Zomato / Blinkit Dark Store Coordination', body: 'Coordinate picker handoff buffers at Governorpet & Auto Nagar stores during weekends.' },
+        { cat: 'Partner Tie-ups', title: 'Zepto Instant Delivery SLA Alignment', body: 'Ensure <10 min dispatch readiness for priority perishable baskets.' },
+        { cat: 'Partner Tie-ups', title: '3PL Fleet Surge Sharing Protocol', body: 'Log cross-fleet rider transfers in the internal ticket note for accurate billing.' },
+        { cat: 'Emergency', title: 'Road Accident & 108 SOS Protocol', body: 'Immediately dial 108, flag ticket as Escalated, notify Regional Hub Manager within 5 minutes, and reassign active orders.' },
+        { cat: 'Emergency', title: 'Customer Harassment or Safety Report', body: 'End rider trip immediately without penalty, preserve chat logs, and escalate to Admin Legal.' },
+        { cat: 'Emergency', title: 'Severe Weather / Cyclone Suspension', body: 'Ops Lead can pause zone dispatch for Kanuru/Patamata during red-alert heavy rains.' },
+        { cat: 'Emergency', title: 'Lost Package or Theft Escalation', body: 'Require CCTV timestamp check at dark store and file incident note within 2 hours.' }
+      ];
+
+      const weeklyOrders = [420, 510, 480, 630, 710, 890, 760];
+      const payouts = riders.map((r, i) => {
+        const base = 1800 + (i * 220);
+        const surge = i % 2 === 0 ? 350 : 150;
+        const referral = i % 4 === 0 ? 500 : 0;
+        return {
+          id: `PAY-${501 + i}`, riderId: r.id, name: r.name, zone: r.zone,
+          base, surge, referral, total: base + surge + referral,
+          status: i % 3 === 0 ? 'Pending' : 'Paid'
+        };
+      });
+      const hubs = ZONES.map((z, i) => ({
+        id: `HUB-${i + 1}`, zone: z, capacity: 72 + ((i * 7) % 25),
+        pickers: 4 + (i % 4), bags: 12 + ((i * 5) % 18),
+        sla: i % 5 === 0 ? '11m 20s' : '8m 45s',
+        status: i === 3 ? 'Peak Surge' : 'Normal'
+      }));
+      return { candidates, tickets, riders, roster, kb, weeklyOrders, payouts, hubs };
+    }
+
+    let state = (() => {
+      try {
+        const s = localStorage.getItem(STORAGE_KEY);
+        return s ? JSON.parse(s) : generateMockData();
+      } catch { return generateMockData(); }
+    })();
+
+    let currentView = 'dashboard';
+    let hiringMode = 'kanban';
+    let selectedCandidates = new Set();
+    let activeTicketId = state.tickets[0]?.id || null;
+    let activeKbCat = 'All';
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateBadges();
+    }
+
+    function updateBadges() {
+      document.getElementById('badgeCandidates').textContent = state.candidates.length;
+      document.getElementById('badgeTickets').textContent = state.tickets.filter(t => t.status !== 'Resolved').length;
+      document.getElementById('badgeRiders').textContent = state.riders.filter(r => r.status !== 'Offline').length;
+    }
+
+    function switchView(v) {
+      currentView = v;
+      document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`view-${v}`).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        const active = b.dataset.nav === v;
+        b.classList.toggle('bg-emerald-500/10', active);
+        b.classList.toggle('text-emerald-600', active);
+        b.classList.toggle('dark:text-emerald-400', active);
+        b.classList.toggle('text-slate-600', !active);
+        b.classList.toggle('dark:text-slate-400', !active);
+      });
+      document.querySelectorAll('.mob-nav').forEach(b => {
+        const active = b.dataset.mob === v;
+        b.classList.toggle('text-emerald-500', active);
+        b.classList.toggle('text-slate-400', !active);
+      });
+
+      toggleMobileSidebar(false);
+      if (v === 'dashboard') renderDashboard();
+      if (v === 'hiring') renderHiring();
+      if (v === 'support') renderSupport();
+      if (v === 'riders') renderRiders();
+      if (v === 'payouts') renderPayouts();
+      if (v === 'hubs') renderHubs();
+      if (v === 'roster') renderRoster();
+      if (v === 'kb') renderKB();
+    }
+
+    function switchRole(role) {
+      showToast(`Switched view to ${role}`);
+    }
+
+    function toggleTheme() {
+      document.documentElement.classList.toggle('dark');
+      const d = document.documentElement.classList.contains('dark');
+      localStorage.setItem('vegadrop_theme', d ? 'dark' : 'light');
+      showToast(`${d ? 'Dark' : 'Light'} mode enabled`);
+    }
+
+    function toggleMobileSidebar(open) {
+      document.getElementById('sidebar').classList.toggle('-translate-x-full', !open);
+      document.getElementById('sidebarOverlay').classList.toggle('hidden', !open);
+    }
+
+    function showToast(msg, type = 'success') {
+      const c = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      el.className = `${type === 'error' ? 'bg-rose-600' : 'bg-emerald-600'} text-white px-4 py-2 rounded-xl shadow-lg text-xs font-semibold transition-all duration-300 translate-y-3 opacity-0`;
+      el.textContent = msg;
+      c.appendChild(el);
+      requestAnimationFrame(() => el.classList.remove('translate-y-3', 'opacity-0'));
+      setTimeout(() => { el.classList.add('opacity-0'); setTimeout(() => el.remove(), 300); }, 2500);
+    }
+
+    function openAlertTest() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.frequency.value = 880; gain.gain.value = 0.08;
+        osc.start(); setTimeout(() => { osc.stop(); ctx.close(); }, 180);
+      } catch {}
+      if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
+      showToast('Alert beep & vibration triggered!');
+    }
+
+    function handleGlobalSearch(e) {
+      if (e.key === 'Enter' && e.target.value.trim()) {
+        document.getElementById('candSearch').value = e.target.value.trim();
+        switchView('hiring');
+      }
+    }
+
+    // 1. DASHBOARD
+    function renderDashboard() {
+      const openT = state.tickets.filter(t => t.status !== 'Resolved');
+      const slaBreach = openT.filter(t => t.slaMinutesLeft <= 10).length;
+      const activeRiders = state.riders.filter(r => r.status !== 'Offline').length;
+      const approved = state.candidates.filter(c => c.stage === 'Approved').length;
+
+      const kpis = [
+        { label: 'Total Candidates', val: state.candidates.length, sub: '+12% wk', color: 'text-emerald-500' },
+        { label: 'Approved Riders', val: approved, sub: 'KYC Done', color: 'text-teal-500' },
+        { label: 'Open Tickets', val: openT.length, sub: 'Live queue', color: 'text-sky-500' },
+        { label: 'SLA Breaches', val: slaBreach, sub: '<10m left', color: 'text-rose-500' },
+        { label: 'Active Riders', val: activeRiders, sub: `of ${state.riders.length}`, color: 'text-emerald-500' },
+        { label: 'Avg Resolution', val: '1m 38s', sub: 'Target 2m', color: 'text-amber-500' }
+      ];
+      document.getElementById('kpiGrid').innerHTML = kpis.map(k => `
+        <div class="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">${k.label}</div>
+          <div class="text-2xl font-bold mt-1">${k.val}</div>
+          <div class="text-[11px] font-semibold mt-1 ${k.color}">${k.sub}</div>
+        </div>
+      `).join('');
+
+      // Funnel Bars
+      const counts = STAGES.map(s => state.candidates.filter(c => c.stage === s).length);
+      const maxC = Math.max(...counts, 1);
+      const colors = ['#64748b', '#0ea5e9', '#f59e0b', '#8b5cf6', '#10b981', '#f43f5e'];
+      document.getElementById('funnelChart').innerHTML = STAGES.map((s, i) => `
+        <div class="mb-2.5 last:mb-0">
+          <div class="flex justify-between text-xs mb-1"><span>${s}</span><span class="font-bold">${counts[i]}</span></div>
+          <div class="w-full h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+            <div class="h-full rounded-full transition-all duration-500" style="width:${(counts[i]/maxC)*100}%; background:${colors[i]}"></div>
+          </div>
+        </div>
+      `).join('');
+
+      // Donut SVG
+      const resCount = state.tickets.filter(t => t.status === 'Resolved').length;
+      const pct = Math.round((resCount / (state.tickets.length || 1)) * 100);
+      const r = 48, circ = 2 * Math.PI * r, off = circ - (pct / 100) * circ;
+      document.getElementById('donutChart').innerHTML = `
+        <svg class="w-32 h-32 -rotate-90" viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="${r}" fill="none" stroke="currentColor" stroke-width="12" class="text-slate-100 dark:text-slate-800"/>
+          <circle cx="60" cy="60" r="${r}" fill="none" stroke="#10b981" stroke-width="12" stroke-linecap="round" stroke-dasharray="${circ}" stroke-dashoffset="${off}"/>
+        </svg>
+        <div class="text-center -mt-20 mb-12"><div class="text-2xl font-bold">${pct}%</div><div class="text-[10px] text-slate-400">Closed</div></div>
+        <div class="text-xs text-slate-500">${resCount} / ${state.tickets.length} tickets resolved</div>
+      `;
+
+      // SVG Line Chart
+      const data = state.weeklyOrders;
+      const maxD = Math.max(...data);
+      const pts = data.map((v, i) => `${(i * 300) / (data.length - 1)},${120 - (v / maxD) * 95}`).join(' ');
+      document.getElementById('lineChart').innerHTML = `
+        <svg viewBox="0 0 300 130" class="w-full h-full overflow-visible">
+          <polyline fill="none" stroke="#10b981" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${pts}"/>
+          ${data.map((v, i) => `<circle cx="${(i*300)/(data.length-1)}" cy="${120-(v/maxD)*95}" r="4" fill="#10b981"/>`).join('')}
+        </svg>
+      `;
+
+      // Zone breakdown
+      document.getElementById('zoneBreakdown').innerHTML = ZONES.slice(0, 5).map(z => {
+        const cnt = state.candidates.filter(c => c.zone === z).length + state.riders.filter(r => r.zone === z).length;
+        return `
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-medium">${z}</span>
+            <div class="flex items-center gap-2 w-1/2">
+              <div class="flex-1 h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden"><div class="h-full bg-emerald-500 rounded-full" style="width:${Math.min(100, cnt*11)}%"></div></div>
+              <span class="font-bold w-6 text-right">${cnt}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 2. HIRING ATS
+    function setHiringMode(m) {
+      hiringMode = m;
+      document.getElementById('hiringKanban').classList.toggle('hidden', m !== 'kanban');
+      document.getElementById('hiringTable').classList.toggle('hidden', m !== 'table');
+      document.getElementById('btnKanban').className = m === 'kanban' ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 shadow-sm' : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-500';
+      document.getElementById('btnTable').className = m === 'table' ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 shadow-sm' : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-500';
+      renderHiring();
+    }
+
+    function filteredCandidates() {
+      const q = document.getElementById('candSearch').value.toLowerCase();
+      const z = document.getElementById('candZoneFilter').value;
+      const r = document.getElementById('candRoleFilter').value;
+      return state.candidates.filter(c =>
+        (c.name.toLowerCase().includes(q) || c.id.toLowerCase().includes(q) || c.phone.includes(q)) &&
+        (z === 'All' || c.zone === z) &&
+        (r === 'All' || c.role === r)
+      );
+    }
+
+    function renderHiring() {
+      const list = filteredCandidates();
+      document.getElementById('hiringKanban').innerHTML = STAGES.map(st => {
+        const items = list.filter(c => c.stage === st);
+        return `
+          <div class="kanban-dropzone rounded-2xl bg-slate-100/80 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 p-2.5 flex flex-col gap-2 min-h-[280px]"
+               ondragover="event.preventDefault(); this.classList.add('drag-over')"
+               ondragleave="this.classList.remove('drag-over')"
+               ondrop="dropCandidate(event, '${st}'); this.classList.remove('drag-over')">
+            <div class="flex items-center justify-between px-1">
+              <span class="text-[11px] font-bold uppercase text-slate-600 dark:text-slate-300">${st}</span>
+              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-white dark:bg-slate-800">${items.length}</span>
+            </div>
+            <div class="space-y-2">
+              ${items.map(c => {
+                const kCount = Object.values(c.kyc).filter(Boolean).length;
+                return `
+                  <div draggable="true" ondragstart="event.dataTransfer.setData('text/plain','${c.id}')" onclick="openKycModal('${c.id}')"
+                       class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-emerald-500/60 cursor-pointer transition">
+                    <div class="font-semibold text-xs truncate">${c.name}</div>
+                    <div class="text-[10px] text-slate-400 mt-0.5">${c.zone} • ${c.role.split(' ')[0]}</div>
+                    <div class="flex justify-between items-center mt-2 text-[10px]">
+                      <span class="font-bold ${kCount === 5 ? 'text-emerald-500' : 'text-amber-500'}">KYC ${kCount}/5</span>
+                      <span class="${c.otpVerified ? 'text-emerald-500' : 'text-rose-400'}">${c.otpVerified ? 'OTP ✓' : 'No OTP'}</span>
+                    </div>
+                  </div>`;
+              }).join('')}
+            </div>
+          </div>`;
+      }).join('');
+
+      document.getElementById('hiringTableBody').innerHTML = list.map(c => {
+        const kCount = Object.values(c.kyc).filter(Boolean).length;
+        return `
+          <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+            <td class="py-2.5 px-3"><input type="checkbox" ${selectedCandidates.has(c.id) ? 'checked' : ''} onchange="toggleSelectCand('${c.id}', this.checked)" class="accent-emerald-500 rounded" /></td>
+            <td class="py-2.5 px-3"><div class="font-semibold">${c.name}</div><div class="text-[11px] text-slate-400">${c.id} • ${c.phone}</div></td>
+            <td class="py-2.5 px-3">${c.role}<div class="text-[11px] text-slate-400">${c.zone}</div></td>
+            <td class="py-2.5 px-3"><span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-500">${c.stage}</span></td>
+            <td class="py-2.5 px-3 text-xs">${kCount}/5 • ${c.otpVerified ? 'OTP OK' : 'Pending'}</td>
+            <td class="py-2.5 px-3 text-right"><button onclick="openKycModal('${c.id}')" class="text-xs font-semibold text-emerald-500 hover:underline">KYC Review</button></td>
+          </tr>`;
+      }).join('');
+      document.getElementById('bulkApproveBtn').classList.toggle('hidden', selectedCandidates.size === 0);
+    }
+
+    function dropCandidate(e, st) {
+      const id = e.dataTransfer.getData('text/plain');
+      const c = state.candidates.find(x => x.id === id);
+      if (c && c.stage !== st) {
+        c.stage = st; saveState(); renderHiring(); showToast(`${c.name} → ${st}`);
+      }
+    }
+
+    function toggleSelectCand(id, chk) {
+      chk ? selectedCandidates.add(id) : selectedCandidates.delete(id);
+      document.getElementById('bulkApproveBtn').classList.toggle('hidden', selectedCandidates.size === 0);
+    }
+
+    function toggleSelectAllCandidates(chk) {
+      selectedCandidates.clear();
+      if (chk) filteredCandidates().forEach(c => selectedCandidates.add(c.id));
+      renderHiring();
+    }
+
+    function bulkMoveSelected(stage) {
+      state.candidates.forEach(c => { if (selectedCandidates.has(c.id)) c.stage = stage; });
+      selectedCandidates.clear();
+      saveState(); renderHiring(); showToast(`Bulk moved to ${stage}`);
+    }
+
+    function openKycModal(id) {
+      const c = state.candidates.find(x => x.id === id);
+      if (!c) return;
+      document.getElementById('modalContent').innerHTML = `
+        <div class="flex justify-between items-start border-b border-slate-200 dark:border-slate-800 pb-3">
+          <div>
+            <span class="text-xs font-mono text-emerald-500 font-bold">${c.id}</span>
+            <h2 class="text-lg font-bold">${c.name}</h2>
+            <p class="text-xs text-slate-500">${c.phone} • ${c.zone} • ${c.vehicle}</p>
+          </div>
+          <button onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+        </div>
+        <div class="py-4 space-y-4">
+          <div class="flex items-center justify-between p-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs">
+            <span>SMS OTP Verification Status</span>
+            <button onclick="cToggleOtp('${c.id}')" class="font-bold px-2.5 py-1 rounded-lg ${c.otpVerified ? 'bg-emerald-500/20 text-emerald-500' : 'bg-rose-500/20 text-rose-500'}">${c.otpVerified ? 'Verified ✓' : 'Verify Now'}</button>
+          </div>
+          <div>
+            <label class="text-[11px] font-bold uppercase text-slate-400">KYC Documents</label>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-1.5">
+              ${[['aadhaar','Aadhaar'],['pan','PAN Card'],['dl','Driving Lic'],['rc','Vehicle RC'],['selfie','Live Selfie']].map(([k,lbl]) => `
+                <label class="flex items-center justify-between p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs cursor-pointer">
+                  <span>${lbl}</span>
+                  <input type="checkbox" ${c.kyc[k] ? 'checked' : ''} onchange="updateKyc('${c.id}','${k}',this.checked)" class="accent-emerald-500 w-4 h-4"/>
+                </label>`).join('')}
+            </div>
+          </div>
+          <div>
+            <label class="text-[11px] font-bold uppercase text-slate-400">Remarks</label>
+            <textarea rows="2" onchange="updateCandField('${c.id}','remarks',this.value)" class="mt-1 w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs">${c.remarks}</textarea>
+          </div>
+          <div class="flex flex-wrap gap-2 justify-end pt-2 border-t border-slate-200 dark:border-slate-800">
+            <button onclick="updateCandField('${c.id}','stage','Rejected');closeModal()" class="px-4 py-2 rounded-xl bg-rose-500/15 text-rose-500 text-xs font-bold">Reject</button>
+            <button onclick="updateCandField('${c.id}','stage','Approved');closeModal()" class="px-4 py-2 rounded-xl bg-emerald-500 text-white text-xs font-bold">Approve & Onboard</button>
+          </div>
+        </div>`;
+      document.getElementById('modalBackdrop').classList.remove('hidden');
+    }
+
+    function cToggleOtp(id) {
+      const c = state.candidates.find(x => x.id === id);
+      c.otpVerified = !c.otpVerified; saveState(); openKycModal(id); renderHiring();
+    }
+
+    function updateKyc(id, key, val) {
+      const c = state.candidates.find(x => x.id === id);
+      if (c) { c.kyc[key] = val; saveState(); renderHiring(); }
+    }
+
+    function updateCandField(id, field, val) {
+      const c = state.candidates.find(x => x.id === id);
+      if (c) {
+        c[field] = val;
+        saveState();
+        renderHiring();
+        showToast(`${c.name} updated (${field}: ${val})`);
+      }
+    }
+
+    function openNewCandidateModal() {
+      document.getElementById('modalContent').innerHTML = `
+        <div class="flex justify-between items-center border-b border-slate-200 dark:border-slate-800 pb-3 mb-4">
+          <h2 class="text-lg font-bold">Add New Candidate</h2>
+          <button onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+        </div>
+        <form onsubmit="createCandidate(event)" class="space-y-3 text-xs sm:text-sm">
+          <div>
+            <label class="text-[11px] font-bold uppercase text-slate-400">Full Name</label>
+            <input name="name" required placeholder="E.g. Srinivas Rao" class="mt-1 w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="text-[11px] font-bold uppercase text-slate-400">Mobile Number</label>
+              <input name="phone" required placeholder="+91 98480 12345" class="mt-1 w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800" />
+            </div>
+            <div>
+              <label class="text-[11px] font-bold uppercase text-slate-400">Zone / City</label>
+              <select name="zone" class="mt-1 w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800">${ZONES.map(z=>`<option>${z}</option>`).join('')}</select>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="text-[11px] font-bold uppercase text-slate-400">Role</label>
+              <select name="role" class="mt-1 w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800">
+                <option>Rider</option><option>Support Team</option><option>Telecaller</option><option>Others</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-[11px] font-bold uppercase text-slate-400">Vehicle</label>
+              <select name="vehicle" class="mt-1 w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800">
+                <option>EV Scooter</option><option>Petrol Bike</option><option>Cycle</option>
+              </select>
+            </div>
+          </div>
+          <div class="flex justify-end gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-semibold">Cancel</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-semibold">Add Candidate</button>
+          </div>
+        </form>`;
+      document.getElementById('modalBackdrop').classList.remove('hidden');
+    }
+
+    function createCandidate(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const id = `VD-${1101 + state.candidates.length}`;
+      state.candidates.unshift({
+        id,
+        name: fd.get('name'),
+        phone: fd.get('phone'),
+        role: fd.get('role'),
+        zone: fd.get('zone'),
+        vehicle: fd.get('vehicle'),
+        stage: 'Applied',
+        otpVerified: false,
+        kyc: { aadhaar: false, pan: false, dl: false, rc: false, selfie: false },
+        remarks: 'New applicant added manually.',
+        appliedAt: 'Just now'
+      });
+      saveState();
+      closeModal();
+      switchView('hiring');
+      showToast(`Candidate ${fd.get('name')} added!`);
+    }
+
+    // 3. SUPPORT HELPDESK ENGINE
+    function renderSupport() {
+      renderSupportList();
+      renderActiveTicket();
+    }
+
+    function renderSupportList() {
+      const pf = document.getElementById('tktPriorityFilter')?.value || 'All';
+      const sf = document.getElementById('tktStatusFilter')?.value || 'All';
+      const list = state.tickets.filter(t => (pf === 'All' || t.priority === pf) && (sf === 'All' || t.status === sf));
+      const el = document.getElementById('ticketList');
+      if (!el) return;
+      el.innerHTML = list.map(t => {
+        const active = t.id === activeTicketId;
+        const slaCol = t.slaMinutesLeft <= 10 ? 'text-rose-500' : 'text-emerald-500';
+        return `
+          <button onclick="selectTicket('${t.id}')" class="w-full text-left p-3 transition hover:bg-slate-50 dark:hover:bg-slate-800/50 ${active ? 'bg-emerald-500/10 border-l-4 border-emerald-500' : ''}">
+            <div class="flex justify-between items-center text-[10px] font-bold">
+              <span class="text-slate-400 font-mono">${t.id} • ${t.zone}</span>
+              <span class="${slaCol}">${t.status === 'Resolved' ? 'Closed' : t.slaMinutesLeft + 'm SLA'}</span>
+            </div>
+            <div class="font-semibold text-xs mt-1 truncate">${t.subject}</div>
+            <div class="flex justify-between items-center mt-1.5 text-[10px]">
+              <span class="text-slate-500 truncate">${t.requester}</span>
+              <span class="px-1.5 py-0.5 rounded font-bold ${t.priority==='Urgent'?'bg-rose-500/15 text-rose-500':t.priority==='High'?'bg-amber-500/15 text-amber-500':'bg-slate-500/15 text-slate-400'}">${t.priority}</span>
+            </div>
+          </button>`;
+      }).join('') || `<div class="p-6 text-center text-xs text-slate-400">No tickets match filters.</div>`;
+    }
+
+    function selectTicket(id) {
+      activeTicketId = id;
+      renderSupportList();
+      renderActiveTicket();
+    }
+
+    function renderActiveTicket() {
+      const t = state.tickets.find(x => x.id === activeTicketId);
+      const hdr = document.getElementById('activeTicketHeader');
+      const msgs = document.getElementById('activeTicketMessages');
+      if (!hdr || !msgs) return;
+      if (!t) {
+        hdr.innerHTML = `<div class="text-xs text-slate-400">Select a ticket to view conversation.</div>`;
+        msgs.innerHTML = '';
+        return;
+      }
+      hdr.innerHTML = `
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 text-[11px]">
+            <span class="font-mono font-bold text-emerald-500">${t.id}</span>
+            <span class="px-2 py-0.5 rounded-full font-bold text-[10px] ${t.status==='Resolved'?'bg-emerald-500/15 text-emerald-500':t.status==='Escalated'?'bg-rose-500/15 text-rose-500':'bg-sky-500/15 text-sky-500'}">${t.status}</span>
+            <span class="text-slate-400">${t.zone}</span>
+          </div>
+          <div class="font-bold text-sm truncate mt-0.5">${t.subject}</div>
+          <div class="text-[11px] text-slate-500">${t.requester}</div>
+        </div>
+        <button onclick="resolveActiveTicket()" class="px-3 py-1.5 rounded-xl text-xs font-bold ${t.status==='Resolved'?'bg-slate-200 dark:bg-slate-800 text-slate-500':'bg-emerald-500 hover:bg-emerald-600 text-white'}">
+          ${t.status === 'Resolved' ? 'Reopen Ticket' : 'Mark Resolved ✓'}
+        </button>`;
+      msgs.innerHTML = (t.messages || []).map(m => `
+        <div class="flex flex-col ${m.role === 'agent' ? 'items-end' : m.role === 'note' ? 'items-center' : 'items-start'}">
+          <div class="max-w-[85%] rounded-2xl px-3.5 py-2 text-xs ${m.role === 'agent' ? 'bg-emerald-500 text-white rounded-br-none' : m.role === 'note' ? 'bg-amber-500/15 border border-amber-500/30 text-amber-700 dark:text-amber-300 w-full text-center' : 'bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-bl-none'}">
+            <div class="text-[10px] opacity-75 font-semibold mb-0.5">${m.sender} • ${m.time}</div>
+            <div>${m.text}</div>
+          </div>
+        </div>`).join('');
+      msgs.scrollTop = msgs.scrollHeight;
+    }
+
+    function useQuickReply(text) {
+      const inp = document.getElementById('chatInput');
+      if (inp) { inp.value = text; inp.focus(); }
+    }
+
+    function sendTicketMessage(e) {
+      e.preventDefault();
+      const inp = document.getElementById('chatInput');
+      const text = inp.value.trim();
+      if (!text) return;
+      const t = state.tickets.find(x => x.id === activeTicketId);
+      if (!t) return;
+      const isNote = document.getElementById('internalNoteChk')?.checked;
+      const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      t.messages.push({ sender: isNote ? 'Internal Note' : 'Ananya Krishnan (Agent)', role: isNote ? 'note' : 'agent', text, time: now });
+      if (t.status === 'Open') t.status = 'In Progress';
+      inp.value = '';
+      if (document.getElementById('internalNoteChk')) document.getElementById('internalNoteChk').checked = false;
+      saveState();
+      renderSupport();
+    }
+
+    function escalateActiveTicket() {
+      const t = state.tickets.find(x => x.id === activeTicketId);
+      if (!t) return;
+      t.status = 'Escalated';
+      t.priority = 'Urgent';
+      t.messages.push({ sender: 'System Alert', role: 'note', text: 'Ticket escalated to Regional Admin / Ops Lead.', time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
+      saveState();
+      renderSupport();
+      openAlertTest();
+      showToast(`${t.id} escalated to Admin!`, 'error');
+    }
+
+    function resolveActiveTicket() {
+      const t = state.tickets.find(x => x.id === activeTicketId);
+      if (!t) return;
+      t.status = t.status === 'Resolved' ? 'Open' : 'Resolved';
+      saveState();
+      renderSupport();
+      showToast(`${t.id} marked as ${t.status}`);
+    }
+
+    function openNewTicketModal() {
+      document.getElementById('modalContent').innerHTML = `
+        <div class="flex justify-between items-center border-b border-slate-200 dark:border-slate-800 pb-3 mb-4">
+          <h2 class="text-lg font-bold">Create Support Ticket</h2>
+          <button onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+        </div>
+        <form onsubmit="createTicket(event)" class="space-y-3 text-xs sm:text-sm">
+          <div>
+            <label class="text-[11px] font-bold uppercase text-slate-400">Subject</label>
+            <input name="subject" required placeholder="E.g. Order delayed at Kanuru Hub" class="mt-1 w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="text-[11px] font-bold uppercase text-slate-400">Requester</label>
+              <input name="requester" required placeholder="Name (Rider / Customer)" class="mt-1 w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800" />
+            </div>
+            <div>
+              <label class="text-[11px] font-bold uppercase text-slate-400">Zone</label>
+              <select name="zone" class="mt-1 w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800">${ZONES.map(z=>`<option>${z}</option>`).join('')}</select>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="text-[11px] font-bold uppercase text-slate-400">Priority</label>
+              <select name="priority" class="mt-1 w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800">
+                <option>Urgent</option><option>High</option><option>Medium</option><option>Low</option>
+              </select>
+            </div>
+          </div>
+          <div class="flex justify-end gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-semibold">Cancel</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-semibold">Create Ticket</button>
+          </div>
+        </form>`;
+      document.getElementById('modalBackdrop').classList.remove('hidden');
+    }
+
+    function createTicket(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const id = `TK-${9001 + state.tickets.length}`;
+      state.tickets.unshift({
+        id,
+        subject: fd.get('subject'),
+        requester: fd.get('requester'),
+        priority: fd.get('priority'),
+        status: 'Open',
+        zone: fd.get('zone'),
+        slaMinutesLeft: 30,
+        assignee: 'Ananya Krishnan',
+        messages: [{ sender: fd.get('requester'), role: 'user', text: 'Ticket opened via Vegadrop Ops Console.', time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }]
+      });
+      activeTicketId = id;
+      saveState();
+      closeModal();
+      switchView('support');
+      showToast(`Ticket ${id} created!`);
+    }
+    // 4. RIDER MONITOR (LIVE TRACKING, MISUSE & DUTY BLOCK/UNBLOCK)
+    let autoGpsInterval = null;
+    let autoGpsEnabled = true;
+
+    function toggleAutoGPS() {
+      autoGpsEnabled = !autoGpsEnabled;
+      const btn = document.getElementById('btnAutoGps');
+      if (btn) {
+        btn.innerHTML = autoGpsEnabled
+          ? `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span> Live GPS: ON`
+          : `<span class="w-2 h-2 rounded-full bg-slate-400"></span> Live GPS: OFF`;
+        btn.className = autoGpsEnabled
+          ? 'px-3 py-2 text-xs rounded-xl bg-emerald-500/15 text-emerald-500 font-bold border border-emerald-500/20 flex items-center gap-1.5'
+          : 'px-3 py-2 text-xs rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-400 font-bold border border-slate-200 dark:border-slate-700 flex items-center gap-1.5';
+      }
+      if (autoGpsEnabled) startAutoGPSLoop();
+      else if (autoGpsInterval) { clearInterval(autoGpsInterval); autoGpsInterval = null; }
+    }
+
+    function startAutoGPSLoop() {
+      if (autoGpsInterval) clearInterval(autoGpsInterval);
+      autoGpsInterval = setInterval(() => {
+        if (currentView !== 'riders' || !autoGpsEnabled) return;
+        state.riders.forEach(r => {
+          if (r.dutyBlocked || r.status === 'Offline') return;
+          r.mapX = Math.max(8, Math.min(92, (r.mapX ?? (15 + Math.random() * 70)) + (Math.random() - 0.5) * 4));
+          r.mapY = Math.max(12, Math.min(88, (r.mapY ?? (18 + Math.random() * 64)) + (Math.random() - 0.5) * 4));
+          const lat = (16.49 + (r.mapY / 100) * 0.09).toFixed(4);
+          const lng = (80.60 + (r.mapX / 100) * 0.09).toFixed(4);
+          r.gps = `${lat}° N, ${lng}° E`;
+          r.lastPing = 'Just now';
+        });
+        renderGpsMapPins();
+      }, 3000);
+    }
+
+    function simulateAllGPS() {
+      state.riders.forEach(r => {
+        if (!r.dutyBlocked && r.status !== 'Offline') {
+          r.mapX = 10 + Math.random() * 80;
+          r.mapY = 14 + Math.random() * 72;
+          r.gps = `${(16.49 + Math.random() * 0.09).toFixed(4)}° N, ${(80.60 + Math.random() * 0.09).toFixed(4)}° E`;
+          r.lastPing = 'Just now';
+        }
+      });
+      saveState();
+      renderRiders();
+      showToast('All active riders GPS pinged!');
+    }
+
+    function renderGpsMapPins() {
+      const layer = document.getElementById('gpsPinsLayer');
+      if (!layer) return;
+      const f = document.getElementById('riderStatusFilter')?.value || 'All';
+      const list = state.riders.filter(r => {
+        if (f === 'All') return true;
+        if (f === 'Blocked') return r.dutyBlocked;
+        return r.status === f && !r.dutyBlocked;
+      });
+      layer.innerHTML = list.map((r, i) => {
+        if (r.mapX == null) r.mapX = 12 + ((i * 17) % 76);
+        if (r.mapY == null) r.mapY = 18 + ((i * 23) % 66);
+        const dotColor = r.dutyBlocked ? 'bg-rose-500' : r.status === 'On-Delivery' ? 'bg-sky-400' : r.status === 'Online' ? 'bg-emerald-400' : 'bg-slate-500';
+        return `
+          <button onclick="openRiderDetailModal('${r.id}')" title="${r.name} • ${r.zone}"
+            class="absolute -translate-x-1/2 -translate-y-1/2 group transition-all duration-700 ease-out focus:outline-none"
+            style="left:${r.mapX}%; top:${r.mapY}%;">
+            <span class="relative flex h-3.5 w-3.5 items-center justify-center">
+              ${(!r.dutyBlocked && r.status !== 'Offline') ? `<span class="animate-ping absolute inline-flex h-full w-full rounded-full ${dotColor} opacity-60"></span>` : ''}
+              <span class="relative inline-flex rounded-full h-3 w-3 ${dotColor} ring-2 ring-slate-900"></span>
+            </span>
+            <span class="absolute left-1/2 -translate-x-1/2 -top-7 px-2 py-0.5 rounded bg-slate-900/95 border border-slate-700 text-[10px] font-bold text-white whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition shadow-lg">
+              ${r.name.split(' ')[0]} (${r.zone})
+            </span>
+          </button>`;
+      }).join('');
+    }
+
+    function renderRiders() {
+      renderGpsMapPins();
+      renderUnacceptedOrders();
+      if (autoGpsEnabled && !autoGpsInterval) startAutoGPSLoop();
+      const f = document.getElementById('riderStatusFilter').value;
+      const list = state.riders.filter(r => {
+        if (f === 'All') return true;
+        if (f === 'Blocked') return r.dutyBlocked;
+        return r.status === f && !r.dutyBlocked;
+      });
+      document.getElementById('ridersGrid').innerHTML = list.map(r => {
+        const statusBadge = r.dutyBlocked
+          ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-500">BLOCKED</span>`
+          : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${r.status==='Online'?'bg-emerald-500/15 text-emerald-500':r.status==='On-Delivery'?'bg-sky-500/15 text-sky-500':'bg-slate-500/15 text-slate-400'}">${r.status}</span>`;
+        return `
+        <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border ${r.dutyBlocked ? 'border-rose-500/50' : 'border-slate-200 dark:border-slate-800'} space-y-2.5">
+          <div class="flex justify-between items-start">
+            <div>
+              <div class="font-bold text-sm flex items-center gap-1.5">${r.name}</div>
+              <div class="text-xs text-slate-400">${r.id} • ${r.zone}</div>
+            </div>
+            ${statusBadge}
+          </div>
+          <div class="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 text-[11px] flex items-center justify-between">
+            <span class="text-slate-500 truncate">📍 ${r.gps || '16.5062° N, 80.6480° E'}</span>
+            <span class="text-emerald-500 font-semibold shrink-0 ml-2">${r.lastPing || '1m ago'}</span>
+          </div>
+          <div class="flex justify-between text-xs text-slate-500"><span>🔋 ${r.battery}%</span><span>📶 ${r.network}</span><span>${r.activeOrder || 'Idle'}</span></div>
+          ${(r.misuseCount > 0 || r.penaltyAmount > 0) ? `
+            <div class="text-[11px] px-2.5 py-1 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 font-semibold flex justify-between">
+              <span>⚠ Misuse Flags: ${r.misuseCount || 0}</span>
+              <span>Penalty: ₹${r.penaltyAmount || 0}</span>
+            </div>` : ''}
+          <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+            <button onclick="openRiderDetailModal('${r.id}')" class="flex-1 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-[11px] font-semibold transition">Track & Details</button>
+            <button onclick="toggleRiderDutyBlock('${r.id}')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold transition ${r.dutyBlocked ? 'bg-emerald-500 text-white hover:bg-emerald-600' : 'bg-rose-500/15 text-rose-500 hover:bg-rose-500/25'}">
+              ${r.dutyBlocked ? 'Unblock Duty' : 'Block Duty'}
+            </button>
+          </div>
+        </div>`;
+      }).join('') || `<div class="col-span-full text-center py-8 text-xs text-slate-400">No riders match this filter.</div>`;
+    }
+
+    function openRiderDetailModal(id) {
+      const r = state.riders.find(x => x.id === id);
+      if (!r) return;
+      document.getElementById('modalContent').innerHTML = `
+        <div class="flex justify-between items-start border-b border-slate-200 dark:border-slate-800 pb-3">
+          <div>
+            <span class="text-xs font-mono text-emerald-500 font-bold">${r.id} • LIVE TRACKING</span>
+            <h2 class="text-lg font-bold">${r.name}</h2>
+            <p class="text-xs text-slate-500">${r.phone || '+91 98480 XXXXX'} • ${r.zone} • ${r.vehicle || 'EV Scooter'}</p>
+          </div>
+          <button onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+        </div>
+        <div class="py-4 space-y-4 text-xs">
+          <div class="p-3.5 rounded-xl bg-slate-900 text-white relative overflow-hidden">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-bold text-emerald-400 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span> GPS Live Ping (${r.lastPing || 'Just now'})</span>
+              <button onclick="pingRiderGPS('${r.id}')" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] font-semibold">Refresh GPS</button>
+            </div>
+            <div class="font-mono text-sm">${r.gps || '16.5062° N, 80.6480° E'}</div>
+            <div class="text-[11px] text-slate-400 mt-1">Active Order: <strong class="text-white">${r.activeOrder || 'Idle'}</strong> • Hub: <strong class="text-white">${r.zone}</strong></div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <div class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800"><div class="text-[10px] text-slate-400">Duty Status</div><div class="font-bold mt-0.5 ${r.dutyBlocked?'text-rose-500':'text-emerald-500'}">${r.dutyBlocked?'BLOCKED':r.status}</div></div>
+            <div class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800"><div class="text-[10px] text-slate-400">Battery / Net</div><div class="font-bold mt-0.5">${r.battery}% • ${r.network}</div></div>
+            <div class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800"><div class="text-[10px] text-slate-400">Misuse Flags</div><div class="font-bold mt-0.5 text-amber-500">${r.misuseCount || 0}</div></div>
+            <div class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800"><div class="text-[10px] text-slate-400">Total Penalty</div><div class="font-bold mt-0.5 text-rose-500">₹${r.penaltyAmount || 0}</div></div>
+          </div>
+
+          <div class="p-3 rounded-xl border border-amber-500/30 bg-amber-500/5 space-y-2.5">
+            <div class="font-bold text-amber-600 dark:text-amber-400">Misuse & Penalty Action</div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="applyRiderPenalty('${r.id}', 100, 'Fake GPS / Location spoofing')" class="px-3 py-1.5 rounded-lg bg-amber-500/20 text-amber-600 dark:text-amber-300 font-semibold">+₹100 Fake GPS</button>
+              <button onclick="applyRiderPenalty('${r.id}', 250, 'COD Payment mismatch')" class="px-3 py-1.5 rounded-lg bg-amber-500/20 text-amber-600 dark:text-amber-300 font-semibold">+₹250 COD Misuse</button>
+              <button onclick="applyRiderPenalty('${r.id}', 500, 'Order cancellation / Fraud')" class="px-3 py-1.5 rounded-lg bg-rose-500/20 text-rose-500 font-semibold">+₹500 Fraud Penalty</button>
+            </div>
+            ${r.blockReason ? `<div class="text-[11px] text-rose-500"><strong>Last Flag / Block Reason:</strong> ${r.blockReason}</div>` : ''}
+          </div>
+
+          <div class="flex flex-wrap justify-between items-center gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
+            ${r.issue !== 'None' ? `<button onclick="resolveRiderIssue('${r.id}'); openRiderDetailModal('${r.id}')" class="px-3 py-2 rounded-xl bg-sky-500/15 text-sky-500 font-bold">Clear Active Issue</button>` : '<span></span>'}
+            <div class="flex gap-2">
+              <button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 font-semibold">Close</button>
+              <button onclick="toggleRiderDutyBlock('${r.id}'); openRiderDetailModal('${r.id}')" class="px-4 py-2 rounded-xl font-bold ${r.dutyBlocked ? 'bg-emerald-500 text-white' : 'bg-rose-500 text-white'}">
+                ${r.dutyBlocked ? 'Unblock Rider Duty' : 'Block Rider Duty'}
+              </button>
+            </div>
+          </div>
+        </div>`;
+      document.getElementById('modalBackdrop').classList.remove('hidden');
+    }
+
+    function pingRiderGPS(id) {
+      const r = state.riders.find(x => x.id === id);
+      if (!r) return;
+      const lat = (16.49 + Math.random() * 0.08).toFixed(4);
+      const lng = (80.61 + Math.random() * 0.08).toFixed(4);
+      r.gps = `${lat}° N, ${lng}° E`;
+      r.lastPing = 'Just now';
+      saveState(); renderRiders(); openRiderDetailModal(id);
+      showToast(`Live GPS updated for ${r.name}`);
+    }
+
+    function applyRiderPenalty(id, amount, reason) {
+      const r = state.riders.find(x => x.id === id);
+      if (!r) return;
+      r.misuseCount = (r.misuseCount || 0) + 1;
+      r.penaltyAmount = (r.penaltyAmount || 0) + amount;
+      r.blockReason = reason;
+      saveState(); renderRiders(); openRiderDetailModal(id);
+      showToast(`₹${amount} penalty logged for ${r.name}`, 'error');
+    }
+
+    function toggleRiderDutyBlock(id) {
+      const r = state.riders.find(x => x.id === id);
+      if (!r) return;
+      r.dutyBlocked = !r.dutyBlocked;
+      if (r.dutyBlocked) {
+        r.status = 'Offline';
+        if (!r.blockReason) r.blockReason = 'Blocked by Ops Lead for policy/misuse review';
+        showToast(`${r.name} duty BLOCKED`, 'error');
+      } else {
+        r.status = 'Online';
+        r.blockReason = '';
+        showToast(`${r.name} duty UNBLOCKED`);
+      }
+      saveState(); renderRiders();
+    }
+
+    function resolveRiderIssue(id) {
+      const r = state.riders.find(x => x.id === id);
+      if (r) { r.issue = 'None'; saveState(); renderRiders(); showToast(`Resolved issue for ${r.name}`); }
+    }
+
+    // RESTAURANT READY — UNACCEPTED ORDERS & NEARBY RIDER FINDER
+    const UNACCEPTED_ORDERS = [
+      {
+        id: 'ORD-7821',
+        restaurant: 'Spicy Biryani House',
+        restaurantPhone: '+91 866 245 1122',
+        restaurantAddress: 'MG Road, Benz Circle, Vijayawada',
+        customerName: 'Ramesh Babu',
+        customerPhone: '+91 98480 55112',
+        deliveryAddress: 'Flat 402, Sai Towers, Kanuru, Vijayawada',
+        items: ['2x Chicken Dum Biryani', '1x Paneer 65', '2x Thums Up (250ml)'],
+        amount: 740,
+        paymentMode: 'COD (Cash on Delivery)',
+        orderTime: '07:45 PM',
+        readyAgo: '6 min ago',
+        zone: 'Vijayawada',
+        distanceKm: '2.8 km',
+        assignedTo: null
+      },
+      {
+        id: 'ORD-7824',
+        restaurant: 'FreshMart Dark Store',
+        restaurantPhone: '+91 40 2311 8899',
+        restaurantAddress: 'Madhapur Hub #3, Hyderabad',
+        customerName: 'Divya Sri',
+        customerPhone: '+91 97011 44321',
+        deliveryAddress: 'Plot 19, Kavuri Hills, Madhapur, Hyderabad',
+        items: ['1x Aashirvaad Atta 5kg', '2x Amul Gold Milk 1L', '1x Fresh Tomatoes 1kg'],
+        amount: 515,
+        paymentMode: 'Prepaid (UPI)',
+        orderTime: '07:48 PM',
+        readyAgo: '4 min ago',
+        zone: 'Hyderabad',
+        distanceKm: '1.9 km',
+        assignedTo: null
+      }
+    ];
+
+    function renderUnacceptedOrders() {
+      const el = document.getElementById('unacceptedOrdersGrid');
+      if (!el) return;
+      el.innerHTML = UNACCEPTED_ORDERS.map(o => {
+        const nearby = state.riders
+          .filter(r => !r.dutyBlocked && r.status === 'Online')
+          .slice(0, 2);
+        return `
+          <div class="p-3 rounded-xl bg-amber-500/5 border border-amber-500/20 space-y-2">
+            <div class="flex justify-between items-start gap-2">
+              <div>
+                <div class="text-xs font-bold">${o.id} • ${o.restaurant}</div>
+                <div class="text-[11px] text-slate-500">${o.zone} • Ready <span class="text-rose-500 font-semibold">${o.readyAgo}</span> • ₹${o.amount} (${o.paymentMode.split(' ')[0]})</div>
+                <div class="text-[10px] text-slate-400 mt-0.5 truncate">👤 ${o.customerName} • 📍 ${o.deliveryAddress}</div>
+              </div>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${o.assignedTo ? 'bg-emerald-500/15 text-emerald-500' : 'bg-rose-500/15 text-rose-500'}">
+                ${o.assignedTo ? 'Assigned' : 'Unaccepted'}
+              </span>
+            </div>
+            <div class="flex items-center justify-between gap-2 text-[10px] bg-white/70 dark:bg-slate-900/60 px-2 py-1.5 rounded-lg border border-amber-500/15">
+              <span class="truncate text-slate-600 dark:text-slate-300">🛍️ ${o.items.join(', ')}</span>
+              <button onclick="openPendingOrderDetailModal('${o.id}')" class="text-amber-600 dark:text-amber-400 font-bold hover:underline shrink-0">Full Details →</button>
+            </div>
+            ${o.assignedTo ? `
+              <div class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">✓ Assigned to: ${o.assignedTo}</div>
+            ` : `
+              <div class="space-y-1.5 pt-1 border-t border-amber-500/15">
+                <div class="text-[10px] font-bold uppercase text-slate-400">Nearby Online Riders:</div>
+                ${nearby.length ? nearby.map((r, idx) => `
+                  <div class="flex items-center justify-between gap-2 text-[11px] bg-white dark:bg-slate-900 p-2 rounded-lg border border-slate-200 dark:border-slate-800">
+                    <div class="min-w-0">
+                      <div class="font-bold truncate">${r.name} <span class="text-[10px] font-normal text-emerald-500">(${(0.6 + idx * 0.5).toFixed(1)} km)</span></div>
+                      <a href="tel:${r.phone.replace(/\s+/g,'')}" class="text-sky-500 font-mono text-[10px] hover:underline">📞 ${r.phone}</a>
+                    </div>
+                    <button onclick="assignNearbyRider('${o.id}','${r.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white text-[10px] font-bold shrink-0">Assign</button>
+                  </div>
+                `).join('') : `<div class="text-[11px] text-rose-500">No online unblocked riders available right now.</div>`}
+              </div>
+            `}
+          </div>`;
+      }).join('');
+    }
+
+    function openPendingOrderDetailModal(orderId) {
+      const o = UNACCEPTED_ORDERS.find(x => x.id === orderId);
+      if (!o) return;
+      const nearby = state.riders.filter(r => !r.dutyBlocked && r.status === 'Online').slice(0, 4);
+      document.getElementById('modalContent').innerHTML = `
+        <div class="flex justify-between items-start border-b border-slate-200 dark:border-slate-800 pb-3">
+          <div>
+            <span class="text-xs font-mono text-amber-500 font-bold">${o.id} • ${o.assignedTo ? 'ASSIGNED' : 'PENDING / READY'}</span>
+            <h2 class="text-lg font-bold">${o.restaurant}</h2>
+            <p class="text-xs text-slate-500">${o.zone} • Ordered at ${o.orderTime} • Ready <span class="text-rose-500 font-semibold">${o.readyAgo}</span></p>
+          </div>
+          <button onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+        </div>
+        <div class="py-4 space-y-3 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-1">
+              <div class="text-[10px] font-bold uppercase text-slate-400">Restaurant Pickup</div>
+              <div class="font-bold">${o.restaurant}</div>
+              <div class="text-slate-500">${o.restaurantAddress}</div>
+              <a href="tel:${o.restaurantPhone.replace(/\s+/g,'')}" class="text-sky-500 font-mono font-semibold hover:underline inline-block">📞 ${o.restaurantPhone}</a>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-1">
+              <div class="text-[10px] font-bold uppercase text-slate-400">Customer Delivery</div>
+              <div class="font-bold">${o.customerName}</div>
+              <div class="text-slate-500">${o.deliveryAddress} (${o.distanceKm})</div>
+              <a href="tel:${o.customerPhone.replace(/\s+/g,'')}" class="text-sky-500 font-mono font-semibold hover:underline inline-block">📞 ${o.customerPhone}</a>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-2">
+            <div class="flex justify-between items-center">
+              <span class="text-[10px] font-bold uppercase text-slate-400">Order Items (${o.items.length})</span>
+              <span class="font-bold text-emerald-500">₹${o.amount} • ${o.paymentMode}</span>
+            </div>
+            <ul class="space-y-1 text-slate-700 dark:text-slate-200">
+              ${o.items.map(it => `<li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>${it}</li>`).join('')}
+            </ul>
+          </div>
+
+          ${o.assignedTo ? `
+            <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 font-bold">
+              ✓ Currently Assigned To: ${o.assignedTo}
+            </div>
+          ` : `
+            <div class="space-y-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+              <div class="text-[11px] font-bold uppercase text-slate-400">Assign Nearby Online Rider</div>
+              <div class="space-y-1.5">
+                ${nearby.length ? nearby.map((r, idx) => `
+                  <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                    <div>
+                      <div class="font-bold">${r.name} <span class="text-[10px] font-normal text-emerald-500">(${(0.5 + idx * 0.4).toFixed(1)} km away)</span></div>
+                      <a href="tel:${r.phone.replace(/\s+/g,'')}" class="text-sky-500 font-mono text-[11px] hover:underline">📞 ${r.phone}</a>
+                    </div>
+                    <button onclick="assignNearbyRider('${o.id}','${r.id}'); closeModal();" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs">Assign Order</button>
+                  </div>
+                `).join('') : `<div class="text-rose-500">No online unblocked riders available right now.</div>`}
+              </div>
+            </div>
+          `}
+        </div>`;
+      document.getElementById('modalBackdrop').classList.remove('hidden');
+    }
+
+    function assignNearbyRider(orderId, riderId) {
+      const o = UNACCEPTED_ORDERS.find(x => x.id === orderId);
+      const r = state.riders.find(x => x.id === riderId);
+      if (!o || !r) return;
+      o.assignedTo = `${r.name} (${r.phone})`;
+      r.status = 'On-Delivery';
+      r.activeOrder = `#${o.id}`;
+      saveState();
+      renderRiders();
+      showToast(`Assigned ${o.id} to ${r.name}`);
+    }
+
+    function openNearbyRidersModal() {
+      const available = state.riders.filter(r => !r.dutyBlocked && r.status === 'Online');
+      document.getElementById('modalContent').innerHTML = `
+        <div class="flex justify-between items-center border-b border-slate-200 dark:border-slate-800 pb-3 mb-3">
+          <div>
+            <h2 class="text-lg font-bold">Nearby Online Riders</h2>
+            <p class="text-xs text-slate-500">Sorted by estimated distance to active unaccepted hubs</p>
+          </div>
+          <button onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+        </div>
+        <div class="space-y-2 text-xs max-h-96 overflow-y-auto">
+          ${available.length ? available.map((r, i) => `
+            <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+              <div>
+                <div class="font-bold text-sm">${r.name} <span class="text-[11px] font-semibold text-emerald-500">• ${(0.4 + i * 0.35).toFixed(1)} km</span></div>
+                <div class="text-slate-500">${r.zone} • ${r.vehicle}</div>
+                <a href="tel:${r.phone.replace(/\s+/g,'')}" class="text-sky-500 font-mono font-semibold hover:underline">📞 ${r.phone}</a>
+              </div>
+              <button onclick="openRiderDetailModal('${r.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-500 font-bold">Track</button>
+            </div>
+          `).join('') : `<div class="py-8 text-center text-slate-400">No online unblocked riders available.</div>`}
+        </div>`;
+      document.getElementById('modalBackdrop').classList.remove('hidden');
+    }
+
+    // 4B. PAYOUTS & PAYROLL
+    function renderPayouts() {
+      if (!state.payouts) state.payouts = generateMockData().payouts;
+      const total = state.payouts.reduce((s, p) => s + p.total, 0);
+      const pending = state.payouts.filter(p => p.status === 'Pending').reduce((s, p) => s + p.total, 0);
+      const paid = total - pending;
+      document.getElementById('payoutSummaryCards').innerHTML = [
+        { label: 'Total Payroll', val: `₹${total.toLocaleString()}`, col: 'text-emerald-500' },
+        { label: 'Settled (IMPS)', val: `₹${paid.toLocaleString()}`, col: 'text-teal-500' },
+        { label: 'Pending Dues', val: `₹${pending.toLocaleString()}`, col: 'text-amber-500' },
+        { label: 'Active Riders', val: state.payouts.length, col: 'text-sky-500' }
+      ].map(c => `<div class="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800"><div class="text-[10px] font-bold uppercase text-slate-400">${c.label}</div><div class="text-xl font-bold mt-1 ${c.col}">${c.val}</div></div>`).join('');
+
+      document.getElementById('payoutTableBody').innerHTML = state.payouts.map(p => `
+        <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+          <td class="py-2.5 px-3"><div class="font-semibold">${p.name}</div><div class="text-[11px] text-slate-400">${p.id} • ${p.zone}</div></td>
+          <td class="py-2.5 px-3">₹${p.base}</td>
+          <td class="py-2.5 px-3 text-emerald-500">+₹${p.surge}</td>
+          <td class="py-2.5 px-3 text-sky-500">+₹${p.referral}</td>
+          <td class="py-2.5 px-3 font-bold">₹${p.total}</td>
+          <td class="py-2.5 px-3"><span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${p.status==='Paid'?'bg-emerald-500/15 text-emerald-500':'bg-amber-500/15 text-amber-500'}">${p.status}</span></td>
+          <td class="py-2.5 px-3 text-right">${p.status==='Pending'?`<button onclick="markPayoutPaid('${p.id}')" class="text-xs font-semibold text-emerald-500 hover:underline">Mark Paid</button>`:'<span class="text-xs text-slate-400">Done</span>'}</td>
+        </tr>`).join('');
+    }
+    function markPayoutPaid(id) {
+      const p = state.payouts.find(x => x.id === id);
+      if (p) { p.status = 'Paid'; saveState(); renderPayouts(); showToast(`Settled ${p.name}`); }
+    }
+    function settleAllPending() {
+      state.payouts.forEach(p => p.status = 'Paid');
+      saveState(); renderPayouts(); showToast('All pending payouts marked Paid!');
+    }
+
+    // 4C. DARK STORES & HUBS
+    function renderHubs() {
+      if (!state.hubs) state.hubs = generateMockData().hubs;
+      document.getElementById('hubsGrid').innerHTML = state.hubs.map(h => `
+        <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
+          <div class="flex justify-between items-start">
+            <div><div class="font-bold text-sm">${h.zone} Dark Store</div><div class="text-xs text-slate-400">${h.id} • SLA ${h.sla}</div></div>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${h.status==='Peak Surge'?'bg-rose-500/15 text-rose-500':'bg-emerald-500/15 text-emerald-500'}">${h.status}</span>
+          </div>
+          <div>
+            <div class="flex justify-between text-xs mb-1"><span>Capacity Load</span><span class="font-bold">${h.capacity}%</span></div>
+            <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden"><div class="h-full ${h.capacity>85?'bg-rose-500':'bg-emerald-500'}" style="width:${h.capacity}%"></div></div>
+          </div>
+          <div class="flex justify-between text-xs text-slate-500 pt-2 border-t border-slate-100 dark:border-slate-800">
+            <span>Pickers: <strong>${h.pickers}</strong></span>
+            <span>Thermal Bags: <strong>${h.bags}</strong></span>
+          </div>
+        </div>`).join('');
+    }
+    function openBroadcastModal() {
+      document.getElementById('modalContent').innerHTML = `
+        <h2 class="text-lg font-bold mb-3">Broadcast Zone Alert</h2>
+        <form onsubmit="sendBroadcast(event)" class="space-y-3 text-xs sm:text-sm">
+          <select name="zone" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800"><option>All India Network (All Zones)</option>${ZONES.map(z=>`<option>${z}</option>`).join('')}</select>
+          <textarea name="msg" required rows="3" placeholder="E.g. Heavy rain surge +₹25 active in Mumbai, Hyderabad & Bengaluru hubs..." class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800"></textarea>
+          <div class="flex justify-end gap-2"><button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs">Cancel</button><button type="submit" class="px-4 py-2 rounded-xl bg-amber-500 text-white text-xs font-semibold">Send Broadcast</button></div>
+        </form>`;
+      document.getElementById('modalBackdrop').classList.remove('hidden');
+    }
+    function sendBroadcast(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      closeModal(); openAlertTest(); showToast(`Broadcast sent to ${fd.get('zone')}`);
+    }
+
+    // 5. ROSTER
+    function renderRoster() {
+      document.getElementById('rosterGrid').innerHTML = state.roster.map(a => `
+        <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
+          <div class="flex justify-between items-start">
+            <div><div class="font-bold text-sm">${a.name}</div><div class="text-xs text-slate-400">${a.role}</div></div>
+            <button onclick="cycleAgent('${a.id}')" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800">${a.status}</button>
+          </div>
+          <div class="text-xs text-slate-500 flex justify-between"><span>${a.shift}</span><span>Closed: ${a.resolved}</span></div>
+          <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden"><div class="h-full bg-emerald-500" style="width:${a.sla}%"></div></div>
+        </div>`).join('');
+    }
+    function cycleAgent(id) {
+      const a = state.roster.find(x => x.id === id);
+      const ord = ['Online', 'Away', 'Offline'];
+      a.status = ord[(ord.indexOf(a.status) + 1) % 3];
+      saveState(); renderRoster();
+    }
+
+    // 6. KNOWLEDGE BASE
+    function renderKB() {
+      const cats = ['All', ...new Set(state.kb.map(k => k.cat))];
+      document.getElementById('kbCategoryFilters').innerHTML = cats.map(c => `
+        <button onclick="activeKbCat='${c}'; renderKB()" class="px-3 py-1 rounded-full text-xs font-semibold ${activeKbCat===c?'bg-emerald-500 text-white':'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800'}">${c}</button>`).join('');
+      const q = document.getElementById('kbSearch').value.toLowerCase();
+      const list = state.kb.filter(k => (activeKbCat==='All'||k.cat===activeKbCat) && (k.title.toLowerCase().includes(q)||k.body.toLowerCase().includes(q)));
+      document.getElementById('kbList').innerHTML = list.map(k => `
+        <div class="accordion-item rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden">
+          <button onclick="this.parentElement.classList.toggle('open')" class="w-full px-4 py-3.5 flex justify-between items-center text-left">
+            <div><span class="text-[10px] font-bold uppercase text-emerald-500">${k.cat}</span><div class="font-semibold text-sm">${k.title}</div></div>
+            <svg class="accordion-chevron w-4 h-4 text-slate-400 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="accordion-content"><div class="px-4 pb-3.5 text-xs sm:text-sm text-slate-500 dark:text-slate-300 border-t border-slate-100 dark:border-slate-800 pt-2.5">${k.body}</div></div>
+        </div>`).join('');
+    }
+
+    // 7. EXPORTS & BACKUP
+    function exportCSV(type) {
+      let rows = [];
+      if (type === 'candidates') {
+        rows.push(['ID','Name','Phone','Role','Zone','Stage']);
+        state.candidates.forEach(c => rows.push([c.id,c.name,c.phone,c.role,c.zone,c.stage]));
+      } else {
+        rows.push(['ID','Subject','Requester','Priority','Status','Zone']);
+        state.tickets.forEach(t => rows.push([t.id,t.subject,t.requester,t.priority,t.status,t.zone]));
+      }
+      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+      a.download = `vegadrop_${type}.csv`; a.click();
+      showToast(`Exported vegadrop_${type}.csv`);
+    }
+
+    function exportJSON() {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
+      a.download = 'vegadrop_backup.json'; a.click();
+      showToast('JSON backup downloaded');
+    }
+
+    function importJSON(e) {
+      const file = e.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          state = JSON.parse(ev.target.result);
+          saveState(); switchView(currentView); showToast('Backup restored!');
+        } catch { showToast('Invalid JSON file', 'error'); }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetAllData() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = generateMockData();
+      saveState(); switchView(currentView); showToast('Mock data reset');
+    }
+
+    function closeModal() { document.getElementById('modalBackdrop').classList.add('hidden'); }
+
+    // Init
+    (function init() {
+      if (localStorage.getItem('vegadrop_theme') === 'light') document.documentElement.classList.remove('dark');
+      updateBadges();
+      switchView('dashboard');
+    })();
+  </script>
+</body>
+</html>
+```
