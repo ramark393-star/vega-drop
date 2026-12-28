@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Vega Super App — Shop, Groceries &amp; Rides</title>
+<script src="vega-sync-bridge.js"></script>
+<style>
+  :root { --bg:#0b0f19; --card:#131a2b; --accent:#3b82f6; --green:#10b981; --orange:#ff6b00; --danger:#ef4444; --text:#f8fafc; --muted:#94a3b8; --border:#1e293b; }
+  * { box-sizing:border-box; margin:0; padding:0; font-family:system-ui,-apple-system,sans-serif; }
+  body { background:var(--bg); color:var(--text); padding-bottom:80px; }
+  header { background:#0f172a; border-bottom:1px solid var(--border); padding:14px 16px; display:flex; justify-content:space-between; align-items:center; position:sticky; top:0; z-index:20; }
+  .brand { font-weight:800; font-size:18px; }
+  .brand span { color:var(--orange); }
+  .container { max-width:600px; margin:0 auto; padding:14px; display:flex; flex-direction:column; gap:14px; }
+  .tabs { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+  .tab { background:var(--card); border:1px solid var(--border); color:var(--muted); padding:10px 6px; border-radius:10px; font-weight:700; font-size:12px; cursor:pointer; text-align:center; }
+  .tab.active { background:var(--orange); color:#fff; border-color:var(--orange); }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:14px; }
+  .row { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+  input { background:#0b1220; border:1px solid var(--border); color:var(--text); padding:8px 10px; border-radius:8px; font-size:13px; }
+  .btn { border:none; border-radius:8px; padding:8px 12px; font-weight:700; cursor:pointer; font-size:12px; }
+  .btn-primary { background:var(--green); color:#052e16; }
+  .btn-off { background:#334155; color:#cbd5e1; }
+  .admin-banner { display:none; background:linear-gradient(135deg,#7c2d12,#ea580c); border-radius:14px; padding:14px; border:1px solid #fb923c; }
+  .prod-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .prod { background:#0b1220; border:1px solid var(--border); border-radius:12px; padding:10px; display:flex; flex-direction:column; justify-content:space-between; gap:6px; }
+  .muted { color:var(--muted); font-size:12px; }
+  #lockOverlay { display:none; position:fixed; inset:0; background:rgba(2,6,23,.96); z-index:999; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:24px; }
+  .cart-bar { position:fixed; bottom:12px; left:50%; transform:translateX(-50%); width:calc(100% - 28px); max-width:572px; background:var(--green); color:#052e16; padding:12px 16px; border-radius:12px; display:none; justify-content:space-between; align-items:center; font-weight:800; box-shadow:0 8px 24px rgba(0,0,0,.4); z-index:30; }
+</style>
+</head>
+<body>
+<div id="lockOverlay">
+  <h2 style="color:var(--danger);margin-bottom:8px;">CUSTOMER ACCOUNT BLOCKED</h2>
+  <p class="muted" style="max-width:320px;line-height:1.5;">Your Customer ID has been suspended by Vega Admin. Contact support to restore access.</p>
+  <button class="btn btn-off" style="margin-top:16px;" onclick="syncCustomerAdmin()">Re-check Status</button>
+</div>
+
+<header>
+  <div>
+    <div class="brand">VEGA <span>SUPER APP</span></div>
+    <div class="muted" id="ondcStatus">10-Min Delivery • Rides • Mall</div>
+  </div>
+  <div style="text-align:right;">
+    <input id="custIdInput" value="CUS-101" style="width:95px;font-weight:700;" onchange="syncCustomerAdmin()">
+  </div>
+</header>
+
+<div class="container">
+  <!-- Admin Controlled Customer Banner (Hidden unless Admin turns ON) -->
+  <div id="adminBanner" class="admin-banner">
+    <div id="bBadge" style="font-size:11px;font-weight:800;opacity:.9;"></div>
+    <div id="bTitle" style="font-size:16px;font-weight:800;margin-top:2px;"></div>
+    <div id="bSub" style="font-size:12px;opacity:.9;margin-top:2px;"></div>
+  </div>
+
+  <!-- Super App Verticals -->
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('groceries', this)">Zepto 10m</button>
+    <button class="tab" onclick="switchTab('mall', this)">Mega Mall</button>
+    <button class="tab" onclick="switchTab('food', this)">Food</button><button class="tab" onclick="switchTab('electronics', this)">Electronics</button><button class="tab" onclick="switchTab('pharmacy', this)">Pharmacy</button><button class="tab" onclick="switchTab('parcels', this)">Parcels</button>
+    <button class="tab" onclick="switchTab('rides', this)">Rides</button>
+  </div>
+
+  <div id="catalogView" class="card">
+    <div class="row" style="margin-bottom:10px;">
+      <strong id="catTitle">10-Min Fresh Groceries</strong>
+      <span id="syncPill" class="muted">Syncing...</span>
+    </div>
+    <div id="prodGrid" class="prod-grid"></div>
+  </div>
+
+  <div id="ridesView" class="card" style="display:none;">
+    <strong>Book Instant Ride (Bike / Auto / Cab)</strong>
+    <div style="display:grid;gap:8px;margin-top:10px;">
+      <input id="pickupLoc" placeholder="Pickup Location" value="Benz Circle">
+      <input id="dropLoc" placeholder="Drop Location" value="Railway Station">
+      <div class="row">
+        <button class="btn btn-primary" style="flex:1;" onclick="bookRide('Bike', 45)">Bike ₹45</button>
+        <button class="btn btn-primary" style="flex:1;" onclick="bookRide('Auto', 85)">Auto ₹85</button>
+        <button class="btn btn-primary" style="flex:1;" onclick="bookRide('Cab', 140)">Cab ₹140</button>
+      </div>
+      <div id="rideStatus" class="muted" style="margin-top:4px;"></div>
+    </div>
+  </div>
+</div>
+
+<div id="cartBar" class="cart-bar">
+  <span id="cartText">0 items • ₹0</span>
+  <button class="btn" style="background:#052e16;color:#fff;" onclick="checkout()">Place Order</button>
+</div>
+
+<script>
+const catalog = { electronics: [], pharmacy: [], parcels: [],
+  groceries: [
+    { name:'Farm Fresh Milk 1L', price:64 },
+    { name:'Organic Tomatoes 1kg', price:48 },
+    { name:'Whole Wheat Bread', price:52 },
+    { name:'Cold Pressed Oil 1L', price:195 }
+  ],
+  mall: [
+    { name:'Wireless Earbuds Pro', price:1299 },
+    { name:'Smart Fitness Band', price:1799 },
+    { name:'Cotton Casual Tee', price:499 },
+    { name:'Fast USB-C Charger', price:599 }
+  ],
+  food: [
+    { name:'Hyderabadi Dum Biryani', price:249 },
+    { name:'Paneer Butter Masala', price:210 },
+    { name:'Masala Dosa Combo', price:120 },
+    { name:'Chocolate Shake', price:110 }
+  ]
+};
+
+let currentTab = 'groceries';
+let cart = [];
+let surgeMult = 1.0;
+
+function switchTab(tab, btn) {
+  currentTab = tab;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  if (tab === 'rides') {
+    document.getElementById('catalogView').style.display = 'none';
+    document.getElementById('ridesView').style.display = 'block';
+  } else {
+    document.getElementById('ridesView').style.display = 'none';
+    document.getElementById('catalogView').style.display = 'block';
+    const titles = { groceries:'10-Min Fresh Groceries', mall:'VEGA DROP Mega Mall', food:'Hot Food Delivery', electronics:'Electronics & Gadgets', pharmacy:'24/7 Pharmacy & Health', parcels:'Parcels & Express Courier' };
+    document.getElementById('catTitle').textContent = titles[tab];
+    renderProducts();
+  }
+}
+
+function renderProducts() {
+  const grid = document.getElementById('prodGrid');
+  const items = catalog[currentTab] || [];
+  grid.innerHTML = items.map((p, i) => `
+    <div class="prod">
+      <div>
+        <div style="font-weight:700;font-size:13px;">${p.name}</div>
+        <div style="color:var(--green);font-weight:800;margin-top:4px;">₹${p.price}</div>
+      </div>
+      <button class="btn btn-primary" onclick="addToCart('${currentTab}',${i})">+ Add</button>
+    </div>
+  `).join('');
+}
+
+function addToCart(tab, idx) {
+  cart.push(catalog[tab][idx]);
+  const total = cart.reduce((s, x) => s + x.price, 0);
+  document.getElementById('cartText').textContent = cart.length + ' items • ₹' + total;
+  document.getElementById('cartBar').style.display = 'flex';
+}
+
+function checkout() {
+  const total = cart.reduce((s, x) => s + x.price, 0);
+  const cPhone=(window.VegaAntiFraud?window.VegaAntiFraud.normPhone(localStorage.getItem('vega_customer_phone')||localStorage.getItem('vega_auth_phone')||localStorage.getItem('vega_user_phone')||''):'')||'GUEST';const cDev=(window.VegaAntiFraud?window.VegaAntiFraud.getDeviceId():(localStorage.getItem('vega_device_id')||''));const newOrd={id:'VD-'+Date.now(),items:cart.slice(),total:total,customerPhone:cPhone,customerDeviceId:cDev,deviceId:cDev,status:'PENDING',createdAt:new Date().toISOString()};const orders=JSON.parse(localStorage.getItem('vega_orders')||'[]');orders.unshift(newOrd);localStorage.setItem('vega_orders',JSON.stringify(orders));if(window.VegaSyncBridge&&window.VegaSyncBridge.set)window.VegaSyncBridge.set('vega_orders',orders);alert('Order Placed! ID: '+newOrd.id+' | Total: ₹'+total+'. Rider will be assigned shortly.');
+  cart = [];
+  document.getElementById('cartBar').style.display = 'none';
+}
+
+function bookRide(type, base) {
+  const p = document.getElementById('pickupLoc').value || 'Pickup';
+  const d = document.getElementById('dropLoc').value || 'Drop';
+  const fare = Math.round(base * surgeMult);
+  document.getElementById('rideStatus').textContent = `Confirmed ${type} from ${p} to ${d} • Fare ₹${fare}` + (surgeMult > 1 ? ` (${surgeMult}x Surge)` : '');
+}
+
+async function syncCustomerAdmin(){if(!window._baseCat)window._baseCat=JSON.parse(JSON.stringify(catalog));try{const ls=await window.VegaSyncBridge?.get('live_shops');if(ls&&typeof ls==='object'){Object.keys(window._baseCat).forEach(k=>{catalog[k]=window._baseCat[k].slice();});Object.entries(ls).forEach(([sid,s])=>{if(!s||s.verified===false||s.open===false)return;const rc=String(s.category||'food').toLowerCase();const c=catalog[rc]?rc:(rc.includes('groc')?'groceries':rc.includes('elec')?'electronics':rc.includes('phar')?'pharmacy':rc.includes('parc')?'parcels':rc.includes('mall')?'mall':'food');(s.catalog||[]).forEach(p=>{if(p&&p.name)catalog[c].push({name:p.name+(s.name?' ('+s.name+')':''),price:Number(p.price)||0,img:p.img||'🛍️',shopId:sid,shopName:s.name||sid});});});renderProducts();}}catch(e){}
+  const custId = document.getElementById('custIdInput').value.trim();
+  const pill = document.getElementById('syncPill');
+  try {
+    if (!window.VegaSyncBridge) { pill.textContent = 'Bridge Missing'; return; }
+    const cfg = await window.VegaSyncBridge.get('admin_config');
+    pill.textContent = 'Live ' + new Date().toLocaleTimeString();
+
+    const blocked = cfg && cfg.blockedIds && cfg.blockedIds.customers && cfg.blockedIds.customers[custId] === true;
+    document.getElementById('lockOverlay').style.display = blocked ? 'flex' : 'none';
+
+    const b = cfg && cfg.banners && cfg.banners.customer;
+    const bannerEl = document.getElementById('adminBanner');
+    if (b && b.enabled === true && b.title) {
+      document.getElementById('bBadge').textContent = b.badge || 'OFFER';
+      document.getElementById('bTitle').textContent = b.title;
+      document.getElementById('bSub').textContent = b.subtitle || '';
+      bannerEl.style.display = 'block';
+    } else {
+      bannerEl.style.display = 'none';
+    }
+
+    surgeMult = (cfg && cfg.surge && cfg.surge.enabled) ? (Number(cfg.surge.multiplier) || 1.0) : 1.0;
+    const ondc = cfg && cfg.ondc && cfg.ondc.enabled;
+    document.getElementById('ondcStatus').textContent = ondc ? 'ONDC Network Enabled • Super App' : '10-Min Delivery • Rides • Mall';
+  } catch (e) {
+    pill.textContent = 'Sync Error';
+  }
+}
+
+renderProducts();
+syncCustomerAdmin();
+setInterval(syncCustomerAdmin, 5000);
+</script>
+<script src="vega-legal-permissions.js"></script><div style="position:fixed;bottom:14px;right:14px;z-index:99999;display:flex;gap:8px"><button onclick="if(window.VegaSyncBridge&&VegaSyncBridge.activateMasterAdmin)VegaSyncBridge.activateMasterAdmin('CUSTOMER');alert('⚡ Admin Master Access (8886081409) — Instant Verified');" style="background:#0f172a;color:#38bdf8;border:1px solid #38bdf8;padding:8px 12px;border-radius:999px;font-weight:800;font-size:12px;cursor:pointer">🔑 Admin Quick Verify (8886081409)</button><button onclick="openCustHub()" style="background:#ff6b00;color:#fff;border:none;padding:8px 12px;border-radius:999px;font-weight:800;font-size:12px;cursor:pointer">🚀 VEGA 5-Verticals</button></div><div id="vdCustHubModal" style="display:none;position:fixed;inset:0;z-index:999999;background:#0b0f19;color:#f8fafc;padding:16px;overflow-y:auto;font-family:system-ui,sans-serif"><div style="display:flex;justify-content:space-between;align-items:center;background:#131a2b;padding:12px;border-radius:12px;margin-bottom:12px"><b>VEGA DROP — All 5 Verticals Live</b><button onclick="document.getElementById('vdCustHubModal').style.display='none'" style="background:#334155;color:#fff;border:none;padding:6px 10px;border-radius:8px">✕</button></div><div id="vdCustHubFeed" style="font-size:13px"></div></div><script>window.openCustHub=function(){var m=document.getElementById('vdCustHubModal');m.style.display='block';var vs=[['food','🍽️ Food & Restaurants'],['seller','🛍️ Mega Seller Hub'],['localmeat','🏪 Local, Pan & Fresh Meat'],['services','🛠️ Home & Urban Services'],['travel','🚌 Travel, Bus & Parcel']];var h='';vs.forEach(function(p){var l=JSON.parse(localStorage.getItem('vega_hub_'+p[0])||'[]');h+='<div style="background:#131a2b;border:1px solid #1e293b;padding:10px;border-radius:10px;margin-bottom:8px"><b>'+p[1]+' ('+l.length+')</b><br>'+(l.length?l.map(function(x){return '• '+x.title+' — ₹'+x.price+' <small style="color:#38bdf8">'+(x.meta||'')+'</small>';}).join('<br>'):'<small style="color:#94a3b8">No live items yet — add in Partner Hub</small>')+'</div>';});document.getElementById('vdCustHubFeed').innerHTML=h;};</script></body>
+</html>
