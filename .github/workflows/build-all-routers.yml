@@ -1,0 +1,115 @@
+name: Build All 7 Vega Drop App Routers
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build-router:
+    name: Bundle ${{ matrix.role }} Router
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - role: Customer
+            slug: customer
+            route: /customer
+            entry: customer.html
+            extra_html: ""
+            app_id: com.vegadrop.customer
+          - role: Admin
+            slug: admin
+            route: /admin
+            entry: index.html
+            extra_html: ""
+            app_id: com.vegadrop.admin
+          - role: Shop
+            slug: shop
+            route: /shop
+            entry: shop.html
+            extra_html: ""
+            app_id: com.vegadrop.shop
+          - role: LocalVendor
+            slug: vendor
+            route: /vendor
+            entry: vendor.html
+            extra_html: ""
+            app_id: com.vegadrop.vendor
+          - role: Rider
+            slug: rider
+            route: /rider
+            entry: rider.html
+            extra_html: ""
+            app_id: com.vegadrop.rider
+          - role: SupportHiring
+            slug: support-hiring
+            route: /support
+            entry: support.html
+            extra_html: hiring.html
+            app_id: com.vegadrop.support
+          - role: Ads
+            slug: ads
+            route: /ads
+            entry: ads-auto.html
+            extra_html: ""
+            app_id: com.vegadrop.ads
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Bundle isolated app code for ${{ matrix.role }}
+        run: |
+          OUT_DIR="dist/${{ matrix.slug }}"
+          rm -rf "$OUT_DIR"
+          mkdir -p "$OUT_DIR/routers" "$OUT_DIR/.well-known"
+
+          # Copy ONLY this app's own HTML entry (and secondary HTML if applicable)
+          cp -f "${{ matrix.entry }}" "$OUT_DIR/index.html"
+          if [ "${{ matrix.entry }}" != "index.html" ]; then
+            cp -f "${{ matrix.entry }}" "$OUT_DIR/${{ matrix.entry }}"
+          fi
+          if [ -n "${{ matrix.extra_html }}" ] && [ -f "${{ matrix.extra_html }}" ]; then
+            cp -f "${{ matrix.extra_html }}" "$OUT_DIR/${{ matrix.extra_html }}"
+          fi
+
+          # Copy shared runtime & compliance scripts needed by this app
+          for f in vega-locker-system.js vega-legal-permissions.js sw.js; do
+            if [ -f "$f" ]; then
+              cp -f "$f" "$OUT_DIR/"
+            fi
+          done
+
+          # Copy router module
+          if [ -f "routers/vega-multi-router.js" ]; then
+            cp -f "routers/vega-multi-router.js" "$OUT_DIR/routers/"
+          fi
+
+          # Copy manifests, icons, and assetlinks if present
+          cp -f *.webmanifest "$OUT_DIR/" 2>/dev/null || true
+          cp -f *.svg "$OUT_DIR/" 2>/dev/null || true
+          cp -f *.css "$OUT_DIR/" 2>/dev/null || true
+          cp -f .well-known/assetlinks.json "$OUT_DIR/.well-known/" 2>/dev/null || true
+
+          # Write isolated router manifest metadata
+          cat <<EOF > "$OUT_DIR/router-manifest.json"
+          {
+            "role": "${{ matrix.role }}",
+            "slug": "${{ matrix.slug }}",
+            "route": "${{ matrix.route }}",
+            "entry": "${{ matrix.entry }}",
+            "appId": "${{ matrix.app_id }}",
+            "isolated": true
+          }
+          EOF
+
+          ls -la "$OUT_DIR"
+
+      - name: Upload ${{ matrix.role }} router bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: vega-drop-router-${{ matrix.slug }}
+          path: dist/${{ matrix.slug }}
