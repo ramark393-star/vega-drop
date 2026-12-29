@@ -5,7 +5,20 @@
   if (typeof document !== 'undefined') {
     var head = document.head || document.documentElement;
     var path = (typeof location !== 'undefined' && location.pathname) ? location.pathname.toLowerCase() : '';
-
+    if (!document.querySelector('link[href*="vega-ecosystem.css"]')) {
+      var ecoCss = document.createElement('link');
+      ecoCss.rel = 'stylesheet';
+      ecoCss.href = 'vega-ecosystem.css';
+      head.appendChild(ecoCss);
+    }
+    ['vega-strict-rules.js', 'vega-rides-services.js', 'vega-rider-dual.js'].forEach(function (src) {
+      if (!document.querySelector('script[src*="' + src + '"]')) {
+        var s = document.createElement('script');
+        s.src = src;
+        s.defer = true;
+        head.appendChild(s);
+      }
+    });
     if (!document.querySelector('link[href*="vega-theme.css"]')) {
       var themeCss = document.createElement('link');
       themeCss.rel = 'stylesheet';
