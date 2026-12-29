@@ -3,154 +3,857 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VEGA DROP - Business Partner App | Maddineni Technologies</title>
+  <title>VEGA DROP — Maddineni Technologies Private Limited | Shop &amp; Restaurant Partner App</title>
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
   <style>
     :root {
       --vega-orange: #ff6b00;
+      --vega-orange-hover: #e55f00;
       --vega-bg: #0b0f19;
       --vega-surface: #111827;
+      --vega-surface-2: #161f32;
       --vega-border: #1f2937;
       --vega-text: #f8fafc;
       --vega-muted: #9ca3af;
+      --vega-green: #10b981;
+      --vega-yellow: #f59e0b;
+      --vega-red: #ef4444;
     }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--vega-bg); color: var(--vega-text); }
-    .wrap { max-width: 1020px; margin: 0 auto; padding: 20px 16px 56px; }
-    .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; }
-    .top a { color: #ff9e5e; text-decoration: none; font-weight: 700; font-size: 14px; }
-    .card { background: var(--vega-surface); border: 1px solid var(--vega-border); border-radius: 16px; padding: 18px; margin-bottom: 16px; }
-    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-top: 10px; }
-    input, select { width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid #374151; background: #0b0f19; color: #fff; }
-    .btn { padding: 10px 14px; border-radius: 10px; border: none; background: var(--vega-orange); color: #0b0f19; font-weight: 800; cursor: pointer; }
-    .btn-sec { padding: 9px 12px; border-radius: 10px; border: 1px solid var(--vega-border); background: #1f2937; color: #fff; font-weight: 700; cursor: pointer; }
-    .order-box { background: #0b0f19; border: 1px solid var(--vega-border); border-radius: 12px; padding: 12px; margin-top: 10px; font-size: 13px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
-    .status { margin-top: 10px; font-size: 13px; font-weight: 700; color: #6ee7b7; }
-    .muted { color: var(--vega-muted); font-size: 13px; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--vega-bg);
+      color: var(--vega-text);
+      line-height: 1.5;
+    }
+    header {
+      background: var(--vega-surface);
+      border-bottom: 1px solid var(--vega-border);
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--vega-orange);
+      letter-spacing: 0.02em;
+    }
+    .brand-sub {
+      font-size: 0.82rem;
+      color: var(--vega-muted);
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    main {
+      max-width: 960px;
+      margin: 24px auto;
+      padding: 0 16px 48px;
+      display: grid;
+      gap: 20px;
+    }
+    .card {
+      background: var(--vega-surface);
+      border: 1px solid var(--vega-border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    h2 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+    h3 {
+      margin: 0 0 12px;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+    .step-pill {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(255, 107, 0, 0.15);
+      color: var(--vega-orange);
+      border: 1px solid rgba(255, 107, 0, 0.35);
+    }
+    .badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .badge-pending {
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--vega-yellow);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+    .badge-approved {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--vega-green);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+    .badge-danger {
+      background: rgba(239, 68, 68, 0.15);
+      color: var(--vega-red);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--vega-text);
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--vega-border);
+      background: var(--vega-bg);
+      color: var(--vega-text);
+      font-size: 0.95rem;
+      font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--vega-orange);
+    }
+    input[readonly] {
+      opacity: 0.75;
+      cursor: not-allowed;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: none;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--vega-orange);
+      color: #fff;
+      transition: background 0.15s ease;
+    }
+    .btn:hover:not(:disabled) { background: var(--vega-orange-hover); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-secondary {
+      background: var(--vega-surface-2);
+      color: var(--vega-text);
+      border: 1px solid var(--vega-border);
+    }
+    .btn-secondary:hover:not(:disabled) { background: #1e293b; }
+    .btn-sm { padding: 6px 12px; font-size: 0.82rem; }
+    .muted { color: var(--vega-muted); font-size: 0.88rem; }
+    .status-msg {
+      margin-top: 10px;
+      font-size: 0.88rem;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--vega-surface-2);
+      border: 1px solid var(--vega-border);
+    }
+    .status-msg.error { border-color: rgba(239, 68, 68, 0.5); color: #fca5a5; }
+    .status-msg.success { border-color: rgba(16, 185, 129, 0.5); color: #6ee7b7; }
+    .hidden { display: none !important; }
+    .photo-preview {
+      margin-top: 8px;
+      width: 120px;
+      height: 90px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--vega-border);
+      background: var(--vega-bg);
+    }
+    .list-grid {
+      display: grid;
+      gap: 12px;
+    }
+    .item-row {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      padding: 14px;
+      border-radius: 10px;
+      background: var(--vega-surface-2);
+      border: 1px solid var(--vega-border);
+    }
+    .item-thumb {
+      width: 72px;
+      height: 72px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--vega-border);
+      background: var(--vega-bg);
+      flex-shrink: 0;
+    }
+    footer {
+      text-align: center;
+      padding: 20px 16px 32px;
+      color: var(--vega-muted);
+      font-size: 0.82rem;
+      border-top: 1px solid var(--vega-border);
+    }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="top">
-      <div>
-        <a href="index.html">← Master Portal</a>
-        <h1 style="margin:6px 0 0;">Business Partner App</h1>
-        <div class="muted">Shops, Restaurants &amp; All Local Service Providers • Live Catalog &amp; Orders</div>
-      </div>
-      <button class="btn-sec" id="open-login-btn" type="button">WhatsApp OTP Login</button>
+  <header>
+    <div>
+      <div class="brand-title">VEGA DROP — Maddineni Technologies Private Limited</div>
+      <div class="brand-sub">Shop &amp; Restaurant Partner App</div>
     </div>
+    <div class="header-actions">
+      <span id="sessionBadge" class="badge badge-pending hidden"></span>
+      <button id="logoutBtn" type="button" class="btn btn-secondary btn-sm hidden">Logout</button>
+    </div>
+  </header>
 
-    <div class="card">
-      <strong>Publish Product / Menu / Service Item</strong>
-      <div class="row">
-        <input id="shop-name" type="text" placeholder="Shop / Restaurant Name" />
-        <input id="item-name" type="text" placeholder="Item / Service Name" />
-        <input id="item-price" type="number" min="1" placeholder="Price (₹)" />
-        <select id="item-cat">
-          <option value="Groceries">Groceries</option>
-          <option value="Restaurants">Restaurants</option>
-          <option value="Bakery">Bakery</option>
-          <option value="Pharmacy">Pharmacy</option>
-          <option value="Parcel">Parcel</option>
-          <option value="Home Services">Home Services</option>
-        </select>
+  <main>
+    <!-- STEP 1: 6-Digit WhatsApp OTP Login -->
+    <section id="step1Section" class="card">
+      <div class="card-header">
+        <div>
+          <span class="step-pill">STEP 1</span>
+          <h2 style="margin-top:6px;">Partner WhatsApp OTP Login</h2>
+        </div>
       </div>
-      <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;">
-        <button class="btn" id="publish-item-btn" type="button">Publish to Customer App</button>
-        <button class="btn-sec" id="refresh-btn" type="button">Refresh Orders</button>
+      <p class="muted" style="margin-top:0;">
+        Verify your registered mobile number with a 6-digit WhatsApp OTP to access Shop KYC and partner operations.
+      </p>
+      <div class="grid-2">
+        <div class="field">
+          <label for="loginPhone">Mobile Number (10-digit Indian Mobile)</label>
+          <input id="loginPhone" type="tel" placeholder="e.g. 9876543210" autocomplete="tel" />
+        </div>
+        <div class="field" style="justify-content:flex-end;">
+          <button id="sendOtpBtn" type="button" class="btn">Send 6-Digit WhatsApp OTP</button>
+        </div>
       </div>
-      <div id="shop-status" class="status"></div>
-    </div>
 
-    <div class="card">
-      <strong>Incoming Orders &amp; Dispatch</strong>
-      <div id="shop-orders" class="muted" style="margin-top:8px;">Loading live orders...</div>
+      <div id="otpVerifyBox" class="grid-2 hidden" style="margin-top:8px;">
+        <div class="field">
+          <label for="otpInput">Enter 6-Digit WhatsApp OTP</label>
+          <input id="otpInput" type="text" inputmode="numeric" maxlength="6" placeholder="6-digit OTP" />
+        </div>
+        <div class="field" style="justify-content:flex-end;">
+          <button id="verifyOtpBtn" type="button" class="btn">Verify OTP &amp; Continue</button>
+        </div>
+      </div>
+      <div id="loginStatus" class="status-msg hidden"></div>
+    </section>
+
+    <!-- STEP 2: Mandatory Full Shop KYC Gate -->
+    <section id="step2Section" class="card hidden">
+      <div class="card-header">
+        <div>
+          <span class="step-pill">STEP 2</span>
+          <h2 style="margin-top:6px;">Mandatory Full Shop KYC Gate</h2>
+        </div>
+        <span id="kycStatusBadge" class="badge badge-danger">KYC REQUIRED</span>
+      </div>
+      <p class="muted" style="margin-top:0;">
+        Complete all mandatory business &amp; compliance details below. Catalog, pricing, and live order management remain strictly locked until KYC is submitted/approved.
+      </p>
+
+      <form id="kycForm">
+        <div class="grid-2">
+          <div class="field">
+            <label for="kycShopName">Shop / Restaurant Name *</label>
+            <input id="kycShopName" type="text" required placeholder="Enter registered shop name" />
+          </div>
+          <div class="field">
+            <label for="kycOwnerName">Owner Full Name *</label>
+            <input id="kycOwnerName" type="text" required placeholder="Enter owner full name" />
+          </div>
+          <div class="field">
+            <label for="kycPhone">Verified Partner Phone *</label>
+            <input id="kycPhone" type="tel" required readonly />
+          </div>
+          <div class="field">
+            <label for="kycZone">Vijayawada Zone *</label>
+            <select id="kycZone" required>
+              <option value="">Select Vijayawada Zone</option>
+              <option value="Benz Circle &amp; MG Road">Benz Circle &amp; MG Road</option>
+              <option value="Patamata &amp; Auto Nagar">Patamata &amp; Auto Nagar</option>
+              <option value="Governorpet &amp; Besant Road">Governorpet &amp; Besant Road</option>
+              <option value="Gollapudi &amp; Bhavanipuram">Gollapudi &amp; Bhavanipuram</option>
+              <option value="Poranki &amp; Kanuru">Poranki &amp; Kanuru</option>
+              <option value="Gunadala &amp; Ramavarappadu">Gunadala &amp; Ramavarappadu</option>
+              <option value="Satyanarayanapuram &amp; Moghalrajpuram">Satyanarayanapuram &amp; Moghalrajpuram</option>
+              <option value="One Town &amp; Kaleswara Rao Market">One Town &amp; Kaleswara Rao Market</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="kycGstUdyam">GST / Udyam Number *</label>
+            <input id="kycGstUdyam" type="text" required placeholder="e.g. 37AAAAA0000A1Z5 or UDYAM-AP-..." />
+          </div>
+          <div class="field">
+            <label for="kycFssaiTrade">FSSAI / Trade License Number *</label>
+            <input id="kycFssaiTrade" type="text" required placeholder="Enter FSSAI or Municipal Trade License" />
+          </div>
+          <div class="field">
+            <label for="kycBankUpi">Bank Account / UPI ID *</label>
+            <input id="kycBankUpi" type="text" required placeholder="e.g. shopname@okaxis or Account + IFSC" />
+          </div>
+        </div>
+        <button id="submitKycBtn" type="submit" class="btn">Submit Mandatory KYC for Verification</button>
+      </form>
+      <div id="kycStatusMsg" class="status-msg hidden"></div>
+    </section>
+
+    <!-- STEP 3: Unlocked only after KYC -->
+    <div id="step3Container" class="hidden" style="display:grid; gap:20px;">
+      <!-- Service Category & Item Uploader -->
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <span class="step-pill">STEP 3</span>
+            <h2 style="margin-top:6px;">Catalog &amp; Service Uploader (Admin Approval Queue)</h2>
+          </div>
+        </div>
+        <p class="muted" style="margin-top:0;">
+          Uploaded items are saved with <strong>PENDING_ADMIN</strong> status and appear in <code>customer.html</code> only after Admin verification and commission setup.
+        </p>
+
+        <form id="catalogForm">
+          <div class="grid-2">
+            <div class="field">
+              <label for="itemCategory">Service Category *</label>
+              <select id="itemCategory" required>
+                <option value="">Select Service Category</option>
+                <option value="Restaurant &amp; Food">Restaurant &amp; Food</option>
+                <option value="Grocery &amp; Essentials">Grocery &amp; Essentials</option>
+                <option value="Tools &amp; Hardware">Tools &amp; Hardware</option>
+                <option value="Local Services">Local Services</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="itemName">Item / Service Name *</label>
+              <input id="itemName" type="text" required placeholder="Enter item or service name" />
+            </div>
+            <div class="field">
+              <label for="itemRate">Base Rate (₹) *</label>
+              <input id="itemRate" type="number" min="1" step="0.01" required placeholder="e.g. 150" />
+            </div>
+            <div class="field">
+              <label for="itemPhotoUrl">Photo URL (optional if uploading file)</label>
+              <input id="itemPhotoUrl" type="url" placeholder="https://..." />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="itemPhotoFile">Or Upload Photo File (Preview)</label>
+              <input id="itemPhotoFile" type="file" accept="image/*" />
+              <img id="itemPhotoPreview" class="photo-preview hidden" alt="Item preview" />
+            </div>
+            <div class="field">
+              <label for="itemDesc">Description *</label>
+              <textarea id="itemDesc" rows="3" required placeholder="Portion size, quantity, service scope, etc."></textarea>
+            </div>
+          </div>
+
+          <button id="uploadItemBtn" type="submit" class="btn">Submit Item for Admin Approval</button>
+        </form>
+        <div id="catalogStatusMsg" class="status-msg hidden"></div>
+      </section>
+
+      <!-- Shop Uploaded Items -->
+      <section class="card">
+        <div class="card-header">
+          <h3>Your Uploaded Catalog Items</h3>
+          <button id="refreshCatalogBtn" type="button" class="btn btn-secondary btn-sm">Refresh Catalog</button>
+        </div>
+        <div id="catalogList" class="list-grid">
+          <div class="muted">Loading your catalog...</div>
+        </div>
+      </section>
+
+      <!-- Live Incoming Orders -->
+      <section class="card">
+        <div class="card-header">
+          <h3>Live Incoming Orders (<span id="ordersShopPhoneLabel">-</span>)</h3>
+          <button id="refreshOrdersBtn" type="button" class="btn btn-secondary btn-sm">Refresh Orders</button>
+        </div>
+        <div id="ordersList" class="list-grid">
+          <div class="muted">Checking live incoming orders...</div>
+        </div>
+      </section>
     </div>
-  </div>
+  </main>
+
+  <footer>
+    VEGA DROP — Maddineni Technologies Private Limited
+  </footer>
 
   <script src="vega-config.js"></script>
   <script src="vega-otp.js"></script>
   <script src="vega-auth-account.js"></script>
   <script>
     (function () {
-      var RTDB = (window.VEGA_CONFIG && window.VEGA_CONFIG.FIREBASE_RTDB_URL) || 'https://vega-drop-e5448-default-rtdb.asia-southeast1.firebasedatabase.app';
+      const SESSION_KEY = 'vega_auth_session';
+      let currentPhone = '';
+      let currentShopData = null;
+      let uploadedPhotoDataUrl = '';
+      let ordersPollTimer = null;
 
-      document.getElementById('open-login-btn').onclick = function () {
-        if (window.VegaAuthAccount) window.VegaAuthAccount.openLogin();
-      };
+      const el = (id) => document.getElementById(id);
 
-      document.getElementById('publish-item-btn').onclick = async function () {
-        var st = document.getElementById('shop-status');
-        var shopName = document.getElementById('shop-name').value.trim();
-        var name = document.getElementById('item-name').value.trim();
-        var price = Number(document.getElementById('item-price').value || 0);
-        var category = document.getElementById('item-cat').value;
-        if (!shopName || !name || price <= 0) {
-          st.style.color = '#fca5a5';
-          st.textContent = 'Enter shop name, item/service name, and valid price.';
+      function getRtdbUrl() {
+        const raw = (window.VEGA_CONFIG && window.VEGA_CONFIG.FIREBASE_RTDB_URL) || '';
+        return raw.replace(/\/+$/, '');
+      }
+
+      function normalizeDigits(phone) {
+        const digits = String(phone || '').replace(/\D/g, '');
+        return digits.length > 10 ? digits.slice(-10) : digits;
+      }
+
+      function showMsg(node, text, type) {
+        node.textContent = text;
+        node.className = 'status-msg ' + (type || '');
+        node.classList.remove('hidden');
+      }
+
+      function hideMsg(node) {
+        node.classList.add('hidden');
+      }
+
+      function readStoredSession() {
+        if (window.VegaOTP && typeof window.VegaOTP.getSession === 'function') {
+          const s = window.VegaOTP.getSession();
+          if (s && s.phone) return s;
+        }
+        try {
+          const raw = localStorage.getItem(SESSION_KEY);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          return parsed && parsed.phone ? parsed : null;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function lockStep3() {
+        el('step3Container').classList.add('hidden');
+        if (ordersPollTimer) {
+          clearInterval(ordersPollTimer);
+          ordersPollTimer = null;
+        }
+      }
+
+      function unlockStep3() {
+        el('step3Container').classList.remove('hidden');
+        el('ordersShopPhoneLabel').textContent = currentPhone;
+        loadCatalog();
+        loadOrders();
+        if (!ordersPollTimer) {
+          ordersPollTimer = setInterval(loadOrders, 8000);
+        }
+      }
+
+      function applyKycGate(shopRecord) {
+        currentShopData = shopRecord || null;
+        const badge = el('kycStatusBadge');
+        if (shopRecord) {
+          el('kycShopName').value = shopRecord.shopName || '';
+          el('kycOwnerName').value = shopRecord.ownerName || '';
+          el('kycPhone').value = shopRecord.shopPhone || currentPhone;
+          el('kycZone').value = shopRecord.zone || '';
+          el('kycGstUdyam').value = shopRecord.gstUdyam || '';
+          el('kycFssaiTrade').value = shopRecord.fssaiTrade || '';
+          el('kycBankUpi').value = shopRecord.bankUpi || '';
+        } else {
+          el('kycPhone').value = currentPhone;
+        }
+
+        const status = shopRecord && shopRecord.kycStatus ? String(shopRecord.kycStatus).toUpperCase() : '';
+        if (status === 'APPROVED') {
+          badge.textContent = 'KYC APPROVED';
+          badge.className = 'badge badge-approved';
+          unlockStep3();
+        } else if (status === 'SUBMITTED' || status === 'PENDING_ADMIN') {
+          badge.textContent = 'KYC SUBMITTED (VERIFICATION PENDING)';
+          badge.className = 'badge badge-pending';
+          unlockStep3();
+        } else {
+          badge.textContent = 'KYC REQUIRED (LOCKED)';
+          badge.className = 'badge badge-danger';
+          lockStep3();
+        }
+      }
+
+      async function loadShopKyc() {
+        const rtdb = getRtdbUrl();
+        if (!rtdb) {
+          showMsg(el('kycStatusMsg'), 'Firebase RTDB URL is not configured in vega-config.js.', 'error');
+          lockStep3();
           return;
         }
-        var id = 'PRD' + Date.now().toString(36).toUpperCase();
-        var item = { id: id, shopName: shopName, name: name, price: price, category: category, createdAt: Date.now() };
+        const key = normalizeDigits(currentPhone);
         try {
-          await fetch(RTDB + '/products/' + id + '.json', {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(item)
-          });
-          var localList = JSON.parse(localStorage.getItem('vega_partner_products') || '[]');
-          localList.push(item);
-          localStorage.setItem('vega_partner_products', JSON.stringify(localList));
-          document.getElementById('item-name').value = '';
-          document.getElementById('item-price').value = '';
-          st.style.color = '#6ee7b7';
-          st.textContent = 'Published "' + name + '" (₹' + price + ') live!';
+          const res = await fetch(`${rtdb}/shops/${encodeURIComponent(key)}.json`);
+          if (!res.ok) throw new Error('Failed to fetch KYC status');
+          const data = await res.json();
+          applyKycGate(data);
         } catch (err) {
-          st.style.color = '#fca5a5';
-          st.textContent = 'Publish failed: ' + err.message;
+          showMsg(el('kycStatusMsg'), 'Error loading KYC status: ' + err.message, 'error');
+          lockStep3();
         }
-      };
+      }
 
-      async function setOrderStatus(orderId, status) {
-        await fetch(RTDB + '/orders/' + encodeURIComponent(orderId) + '.json', {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ status: status, updatedAt: Date.now() })
-        });
-        loadOrders();
+      function enterAuthenticatedState(session) {
+        currentPhone = normalizeDigits(session.phone);
+        el('step1Section').classList.add('hidden');
+        el('step2Section').classList.remove('hidden');
+        el('sessionBadge').textContent = 'Partner: ' + currentPhone;
+        el('sessionBadge').classList.remove('hidden');
+        el('logoutBtn').classList.remove('hidden');
+        loadShopKyc();
+      }
+
+      function enterLoggedOutState() {
+        currentPhone = '';
+        currentShopData = null;
+        el('step1Section').classList.remove('hidden');
+        el('step2Section').classList.add('hidden');
+        el('sessionBadge').classList.add('hidden');
+        el('logoutBtn').classList.add('hidden');
+        lockStep3();
+      }
+
+      el('sendOtpBtn').addEventListener('click', async () => {
+        const phone = el('loginPhone').value.trim();
+        if (normalizeDigits(phone).length !== 10) {
+          showMsg(el('loginStatus'), 'Please enter a valid 10-digit mobile number.', 'error');
+          return;
+        }
+        if (!window.VegaOTP || typeof window.VegaOTP.send !== 'function') {
+          showMsg(el('loginStatus'), 'OTP module (vega-otp.js) is unavailable.', 'error');
+          return;
+        }
+        el('sendOtpBtn').disabled = true;
+        try {
+          const res = await window.VegaOTP.send(phone, 'shop');
+          if (res && res.ok === false) {
+            throw new Error(res.message || res.error || 'Failed to send WhatsApp OTP');
+          }
+          el('otpVerifyBox').classList.remove('hidden');
+          showMsg(el('loginStatus'), '6-digit WhatsApp OTP sent. Enter the code to verify.', 'success');
+        } catch (err) {
+          showMsg(el('loginStatus'), err.message || 'Unable to send OTP.', 'error');
+        } finally {
+          el('sendOtpBtn').disabled = false;
+        }
+      });
+
+      el('verifyOtpBtn').addEventListener('click', async () => {
+        const phone = el('loginPhone').value.trim();
+        const otp = el('otpInput').value.trim();
+        if (!/^\d{6}$/.test(otp)) {
+          showMsg(el('loginStatus'), 'Please enter a valid 6-digit OTP.', 'error');
+          return;
+        }
+        el('verifyOtpBtn').disabled = true;
+        try {
+          const res = await window.VegaOTP.verify(phone, otp, 'shop');
+          if (res && res.ok === false) {
+            throw new Error(res.message || res.error || 'Invalid OTP');
+          }
+          const session = (res && res.session) || readStoredSession() || { phone: normalizeDigits(phone), role: 'shop' };
+          if (window.VegaOTP.persistSession) {
+            window.VegaOTP.persistSession(session);
+          } else {
+            localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+          }
+          hideMsg(el('loginStatus'));
+          enterAuthenticatedState(session);
+        } catch (err) {
+          showMsg(el('loginStatus'), err.message || 'OTP verification failed.', 'error');
+        } finally {
+          el('verifyOtpBtn').disabled = false;
+        }
+      });
+
+      el('logoutBtn').addEventListener('click', () => {
+        if (window.VegaOTP && typeof window.VegaOTP.logout === 'function') {
+          window.VegaOTP.logout();
+        }
+        localStorage.removeItem(SESSION_KEY);
+        enterLoggedOutState();
+      });
+
+      el('kycForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const rtdb = getRtdbUrl();
+        if (!rtdb) {
+          showMsg(el('kycStatusMsg'), 'Firebase RTDB URL is not configured.', 'error');
+          return;
+        }
+        const key = normalizeDigits(currentPhone);
+        const existingStatus = currentShopData && currentShopData.kycStatus === 'APPROVED' ? 'APPROVED' : 'SUBMITTED';
+        const payload = {
+          shopName: el('kycShopName').value.trim(),
+          ownerName: el('kycOwnerName').value.trim(),
+          shopPhone: key,
+          zone: el('kycZone').value,
+          gstUdyam: el('kycGstUdyam').value.trim(),
+          fssaiTrade: el('kycFssaiTrade').value.trim(),
+          bankUpi: el('kycBankUpi').value.trim(),
+          kycStatus: existingStatus,
+          role: 'shop',
+          updatedAt: Date.now()
+        };
+        if (!currentShopData || !currentShopData.submittedAt) {
+          payload.submittedAt = Date.now();
+        }
+
+        el('submitKycBtn').disabled = true;
+        try {
+          const res = await fetch(`${rtdb}/shops/${encodeURIComponent(key)}.json`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error('Failed to save KYC details');
+          const saved = await res.json();
+          showMsg(el('kycStatusMsg'), 'Mandatory KYC submitted successfully. Catalog & Orders unlocked.', 'success');
+          applyKycGate(Object.assign({}, currentShopData || {}, saved));
+        } catch (err) {
+          showMsg(el('kycStatusMsg'), 'KYC submission error: ' + err.message, 'error');
+        } finally {
+          el('submitKycBtn').disabled = false;
+        }
+      });
+
+      el('itemPhotoUrl').addEventListener('input', () => {
+        const url = el('itemPhotoUrl').value.trim();
+        const preview = el('itemPhotoPreview');
+        if (url) {
+          preview.src = url;
+          preview.classList.remove('hidden');
+        } else if (!uploadedPhotoDataUrl) {
+          preview.classList.add('hidden');
+        }
+      });
+
+      el('itemPhotoFile').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (evt) => {
+          uploadedPhotoDataUrl = String(evt.target.result || '');
+          const preview = el('itemPhotoPreview');
+          preview.src = uploadedPhotoDataUrl;
+          preview.classList.remove('hidden');
+        };
+        reader.readAsDataURL(file);
+      });
+
+      el('catalogForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const rtdb = getRtdbUrl();
+        if (!rtdb) {
+          showMsg(el('catalogStatusMsg'), 'Firebase RTDB URL is not configured.', 'error');
+          return;
+        }
+        const photo = el('itemPhotoUrl').value.trim() || uploadedPhotoDataUrl;
+        const baseRate = parseFloat(el('itemRate').value);
+        if (isNaN(baseRate) || baseRate <= 0) {
+          showMsg(el('catalogStatusMsg'), 'Enter a valid Base Rate in ₹.', 'error');
+          return;
+        }
+        const payload = {
+          shopPhone: normalizeDigits(currentPhone),
+          shopName: (currentShopData && currentShopData.shopName) || el('kycShopName').value.trim(),
+          zone: (currentShopData && currentShopData.zone) || el('kycZone').value,
+          category: el('itemCategory').value,
+          itemName: el('itemName').value.trim(),
+          photoUrl: photo || '',
+          description: el('itemDesc').value.trim(),
+          baseRate: baseRate,
+          status: 'PENDING_ADMIN',
+          approved: false,
+          createdAt: Date.now()
+        };
+
+        el('uploadItemBtn').disabled = true;
+        try {
+          const res = await fetch(`${rtdb}/shop_catalog.json`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error('Failed to upload item');
+          el('catalogForm').reset();
+          uploadedPhotoDataUrl = '';
+          el('itemPhotoPreview').classList.add('hidden');
+          showMsg(el('catalogStatusMsg'), 'Item uploaded with status PENDING_ADMIN for Admin approval.', 'success');
+          loadCatalog();
+        } catch (err) {
+          showMsg(el('catalogStatusMsg'), 'Upload error: ' + err.message, 'error');
+        } finally {
+          el('uploadItemBtn').disabled = false;
+        }
+      });
+
+      async function loadCatalog() {
+        const rtdb = getRtdbUrl();
+        const listEl = el('catalogList');
+        if (!rtdb) return;
+        try {
+          const res = await fetch(`${rtdb}/shop_catalog.json`);
+          if (!res.ok) throw new Error('Failed to load catalog');
+          const data = (await res.json()) || {};
+          const items = Object.entries(data)
+            .map(([id, item]) => Object.assign({ id }, item))
+            .filter((item) => normalizeDigits(item.shopPhone) === normalizeDigits(currentPhone))
+            .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+          if (!items.length) {
+            listEl.innerHTML = '<div class="muted">No items uploaded yet. Add your first item above for Admin approval.</div>';
+            return;
+          }
+
+          listEl.innerHTML = items.map((item) => {
+            const approved = item.approved === true || item.status === 'APPROVED';
+            const badgeClass = approved ? 'badge-approved' : 'badge-pending';
+            const statusText = escapeHtml(item.status || (approved ? 'APPROVED' : 'PENDING_ADMIN'));
+            const imgHtml = item.photoUrl
+              ? `<img src="${escapeHtml(item.photoUrl)}" class="item-thumb" alt="${escapeHtml(item.itemName)}" />`
+              : '';
+            return `
+              <div class="item-row">
+                <div style="display:flex; gap:12px; align-items:flex-start;">
+                  ${imgHtml}
+                  <div>
+                    <div style="font-weight:700;">${escapeHtml(item.itemName)}</div>
+                    <div class="muted">${escapeHtml(item.category)} • Base Rate: ₹${escapeHtml(item.baseRate)}</div>
+                    <div class="muted" style="margin-top:4px;">${escapeHtml(item.description)}</div>
+                  </div>
+                </div>
+                <span class="badge ${badgeClass}">${statusText}</span>
+              </div>
+            `;
+          }).join('');
+        } catch (err) {
+          listEl.innerHTML = `<div class="status-msg error">Error loading catalog: ${escapeHtml(err.message)}</div>`;
+        }
+      }
+
+      async function updateOrderStatus(orderId, newStatus) {
+        const rtdb = getRtdbUrl();
+        if (!rtdb) return;
+        try {
+          await fetch(`${rtdb}/orders/${encodeURIComponent(orderId)}.json`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ status: newStatus, updatedAt: Date.now() })
+          });
+          loadOrders();
+        } catch (_) {}
       }
 
       async function loadOrders() {
-        var box = document.getElementById('shop-orders');
+        const rtdb = getRtdbUrl();
+        const ordersEl = el('ordersList');
+        if (!rtdb) return;
         try {
-          var res = await fetch(RTDB + '/orders.json', { cache: 'no-store' });
-          var data = (res.ok ? await res.json() : null) || {};
-          var list = Object.keys(data).map(function (k) { return data[k]; }).reverse();
-          if (!list.length) {
-            box.textContent = 'No live orders yet.';
+          const res = await fetch(`${rtdb}/orders.json`);
+          if (!res.ok) throw new Error('Failed to load orders');
+          const data = (await res.json()) || {};
+          const orders = Object.entries(data)
+            .map(([id, o]) => Object.assign({ id }, o))
+            .filter((o) => normalizeDigits(o.shopPhone) === normalizeDigits(currentPhone))
+            .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+          if (!orders.length) {
+            ordersEl.innerHTML = '<div class="muted">No incoming orders for this shop yet.</div>';
             return;
           }
-          box.innerHTML = list.map(function (o) {
-            return '<div class="order-box">' +
-              '<div><strong>' + o.id + '</strong> • ₹' + o.total + ' • <b>' + o.status + '</b><br><span class="muted">' + (o.customerName || '') + ' (' + (o.phone || '') + ') • ' + (o.zone || '') + '</span></div>' +
-              '<div style="display:flex;gap:6px;">' +
-                '<button class="btn" data-act="ACCEPTED" data-id="' + o.id + '" type="button">Accept</button>' +
-                '<button class="btn-sec" data-act="READY_FOR_PICKUP" data-id="' + o.id + '" type="button">Ready</button>' +
-              '</div>' +
-            '</div>';
+
+          ordersEl.innerHTML = orders.map((o) => {
+            const status = escapeHtml(o.status || 'NEW');
+            const itemsSummary = Array.isArray(o.items)
+              ? o.items.map((it) => `${escapeHtml(it.itemName || it.name)} x${escapeHtml(it.qty || 1)}`).join(', ')
+              : escapeHtml(o.itemName || 'Order items');
+            return `
+              <div class="item-row">
+                <div>
+                  <div style="font-weight:700;">Order #${escapeHtml(o.id.slice(-6))} — ${status}</div>
+                  <div class="muted">Customer: ${escapeHtml(o.customerName || o.customerPhone || 'Customer')} • Total: ₹${escapeHtml(o.totalAmount || o.amount || '-')}</div>
+                  <div class="muted">Items: ${itemsSummary}</div>
+                  <div class="muted">Delivery: ${escapeHtml(o.address || o.zone || '-')}</div>
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                  <button type="button" class="btn btn-sm" data-order-id="${escapeHtml(o.id)}" data-status="ACCEPTED">Accept</button>
+                  <button type="button" class="btn btn-secondary btn-sm" data-order-id="${escapeHtml(o.id)}" data-status="READY_FOR_PICKUP">Ready for Pickup</button>
+                </div>
+              </div>
+            `;
           }).join('');
-          box.querySelectorAll('button[data-id]').forEach(function (btn) {
-            btn.onclick = function () {
-              setOrderStatus(btn.getAttribute('data-id'), btn.getAttribute('data-act'));
-            };
+
+          ordersEl.querySelectorAll('button[data-order-id]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              updateOrderStatus(btn.getAttribute('data-order-id'), btn.getAttribute('data-status'));
+            });
           });
-        } catch (e) {
-          box.textContent = 'Unable to load orders.';
+        } catch (err) {
+          ordersEl.innerHTML = `<div class="status-msg error">Error loading orders: ${escapeHtml(err.message)}</div>`;
         }
       }
 
-      document.getElementById('refresh-btn').onclick = loadOrders;
-      loadOrders();
+      el('refreshCatalogBtn').addEventListener('click', loadCatalog);
+      el('refreshOrdersBtn').addEventListener('click', loadOrders);
+
+      const existingSession = readStoredSession();
+      if (existingSession && existingSession.phone) {
+        enterAuthenticatedState(existingSession);
+      }
     })();
   </script>
 </body>
