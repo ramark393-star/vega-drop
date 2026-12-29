@@ -4,17 +4,75 @@
   if (global.VegaCore) return;
   if (typeof document !== 'undefined') {
     var head = document.head || document.documentElement;
+    var path = (typeof location !== 'undefined' && location.pathname) ? location.pathname.toLowerCase() : '';
+
     var css = document.createElement('link');
     css.rel = 'stylesheet';
     css.href = 'vega-consumer-ui.css';
     head.appendChild(css);
+
     var s = document.createElement('script');
     s.src = './assets/vega-core.js';
     head.appendChild(s);
+
     var lc = document.createElement('script');
     lc.src = 'vega-live-catalog.js';
     lc.defer = true;
     head.appendChild(lc);
+
+    if (path.indexOf('shop.html') !== -1 || path.indexOf('vendor.html') !== -1) {
+      var pa = document.createElement('script');
+      pa.src = 'vega-partner-app.js';
+      pa.defer = true;
+      head.appendChild(pa);
+    }
+
+    if (path.indexOf('customer.html') !== -1) {
+      var mergePartnerProducts = function () {
+        try {
+          var raw = localStorage.getItem('vega_partner_products');
+          if (!raw) return;
+          var list = JSON.parse(raw);
+          if (!Array.isArray(list)) return;
+          var approved = list.filter(function (p) {
+            return p && (p.live === true || p.status === 'Approved') && p.inStock !== false;
+          });
+          if (!approved.length) return;
+
+          var upsertInto = function (arr) {
+            if (!Array.isArray(arr)) return;
+            approved.forEach(function (item) {
+              var exists = arr.some(function (x) { return x && x.id === item.id; });
+              if (!exists) arr.unshift(item);
+            });
+          };
+
+          if (global.VegaLiveCatalog) {
+            if (typeof global.VegaLiveCatalog.mergeProducts === 'function') {
+              global.VegaLiveCatalog.mergeProducts(approved);
+            } else if (typeof global.VegaLiveCatalog.addProducts === 'function') {
+              global.VegaLiveCatalog.addProducts(approved);
+            } else if (Array.isArray(global.VegaLiveCatalog)) {
+              upsertInto(global.VegaLiveCatalog);
+            } else if (Array.isArray(global.VegaLiveCatalog.products)) {
+              upsertInto(global.VegaLiveCatalog.products);
+            } else if (Array.isArray(global.VegaLiveCatalog.items)) {
+              upsertInto(global.VegaLiveCatalog.items);
+            }
+          }
+          if (Array.isArray(global.VEGA_CATALOG)) upsertInto(global.VEGA_CATALOG);
+          if (Array.isArray(global.catalog)) upsertInto(global.catalog);
+          global.dispatchEvent(new CustomEvent('vega:catalog-updated', { detail: { partnerProducts: approved } }));
+        } catch (e) { /* ignore */ }
+      };
+
+      global.VegaPartnerCatalogMerge = mergePartnerProducts;
+      lc.addEventListener('load', mergePartnerProducts);
+      document.addEventListener('DOMContentLoaded', mergePartnerProducts);
+      global.addEventListener('storage', function (e) {
+        if (e.key === 'vega_partner_products') mergePartnerProducts();
+      });
+    }
   }
   global.VegaCore = new Proxy({}, {
     get: function (_t, prop) {
