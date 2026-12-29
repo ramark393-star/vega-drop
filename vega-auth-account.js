@@ -1,4 +1,4 @@
-/* Vega Drop — Unified Account, OTP Login, Logout, Delete Account & Admin Catalog Feed Importer
+/* Vega Drop — Unified Account, 6-Digit WhatsApp OTP Login, Logout, Delete Account & Admin Catalog Feed Importer
  * Brand: Vega Drop / Maddineni Technologies
  */
 (function () {
@@ -10,7 +10,7 @@
   var APP_FILES = [
     'customer.html', 'shop.html', 'vendor.html', 'rider.html',
     'support.html', 'hiring.html', 'index.html', 'admin.html',
-    'store.html', 'ads-auto.html'
+    'store.html', 'ads-auto.html', 'finance.html'
   ];
 
   function getPageName() {
@@ -19,6 +19,7 @@
   }
 
   function detectRole(page) {
+    if (page.indexOf('finance') !== -1) return 'Finance & CA';
     if (page.indexOf('shop') !== -1 || page.indexOf('vendor') !== -1 || page.indexOf('store') !== -1) return 'Partner / Store';
     if (page.indexOf('rider') !== -1) return 'Delivery Partner';
     if (page.indexOf('support') !== -1) return 'Support Agent';
@@ -56,6 +57,9 @@
   function logoutSession() {
     try {
       localStorage.removeItem(SESSION_KEY);
+      if (window.VegaOTP && typeof window.VegaOTP.logout === 'function') {
+        window.VegaOTP.logout(detectRole(getPageName()).toLowerCase());
+      }
       window.dispatchEvent(new CustomEvent('vega:auth-logout'));
     } catch (e) {}
     renderBar();
@@ -72,6 +76,7 @@
       '.vega-auth-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;}',
       '.vega-auth-btn{border:none;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;transition:opacity .15s;}',
       '.vega-auth-btn:hover{opacity:.9;}',
+      '.vega-auth-btn:disabled{opacity:.55;cursor:not-allowed;}',
       '.vega-auth-btn-primary{background:#fff;color:var(--vega-orange-dark,#e65100);}',
       '.vega-auth-btn-secondary{background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.4);}',
       '.vega-auth-btn-danger{background:#b71c1c;color:#fff;}',
@@ -91,8 +96,8 @@
     document.head.appendChild(style);
   }
 
-  var pendingOtp = null;
   var activeMode = 'login';
+  var otpRequested = false;
 
   function createModal() {
     if (document.getElementById('vega-auth-modal-backdrop')) return;
@@ -102,19 +107,19 @@
     wrap.innerHTML = [
       '<div class="vega-auth-modal" role="dialog" aria-modal="true">',
       '  <h3 id="vega-auth-modal-title">Vega Drop Account</h3>',
-      '  <p id="vega-auth-modal-desc">Maddineni Technologies • Secure 4-Digit OTP Verification</p>',
+      '  <p id="vega-auth-modal-desc">Maddineni Technologies • Secure 6-Digit WhatsApp OTP Verification</p>',
       '  <div class="vega-auth-field">',
       '    <label for="vega-auth-mobile">Mobile Number (10 digits)</label>',
       '    <input id="vega-auth-mobile" type="tel" maxlength="10" placeholder="Enter 10-digit mobile number" />',
       '  </div>',
       '  <div class="vega-auth-field" id="vega-auth-otp-row" style="display:none;">',
-      '    <label for="vega-auth-otp">4-Digit OTP</label>',
-      '    <input id="vega-auth-otp" type="text" maxlength="4" placeholder="Enter 4-digit OTP" />',
+      '    <label for="vega-auth-otp">6-Digit WhatsApp OTP</label>',
+      '    <input id="vega-auth-otp" type="text" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit OTP" />',
       '  </div>',
       '  <div id="vega-auth-modal-status" class="vega-auth-status"></div>',
       '  <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">',
       '    <button type="button" id="vega-auth-cancel" class="vega-auth-btn" style="background:#e5e7eb;color:#111827;">Cancel</button>',
-      '    <button type="button" id="vega-auth-send-otp" class="vega-auth-btn vega-auth-btn-primary" style="background:var(--vega-orange,#ff6b00);color:#fff;">Send 4-Digit OTP</button>',
+      '    <button type="button" id="vega-auth-send-otp" class="vega-auth-btn vega-auth-btn-primary" style="background:var(--vega-orange,#ff6b00);color:#fff;">Send WhatsApp OTP</button>',
       '    <button type="button" id="vega-auth-verify-otp" class="vega-auth-btn vega-auth-btn-danger" style="display:none;">Verify & Continue</button>',
       '  </div>',
       '</div>'
@@ -129,7 +134,7 @@
   function openModal(mode) {
     createModal();
     activeMode = mode;
-    pendingOtp = null;
+    otpRequested = false;
     var session = getSession();
     var title = document.getElementById('vega-auth-modal-title');
     var desc = document.getElementById('vega-auth-modal-desc');
@@ -148,13 +153,13 @@
     if (mode === 'delete') {
       title.textContent = 'Delete Vega Drop Account';
       title.style.color = '#b71c1c';
-      desc.textContent = 'Permanent Google Play Console data deletion: confirms via 4-digit OTP, wipes your local profile, orders, and session data, and logs your deletion request.';
+      desc.textContent = 'Permanent data deletion: confirms via 6-digit WhatsApp OTP, wipes local profile, orders, and session data, and logs your deletion request.';
       verifyBtn.textContent = 'Confirm Permanent Delete';
       verifyBtn.className = 'vega-auth-btn vega-auth-btn-danger';
     } else {
-      title.textContent = 'Sign In with OTP • Vega Drop';
+      title.textContent = 'Sign In with WhatsApp OTP • Vega Drop';
       title.style.color = 'var(--vega-orange-dark,#e65100)';
-      desc.textContent = 'Maddineni Technologies • Verify your mobile number with a 4-digit OTP.';
+      desc.textContent = 'Maddineni Technologies • Verify your mobile number with a 6-digit WhatsApp OTP.';
       verifyBtn.textContent = 'Verify & Sign In';
       verifyBtn.className = 'vega-auth-btn';
       verifyBtn.style.background = '#16a34a';
@@ -168,36 +173,90 @@
     if (el) el.classList.remove('open');
   }
 
-  function handleSendOtp() {
+  async function handleSendOtp() {
     var mobile = (document.getElementById('vega-auth-mobile').value || '').replace(/\D/g, '');
     var status = document.getElementById('vega-auth-modal-status');
-    if (mobile.length !== 10) {
+    var sendBtn = document.getElementById('vega-auth-send-otp');
+
+    if (!/^[6-9]\d{9}$/.test(mobile)) {
       status.style.color = '#b71c1c';
-      status.textContent = 'Please enter a valid 10-digit mobile number.';
+      status.textContent = 'Please enter a valid 10-digit Indian mobile number.';
       return;
     }
-    pendingOtp = String(Math.floor(1000 + Math.random() * 9000));
-    if (window.VegaOTP && typeof window.VegaOTP.send === 'function') {
-      try { window.VegaOTP.send(mobile, pendingOtp); } catch (e) {}
+
+    var otpService = window.VegaOTP || window.VegaDropOTP;
+    if (!otpService || typeof otpService.sendWhatsAppOtp !== 'function') {
+      status.style.color = '#b71c1c';
+      status.textContent = 'WhatsApp OTP service is not loaded. Check vega-otp.js.';
+      return;
     }
-    document.getElementById('vega-auth-otp-row').style.display = 'block';
-    document.getElementById('vega-auth-verify-otp').style.display = 'inline-block';
-    status.style.color = '#15803d';
-    status.textContent = '4-Digit OTP sent to ' + maskMobile(mobile) + ' (OTP: ' + pendingOtp + ').';
+
+    sendBtn.disabled = true;
+    status.style.color = '#1d4ed8';
+    status.textContent = 'Sending 6-digit OTP via WhatsApp...';
+
+    try {
+      var role = detectRole(getPageName()).toLowerCase();
+      var res = await otpService.sendWhatsAppOtp(mobile, role);
+      sendBtn.disabled = false;
+
+      if (!res || !res.ok) {
+        status.style.color = '#b71c1c';
+        status.textContent = (res && (res.error || res.message)) || 'Failed to send WhatsApp OTP. Check GAS token/template.';
+        return;
+      }
+
+      otpRequested = true;
+      document.getElementById('vega-auth-otp-row').style.display = 'block';
+      document.getElementById('vega-auth-verify-otp').style.display = 'inline-block';
+      status.style.color = '#15803d';
+      status.textContent = res.message || ('6-Digit OTP sent to WhatsApp ' + maskMobile(mobile) + '.');
+    } catch (err) {
+      sendBtn.disabled = false;
+      status.style.color = '#b71c1c';
+      status.textContent = 'Network error sending OTP: ' + ((err && err.message) || 'unknown');
+    }
   }
 
-  function handleVerifyOtp() {
+  async function handleVerifyOtp() {
     var mobile = (document.getElementById('vega-auth-mobile').value || '').replace(/\D/g, '');
-    var entered = (document.getElementById('vega-auth-otp').value || '').trim();
+    var entered = (document.getElementById('vega-auth-otp').value || '').replace(/\D/g, '');
     var status = document.getElementById('vega-auth-modal-status');
-    var valid = (entered === pendingOtp) || (window.VegaOTP && typeof window.VegaOTP.verify === 'function' && window.VegaOTP.verify(mobile, entered));
-    if (!valid || entered.length !== 4) {
+    var verifyBtn = document.getElementById('vega-auth-verify-otp');
+
+    if (!otpRequested) {
       status.style.color = '#b71c1c';
-      status.textContent = 'Invalid 4-digit OTP. Please try again.';
+      status.textContent = 'Please request a WhatsApp OTP first.';
       return;
     }
 
+    if (entered.length !== 6) {
+      status.style.color = '#b71c1c';
+      status.textContent = 'Please enter the 6-digit WhatsApp OTP.';
+      return;
+    }
+
+    var otpService = window.VegaOTP || window.VegaDropOTP;
+    if (!otpService || typeof otpService.verifyOtp !== 'function') {
+      status.style.color = '#b71c1c';
+      status.textContent = 'WhatsApp OTP verification service is not loaded.';
+      return;
+    }
+
+    verifyBtn.disabled = true;
+    status.style.color = '#1d4ed8';
+    status.textContent = 'Verifying OTP...';
+
     var role = detectRole(getPageName());
+    var res = await otpService.verifyOtp(mobile, entered, role.toLowerCase());
+    verifyBtn.disabled = false;
+
+    if (!res || !res.ok) {
+      status.style.color = '#b71c1c';
+      status.textContent = (res && (res.error || res.message)) || 'Invalid 6-digit OTP. Please try again.';
+      return;
+    }
+
     if (activeMode === 'delete') {
       try {
         var deletions = JSON.parse(localStorage.getItem(DELETIONS_KEY) || '[]');
@@ -222,6 +281,7 @@
         mobile: mobile,
         maskedMobile: maskMobile(mobile),
         role: role,
+        verified: true,
         loggedInAt: new Date().toISOString(),
         brand: 'Vega Drop / Maddineni Technologies'
       });
@@ -262,7 +322,7 @@
         '  <span class="vega-auth-pill">Guest • ' + role + '</span>',
         '</div>',
         '<div class="vega-auth-actions">',
-        '  <button type="button" id="vega-bar-login" class="vega-auth-btn vega-auth-btn-primary">Sign In with OTP</button>',
+        '  <button type="button" id="vega-bar-login" class="vega-auth-btn vega-auth-btn-primary">Sign In with WhatsApp OTP</button>',
         '  <button type="button" id="vega-bar-delete" class="vega-auth-btn vega-auth-btn-danger">Delete Account</button>',
         '</div>'
       ].join('');
@@ -413,7 +473,7 @@
   function init() {
     var page = getPageName();
     if (APP_FILES.indexOf(page) === -1 && page !== '') {
-      // Still mount on any Vega Drop HTML page
+      // Mount on any Vega Drop HTML page
     }
     renderBar();
     mountAdminCatalogImporter();
