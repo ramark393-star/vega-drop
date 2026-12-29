@@ -1,5 +1,5 @@
-/* Vega Drop Service Worker v2.6.0 — Maddineni Technologies (Vijayawada, AP, India) */
-const CACHE_NAME = 'vega-drop-shell-v2.6.0';
+/* Vega Drop Service Worker v2.6.1 — Maddineni Technologies (Vijayawada, AP, India) */
+const CACHE_NAME = 'vega-drop-shell-v2.6.1';
 const OFFLINE_URL = '/offline.html';
 const CORE_ASSETS = [
   '/',
@@ -15,7 +15,13 @@ const CORE_ASSETS = [
   '/manifest.json',
   '/icon.svg',
   '/vega-core.js',
-  '/vega-playstore-suite.js'
+  '/vega-playstore-suite.js',
+  '/vega-config.js',
+  '/vega-sync-bridge.js',
+  '/vega-otp.js',
+  '/vega-payments.js',
+  '/vega-gps.js',
+  '/vega-live-catalog.js'
 ];
 
 self.addEventListener('install', (event) => {
