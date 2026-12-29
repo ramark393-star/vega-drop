@@ -1,1578 +1,371 @@
-```html
 <!DOCTYPE html>
 <html lang="te">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VEGADROP Super Admin — Maddineni Technologies Pvt Ltd</title>
-  <style>
-    :root {
-      --bg: #070e1c;
-      --panel: #0e192f;
-      --panel-2: #152340;
-      --border: #24385f;
-      --text: #e7eefc;
-      --muted: #93a7c9;
-      --emerald: #10b981;
-      --emerald-dim: rgba(16, 185, 129, 0.16);
-      --amber: #f59e0b;
-      --rose: #f43f5e;
-      --sky: #38bdf8;
-      --radius: 12px;
-    }
-    * { box-sizing: border-box; }
-    html, body {
-      margin: 0;
-      padding: 0;
-      background: var(--bg);
-      color: var(--text);
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Telugu", sans-serif;
-      overflow-x: hidden;
-    }
-    button, input, select, textarea { font: inherit; color: inherit; }
-    button { cursor: pointer; }
-    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; }
-
-    /* Top Bar */
-    .topbar {
-      position: sticky; top: 0; z-index: 50;
-      background: rgba(7, 14, 28, 0.96);
-      backdrop-filter: blur(8px);
-      border-bottom: 1px solid var(--border);
-      padding: 10px 14px;
-      display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
-    }
-    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .brand-badge {
-      width: 36px; height: 36px; border-radius: 10px;
-      background: linear-gradient(135deg, #059669, #34d399);
-      color: #04281b; font-weight: 900; font-size: 19px;
-      display: grid; place-items: center; flex-shrink: 0;
-    }
-    .brand-title { font-size: 14.5px; font-weight: 800; line-height: 1.15; }
-    .brand-sub { font-size: 11px; color: var(--muted); }
-
-    .nav-4 { display: flex; flex-wrap: wrap; gap: 6px; }
-    .nav-btn {
-      background: var(--panel); border: 1px solid var(--border);
-      border-radius: 9px; padding: 7px 11px; font-size: 12px; font-weight: 700;
-    }
-    .nav-btn.active { background: #059669; border-color: #34d399; color: #fff; }
-
-    .top-right { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; align-items: center; }
-    .btn {
-      background: var(--panel); border: 1px solid var(--border);
-      border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 600;
-    }
-    .btn:hover:not(:disabled) { background: var(--panel-2); }
-    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-sm { padding: 4px 8px; font-size: 11px; border-radius: 7px; }
-    .btn-emerald { background: #059669; border-color: #10b981; color: #fff; }
-    .btn-amber { background: rgba(245,158,11,0.18); border-color: rgba(245,158,11,0.5); color: #fcd34d; }
-    .btn-rose { background: rgba(244,63,94,0.18); border-color: rgba(244,63,94,0.5); color: #fda4af; }
-    .btn-sky { background: rgba(56,189,248,0.16); border-color: rgba(56,189,248,0.45); color: #7dd3fc; }
-
-    /* Shell */
-    .shell { max-width: 1380px; margin: 0 auto; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
-    .card { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; }
-    .card-2 { background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
-
-    /* KPI Strip */
-    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 9px; }
-    .kpi-lbl { font-size: 11px; color: var(--muted); }
-    .kpi-val { font-size: 20px; font-weight: 800; margin-top: 2px; }
-    .kpi-sub { font-size: 11px; color: #6ee7b7; margin-top: 2px; }
-
-    /* Drawers */
-    .drawer-backdrop {
-      position: fixed; inset: 0; background: rgba(2,6,23,0.72); z-index: 80; display: none;
-    }
-    .folder-drawer {
-      position: fixed; top: 0; left: 0; width: 325px; max-width: 92vw; height: 100%;
-      background: var(--panel); border-right: 1px solid var(--border); z-index: 90;
-      transform: translateX(-100%); transition: transform 0.2s ease;
-      display: flex; flex-direction: column;
-    }
-    .folder-drawer.open { transform: translateX(0); }
-    .drawer-head {
-      padding: 12px 14px; background: var(--bg); border-bottom: 1px solid var(--border);
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
-    }
-    .folder-list { padding: 8px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; flex: 1; }
-    .folder-btn {
-      width: 100%; text-align: left; background: transparent; border: 1px solid transparent;
-      border-radius: 9px; padding: 8px 10px; font-size: 12.5px; display: flex; align-items: center; gap: 8px;
-    }
-    .folder-btn:hover { background: var(--panel-2); }
-    .folder-btn.active { background: var(--emerald-dim); border-color: rgba(16,185,129,0.55); color: #6ee7b7; font-weight: 700; }
-
-    .drawer-360 {
-      position: fixed; top: 0; right: 0; width: 100%; max-width: 540px; height: 100%;
-      background: var(--panel); border-left: 1px solid var(--border); z-index: 95;
-      transform: translateX(100%); transition: transform 0.2s ease;
-      display: flex; flex-direction: column;
-    }
-    .drawer-360.open { transform: translateX(0); }
-    .drawer-360-body { padding: 14px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 9px; font-size: 12.5px; }
-
-    /* Sub-tabs & Controls */
-    .subtabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
-    .subtab {
-      background: var(--panel-2); border: 1px solid var(--border);
-      border-radius: 8px; padding: 6px 10px; font-size: 11.5px; font-weight: 700;
-    }
-    .subtab.active { background: #059669; border-color: #34d399; color: #fff; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 9px; }
-    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .input, .select {
-      background: var(--bg); border: 1px solid var(--border);
-      border-radius: 8px; padding: 6px 9px; font-size: 12px; outline: 0;
-    }
-    .input:focus, .select:focus { border-color: var(--emerald); }
-
-    .pill { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 700; }
-    .pill-ok { background: rgba(16,185,129,0.18); color: #6ee7b7; }
-    .pill-warn { background: rgba(245,158,11,0.2); color: #fcd34d; }
-    .pill-bad { background: rgba(244,63,94,0.2); color: #fda4af; }
-    .pill-sky { background: rgba(56,189,248,0.2); color: #7dd3fc; }
-
-    /* Neutral GPS Zone Map (No Radar) */
-    .map-box {
-      position: relative; height: 210px; border-radius: 10px; border: 1px solid var(--border); overflow: hidden;
-      background:
-        linear-gradient(to right, rgba(148,163,184,0.08) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(148,163,184,0.08) 1px, transparent 1px),
-        #070e1b;
-      background-size: 32px 32px;
-    }
-    .zone-lbl {
-      position: absolute; background: rgba(15,26,48,0.92); border: 1px solid var(--border);
-      padding: 3px 8px; border-radius: 7px; font-size: 10.5px; font-weight: 700;
-    }
-    .pin {
-      position: absolute; transform: translate(-50%, -50%);
-      border: 2px solid #fff; border-radius: 999px; padding: 3px 8px;
-      font-size: 10.5px; font-weight: 800; color: #041019;
-    }
-
-    /* Tables */
-    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
-    table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    th, td { padding: 8px 10px; border-bottom: 1px solid rgba(37,56,94,0.6); text-align: left; vertical-align: middle; }
-    th { background: var(--panel-2); color: #cbd5e1; font-weight: 700; }
-
-    /* Modals */
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(2,6,23,0.78); z-index: 140;
-      display: none; place-items: center; padding: 14px;
-    }
-    .modal-backdrop.open { display: grid; }
-    .modal-card {
-      width: 100%; max-width: 560px; background: var(--panel); border: 1px solid var(--border);
-      border-radius: 14px; padding: 16px; max-height: 90vh; overflow-y: auto;
-    }
-
-    /* Session Lock Overlay */
-    .lock-screen {
-      position: fixed; inset: 0; z-index: 150; background: rgba(5, 10, 20, 0.97);
-      display: none; place-items: center; padding: 16px;
-    }
-    .lock-screen.open { display: grid; }
-    .lock-card {
-      width: 100%; max-width: 380px; background: var(--panel); border: 1px solid var(--border);
-      border-radius: 14px; padding: 20px; text-align: center;
-    }
-
-    .toast {
-      position: fixed; bottom: 16px; right: 16px; z-index: 160;
-      background: #062b20; border: 1px solid #10b981; color: #a7f3d0;
-      padding: 10px 14px; border-radius: 10px; font-size: 12.5px; font-weight: 700;
-      display: none; box-shadow: 0 12px 28px rgba(0,0,0,0.5);
-    }
-    .error-banner {
-      display: none; background: rgba(244,63,94,0.18); border: 1px solid #f43f5e;
-      color: #fecdd3; padding: 10px 12px; border-radius: 10px; font-size: 12px;
-    }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>VEGADROP Super Admin — Compact</title>
+<style>
+:root{--bg:#0b1020;--panel:#131b31;--card:#192340;--line:#2a3861;--tx:#eef3ff;--mu:#9fb0d9;--ac:#22c55e;--wa:#f59e0b;--er:#ef4444;--in:#38bdf8}
+*{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
+body{margin:0;background:var(--bg);color:var(--tx);font-size:13px}
+header{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;padding:8px 10px;background:#0e1528;border-bottom:1px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+button,input,select,textarea{background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:12px}
+button{cursor:pointer;font-weight:600}
+button.pri{background:var(--ac);color:#06210f;border:none}
+button.warn{background:var(--wa);color:#1f1300;border:none}
+button.act{outline:2px solid var(--in)}
+main{max-width:1280px;margin:0 auto;padding:10px;display:grid;gap:10px}
+.grid{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px}
+.kpi{font-size:18px;font-weight:700;color:var(--in)}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{border-bottom:1px solid var(--line);padding:6px;text-align:left;vertical-align:top}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chip{padding:4px 7px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:11px;cursor:pointer}
+.chip.on{background:#123826;border-color:var(--ac);color:#9ef5bd}
+.drawer,.modal{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;z-index:50;padding:10px}
+.drawer.open,.modal.open{display:flex}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;width:min(760px,100%);max-height:88vh;overflow:auto}
+.mut{color:var(--mu);font-size:11px}
+.hide{display:none}
+</style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">
-      <div class="brand-badge">V</div>
-      <div>
-        <div class="brand-title">VEGADROP SUPER ADMIN</div>
-        <div class="brand-sub">Maddineni Technologies Pvt Ltd • Z-01–Z-04</div>
-      </div>
-    </div>
+<header>
+  <div class="row">
+    <b>VEGADROP</b> <span class="mut">Maddineni Tech Pvt Ltd</span>
+    <select id="zoneSel" onchange="S.zone=this.value;save();render()">
+      <option>Z-01</option><option>Z-02</option><option>Z-03</option><option>Z-04</option>
+    </select>
+  </div>
+  <div class="row" id="nav4">
+    <button data-t="ca" onclick="setTab('ca')">CA & Pay</button>
+    <button data-t="cmd" onclick="setTab('cmd')">100 Cmd</button>
+    <button data-t="eco" onclick="setTab('eco')">Eco & Fest</button>
+    <button data-t="dir" onclick="setTab('dir')">Vault & 17</button>
+    <button onclick="openDrawer()">360°</button>
+    <button onclick="toggleLang()">TE/EN</button>
+    <button onclick="lockApp()">Lock</button>
+  </div>
+</header>
 
-    <nav class="nav-4" aria-label="Primary 4-Button Navigation">
-      <button class="nav-btn active" data-nav="orders_ca" type="button">📦 Orders & CA</button>
-      <button class="nav-btn" data-nav="commands" type="button">⚡ 100 Commands</button>
-      <button class="nav-btn" data-nav="eco_fest" type="button">🎉 Ecosystem & Festival</button>
-      <button class="nav-btn" data-nav="vault_17" type="button">📁 Vault & 17 Folders</button>
-    </nav>
-
-    <div class="top-right">
-      <button id="open360Btn" class="btn" type="button">🔍 360° (Ctrl+K)</button>
-      <button id="langToggleBtn" class="btn btn-emerald" type="button">తెలుగు / EN</button>
-      <button id="sessionLockBtn" class="btn btn-amber" type="button">🔒 Lock</button>
-    </div>
-  </header>
-
-  <main class="shell">
-    <div id="errorBanner" class="error-banner"></div>
-
-    <!-- KPI Strip -->
-    <section class="kpis">
-      <div class="card">
-        <div class="kpi-lbl" data-i18n="kpiOrders">Live Orders</div>
-        <div class="kpi-val" id="kpiOrders">0</div>
-        <div class="kpi-sub" id="kpiCodRevoked">Silent COD Revoked: 0</div>
-      </div>
-      <div class="card">
-        <div class="kpi-lbl" data-i18n="kpiGross">Gross Collection</div>
-        <div class="kpi-val" id="kpiGross" style="color:#6ee7b7">₹0</div>
-        <div class="kpi-sub" id="kpiGstSplit">CGST/SGST: ₹0</div>
-      </div>
-      <div class="card">
-        <div class="kpi-lbl" data-i18n="kpiWallet">Retained Margin</div>
-        <div class="kpi-val" id="kpiWallet" style="color:#34d399">₹0</div>
-        <div class="kpi-sub" id="kpiPendingDue">Pending Payouts: ₹0</div>
-      </div>
-      <div class="card">
-        <div class="kpi-lbl" data-i18n="kpiPartner">Partner Share Out</div>
-        <div class="kpi-val" id="kpiPartner" style="color:#fcd34d">₹0</div>
-        <div class="kpi-sub" id="kpiOndcRate">ONDC Comm: 15%</div>
-      </div>
-      <div class="card">
-        <div class="kpi-lbl" data-i18n="kpiSurge">Active Surge</div>
-        <div class="kpi-val" id="kpiSurge" style="color:#7dd3fc">1.0x</div>
-        <div class="kpi-sub" id="kpiLockStatus">Zero-Payout Lock: ON</div>
-      </div>
-    </section>
-
-    <!-- Exclusive Single-Folder Workspace -->
-    <section class="card" id="workspaceCard">
-      <div class="row" style="justify-content:space-between;margin-bottom:10px">
-        <div>
-          <div id="folderMeta" style="font-size:11px;color:#6ee7b7;font-weight:700;font-family:monospace">FOLDER 11 / 17 • EXCLUSIVE VIEW</div>
-          <h1 id="folderTitle" style="margin:2px 0 0;font-size:18px;font-weight:800">11. CA లెడ్జర్ & సెటిల్‌మెంట్</h1>
-          <div id="folderDesc" style="font-size:12px;color:var(--muted)">Exclusive single-folder view</div>
-        </div>
+<main id="app">
+  <!-- TAB 1: CA, SETTLEMENTS, TDS, INSURANCE & INVOICE -->
+  <section id="t-ca" class="grid">
+    <div class="card" style="grid-column:1/-1">
+      <div class="row" style="justify-content:space-between">
+        <b>CA Ledger, TDS & Insurance Rates</b>
         <div class="row">
-          <button id="piiRevealBtn" class="btn btn-sm btn-amber" type="button">🔒 PII Masked</button>
-          <button id="snapshotSaveBtn" class="btn btn-sm" type="button">📸 Snap</button>
-          <button id="rollbackBtn" class="btn btn-sm btn-amber" type="button">↩ Rollback</button>
-          <button id="resetStateBtn" class="btn btn-sm btn-rose" type="button">Reset</button>
+          <label class="mut">TDS R/S/Sal % <input id="tdsR" style="width:42px" value="1"> <input id="tdsS" style="width:42px" value="1"> <input id="tdsSal" style="width:42px" value="5"></label>
+          <label class="mut">Health % <input id="insH" style="width:44px" value="2"></label>
+          <label class="mut">Acc % <input id="insA" style="width:44px" value="1"></label>
+          <label><input type="checkbox" id="insRiderOnly" checked> Rider Only</label>
+          <button class="pri" onclick="saveRates()">Save</button>
+          <button onclick="exportCSV()">CSV</button>
         </div>
       </div>
-
-      <div id="subtabs" class="subtabs"></div>
-      <div id="folderBody"></div>
-    </section>
-  </main>
-
-  <!-- Exclusive Single-Folder Drawer (1–17) -->
-  <div id="drawerBackdrop" class="drawer-backdrop"></div>
-  <aside id="folderDrawer" class="folder-drawer" aria-label="17 Folders Drawer">
-    <div class="drawer-head">
-      <strong>📁 17 Master Folders</strong>
-      <button id="closeFolderDrawerBtn" class="btn btn-sm" type="button">✕</button>
-    </div>
-    <div id="folderList" class="folder-list"></div>
-  </aside>
-
-  <!-- 360° Identity & Search Drawer -->
-  <aside id="drawer360" class="drawer-360" aria-label="360 Identity Drawer">
-    <div class="drawer-head">
-      <div>
-        <span id="d360Badge" class="pill pill-sky">360° LOOKUP</span>
-        <h3 id="d360Title" style="margin:4px 0 0;font-size:16px">Identity Lookup</h3>
-        <div id="d360Meta" style="font-size:11.5px;color:var(--muted)">Search Phone, Order, Entity ID, UTR</div>
-      </div>
-      <button id="close360Btn" class="btn btn-sm" type="button">✕</button>
-    </div>
-    <div style="padding:10px 14px;border-bottom:1px solid var(--border);background:var(--panel-2)">
-      <input id="search360Input" class="input" type="text" autocomplete="off" placeholder="Type ID, phone, or order (e.g. ORD-8801, RDR-201)..." style="width:100%" />
-      <div id="search360Results" class="row" style="margin-top:8px"></div>
-    </div>
-    <div class="subtabs" id="d360Tabs" style="padding:8px 12px;margin:0;border-bottom:1px solid var(--border);background:var(--panel-2)">
-      <button class="subtab active" data-dtab="overview" type="button">Overview</button>
-      <button class="subtab" data-dtab="orders" type="button">Orders</button>
-      <button class="subtab" data-dtab="payments" type="button">Payments</button>
-      <button class="subtab" data-dtab="kyc" type="button">KYC</button>
-      <button class="subtab" data-dtab="audit" type="button">Audit</button>
-    </div>
-    <div id="d360Body" class="drawer-360-body"></div>
-  </aside>
-
-  <!-- Invoice Print Preview Modal -->
-  <div id="invoiceModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Rider Invoice Preview">
-    <div class="modal-card">
-      <div class="row" style="justify-content:space-between;margin-bottom:10px">
-        <strong>📄 Rider / Beneficiary Invoice Preview</strong>
-        <button id="closeInvoiceModalBtn" class="btn btn-sm" type="button">✕</button>
-      </div>
-      <pre id="invoicePreviewText" style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:12px;font-size:12px;white-space:pre-wrap;margin:0 0 12px"></pre>
-      <div class="row" style="justify-content:flex-end">
-        <button id="downloadInvoiceModalBtn" class="btn btn-sm btn-emerald" type="button">⬇ Download TXT</button>
-        <button id="printInvoiceModalBtn" class="btn btn-sm btn-sky" type="button">🖨 Print</button>
+      <div class="grid" style="margin-top:8px">
+        <div class="card"><div class="mut">Gross / CGST / SGST</div><div class="kpi" id="kGst">₹0</div></div>
+        <div class="card"><div class="mut">TDS Deducted</div><div class="kpi" id="kTds">₹0</div></div>
+        <div class="card"><div class="mut">Health + Acc Ins</div><div class="kpi" id="kIns">₹0</div></div>
+        <div class="card"><div class="mut">Audit Entries</div><div class="kpi" id="kAud">0</div></div>
       </div>
     </div>
+    <div class="card" style="grid-column:1/-1">
+      <div class="row" style="justify-content:space-between;margin-bottom:6px">
+        <b>Payout Settlement Desk (Click row to verify)</b>
+        <button onclick="addBenef()">+ Add Beneficiary</button>
+      </div>
+      <table><thead><tr><th>Name</th><th>Role</th><th>Cycle</th><th>Earn</th><th>Minus/Used</th><th>Net</th><th>Action</th></tr></thead><tbody id="payBody"></tbody></table>
+    </div>
+    <div class="card" id="verPanel" style="grid-column:1/-1"></div>
+  </section>
+
+  <!-- TAB 2: 100 COMMANDS + CANCEL LOCK -->
+  <section id="t-cmd" class="card hide">
+    <div class="row" style="justify-content:space-between;margin-bottom:8px">
+      <b>Command Center (#001–#100)</b>
+      <div class="row">
+        <input id="cmdQ" placeholder="Search # or rule..." oninput="renderCmds()">
+        <button class="warn" onclick="toggleCancelLock()" id="btnLock">Cancel Payout: LOCKED</button>
+      </div>
+    </div>
+    <div class="chips" id="cmdGrid"></div>
+  </section>
+
+  <!-- TAB 3: ECOSYSTEM 72, COMPLAINTS & FESTIVAL SURGE -->
+  <section id="t-eco" class="grid hide">
+    <div class="card" style="grid-column:1/-1">
+      <b>Festival Calendar & Separate Surge (Revenue Guard)</b>
+      <div class="row" style="margin:6px 0">
+        <input id="festTitle" placeholder="Today Special / Festival" style="flex:1">
+        <button class="pri" onclick="forwardPromo()">1-Click Promo Forward</button>
+      </div>
+      <div class="row">
+        <label>Shop % <input id="sShop" type="number" value="5" style="width:60px"></label>
+        <label>Cust % <input id="sCust" type="number" value="10" style="width:60px"></label>
+        <label>Rider % <input id="sRider" type="number" value="15" style="width:60px"></label>
+        <span class="mut" id="revEst"></span>
+      </div>
+    </div>
+    <div class="card" style="grid-column:1/-1">
+      <b>Ecosystem Matrix (72 Switches — Riders, Shops, ONDC, Web, URL)</b>
+      <div class="chips" id="ecoGrid" style="margin-top:6px"></div>
+    </div>
+    <div class="card" style="grid-column:1/-1">
+      <div class="row" style="justify-content:space-between">
+        <b>Complaints & Reviews</b>
+        <div class="row"><input id="cmpTxt" placeholder="Source + issue"><button onclick="addCmp()">Add</button></div>
+      </div>
+      <table><thead><tr><th>Item</th><th>SLA</th><th>Status</th></tr></thead><tbody id="cmpBody"></tbody></table>
+    </div>
+  </section>
+
+  <!-- TAB 4: FOLDERS 1–17, ONDC, KYC WALLET & VAULT -->
+  <section id="t-dir" class="grid hide">
+    <div class="card" style="grid-column:1/-1">
+      <b>Folders 1–17 (Exclusive View)</b>
+      <div class="chips" id="folderBar" style="margin:6px 0"></div>
+      <div id="folderView"></div>
+    </div>
+    <div class="card">
+      <b>Vault (Official Links, Ins, Sub, Secrets)</b>
+      <div class="chips" style="margin:6px 0">
+        <a class="chip" target="_blank" href="https://www.incometax.gov.in">IncomeTax</a>
+        <a class="chip" target="_blank" href="https://www.gst.gov.in">GST</a>
+        <a class="chip" target="_blank" href="https://ondc.org">ONDC</a>
+        <a class="chip" target="_blank" href="https://www.mca.gov.in">MCA</a>
+        <a class="chip" target="_blank" href="https://www.rbi.org.in">RBI</a>
+      </div>
+      <div class="row">
+        <input id="vKey" placeholder="Label" style="width:90px">
+        <input id="vVal" placeholder="Secret/Policy/URL" style="flex:1">
+        <button onclick="addVault()">Save</button>
+      </div>
+      <ul id="vaultList" style="padding-left:16px;margin:6px 0"></ul>
+    </div>
+    <div class="card">
+      <b>Folder 16: ONDC & Int'l API Keys</b>
+      <div class="row" style="margin:6px 0">
+        <select id="ondcSel"></select>
+        <input id="ondcUrl" placeholder="Endpoint URL" style="flex:1">
+        <button onclick="genKey()">WebCrypto Key</button>
+        <button onclick="pingUrl()">Ping</button>
+      </div>
+      <div class="mut" id="ondcOut">No dummy keys seeded.</div>
+    </div>
+    <div class="card" style="grid-column:1/-1">
+      <div class="row" style="justify-content:space-between">
+        <b>Folder 17: Digital KYC Wallet (Name / Mobile)</b>
+        <div class="row">
+          <input id="kycQ" placeholder="Search name/mobile" oninput="renderKyc()">
+          <input id="kycName" placeholder="Name">
+          <input id="kycMob" placeholder="Mobile">
+          <select id="kycRole"><option>Rider</option><option>Customer</option><option>Shop</option><option>Job</option></select>
+          <input id="kycImg" type="file" accept="image/*">
+          <button class="pri" onclick="addKyc()">Add</button>
+        </div>
+      </div>
+      <div class="grid" id="kycGrid" style="margin-top:8px"></div>
+    </div>
+  </section>
+</main>
+
+<!-- 360° DRAWER / AUDIT -->
+<div class="drawer" id="drawer" onclick="if(event.target===this)closeDrawer()">
+  <div class="box">
+    <div class="row" style="justify-content:space-between"><b>360° Audit & Snapshots</b><button onclick="closeDrawer()">X</button></div>
+    <div class="row" style="margin:8px 0">
+      <button onclick="takeSnap()">Snapshot</button>
+      <button onclick="undoSnap()">Rollback</button>
+      <label class="mut"><input type="checkbox" id="piiGate" onchange="render()"> Reveal PII</label>
+    </div>
+    <pre id="auditOut" style="white-space:pre-wrap;font-size:11px;max-height:55vh;overflow:auto"></pre>
   </div>
+</div>
 
-  <!-- Session Lock Screen -->
-  <div id="lockScreen" class="lock-screen" aria-modal="true" role="dialog">
-    <div class="lock-card">
-      <div class="pill pill-warn" style="margin-bottom:8px">SESSION LOCKED</div>
-      <h2 style="margin:0 0 6px;font-size:18px">VEGADROP Super Admin</h2>
-      <p style="margin:0 0 12px;font-size:12px;color:var(--muted)">Enter your 6-digit transaction PIN to unlock.</p>
-      <input id="unlockPinInput" type="password" inputmode="numeric" maxlength="6" class="input" placeholder="6-Digit PIN" style="width:100%;text-align:center;letter-spacing:4px;margin-bottom:10px" />
-      <button id="unlockSessionBtn" class="btn btn-emerald" style="width:100%" type="button">🔓 Unlock Session</button>
-    </div>
-  </div>
+<!-- INVOICE / LOCK MODAL -->
+<div class="modal" id="modal">
+  <div class="box" id="modalBox"></div>
+</div>
 
-  <div id="toast" class="toast"></div>
+<script>
+const KEY='VG_COMPACT_V1';
+const FOLDERS=['Orders','Riders','Shops','Restaurants','Fleet','Support','Hiring','Ads','Zones','COD/Cancel','Offers','Subscriptions','Insurance','Reports','Roles','ONDC/URL','KYC Wallet'];
+const ONDC_CO=['Beckn Core','eSamudaay','Mystore','Craftsvilla','Paytm ONDC','Shiprocket ONDC','Dunzo ONDC','Kiko Live'];
+const ECO_GROUPS=['Rider','Restaurant','Shop','Support','ONDC','Web','URL'];
 
-  <script>
-    (function () {
-      'use strict';
+const defState=()=>({
+  lang:'te',zone:'Z-01',tab:'ca',folder:0,pin:'258046',locked:false,cancelLock:true,
+  rates:{tdsR:1,tdsS:1,tdsSal:5,insH:2,insA:1,riderOnly:true},
+  surge:{shop:5,cust:10,rider:15,fest:''},
+  cmds:Array.from({length:100},(_,i)=>({id:i+1,on:i%4===0,t:`Rule #${String(i+1).padStart(3,'0')}`})),
+  eco:Array.from({length:72},(_,i)=>({id:i+1,g:ECO_GROUPS[i%7],on:i%3!==0,n:`${ECO_GROUPS[i%7]}-${i+1}`})),
+  pay:[
+    {id:1,name:'Ravi K',role:'Rider',cycle:'Daily',orders:24,base:3200,surge:420,minus:350,pen:50,used:200,bank:'HDFC ••4821'},
+    {id:2,name:'Sri Mahalakshmi',role:'Shop',cycle:'Weekly',orders:68,base:18500,surge:0,minus:600,pen:0,used:400,bank:'ICICI ••9912'},
+    {id:3,name:'Anitha M',role:'Salary',cycle:'Monthly',orders:0,base:28000,surge:0,minus:0,pen:0,used:1500,bank:'SBI ••3301'}
+  ],
+  cmps:[{id:1,txt:'Rider #14 late pickup (Z-01)',sla:'P1',st:'Open'}],
+  vault:[],kyc:[],snaps:[],audit:[],selPay:1,ondcKey:''
+});
 
-      const STORAGE_KEY = 'vegadrop_super_admin_v3_final';
+let S=load();
+function load(){try{return {...defState(),...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{return defState()}}
+function save(){localStorage.setItem(KEY,JSON.stringify(S))}
+function log(ev,meta=''){S.audit.unshift({ts:new Date().toISOString(),z:S.zone,ev,meta});save()}
 
-      const showError = (msg) => {
-        try {
-          const el = document.getElementById('errorBanner');
-          if (!el) return;
-          el.textContent = 'Runtime Guard: ' + msg;
-          el.style.display = 'block';
-        } catch (_) {}
-      };
+function setTab(t){S.tab=t;save();render()}
+function toggleLang(){S.lang=S.lang==='te'?'en':'te';document.documentElement.lang=S.lang;render()}
+function lockApp(){S.locked=true;openModal(`<b>Session Locked</b><p class="mut">Enter 6-digit PIN</p><input id="uPin" type="password" maxlength="6"> <button class="pri" onclick="unlock()">Unlock</button>`)}
+function unlock(){if(val('uPin')===S.pin){S.locked=false;closeModal();log('UNLOCK')}else alert('Wrong PIN')}
+function openDrawer(){renderAudit();qs('drawer').classList.add('open')}
+function closeDrawer(){qs('drawer').classList.remove('open')}
+function openModal(h){qs('modalBox').innerHTML=h;qs('modal').classList.add('open')}
+function closeModal(){qs('modal').classList.remove('open')}
 
-      window.addEventListener('error', (ev) => showError(ev && ev.message ? ev.message : 'Error'));
-      window.addEventListener('unhandledrejection', (ev) => showError(String(ev && ev.reason ? ev.reason : 'Promise error')));
+function calcPay(p){
+  const r=S.rates, gross=p.base+p.surge;
+  const tdsPct=p.role==='Rider'?r.tdsR:p.role==='Shop'?r.tdsS:r.tdsSal;
+  const tds=+(gross*tdsPct/100).toFixed(2);
+  const insApplies=!r.riderOnly||p.role==='Rider';
+  const ins=insApplies?+(gross*(+r.insH+ +r.insA)/100).toFixed(2):0;
+  const net=Math.max(0,+(gross-p.minus-p.pen-p.used-tds-ins).toFixed(2));
+  return {gross,tds,ins,net};
+}
 
-      const I18N = {
-        te: {
-          kpiOrders: 'లైవ్ ఆర్డర్లు',
-          kpiGross: 'మొత్తం వసూళ్లు',
-          kpiWallet: 'నికర మిగులు',
-          kpiPartner: 'పార్ట్‌నర్ వాటా',
-          kpiSurge: 'యాక్టివ్ సర్జ్'
-        },
-        en: {
-          kpiOrders: 'Live Orders',
-          kpiGross: 'Gross Collection',
-          kpiWallet: 'Retained Margin',
-          kpiPartner: 'Partner Share Out',
-          kpiSurge: 'Active Surge'
-        }
-      };
+function saveRates(){
+  S.rates={tdsR:+val('tdsR'),tdsS:+val('tdsS'),tdsSal:+val('tdsSal'),insH:+val('insH'),insA:+val('insA'),riderOnly:qs('insRiderOnly').checked};
+  log('RATES_UPDATED',JSON.stringify(S.rates));render();
+}
 
-      const FOLDERS = [
-        { id: 1, icon: '📊', te: '1. కమాండ్ సెంటర్', en: '1. Command Center', desc: '100 Commands (#001–#100), Z-01–Z-04 map, locks' },
-        { id: 2, icon: '🛒', te: '2. కస్టమర్లు & COD లాక్', en: '2. Customers & COD Lock', desc: 'Silent COD revocation & order inspection' },
-        { id: 3, icon: '🛵', te: '3. రైడర్లు & ఫ్లీట్', en: '3. Riders & Fleet', desc: 'Fleet settlements, zero-payout lock, pins' },
-        { id: 4, icon: '🏪', te: '4. షాపులు & రెస్టారెంట్లు', en: '4. Shops & Restaurants', desc: 'Partner payouts & complaints' },
-        { id: 5, icon: '🎧', te: '5. సపోర్ట్ & కంప్లైంట్స్', en: '5. Support & Complaints', desc: 'Complaints, ratings, SLA escalations' },
-        { id: 6, icon: '🧑‍💼', te: '6. హైరింగ్ & శాలరీలు', en: '6. Hiring & Salaries', desc: 'Monthly salary settlement desk' },
-        { id: 7, icon: '📢', te: '7. ఆఫర్లు & ప్రమోషన్లు', en: '7. Offers & Promos', desc: 'Coupon burn caps & abuse flags' },
-        { id: 8, icon: '🎉', te: '8. ఫెస్టివల్ క్యాలెండర్ & సర్జ్', en: '8. Festival Calendar & Surge', desc: 'Separate Shop/Customer/Rider surge % & promo forward' },
-        { id: 9, icon: '🌐', te: '9. ONDC & కనెక్టర్లు', en: '9. ONDC & Connectors', desc: 'Uniform commission %, partner share %, live ping' },
-        { id: 10, icon: '🌍', te: '10. వెబ్ & URL లింకులు', en: '10. Web & URL Links', desc: 'Portal URLs & connector health' },
-        { id: 11, icon: '💰', te: '11. CA లెడ్జర్ & సెటిల్‌మెంట్', en: '11. CA Ledger & Settlements', desc: 'Double-entry trial balance, verification panel & 6-digit PIN' },
-        { id: 12, icon: '🧾', te: '12. GST & కంప్లైయన్స్', en: '12. GST & Compliance', desc: 'Auto CGST/SGST split & CSV/JSON export' },
-        { id: 13, icon: '🔐', te: '13. RBAC & ఆడిట్ లాగ్', en: '13. RBAC & Audit Log', desc: 'Append-only immutable audit trail' },
-        { id: 14, icon: '⚙️', te: '14. స్నాప్‌షాట్స్ & రోల్‌బ్యాక్', en: '14. Snapshots & Rollback', desc: 'Save & restore configuration snapshots' },
-        { id: 15, icon: '🛡️', te: '15. వాల్ట్ (ఇన్సూరెన్స్/కీస్)', en: '15. Vault (Insurance/Keys)', desc: 'Insurance, subscriptions, secrets, WebCrypto keys & PIN' },
-        { id: 16, icon: '🌍', te: '16. ONDC & ఇంటర్నేషనల్ URL టై-అప్స్', en: '16. ONDC & Intl URL Tie-Ups', desc: 'India ONDC directory & international URL/API key tie-ups' },
-        { id: 17, icon: '🪪', te: '17. డిజిటల్ KYC వాలెట్', en: '17. Digital KYC Wallet', desc: 'Separate KYC vault with photos for Riders, Customers, Shops & Job Holders' }
-      ];
+function addBenef(){
+  const name=prompt('Name');if(!name)return;
+  S.pay.push({id:Date.now(),name,role:'Rider',cycle:'Daily',orders:10,base:1500,surge:100,minus:0,pen:0,used:0,bank:'AXIS ••1020'});
+  log('BENEF_ADD',name);render();
+}
 
-      const INDIA_ONDC_COMPANIES = [
-        { name: 'Paytm Commerce / ONDC', sector: 'Retail & Mobility', domain: 'ONDC:RET10' },
-        { name: 'Magicpin ONDC', sector: 'Food & Hyperlocal', domain: 'ONDC:RET11' },
-        { name: 'Mystore ONDC', sector: 'Multi-Category Retail', domain: 'ONDC:RET14' },
-        { name: 'Shiprocket ONDC Logistics', sector: 'Logistics & Fulfillment', domain: 'ONDC:LOG10' },
-        { name: 'Loadshare ONDC Fleet', sector: 'Last-Mile Logistics', domain: 'ONDC:LOG10' },
-        { name: 'Shadowfax ONDC', sector: 'Hyperlocal Logistics', domain: 'ONDC:LOG10' },
-        { name: 'PhonePe Pincode ONDC', sector: 'Shopping & Grocery', domain: 'ONDC:RET10' },
-        { name: 'Namma Yatri / Beckn', sector: 'Mobility Network', domain: 'ONDC:TRV10' },
-        { name: 'eSamudaay ONDC', sector: 'Community Commerce', domain: 'ONDC:RET10' },
-        { name: 'Protean / ONDC Registry', sector: 'Network Infra', domain: 'ONDC:CORE' }
-      ];
+function settlePay(id){
+  const p=S.pay.find(x=>x.id===id);if(!p)return;
+  const c=calcPay(p);
+  openModal(`
+    <div class="row" style="justify-content:space-between"><b>Verify & Pay: ${p.name}</b><button onclick="closeModal()">X</button></div>
+    <p class="mut">Orders: ${p.orders} | Base: ₹${p.base} | Surge: ₹${p.surge} | Minus: ₹${p.minus} | Penalty: ₹${p.pen} | Used: ₹${p.used} | TDS: ₹${c.tds} | Ins: ₹${c.ins}</p>
+    <p><b>Net Transfer: ₹${c.net}</b> (${mask(p.bank)})</p>
+    <input id="txPin" type="password" maxlength="6" placeholder="6-digit PIN">
+    <button class="pri" onclick="confirmPay(${id},${c.net},${c.tds},${c.ins})">Send & Invoice</button>
+  `);
+}
 
-      const CMD_CATEGORIES = [
-        { range: '001–010', te: 'లైవ్ ఆర్డర్ స్ట్రీమ్', en: 'Live Order Stream', why: 'Spot delays & RTO early', items: ['Total Live Orders', 'Pending Accept', 'Preparing Queue', 'En-Route Pickup', 'En-Route Drop', '15m+ Delay Alert', '30m+ Critical SLA', 'RTO Return Flow', 'Dispute Hold', 'Completed Today'] },
-        { range: '011–020', te: 'డిస్పాచ్ నియంత్రణ', en: 'Dispatch Control', why: 'Prevent queue stalls', items: ['Auto-Dispatch', 'Unassigned Backlog', 'Manual Re-Assign', 'Batch Pooling', 'Rejection Monitor', 'Shop Timeout Guard', 'Pickup Wait Cap', 'First-Mile Buffer', 'Emergency Pause', 'Resume Gate'] },
-        { range: '021–030', te: 'రెవెన్యూ & COD లాక్', en: 'Revenue & COD Lock', why: 'Protect margin & stop abuse', items: ['Gross GMV', 'Net Earnings', 'COD Ratio Guard', 'Silent COD Revoke', 'Zero-Payout Lock', 'Refund Queue', 'Chargeback Shield', 'High-Value OTP', 'Daily GST Split', 'Settlement Hold'] },
-        { range: '031–040', te: 'జోన్లు & సర్జ్', en: 'Zones & Surge', why: 'Bound Z-01–Z-04 load', items: ['Z-01 Active', 'Z-02 Active', 'Z-03 Active', 'Z-04 Active', 'Overload Cap', 'Surge Multiplier', 'Auto-Reset Timer', 'Weather Mode', 'Zone Shutdown', 'Cross-Zone Route'] },
-        { range: '041–050', te: 'GPS & లొకేషన్', en: 'GPS & Location', why: 'Detect spoofing & drift', items: ['Rider Pins', 'Shop Pin Drift', '10m Stopped Alert', 'Mock GPS Guard', 'Route Deviation', 'Geo-Fence Log', 'GPS Accuracy', 'Last Offline Ping', 'ETA Variance', 'Map Failover'] },
-        { range: '051–060', te: 'SOS & సేఫ్టీ', en: 'SOS & Safety', why: 'Rapid incident response', items: ['Rider SOS', 'Customer Safety', 'Accident Queue', 'Night Watch', 'Helmet Check', 'Damage Claim', 'Hotspot Warn', 'Call Log', 'Severity Tag', 'Closure Proof'] },
-        { range: '061–070', te: 'API & గేట్‌వే', en: 'API & Gateway', why: 'Zero checkout downtime', items: ['PG Uptime', 'UPI Latency', 'OTP Delivery', 'Webhook Queue', '5xx Spike Guard', 'DB Lag Check', 'Cache Hit', 'Rate Limiter', 'SSL Expiry', 'Maint Banner'] },
-        { range: '071–080', te: 'ONDC & పార్ట్‌నర్స్', en: 'ONDC & Partners', why: 'Uniform commission & keys', items: ['Inbound Orders', 'Beckn ACK/NACK', 'Uniform Comm %', 'Partner Share %', 'Key Rotation', 'Endpoint Ping', 'Catalog Sync', 'IGM Tickets', 'Tracking Push', 'Partner Suspend'] },
-        { range: '081–090', te: '360° సెర్చ్ & PII', en: '360° Search & PII', why: 'Audited identity lookup', items: ['360° Search', 'PII Masking', 'Owner Reveal Gate', 'Open Tickets', 'Maker-Checker', 'Fraud Watchlist', 'Escalations', 'OTP Bypass Log', 'Device Cluster', 'Trust Score'] },
-        { range: '091–100', te: 'గవర్నెన్స్ & DR', en: 'Governance & DR', why: 'Verifiable compliance', items: ['Broadcast Alert', 'Save Snapshot', '1-Click Rollback', 'Immutable Audit', 'RBAC Sessions', 'Govt CSV Export', 'JSON Backup', 'Lang Switch', 'Session Lock', 'Health Score'] }
-      ];
+function confirmPay(id,net,tds,ins){
+  if(val('txPin')!==S.pin)return alert('Invalid 6-digit PIN');
+  const p=S.pay.find(x=>x.id===id);
+  const inv='INV-'+Date.now().toString().slice(-6);
+  p.minus=0;p.used=0;p.pen=0;
+  log('PAYOUT',`${p.name} ₹${net} TDS:${tds} INS:${ins} ${inv}`);
+  save();render();
+  openModal(`<b>Invoice ${inv}</b><p>Beneficiary: ${p.name} (${p.role})<br>Net Paid: ₹${net} | TDS: ₹${tds} | Health+Acc Ins: ₹${ins}</p><button onclick="window.print()">Print/Save PDF</button> <button onclick="closeModal()">Done</button>`);
+}
 
-      const ECOSYSTEM_GROUPS = [
-        { group: 'Riders (12)', items: ['Mock-GPS Block', 'Zero-Cancel Lock', 'COD Cash Cap', 'SOS Auto-Dial', 'Batch Bonus', 'Slot Lock', 'DL Expiry Alert', 'Battery Low Warn', 'Idle Timeout', 'Route Replay', 'Rating Guard', 'Instant Revoke'] },
-        { group: 'Restaurants (12)', items: ['Prep-Time SLA', 'Peak Auto-Pause', 'FSSAI Check', 'Menu Sync Lock', 'Packaging Fee', 'Cold-Chain Flag', 'Rejection Cap', 'GST Tag', 'Promo Cap', 'Late Penalty', 'Stock Guard', 'Payout Hold'] },
-        { group: 'Shops (12)', items: ['Barcode Verify', 'Substitution Gate', 'Return Window', 'Udyam Vault', 'Bulk Close', 'COD Limit', 'Slot Quota', 'Invoice Series', 'Damage Claim', 'Tier Comm', 'Webhook Ping', 'Audit Export'] },
-        { group: 'Support Team (12)', items: ['PII Mask Default', 'Refund Maker Gate', 'SLA Escalation', 'Call Masking', 'Shift Allowlist', 'Macro Lock', 'Dispute Tag', 'Reopen Guard', 'QA Sampling', 'IP Lock', '2FA Enforce', 'Audit Trail'] },
-        { group: 'ONDC Network (12)', items: ['Uniform Comm %', 'Partner Share %', 'Beckn Sign Verify', 'TTL Guard', 'Catalog TTL', 'IGM SLA', 'Quote Lock', 'Cancel Reason Map', 'Retry Backoff', 'Sandbox Guard', 'Key Expiry', 'Endpoint Ping'] },
-        { group: 'Web & URL Links (12)', items: ['Domain SSL Lock', 'Redirect Guard', 'UTM Sanitizer', 'Webhook HMAC', 'CORS Allowlist', 'Bot Challenge', 'CDN Cache Purge', 'Status Page Sync', 'Deep-Link Check', 'Partner Portal', 'API Quota Cap', 'Uptime Probe'] }
-      ];
+function toggleCancelLock(){S.cancelLock=!S.cancelLock;log('CANCEL_LOCK',S.cancelLock);render()}
+function renderCmds(){
+  const q=(val('cmdQ')||'').toLowerCase();
+  qs('cmdGrid').innerHTML=S.cmds.filter(c=>!q||c.t.toLowerCase().includes(q)).map(c=>
+    `<span class="chip ${c.on?'on':''}" onclick="c.on=!c.on;save();renderCmds()">${c.t} ${c.on?'ON':'OFF'}</span>`
+  ).join('');
+}
 
-      const DEFAULT_STATE = {
-        lang: 'te',
-        activeFolder: 11,
-        activeSubTab: 'ca',
-        piiRevealed: false,
-        sessionLocked: false,
-        zeroPayoutLock: true,
-        silentCodRevokedCount: 2,
-        ondcCommissionPct: 15,
-        partnerSharePct: 5,
-        gstRatePct: 18,
-        tdsRates: { Rider: 1, Shop: 1, Salary: 10 },
-        insuranceRates: { healthPct: 1.5, accidentalPct: 1.0, riderOnly: true },
-        surge: 1.0,
-        payoutPin: '258046',
-        cmdStates: (() => {
-          const m = {};
-          for (let i = 1; i <= 100; i++) m[i] = i % 13 !== 0;
-          return m;
-        })(),
-        ecoStates: (() => {
-          const m = {};
-          ECOSYSTEM_GROUPS.forEach((g, gi) => g.items.forEach((_, ii) => { m[`${gi}-${ii}`] = true; }));
-          return m;
-        })(),
-        orders: [
-          { id: 'ORD-8801', customer: 'Account #101', phone: '+919848001101', entityId: 'CUST-101', zone: 'Z-01', channel: 'App', amount: 1000, status: 'En-Route', fault: 'None', riderPay: 65, shopPay: 785 },
-          { id: 'ORD-8802', customer: 'Account #102', phone: '+919848001102', entityId: 'CUST-102', zone: 'Z-02', channel: 'ONDC', amount: 600, status: 'Cancelled', fault: 'Customer', riderPay: 0, shopPay: 0 },
-          { id: 'ORD-8803', customer: 'Account #103', phone: '+919848001103', entityId: 'CUST-103', zone: 'Z-03', channel: 'Web', amount: 1500, status: 'Delivered', fault: 'None', riderPay: 95, shopPay: 1180 },
-          { id: 'ORD-8804', customer: 'Account #104', phone: '+919848001104', entityId: 'CUST-104', zone: 'Z-04', channel: 'URL-Link', amount: 900, status: 'Preparing', fault: 'None', riderPay: 75, shopPay: 690 }
-        ],
-        entities: [
-          { id: 'CUST-101', role: 'Customer', name: 'Account #101', phone: '+919848001101', zone: 'Z-01', doc: 'MASKED-DOC-101', gst: 'N/A', utr: 'UTR99101', x: 22, y: 26, color: '#10b981' },
-          { id: 'RDR-201', role: 'Rider', name: 'Fleet #201', phone: '+919848002201', zone: 'Z-02', doc: 'DL-MASK-201', gst: 'PAN-MASK-201', utr: 'UTR99201', x: 74, y: 28, color: '#f59e0b' },
-          { id: 'SHP-301', role: 'Shop', name: 'Partner #301', phone: '+919848003301', zone: 'Z-03', doc: 'UDYAM-MASK-301', gst: '29AABCM1111F1Z5', utr: 'UTR99301', x: 26, y: 74, color: '#38bdf8' },
-          { id: 'SUP-401', role: 'Support', name: 'Agent #401', phone: '+919848004401', zone: 'Z-04', doc: 'STAFF-401', gst: 'N/A', utr: 'UTR99401', x: 75, y: 74, color: '#c084fc' }
-        ],
-        settlements: [
-          { id: 'STL-101', name: 'Fleet #201 (RDR-201)', entityId: 'RDR-201', role: 'Rider', cycle: 'Daily', ordersCount: 28, earnings: 1850, surgeEarnings: 340, penalties: 120, walletBalance: 420, minusBalance: 0, usedBalance: 250, bankHolder: 'Maddineni Fleet Acct 201', bankName: 'HDFC Bank', accountMasked: 'XXXXXX4421', ifsc: 'HDFC0001234', verified: true, status: 'Pending' },
-          { id: 'STL-102', name: 'Partner #301 (SHP-301)', entityId: 'SHP-301', role: 'Shop', cycle: 'Weekly', ordersCount: 112, earnings: 14200, surgeEarnings: 950, penalties: 400, walletBalance: 1100, minusBalance: 0, usedBalance: 1800, bankHolder: 'Partner Store 301', bankName: 'ICICI Bank', accountMasked: 'XXXXXX8890', ifsc: 'ICIC0005678', verified: true, status: 'Pending' },
-          { id: 'STL-103', name: 'Staff #401 (Support Lead)', entityId: 'SUP-401', role: 'Salary', cycle: 'Monthly', ordersCount: 0, earnings: 28000, surgeEarnings: 0, penalties: 500, walletBalance: 0, minusBalance: 0, usedBalance: 3500, bankHolder: 'Agent 401 Salary Acct', bankName: 'SBI', accountMasked: 'XXXXXX3319', ifsc: 'SBIN0009911', verified: true, status: 'Pending' },
-          { id: 'STL-104', name: 'Fleet #209 (COD Hold)', entityId: 'RDR-201', role: 'Rider', cycle: 'Daily', ordersCount: 14, earnings: 900, surgeEarnings: 110, penalties: 350, walletBalance: -1450, minusBalance: 1450, usedBalance: 600, bankHolder: 'Fleet 209 Acct', bankName: 'Axis Bank', accountMasked: 'XXXXXX7712', ifsc: 'UTIB0002211', verified: false, status: 'Blocked' }
-        ],
-        payouts: [],
-        ondcEndpoints: [],
-        intlTieUps: [],
-        tieupKeys: [],
-        vault: {
-          insurance: [
-            { policy: 'Transit & Fleet Cover', provider: 'Insurer A', expiry: '2027-06-30', status: 'Active' },
-            { policy: 'Cyber & Liability', provider: 'Insurer B', expiry: '2027-09-15', status: 'Active' }
-          ],
-          subscriptions: [
-            { service: 'Cloud & DB Cluster', plan: 'Enterprise', renewal: '2027-01-15', cost: 18500 },
-            { service: 'Maps & Routing API', plan: 'Metered', renewal: '2027-01-31', cost: 9200 }
-          ],
-          links: [
-            { label: 'Income Tax e-Filing (TDS/26AS)', url: 'https://www.incometax.gov.in/' },
-            { label: 'GST Portal India', url: 'https://www.gst.gov.in/' },
-            { label: 'ONDC Official Network', url: 'https://ondc.org/' },
-            { label: 'MCA21 Company Portal', url: 'https://www.mca.gov.in/' },
-            { label: 'RBI Payment Systems', url: 'https://www.rbi.org.in/' }
-          ],
-          secrets: []
-        },
-        kycWallet: [
-          { id: 'KYC-101', role: 'Customer', name: 'Customer Account #101', mobile: '+919848001101', docType: 'Aadhaar / ID', docNumber: 'XXXX-XXXX-1101', status: 'Verified', imageUrl: '', note: 'Default masked record' },
-          { id: 'KYC-201', role: 'Rider', name: 'Rider Fleet #201', mobile: '+919848002201', docType: 'Driving License', docNumber: 'DL-2026-2201', status: 'Verified', imageUrl: '', note: 'Active fleet KYC' },
-          { id: 'KYC-301', role: 'Shop', name: 'Shop Partner #301', mobile: '+919848003301', docType: 'Udyam / GST', docNumber: '29AABCM1111F1Z5', status: 'Pending', imageUrl: '', note: 'Awaiting owner check' },
-          { id: 'KYC-401', role: 'Job Holder', name: 'Staff Lead #401', mobile: '+919848004401', docType: 'Employee ID / PAN', docNumber: 'EMP-401', status: 'Verified', imageUrl: '', note: 'Payroll verified' }
-        ],
-        complaints: [
-          { id: 'CMP-10', channel: 'Rider', entity: 'RDR-201', rating: 3, text: 'Pickup delay at Z-02', status: 'Open', escalated: false },
-          { id: 'CMP-11', channel: 'Restaurant', entity: 'SHP-301', rating: 4, text: 'Packaging label mismatch', status: 'Open', escalated: false },
-          { id: 'CMP-12', channel: 'ONDC', entity: 'EP-01', rating: 5, text: 'Webhook ACK latency spike', status: 'Resolved', escalated: false },
-          { id: 'CMP-13', channel: 'URL-Link', entity: 'Z-04', rating: 2, text: 'Deep-link fallback check', status: 'Open', escalated: true }
-        ],
-        offers: [
-          { code: 'DROP50', cap: 25000, used: 9400, abuseFlag: false, active: true },
-          { code: 'ZONE10', cap: 15000, used: 14100, abuseFlag: true, active: true }
-        ],
-        calendar: {
-          date: '2026-12-29',
-          titleTe: 'సంవత్సరాంతపు ప్రత్యేక దినం & బ్రాండ్ డ్రైవ్',
-          titleEn: 'Year-End Special & Brand Drive',
-          notablesTe: 'ఈరోజు ప్రముఖుల జన్మదినాలు: రాజేష్ ఖన్నా (స్మరణ), ట్వింకిల్ ఖన్నా, గీతా దత్',
-          notablesEn: 'Notable birthdays/anniversaries: Rajesh Khanna (memorial), Twinkle Khanna, Geeta Dutt',
-          festivalOn: true,
-          surgeOn: true,
-          shopPct: 4,
-          customerPct: 10,
-          riderPct: 8,
-          forwards: 1
-        },
-        snapshots: [],
-        audit: [
-          { time: '16:43:00', actor: 'Owner', section: 'System', action: 'Initialized', diff: 'Zero-Dummy Clean Build' }
-        ]
-      };
+function forwardPromo(){
+  const t=val('festTitle')||'Daily Special';
+  S.surge.fest=t;
+  log('PROMO_FORWARD',`${t} -> ${S.zone}`);
+  alert(`Forwarded "${t}" promo to ${S.zone}`);
+  render();
+}
 
-      const cloneDefault = () => JSON.parse(JSON.stringify(DEFAULT_STATE));
+function addCmp(){const t=val('cmpTxt').trim();if(!t)return;S.cmps.unshift({id:Date.now(),txt:t,sla:'P2',st:'Open'});log('CMP_ADD',t);render()}
+function addVault(){const k=val('vKey').trim(),v=val('vVal').trim();if(!k||!v)return;S.vault.push({k,v});log('VAULT_ADD',k);render()}
 
-      function save() {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch (_) {}
-      }
+async function genKey(){
+  const buf=crypto.getRandomValues(new Uint8Array(16));
+  S.ondcKey='vg_'+[...buf].map(b=>b.toString(16).padStart(2,'0')).join('');
+  log('ONDC_KEY_GEN',val('ondcSel'));render();
+}
+async function pingUrl(){
+  const u=val('ondcUrl').trim();if(!u)return;
+  try{const r=await fetch(u,{mode:'no-cors'});qs('ondcOut').textContent='Ping sent: '+u+' (opaque ok)';}
+  catch{qs('ondcOut').textContent='Ping failed: '+u;}
+}
 
-      function loadState() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return cloneDefault();
-          const p = JSON.parse(raw);
-          const d = cloneDefault();
-          return {
-            ...d,
-            ...p,
-            cmdStates: { ...d.cmdStates, ...(p.cmdStates || {}) },
-            ecoStates: { ...d.ecoStates, ...(p.ecoStates || {}) },
-            tdsRates: { ...d.tdsRates, ...(p.tdsRates || {}) },
-            insuranceRates: { ...d.insuranceRates, ...(p.insuranceRates || {}) },
-            vault: { ...d.vault, ...(p.vault || {}) },
-            calendar: { ...d.calendar, ...(p.calendar || {}) }
-          };
-        } catch (_) {
-          return cloneDefault();
-        }
-      }
+function addKyc(){
+  const name=val('kycName').trim(),mob=val('kycMob').trim();if(!name||!mob)return;
+  const f=qs('kycImg').files[0];
+  const push=(img)=>{S.kyc.unshift({id:Date.now(),name,mob,role:val('kycRole'),img});log('KYC_ADD',name);render()};
+  if(f){const r=new FileReader();r.onload=()=>push(r.result);r.readAsDataURL(f)}else push('');
+}
 
-      let state = loadState();
-      let selectedSettlementId = 'STL-101';
-      let settlementRoleFilter = 'All';
-      let settlementCycleFilter = 'All';
-      let d360EntityId = 'RDR-201';
-      let d360Tab = 'overview';
-      let kycRoleFilter = 'All';
-      let kycSearchQuery = '';
-      let selectedKycId = 'KYC-101';
-      let kycDraftImage = '';
-      let cmdSearchQuery = '';
-      let invoiceModalPayload = { name: 'invoice.txt', text: '' };
+function takeSnap(){S.snaps.push(JSON.stringify(S));if(S.snaps.length>5)S.snaps.shift();log('SNAP');renderAudit()}
+function undoSnap(){if(!S.snaps.length)return;S=JSON.parse(S.snaps.pop());save();render();renderAudit()}
+function renderAudit(){qs('auditOut').textContent=S.audit.slice(0,40).map(a=>`${a.ts.slice(11,19)} [${a.z}] ${a.ev} ${a.meta}`).join('\n')}
+function exportCSV(){
+  const rows=['Name,Role,Cycle,Gross,TDS,Ins,Net',...S.pay.map(p=>{const c=calcPay(p);return `${p.name},${p.role},${p.cycle},${c.gross},${c.tds},${c.ins},${c.net}`})];
+  const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(rows.join('\n'));a.download='vegadrop_ca.csv';a.click();
+}
+function mask(s){return qs('piiGate')?.checked?s:s.replace(/.(?=.{4})/g,'•')}
+function qs(id){return document.getElementById(id)}
+function val(id){return qs(id)?.value||''}
 
-      function escHtml(v) {
-        return String(v == null ? '' : v)
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;');
-      }
+function render(){
+  ['ca','cmd','eco','dir'].forEach(t=>qs('t-'+t).classList.toggle('hide',S.tab!==t));
+  document.querySelectorAll('#nav4 button[data-t]').forEach(b=>b.classList.toggle('act',b.dataset.t===S.tab));
+  qs('zoneSel').value=S.zone;
+  qs('tdsR').value=S.rates.tdsR;qs('tdsS').value=S.rates.tdsS;qs('tdsSal').value=S.rates.tdsSal;
+  qs('insH').value=S.rates.insH;qs('insA').value=S.rates.insA;qs('insRiderOnly').checked=S.rates.riderOnly;
 
-      function safeSvgPlaceholder(label) {
-        const txt = encodeURIComponent(label || 'KYC IMAGE');
-        return `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="420" height="160"><rect width="100%25" height="100%25" fill="%230e192f"/><text x="50%25" y="50%25" dominant-baseline="middle" text-anchor="middle" fill="%2393a7c9" font-family="sans-serif" font-size="15">${txt}</text></svg>`;
-      }
+  let gross=0,tds=0,ins=0;
+  qs('payBody').innerHTML=S.pay.map(p=>{
+    const c=calcPay(p);gross+=c.gross;tds+=c.tds;ins+=c.ins;
+    return `<tr onclick="S.selPay=${p.id};renderVer()"><td><b>${p.name}</b><div class="mut">${mask(p.bank)}</div></td><td>${p.role}</td><td>${p.cycle}</td><td>₹${c.gross}</td><td>₹${p.minus+p.used}</td><td><b>₹${c.net}</b></td><td><button class="pri" onclick="event.stopPropagation();settlePay(${p.id})">Pay</button></td></tr>`;
+  }).join('');
+  const gst=(gross*0.18).toFixed(0);
+  qs('kGst').textContent=`₹${gross} (${gst/2}/${gst/2})`;
+  qs('kTds').textContent=`₹${tds.toFixed(0)}`;
+  qs('kIns').textContent=`₹${ins.toFixed(0)}`;
+  qs('kAud').textContent=S.audit.length;
+  renderVer();
 
-      function toast(msg) {
-        const el = document.getElementById('toast');
-        if (!el) return;
-        el.textContent = msg;
-        el.style.display = 'block';
-        clearTimeout(toast._t);
-        toast._t = setTimeout(() => { el.style.display = 'none'; }, 2600);
-      }
+  qs('btnLock').textContent='Cancel Payout: '+(S.cancelLock?'LOCKED':'OPEN');
+  renderCmds();
 
-      function appendAudit(section, action, diff) {
-        const now = new Date().toTimeString().slice(0, 8);
-        state.audit.unshift({ time: now, actor: 'Owner', section, action, diff });
-        state.audit = state.audit.slice(0, 150);
-        save();
-      }
+  const sh=+val('sShop')||0,cu=+val('sCust')||0,ri=+val('sRider')||0;
+  qs('revEst').textContent=`Est margin impact: ${(sh+cu-ri).toFixed(1)}%`;
+  qs('ecoGrid').innerHTML=S.eco.map(e=>`<span class="chip ${e.on?'on':''}" onclick="e.on=!e.on;save();render()">${e.n}</span>`).join('');
+  qs('cmpBody').innerHTML=S.cmps.map(c=>`<tr><td>${c.txt}</td><td>${c.sla}</td><td><button onclick="c.st=c.st==='Open'?'Closed':'Open';save();render()">${c.st}</button></td></tr>`).join('');
 
-      function maskPhone(p) { return state.piiRevealed ? String(p || '') : String(p || '').replace(/\d(?=\d{2})/g, '•'); }
-      function maskSecret(s) { return state.piiRevealed ? String(s || '') : '••••••••••••'; }
+  qs('folderBar').innerHTML=FOLDERS.map((f,i)=>`<span class="chip ${S.folder===i?'on':''}" onclick="S.folder=${i};save();render()">${i+1}. ${f}</span>`).join('');
+  qs('folderView').innerHTML=`<div class="mut">Active: Folder ${S.folder+1} — ${FOLDERS[S.folder]} (${S.zone})</div>`;
+  qs('vaultList').innerHTML=S.vault.map(v=>`<li><b>${v.k}:</b> ${mask(v.v)}</li>`).join('');
+  qs('ondcSel').innerHTML=ONDC_CO.map(o=>`<option>${o}</option>`).join('');
+  qs('ondcOut').textContent=S.ondcKey?`Key: ${mask(S.ondcKey)}`:'No dummy keys seeded.';
+  renderKyc();
+}
 
-      function copyToClipboard(text) {
-        try {
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(String(text || '')).catch(() => {});
-          }
-          const ta = document.createElement('textarea');
-          ta.value = String(text || '');
-          ta.style.position = 'fixed';
-          ta.style.opacity = '0';
-          document.body.appendChild(ta);
-          ta.select();
-          document.execCommand('copy');
-          document.body.removeChild(ta);
-          toast('Copied to clipboard');
-        } catch (_) {
-          toast('Copy unavailable');
-        }
-      }
+function renderVer(){
+  const p=S.pay.find(x=>x.id===S.selPay)||S.pay[0];if(!p)return;
+  const c=calcPay(p);
+  qs('verPanel').innerHTML=`<b>Verification Panel — ${p.name}</b> <span class="mut">Orders ${p.orders} | Base ₹${p.base} | Surge ₹${p.surge} | Minus ₹${p.minus} | Penalty ₹${p.pen} | Used ₹${p.used} | TDS ₹${c.tds} | Ins ₹${c.ins} | Net ₹${c.net}</span>`;
+}
 
-      function generateLiveKey(prefix) {
-        try {
-          if (window.crypto && window.crypto.getRandomValues) {
-            const bytes = new Uint8Array(16);
-            window.crypto.getRandomValues(bytes);
-            return `${prefix}_${Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('')}`;
-          }
-        } catch (_) {}
-        return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
-      }
+function renderKyc(){
+  const q=(val('kycQ')||'').toLowerCase();
+  qs('kycGrid').innerHTML=S.kyc.filter(k=>!q||k.name.toLowerCase().includes(q)||k.mob.includes(q)).map(k=>
+    `<div class="card"><b>${k.name}</b> <span class="mut">(${k.role})</span><div>${mask(k.mob)}</div>${k.img?`<img src="${k.img}" style="width:64px;height:64px;object-fit:cover;border-radius:6px;margin-top:4px">`:''}</div>`
+  ).join('')||'<div class="mut">No KYC records yet.</div>';
+}
 
-      function normalizeUrl(raw) {
-        const val = String(raw || '').trim();
-        if (!val) return '';
-        const withProto = /^https?:\/\//i.test(val) ? val : 'https://' + val;
-        try {
-          const u = new URL(withProto);
-          return (u.protocol === 'https:' || u.protocol === 'http:') ? u.toString() : '';
-        } catch (_) {
-          return '';
-        }
-      }
-
-      async function pingEndpoint(url) {
-        const t0 = performance.now();
-        try {
-          const ctrl = new AbortController();
-          const timer = setTimeout(() => ctrl.abort(), 4500);
-          await fetch(url, { method: 'HEAD', mode: 'no-cors', signal: ctrl.signal });
-          clearTimeout(timer);
-          return { ok: true, ms: Math.round(performance.now() - t0), note: 'Reachable' };
-        } catch (err) {
-          return { ok: false, ms: Math.round(performance.now() - t0), note: (err && err.name === 'AbortError') ? 'Timeout' : 'Blocked/Offline' };
-        }
-      }
-
-      function calcNetPayable(item) {
-        const ordersCount = Number(item.ordersCount || 0);
-        const earnings = Number(item.earnings || 0);
-        const surgeEarnings = Number(item.surgeEarnings || 0);
-        const penalties = Number(item.penalties || 0);
-        const wallet = Number(item.walletBalance || 0);
-        const minus = Math.abs(Number(item.minusBalance || 0)) + (wallet < 0 ? Math.abs(wallet) : 0);
-        const used = Number(item.usedBalance || 0);
-        const positiveWallet = wallet > 0 ? wallet : 0;
-        const grossCredit = earnings + surgeEarnings + positiveWallet;
-        const earnBase = Math.max(0, earnings + surgeEarnings);
-        const tdsRate = Number((state.tdsRates && state.tdsRates[item.role]) || 0);
-        const tdsAmount = Math.round(earnBase * (tdsRate / 100));
-        const insCfg = state.insuranceRates || { healthPct: 0, accidentalPct: 0, riderOnly: true };
-        const appliesInsurance = item.role === 'Rider' || !insCfg.riderOnly;
-        const healthPct = appliesInsurance ? Number(insCfg.healthPct || 0) : 0;
-        const accidentalPct = appliesInsurance ? Number(insCfg.accidentalPct || 0) : 0;
-        const healthInsAmount = Math.round(earnBase * (healthPct / 100));
-        const accidentalInsAmount = Math.round(earnBase * (accidentalPct / 100));
-        const insuranceTotal = healthInsAmount + accidentalInsAmount;
-        const totalDeductions = used + penalties + minus + tdsAmount + insuranceTotal;
-        const rawNet = grossCredit - totalDeductions;
-        return {
-          ordersCount, earnings, surgeEarnings, penalties, positiveWallet, minus, used,
-          tdsRate, tdsAmount, healthPct, accidentalPct, healthInsAmount, accidentalInsAmount, insuranceTotal,
-          grossCredit, totalDeductions, rawNet,
-          payable: Math.max(0, rawNet),
-          blockedByMinus: rawNet < 0
-        };
-      }
-
-      function calcFinance() {
-        const validOrders = state.orders.filter((o) => !(o.status === 'Cancelled' && state.zeroPayoutLock && o.fault === 'Customer'));
-        const gross = validOrders.reduce((s, o) => s + Number(o.amount || 0), 0);
-        const commTotal = Math.round(gross * (Number(state.ondcCommissionPct || 0) / 100));
-        const partnerShare = Math.round(commTotal * (Number(state.partnerSharePct || 0) / 100));
-        const gstRate = Number(state.gstRatePct || 18) / 100;
-        const taxableComm = Math.round(commTotal / (1 + gstRate));
-        const gstTotal = Math.max(0, commTotal - taxableComm);
-        const cgst = Math.round(gstTotal / 2);
-        const sgst = gstTotal - cgst;
-        const retained = Math.max(0, taxableComm - partnerShare);
-        const pendingDue = (state.settlements || []).filter((s) => s.status !== 'Sent').reduce((sum, s) => sum + calcNetPayable(s).payable, 0);
-        const cal = state.calendar;
-        const mult = cal.surgeOn ? 1 : 0;
-        const surgeRevImpact = Math.round(gross * ((cal.customerPct - cal.riderPct - cal.shopPct) / 100) * mult);
-        return { gross, commTotal, partnerShare, taxableComm, gstTotal, cgst, sgst, retained, pendingDue, surgeRevImpact };
-      }
-
-      function renderKPIs() {
-        const f = calcFinance();
-        document.querySelectorAll('[data-i18n]').forEach((el) => {
-          const k = el.getAttribute('data-i18n');
-          if (I18N[state.lang] && I18N[state.lang][k]) el.textContent = I18N[state.lang][k];
-        });
-        document.getElementById('kpiOrders').textContent = String(state.orders.length);
-        document.getElementById('kpiCodRevoked').textContent = `Silent COD Revoked: ${state.silentCodRevokedCount}`;
-        document.getElementById('kpiGross').textContent = '₹' + f.gross.toLocaleString('en-IN');
-        document.getElementById('kpiGstSplit').textContent = `CGST ₹${f.cgst} + SGST ₹${f.sgst}`;
-        document.getElementById('kpiWallet').textContent = '₹' + f.retained.toLocaleString('en-IN');
-        document.getElementById('kpiPendingDue').textContent = `Pending Payouts: ₹${f.pendingDue.toLocaleString('en-IN')}`;
-        document.getElementById('kpiPartner').textContent = '₹' + f.partnerShare.toLocaleString('en-IN');
-        document.getElementById('kpiOndcRate').textContent = `ONDC Comm: ${state.ondcCommissionPct}%`;
-        document.getElementById('kpiSurge').textContent = Number(state.surge).toFixed(1) + 'x';
-        document.getElementById('kpiLockStatus').textContent = `Zero-Payout Lock: ${state.zeroPayoutLock ? 'ON' : 'OFF'}`;
-        document.getElementById('piiRevealBtn').textContent = state.piiRevealed ? '🔓 PII Revealed' : '🔒 PII Masked';
-      }
-
-      function openFolderDrawer() {
-        document.getElementById('folderDrawer').classList.add('open');
-        document.getElementById('drawerBackdrop').style.display = 'block';
-      }
-
-      function closeFolderDrawer() {
-        document.getElementById('folderDrawer').classList.remove('open');
-        if (!document.getElementById('drawer360').classList.contains('open')) {
-          document.getElementById('drawerBackdrop').style.display = 'none';
-        }
-      }
-
-      function openFolder(id, subTab) {
-        state.activeFolder = id;
-        if (subTab) state.activeSubTab = subTab;
-        else if (id === 1) state.activeSubTab = 'commands';
-        else if (id === 5) state.activeSubTab = 'complaints';
-        else if (id === 7) state.activeSubTab = 'offers';
-        else if (id === 8) state.activeSubTab = 'calendar';
-        else if (id === 9 || id === 10) state.activeSubTab = 'ondc';
-        else if (id === 11 || id === 12) state.activeSubTab = 'ca';
-        else if (id === 13) state.activeSubTab = 'audit';
-        else if (id === 14) state.activeSubTab = 'snapshots';
-        else if (id === 15) state.activeSubTab = 'vault';
-        else if (id === 16) state.activeSubTab = 'intl_ondc';
-        else if (id === 17) state.activeSubTab = 'kyc_wallet';
-        else state.activeSubTab = 'orders';
-        save();
-        closeFolderDrawer();
-        renderAll();
-      }
-
-      function renderFolderDrawer() {
-        const list = document.getElementById('folderList');
-        list.innerHTML = '';
-        FOLDERS.forEach((f) => {
-          const b = document.createElement('button');
-          b.type = 'button';
-          b.className = 'folder-btn' + (f.id === state.activeFolder ? ' active' : '');
-          b.innerHTML = `<span>${f.icon}</span><span>${state.lang === 'te' ? f.te : f.en}</span>`;
-          b.addEventListener('click', () => openFolder(f.id));
-          list.appendChild(b);
-        });
-      }
-
-      function getSubTabs(id) {
-        const all = {
-          orders: 'Orders',
-          ca: 'CA & Settlements',
-          ondc: 'ONDC & Ping',
-          commands: '100 Commands',
-          ecosystem: 'Ecosystem (72)',
-          complaints: 'Complaints & Reviews',
-          calendar: 'Festival & Surge',
-          offers: 'Offers',
-          vault: 'Vault & PIN',
-          intl_ondc: 'ONDC & Intl URL Tie-Ups',
-          kyc_wallet: 'Digital KYC Wallet',
-          snapshots: 'Snapshots',
-          audit: 'Audit Log'
-        };
-        const map = {
-          1: ['commands', 'orders', 'complaints', 'audit'],
-          5: ['complaints', 'orders', 'audit'],
-          7: ['offers', 'calendar', 'audit'],
-          8: ['calendar', 'offers', 'orders'],
-          9: ['ondc', 'ecosystem', 'ca'],
-          10: ['ondc', 'intl_ondc', 'audit'],
-          11: ['ca', 'orders', 'audit'],
-          12: ['ca', 'audit'],
-          13: ['audit', 'snapshots'],
-          14: ['snapshots', 'audit'],
-          15: ['vault', 'audit'],
-          16: ['intl_ondc', 'ondc'],
-          17: ['kyc_wallet', 'audit']
-        };
-        const keys = map[id] || ['orders', 'ca', 'complaints', 'audit'];
-        return keys.map((k) => ({ id: k, label: all[k] }));
-      }
-
-      function renderWorkspace() {
-        const folder = FOLDERS.find((f) => f.id === state.activeFolder) || FOLDERS[0];
-        document.getElementById('folderMeta').textContent = `FOLDER ${String(folder.id).padStart(2, '0')} / 17 • EXCLUSIVE VIEW`;
-        document.getElementById('folderTitle').textContent = state.lang === 'te' ? folder.te : folder.en;
-        document.getElementById('folderDesc').textContent = folder.desc;
-
-        const tabs = getSubTabs(folder.id);
-        if (!tabs.some((t) => t.id === state.activeSubTab)) state.activeSubTab = tabs[0].id;
-
-        const subBar = document.getElementById('subtabs');
-        subBar.innerHTML = '';
-        tabs.forEach((t) => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'subtab' + (t.id === state.activeSubTab ? ' active' : '');
-          btn.textContent = t.label;
-          btn.addEventListener('click', () => { state.activeSubTab = t.id; save(); renderWorkspace(); });
-          subBar.appendChild(btn);
-        });
-
-        const body = document.getElementById('folderBody');
-        const fin = calcFinance();
-
-        if (state.activeSubTab === 'commands') renderCommands100(body);
-        else if (state.activeSubTab === 'orders') renderOrders(body);
-        else if (state.activeSubTab === 'ca') renderCA(body, fin);
-        else if (state.activeSubTab === 'ondc') renderONDC(body, fin);
-        else if (state.activeSubTab === 'intl_ondc') renderIntlOndcTieUps(body);
-        else if (state.activeSubTab === 'calendar') renderCalendar(body, fin);
-        else if (state.activeSubTab === 'complaints') renderComplaints(body);
-        else if (state.activeSubTab === 'ecosystem') renderEcosystem(body);
-        else if (state.activeSubTab === 'offers') renderOffers(body);
-        else if (state.activeSubTab === 'vault') renderVault(body);
-        else if (state.activeSubTab === 'kyc_wallet') renderKycWallet(body);
-        else if (state.activeSubTab === 'snapshots') renderSnapshots(body);
-        else renderAudit(body);
-      }
-
-      function renderCommands100(body) {
-        const q = cmdSearchQuery.trim().toLowerCase();
-        const activeCount = Object.values(state.cmdStates).filter(Boolean).length;
-        body.innerHTML = `
-          <div class="card-2" style="margin-bottom:10px">
-            <div class="row" style="justify-content:space-between">
-              <div>
-                <strong>⚡ Command Center (#001–#100)</strong>
-                <span class="pill pill-ok" style="margin-left:6px">${activeCount} / 100 ACTIVE</span>
-              </div>
-              <div class="row">
-                <input id="cmdSearchInput" class="input" placeholder="Search #001–#100 or name..." value="${escHtml(cmdSearchQuery)}" style="width:220px" />
-                <button type="button" id="btnCmdAllOn" class="btn btn-sm btn-emerald">All ON</button>
-                <button type="button" id="btnCmdReset" class="btn btn-sm">Default</button>
-              </div>
-            </div>
-          </div>
-          <div class="map-box" style="margin-bottom:10px">
-            <div class="zone-lbl" style="top:8px;left:8px">Z-01</div>
-            <div class="zone-lbl" style="top:8px;right:8px">Z-02</div>
-            <div class="zone-lbl" style="bottom:8px;left:8px">Z-03</div>
-            <div class="zone-lbl" style="bottom:8px;right:8px">Z-04</div>
-            ${state.entities.map((e) => `<button type="button" class="pin" style="left:${e.x}%;top:${e.y}%;background:${e.color}" data-pin360="${e.id}">${e.id}</button>`).join('')}
-          </div>
-          <div class="grid-2">
-            ${CMD_CATEGORIES.map((cat, ci) => {
-              const rows = cat.items.map((name, ii) => {
-                const num = ci * 10 + ii + 1;
-                const code = String(num).padStart(3, '0');
-                const match = !q || code.includes(q) || name.toLowerCase().includes(q) || cat.en.toLowerCase().includes(q);
-                return match ? { num, code, name } : null;
-              }).filter(Boolean);
-              if (!rows.length) return '';
-              return `<div class="card-2">
-                <div class="row" style="justify-content:space-between;margin-bottom:6px">
-                  <strong>#${cat.range} • ${state.lang === 'te' ? cat.te : cat.en}</strong>
-                  <span style="font-size:11px;color:var(--muted)">${cat.why}</span>
-                </div>
-                ${rows.map((r) => {
-                  const on = Boolean(state.cmdStates[r.num]);
-                  return `<div class="row" style="justify-content:space-between;padding:4px 0;border-bottom:1px solid rgba(37,56,94,0.45)">
-                    <span style="font-size:11.5px"><code>#${r.code}</code> ${escHtml(r.name)}</span>
-                    <button type="button" class="btn btn-sm ${on ? 'btn-emerald' : ''}" data-cmd-toggle="${r.num}">${on ? 'ON' : 'OFF'}</button>
-                  </div>`;
-                }).join('')}
-              </div>`;
-            }).join('')}
-          </div>
-        `;
-        document.getElementById('cmdSearchInput').addEventListener('input', (e) => { cmdSearchQuery = e.target.value; renderWorkspace(); });
-        document.getElementById('btnCmdAllOn').addEventListener('click', () => {
-          for (let i = 1; i <= 100; i++) state.cmdStates[i] = true;
-          save(); appendAudit('Commands', 'All ON', '100/100'); renderWorkspace(); toast('All 100 commands ON');
-        });
-        document.getElementById('btnCmdReset').addEventListener('click', () => {
-          for (let i = 1; i <= 100; i++) state.cmdStates[i] = i % 13 !== 0;
-          save(); appendAudit('Commands', 'Reset', 'Default'); renderWorkspace(); toast('Commands reset');
-        });
-        body.querySelectorAll('[data-pin360]').forEach((b) => b.addEventListener('click', () => open360(b.dataset.pin360)));
-        body.querySelectorAll('[data-cmd-toggle]').forEach((b) => b.addEventListener('click', () => {
-          const n = Number(b.dataset.cmdToggle);
-          state.cmdStates[n] = !state.cmdStates[n];
-          save(); appendAudit('Commands', `#${String(n).padStart(3, '0')}`, state.cmdStates[n] ? 'ON' : 'OFF'); renderWorkspace();
-        }));
-      }
-
-      function renderOrders(body) {
-        body.innerHTML = `
-          <div class="row" style="margin-bottom:8px;justify-content:space-between">
-            <label class="row" style="font-size:12px">
-              <input id="chkZeroLock" type="checkbox" ${state.zeroPayoutLock ? 'checked' : ''} />
-              <strong>Customer-Fault Cancel Zero-Payout Lock (Rider & Shop = ₹0)</strong>
-            </label>
-            <button type="button" id="btnRevokeCod" class="btn btn-sm btn-amber">🚫 Silent COD Revoke</button>
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>Order</th><th>Account</th><th>Zone</th><th>Channel</th><th>Amount</th><th>Status</th><th>Payout Lock</th><th>Actions</th></tr></thead>
-              <tbody>
-                ${state.orders.map((o) => {
-                  const locked = o.status === 'Cancelled' && state.zeroPayoutLock && o.fault === 'Customer';
-                  return `<tr>
-                    <td><strong>${escHtml(o.id)}</strong></td>
-                    <td>${escHtml(o.customer)}<div><small style="color:var(--muted)">${escHtml(maskPhone(o.phone))}</small></div></td>
-                    <td>${escHtml(o.zone)}</td>
-                    <td>${escHtml(o.channel)}</td>
-                    <td>₹${o.amount}</td>
-                    <td><span class="pill ${o.status === 'Cancelled' ? 'pill-bad' : o.status === 'Delivered' ? 'pill-ok' : 'pill-sky'}">${escHtml(o.status)}</span></td>
-                    <td>${locked ? '<span class="pill pill-warn">₹0 LOCKED</span>' : `R:₹${o.riderPay} / S:₹${o.shopPay}`}</td>
-                    <td class="row">
-                      <button type="button" class="btn btn-sm btn-rose" data-cancel="${escHtml(o.id)}">Customer Cancel</button>
-                      <button type="button" class="btn btn-sm" data-inspect="${escHtml(o.entityId)}">360°</button>
-                    </td>
-                  </tr>`;
-                }).join('')}
-              </tbody>
-            </table>
-          </div>
-        `;
-        document.getElementById('chkZeroLock').addEventListener('change', (e) => {
-          state.zeroPayoutLock = Boolean(e.target.checked);
-          save(); appendAudit('Orders', 'ZeroPayoutLock', String(state.zeroPayoutLock)); renderAll();
-        });
-        document.getElementById('btnRevokeCod').addEventListener('click', () => {
-          state.silentCodRevokedCount += 1;
-          save(); appendAudit('COD', 'Silent Revoke', `Count=${state.silentCodRevokedCount}`); renderAll(); toast('Silent COD revoked');
-        });
-        body.querySelectorAll('[data-cancel]').forEach((b) => {
-          b.addEventListener('click', () => {
-            const ord = state.orders.find((x) => x.id === b.dataset.cancel);
-            if (!ord) return;
-            ord.status = 'Cancelled';
-            ord.fault = 'Customer';
-            if (state.zeroPayoutLock) { ord.riderPay = 0; ord.shopPay = 0; }
-            save(); appendAudit('Orders', `Cancel ${ord.id}`, `ZeroLock=${state.zeroPayoutLock}`); renderAll();
-          });
-        });
-        body.querySelectorAll('[data-inspect]').forEach((b) => b.addEventListener('click', () => open360(b.dataset.inspect)));
-      }
-
-      function openInvoiceModal(filename, text) {
-        invoiceModalPayload = { name: filename, text };
-        document.getElementById('invoicePreviewText').textContent = text;
-        document.getElementById('invoiceModal').classList.add('open');
-      }
-
-      function renderCA(body, f) {
-        const list = Array.isArray(state.settlements) ? state.settlements : [];
-        const filtered = list.filter((s) => (settlementRoleFilter === 'All' || s.role === settlementRoleFilter) && (settlementCycleFilter === 'All' || s.cycle === settlementCycleFilter));
-        const active = filtered.find((s) => s.id === selectedSettlementId) || list.find((s) => s.id === selectedSettlementId) || filtered[0] || null;
-        if (active) selectedSettlementId = active.id;
-        const calc = active ? calcNetPayable(active) : null;
-
-        body.innerHTML = `
-          <div class="kpis" style="margin-bottom:10px">
-            <div class="card-2"><div class="kpi-lbl">Gross GMV</div><div class="kpi-val">₹${f.gross}</div></div>
-            <div class="card-2"><div class="kpi-lbl">Taxable Comm</div><div class="kpi-val">₹${f.taxableComm}</div></div>
-            <div class="card-2"><div class="kpi-lbl">CGST + SGST</div><div class="kpi-val" style="color:#fcd34d">₹${f.cgst} + ₹${f.sgst}</div></div>
-            <div class="card-2"><div class="kpi-lbl">Partner Out</div><div class="kpi-val" style="color:#fda4af">₹${f.partnerShare}</div></div>
-            <div class="card-2"><div class="kpi-lbl">Trial Balance</div><div class="kpi-val" style="color:#6ee7b7">DR=CR</div></div>
-          </div>
-          <div class="row" style="margin-bottom:10px">
-            <button type="button" id="btnCsv" class="btn btn-sm btn-emerald">⬇ Govt GST/TDS/Ins CSV</button>
-            <button type="button" id="btnAuditJson" class="btn btn-sm">⬇ CA Audit JSON</button>
-            <label class="row" style="font-size:11.5px">TDS Rider % <input id="tdsRiderPct" type="number" min="0" max="30" step="0.1" class="input" value="${state.tdsRates.Rider}" style="width:64px" /></label>
-            <label class="row" style="font-size:11.5px">TDS Shop % <input id="tdsShopPct" type="number" min="0" max="30" step="0.1" class="input" value="${state.tdsRates.Shop}" style="width:64px" /></label>
-            <label class="row" style="font-size:11.5px">TDS Salary % <input id="tdsSalaryPct" type="number" min="0" max="30" step="0.1" class="input" value="${state.tdsRates.Salary}" style="width:64px" /></label>
-            <label class="row" style="font-size:11.5px">Health Ins % <input id="insHealthPct" type="number" min="0" max="25" step="0.1" class="input" value="${state.insuranceRates.healthPct}" style="width:64px" /></label>
-            <label class="row" style="font-size:11.5px">Accident Ins % <input id="insAccPct" type="number" min="0" max="25" step="0.1" class="input" value="${state.insuranceRates.accidentalPct}" style="width:64px" /></label>
-            <label class="row" style="font-size:11.5px"><input id="insRiderOnly" type="checkbox" ${state.insuranceRates.riderOnly ? 'checked' : ''} /> Rider Only</label>
-          </div>
-          <div class="card-2" style="margin-bottom:10px">
-            <div class="row" style="justify-content:space-between;margin-bottom:8px">
-              <strong>🏦 Payout Settlement Desk (Riders, Shops & Monthly Salaries)</strong>
-              <div class="row">
-                <select id="stlRoleFilter" class="select">
-                  <option value="All" ${settlementRoleFilter === 'All' ? 'selected' : ''}>All Roles</option>
-                  <option value="Rider" ${settlementRoleFilter === 'Rider' ? 'selected' : ''}>Riders</option>
-                  <option value="Shop" ${settlementRoleFilter === 'Shop' ? 'selected' : ''}>Shops</option>
-                  <option value="Salary" ${settlementRoleFilter === 'Salary' ? 'selected' : ''}>Salaries</option>
-                </select>
-                <select id="stlCycleFilter" class="select">
-                  <option value="All" ${settlementCycleFilter === 'All' ? 'selected' : ''}>All Cycles</option>
-                  <option value="Daily" ${settlementCycleFilter === 'Daily' ? 'selected' : ''}>Daily</option>
-                  <option value="Weekly" ${settlementCycleFilter === 'Weekly' ? 'selected' : ''}>Weekly</option>
-                  <option value="Monthly" ${settlementCycleFilter === 'Monthly' ? 'selected' : ''}>Monthly</option>
-                </select>
-              </div>
-            </div>
-            <div class="table-wrap">
-              <table>
-                <thead><tr><th>Beneficiary (Click)</th><th>Role / Cycle</th><th>Earning</th><th>Wallet</th><th>Minus</th><th>Used</th><th>TDS</th><th>Health/Acc Ins</th><th>Payable</th><th>Bank</th><th>Status</th></tr></thead>
-                <tbody>
-                  ${filtered.map((s) => {
-                    const c = calcNetPayable(s);
-                    const sel = active && active.id === s.id;
-                    return `<tr style="${sel ? 'background:rgba(16,185,129,0.12)' : ''}">
-                      <td><button type="button" class="btn btn-sm" data-stl-pick="${escHtml(s.id)}"><strong>${escHtml(s.name)}</strong></button></td>
-                      <td>${escHtml(s.role)} • <span class="pill pill-sky">${escHtml(s.cycle)}</span></td>
-                      <td>₹${c.earnings}</td>
-                      <td style="color:${Number(s.walletBalance) < 0 ? '#fda4af' : '#6ee7b7'}">₹${s.walletBalance}</td>
-                      <td style="color:#fda4af">₹${c.minus}</td>
-                      <td>₹${c.used}</td>
-                      <td style="color:#fcd34d">₹${c.tdsAmount} (${c.tdsRate}%)</td>
-                      <td style="color:#7dd3fc">₹${c.insuranceTotal} (H:₹${c.healthInsAmount}/A:₹${c.accidentalInsAmount})</td>
-                      <td><strong>₹${c.payable}</strong>${c.blockedByMinus ? ' <span class="pill pill-bad">MINUS LOCK</span>' : ''}</td>
-                      <td>${s.verified ? '<span class="pill pill-ok">VERIFIED</span>' : '<span class="pill pill-warn">UNVERIFIED</span>'}</td>
-                      <td><span class="pill ${s.status === 'Sent' ? 'pill-ok' : s.status === 'Blocked' ? 'pill-bad' : 'pill-warn'}">${escHtml(s.status)}</span></td>
-                    </tr>`;
-                  }).join('')}
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          ${active && calc ? `
-            <div class="card-2">
-              <div class="row" style="justify-content:space-between;margin-bottom:8px">
-                <div>
-                  <span class="pill pill-sky">VERIFICATION PANEL</span>
-                  <strong style="font-size:14px;margin-left:6px">${escHtml(active.name)}</strong>
-                  <div style="font-size:11.5px;color:var(--muted)">Bank: ${escHtml(active.bankName)} • Acct: <code>${escHtml(state.piiRevealed ? active.accountMasked : 'XXXXXX••' + active.accountMasked.slice(-2))}</code> • IFSC: <code>${escHtml(active.ifsc)}</code></div>
-                </div>
-                <div class="row">
-                  <button type="button" id="btnToggleBankVerify" class="btn btn-sm btn-amber">${active.verified ? 'Unverify Bank' : 'Verify Bank'}</button>
-                  <button type="button" id="btnPreviewInvoice" class="btn btn-sm btn-sky">📄 Invoice Preview</button>
-                  <input id="inpPayPin" type="password" inputmode="numeric" maxlength="6" class="input" placeholder="6-Digit PIN" style="width:118px;letter-spacing:2px" autocomplete="off" />
-                  <button type="button" id="btnSendDirectBank" class="btn btn-sm btn-emerald" ${!active.verified || calc.blockedByMinus || calc.payable <= 0 || active.status === 'Sent' ? 'disabled' : ''}>🔐 Send Bank Transfer (₹${calc.payable})</button>
-                </div>
-              </div>
-              <div class="table-wrap">
-                <table>
-                  <thead><tr><th>Orders</th><th>Base Earning</th><th>Surge Earned</th><th>Wallet (+)</th><th>Penalties (-)</th><th>Used (-)</th><th>Minus (-)</th><th>TDS (${calc.tdsRate}%)</th><th>Health Ins (${calc.healthPct}%)</th><th>Accident Ins (${calc.accidentalPct}%)</th><th>Net Payable</th></tr></thead>
-                  <tbody>
-                    <tr>
-                      <td><strong>${calc.ordersCount}</strong></td>
-                      <td style="color:#6ee7b7">₹${calc.earnings}</td>
-                      <td style="color:#7dd3fc">₹${calc.surgeEarnings}</td>
-                      <td>₹${calc.positiveWallet}</td>
-                      <td style="color:#fda4af">₹${calc.penalties}</td>
-                      <td style="color:#fcd34d">₹${calc.used}</td>
-                      <td style="color:#fda4af">₹${calc.minus}</td>
-                      <td style="color:#fcd34d">-₹${calc.tdsAmount}</td>
-                      <td style="color:#7dd3fc">-₹${calc.healthInsAmount}</td>
-                      <td style="color:#7dd3fc">-₹${calc.accidentalInsAmount}</td>
-                      <td><strong style="color:#6ee7b7">₹${calc.payable}</strong></td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          ` : ''}
-        `;
-
-        document.getElementById('btnCsv').addEventListener('click', () => {
-          const totals = (state.settlements || []).reduce((acc, s) => {
-            const c = calcNetPayable(s);
-            acc.tds += c.tdsAmount; acc.health += c.healthInsAmount; acc.accident += c.accidentalInsAmount;
-            return acc;
-          }, { tds: 0, health: 0, accident: 0 });
-          downloadFile(
-            'vegadrop-ca-gst-tds-insurance.csv',
-            `Gross,TaxableComm,CGST,SGST,PartnerShare,Retained,TotalTDS,HealthInsurance,AccidentalInsurance\n${f.gross},${f.taxableComm},${f.cgst},${f.sgst},${f.partnerShare},${f.retained},${totals.tds},${totals.health},${totals.accident}`,
-            'text/csv'
-          );
-          toast('GST, TDS & Insurance CSV exported');
-        });
-        const bindTds = (id, role) => {
-          const el = document.getElementById(id);
-          if (!el) return;
-          el.addEventListener('change', (e) => {
-            state.tdsRates[role] = Math.max(0, Math.min(30, Number(e.target.value || 0)));
-            save(); appendAudit('TDS', `${role} Rate`, `${state.tdsRates[role]}%`); renderWorkspace();
-          });
-        };
-        bindTds('tdsRiderPct', 'Rider');
-        bindTds('tdsShopPct', 'Shop');
-        bindTds('tdsSalaryPct', 'Salary');
-        const bindIns = (id, key) => {
-          const el = document.getElementById(id);
-          if (!el) return;
-          el.addEventListener('change', (e) => {
-            state.insuranceRates[key] = Math.max(0, Math.min(25, Number(e.target.value || 0)));
-            save(); appendAudit('Insurance', key, `${state.insuranceRates[key]}%`); renderWorkspace();
-          });
-        };
-        bindIns('insHealthPct', 'healthPct');
-        bindIns('insAccPct', 'accidentalPct');
-        const insRiderOnlyEl = document.getElementById('insRiderOnly');
-        if (insRiderOnlyEl) {
-          insRiderOnlyEl.addEventListener('change', (e) => {
-            state.insuranceRates.riderOnly = Boolean(e.target.checked);
-            save(); appendAudit('Insurance', 'RiderOnly', String(state.insuranceRates.riderOnly)); renderWorkspace();
-          });
-        }
-        document.getElementById('btnAuditJson').addEventListener('click', () => {
-          downloadFile('vegadrop-ca-audit.json', JSON.stringify({ finance: f, insuranceRates: state.insuranceRates, settlements: state.settlements, audit: state.audit }, null, 2), 'application/json');
-          toast('CA Audit JSON exported');
-        });
-        document.getElementById('stlRoleFilter').addEventListener('change', (e) => { settlementRoleFilter = e.target.value; renderWorkspace(); });
-        document.getElementById('stlCycleFilter').addEventListener('change', (e) => { settlementCycleFilter = e.target.value; renderWorkspace(); });
-        body.querySelectorAll('[data-stl-pick]').forEach((b) => b.addEventListener('click', () => { selectedSettlementId = b.dataset.stlPick; renderWorkspace(); }));
-        const vBtn = document.getElementById('btnToggleBankVerify');
-        if (vBtn && active) {
-          vBtn.addEventListener('click', () => {
-            active.verified = !active.verified;
-            if (active.verified && active.status === 'Blocked' && !calcNetPayable(active).blockedByMinus) active.status = 'Pending';
-            save(); appendAudit('Settlements', `Verify ${active.id}`, String(active.verified)); renderWorkspace();
-          });
-        }
-        const invBtn = document.getElementById('btnPreviewInvoice');
-        if (invBtn && active && calc) {
-          invBtn.addEventListener('click', () => {
-            const invoiceText = [
-              'VEGADROP (Maddineni Technologies Pvt Ltd) - RIDER / PAYOUT STATEMENT',
-              `Invoice ID: INV-${active.id}-${new Date().toISOString().slice(0, 10)}`,
-              `Beneficiary: ${active.name} (${active.role} • ${active.cycle})`,
-              `Bank: ${active.bankName} • IFSC: ${active.ifsc}`,
-              `Orders Completed: ${calc.ordersCount}`,
-              `Base Earnings: INR ${calc.earnings}`,
-              `Surge Earnings: INR ${calc.surgeEarnings}`,
-              `Wallet (+): INR ${calc.positiveWallet}`,
-              `Penalties (-): INR ${calc.penalties}`,
-              `Used Balance (-): INR ${calc.used}`,
-              `Minus Balance (-): INR ${calc.minus}`,
-              `TDS (${calc.tdsRate}%): -INR ${calc.tdsAmount}`,
-              `Health Insurance (${calc.healthPct}%): -INR ${calc.healthInsAmount}`,
-              `Accidental Insurance (${calc.accidentalPct}%): -INR ${calc.accidentalInsAmount}`,
-              `Net Bank Payable: INR ${calc.payable}`
-            ].join('\n');
-            openInvoiceModal(`vegadrop-invoice-${active.id}.txt`, invoiceText);
-            appendAudit('Invoice', `Previewed ${active.id}`, `Net ₹${calc.payable}`);
-          });
-        }
-        const sBtn = document.getElementById('btnSendDirectBank');
-        if (sBtn && active && calc) {
-          sBtn.addEventListener('click', () => {
-            const inp = document.getElementById('inpPayPin');
-            const pin = inp ? String(inp.value || '').trim() : '';
-            if (!/^\d{6}$/.test(pin)) { toast('6-digit numeric PIN compulsory'); if (inp) inp.focus(); return; }
-            if (pin !== String(state.payoutPin || '258046')) {
-              appendAudit('Settlements', `PIN Failed ${active.id}`, 'Invalid 6-digit PIN');
-              toast('Invalid 6-digit PIN! Blocked');
-              if (inp) inp.value = '';
-              return;
-            }
-            const invoiceNo = 'INV-' + active.id + '-' + Date.now().toString().slice(-5);
-            active.status = 'Sent';
-            active.earnings = 0; active.surgeEarnings = 0; active.penalties = 0; active.usedBalance = 0;
-            state.payouts.unshift({
-              id: 'PAY-' + Date.now(), invoiceNo, beneficiary: active.name, role: active.role,
-              amount: calc.payable, tdsDeducted: calc.tdsAmount,
-              healthInsurance: calc.healthInsAmount, accidentalInsurance: calc.accidentalInsAmount,
-              status: 'Released'
-            });
-            save();
-            appendAudit('Settlements', `Bank Transfer ${active.id}`, `PIN OK • ₹${calc.payable} (TDS ₹${calc.tdsAmount}, H-Ins ₹${calc.healthInsAmount}, A-Ins ₹${calc.accidentalInsAmount}, ${invoiceNo})`);
-            renderAll();
-            toast(`Sent ₹${calc.payable} • ${invoiceNo}`);
-          });
-        }
-      }
-
-      function renderONDC(body, f) {
-        body.innerHTML = `
-          <div class="grid-3" style="margin-bottom:12px">
-            <div class="card-2"><div class="kpi-lbl">Uniform ONDC Commission %</div><input id="inpOndcPct" type="number" min="0" max="50" class="input" value="${state.ondcCommissionPct}" style="width:100%;margin-top:6px" /></div>
-            <div class="card-2"><div class="kpi-lbl">Outbound Partner Share %</div><input id="inpPartnerPct" type="number" min="0" max="100" class="input" value="${state.partnerSharePct}" style="width:100%;margin-top:6px" /></div>
-            <div class="card-2"><div class="kpi-lbl">Net Retained Margin</div><div class="kpi-val" style="color:#6ee7b7">₹${f.retained}</div></div>
-          </div>
-          <div class="card-2" style="margin-bottom:10px">
-            <strong>Live Endpoints & WebCrypto Outbound Keys (Zero Dummy Seeds)</strong>
-            <div class="row" style="margin-top:8px">
-              <input id="epName" class="input" placeholder="Partner / Gateway Name" />
-              <input id="epUrl" class="input" placeholder="https://live-partner-domain/beckn" style="flex:1;min-width:200px" />
-              <button type="button" id="btnAddEp" class="btn btn-sm btn-emerald">+ Add & Ping</button>
-              <button type="button" id="btnAddKey" class="btn btn-sm btn-amber">+ Generate Key</button>
-            </div>
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>Type</th><th>Name</th><th>URL / Token</th><th>Status</th><th>Actions</th></tr></thead>
-              <tbody>
-                ${state.ondcEndpoints.length === 0 && state.tieupKeys.length === 0 ? '<tr><td colspan="5" style="color:var(--muted)">No live endpoints or keys yet.</td></tr>' : ''}
-                ${state.ondcEndpoints.map((e) => `<tr>
-                  <td>Endpoint</td><td>${escHtml(e.name)}</td><td><code>${escHtml(e.url)}</code></td>
-                  <td><span class="pill ${e.status === 'Reachable' ? 'pill-ok' : 'pill-warn'}">${escHtml(e.status)}${e.latency ? ` (${e.latency}ms)` : ''}</span></td>
-                  <td class="row"><button type="button" class="btn btn-sm" data-ping-ep="${escHtml(e.id)}">Ping</button><button type="button" class="btn btn-sm btn-rose" data-del-ep="${escHtml(e.id)}">Remove</button></td>
-                </tr>`).join('')}
-                ${state.tieupKeys.map((k) => `<tr>
-                  <td>Live Key</td><td>${escHtml(k.partner)}</td><td><code>${escHtml(maskSecret(k.token))}</code></td>
-                  <td><span class="pill ${k.status === 'Active' ? 'pill-ok' : 'pill-bad'}">${escHtml(k.status)}</span></td>
-                  <td class="row"><button type="button" class="btn btn-sm" data-copy-key="${escHtml(k.token)}">Copy</button><button type="button" class="btn btn-sm btn-amber" data-rot-key="${escHtml(k.id)}">Rotate</button><button type="button" class="btn btn-sm btn-rose" data-rev-key="${escHtml(k.id)}">Revoke</button></td>
-                </tr>`).join('')}
-              </tbody>
-            </table>
-          </div>
-        `;
-        document.getElementById('inpOndcPct').addEventListener('change', (e) => { state.ondcCommissionPct = Math.max(0, Number(e.target.value || 0)); save(); appendAudit('ONDC', 'Comm %', `${state.ondcCommissionPct}%`); renderAll(); });
-        document.getElementById('inpPartnerPct').addEventListener('change', (e) => { state.partnerSharePct = Math.max(0, Number(e.target.value || 0)); save(); appendAudit('ONDC', 'Share %', `${state.partnerSharePct}%`); renderAll(); });
-        document.getElementById('btnAddEp').addEventListener('click', async () => {
-          const name = document.getElementById('epName').value.trim();
-          const url = normalizeUrl(document.getElementById('epUrl').value);
-          if (!name || !url) return toast('Enter valid name and URL');
-          const ep = { id: 'EP-' + Date.now(), name, url, status: 'Pinging...', latency: null };
-          state.ondcEndpoints.unshift(ep); save(); appendAudit('ONDC', 'Add Endpoint', name); renderWorkspace();
-          const res = await pingEndpoint(url); ep.status = res.note; ep.latency = res.ms; save(); renderWorkspace();
-        });
-        document.getElementById('btnAddKey').addEventListener('click', () => {
-          const name = document.getElementById('epName').value.trim();
-          if (!name) return toast('Enter partner name first');
-          state.tieupKeys.unshift({ id: 'KEY-' + Date.now(), partner: name, token: generateLiveKey('vd_live'), status: 'Active' });
-          save(); appendAudit('ONDC', 'Gen Key', name); renderWorkspace(); toast('Live key generated');
-        });
-        body.querySelectorAll('[data-copy-key]').forEach((b) => b.addEventListener('click', () => { copyToClipboard(b.dataset.copyKey); appendAudit('ONDC', 'Copy Key', 'Clipboard'); }));
-        body.querySelectorAll('[data-ping-ep]').forEach((b) => b.addEventListener('click', async () => {
-          const ep = state.ondcEndpoints.find((x) => x.id === b.dataset.pingEp); if (!ep) return;
-          ep.status = 'Pinging...'; renderWorkspace();
-          const res = await pingEndpoint(ep.url); ep.status = res.note; ep.latency = res.ms; save(); renderWorkspace();
-        }));
-        body.querySelectorAll('[data-del-ep]').forEach((b) => b.addEventListener('click', () => {
-          state.ondcEndpoints = state.ondcEndpoints.filter((x) => x.id !== b.dataset.delEp); save(); renderWorkspace();
-        }));
-        body.querySelectorAll('[data-rot-key]').forEach((b) => b.addEventListener('click', () => {
-          const k = state.tieupKeys.find((x) => x.id === b.dataset.rotKey); if (!k) return;
-          k.token = generateLiveKey('vd_live'); k.status = 'Active'; save(); appendAudit('ONDC', 'Rotate Key', k.partner); renderWorkspace(); toast('Key rotated');
-        }));
-        body.querySelectorAll('[data-rev-key]').forEach((b) => b.addEventListener('click', () => {
-          const k = state.tieupKeys.find((x) => x.id === b.dataset.revKey); if (!k) return;
-          k.status = 'Revoked'; save(); appendAudit('ONDC', 'Revoke Key', k.partner); renderWorkspace(); toast('Key revoked');
-        }));
-      }
-
-      function renderIntlOndcTieUps(body) {
-        const tieUps = Array.isArray(state.intlTieUps) ? state.intlTieUps : [];
-        body.innerHTML = `
-          <div class="card-2" style="margin-bottom:12px">
-            <strong>🌍 International URL & API Key Tie-Ups (Dedicated Folder 16)</strong>
-            <div class="row" style="margin-top:8px">
-              <input id="intlCompany" class="input" placeholder="Company Name" style="flex:1;min-width:150px" />
-              <input id="intlRegion" class="input" placeholder="Country / Region" style="width:150px" />
-              <input id="intlDomain" class="input" placeholder="ONDC:RET10" style="width:130px" />
-              <input id="intlUrl" class="input" placeholder="https://partner-domain/url" style="flex:1;min-width:200px" />
-              <input id="intlKey" class="input" placeholder="Real API Key (optional)" style="width:180px" />
-              <button type="button" id="btnAddIntl" class="btn btn-sm btn-emerald">+ Add & Ping</button>
-            </div>
-          </div>
-          <div class="table-wrap" style="margin-bottom:12px">
-            <table>
-              <thead><tr><th>Company</th><th>Region</th><th>Domain</th><th>URL</th><th>API Key</th><th>Ping</th><th>Actions</th></tr></thead>
-              <tbody>
-                ${tieUps.length === 0 ? '<tr><td colspan="7" style="color:var(--muted)">No tie-ups connected yet.</td></tr>' : ''}
-                ${tieUps.map((t) => `<tr>
-                  <td><strong>${escHtml(t.company)}</strong></td><td>${escHtml(t.region)}</td><td><code>${escHtml(t.domain)}</code></td><td><code>${escHtml(t.url)}</code></td>
-                  <td><code>${escHtml(maskSecret(t.apiKey))}</code></td>
-                  <td><span class="pill ${t.probeStatus === 'Reachable' ? 'pill-ok' : 'pill-warn'}">${escHtml(t.probeStatus || t.status)}${t.latency ? ` (${t.latency}ms)` : ''}</span></td>
-                  <td class="row"><button type="button" class="btn btn-sm" data-intl-ping="${escHtml(t.id)}">Ping</button><button type="button" class="btn btn-sm btn-amber" data-intl-rot="${escHtml(t.id)}">Rotate</button></td>
-                </tr>`).join('')}
-              </tbody>
-            </table>
-          </div>
-          <div class="card-2">
-            <div class="row" style="justify-content:space-between;margin-bottom:8px">
-              <strong>🇮🇳 India ONDC Network Companies Directory</strong>
-              <input id="ondcDirSearch" class="input" placeholder="Filter ONDC..." style="width:200px" />
-            </div>
-            <div class="grid-3">
-              ${INDIA_ONDC_COMPANIES.map((c, idx) => `<div class="card" data-ondc-card="${escHtml((c.name + ' ' + c.sector + ' ' + c.domain).toLowerCase())}">
-                <div class="row" style="justify-content:space-between"><strong>${escHtml(c.name)}</strong><span class="pill pill-sky">${escHtml(c.domain)}</span></div>
-                <div style="font-size:11.5px;color:var(--muted);margin:4px 0">${escHtml(c.sector)}</div>
-                <input class="input" data-ondc-url="${idx}" placeholder="Paste live Beckn URL" style="width:100%;margin-bottom:6px;font-size:11px" />
-                <button type="button" class="btn btn-sm btn-emerald" data-ondc-add="${idx}">+ Connect Live</button>
-              </div>`).join('')}
-            </div>
-          </div>
-        `;
-        document.getElementById('btnAddIntl').addEventListener('click', async () => {
-          const company = document.getElementById('intlCompany').value.trim();
-          const region = document.getElementById('intlRegion').value.trim() || 'International';
-          const domain = document.getElementById('intlDomain').value.trim() || 'ONDC:RET10';
-          const url = normalizeUrl(document.getElementById('intlUrl').value);
-          const apiKey = document.getElementById('intlKey').value.trim() || generateLiveKey('intl_live');
-          if (!company || !url) return toast('Enter Company Name and valid URL');
-          const row = { id: 'INTL-' + Date.now(), company, region, domain, url, apiKey, status: 'Active', probeStatus: 'Pinging...', latency: null };
-          state.intlTieUps.unshift(row); save(); appendAudit('16. Intl ONDC', 'Add', company); renderWorkspace();
-          const res = await pingEndpoint(url); row.probeStatus = res.note; row.latency = res.ms; save(); renderWorkspace();
-        });
-        body.querySelectorAll('[data-intl-ping]').forEach((b) => b.addEventListener('click', async () => {
-          const item = state.intlTieUps.find((x) => x.id === b.dataset.intlPing); if (!item) return;
-          item.probeStatus = 'Pinging...'; renderWorkspace();
-          const res = await pingEndpoint(item.url); item.probeStatus = res.note; item.latency = res.ms; save(); renderWorkspace();
-        }));
-        body.querySelectorAll('[data-intl-rot]').forEach((b) => b.addEventListener('click', () => {
-          const item = state.intlTieUps.find((x) => x.id === b.dataset.intlRot); if (!item) return;
-          item.apiKey = generateLiveKey('intl_live'); save(); appendAudit('16. Intl ONDC', 'Rotate', item.company); renderWorkspace(); toast('Key rotated');
-        }));
-        const dirSearch = document.getElementById('ondcDirSearch');
-        if (dirSearch) {
-          dirSearch.addEventListener('input', () => {
-            const q = dirSearch.value.trim().toLowerCase();
-            body.querySelectorAll('[data-ondc-card]').forEach((card) => { card.style.display = !q || card.dataset.ondcCard.includes(q) ? '' : 'none'; });
-          });
-        }
-        body.querySelectorAll('[data-ondc-add]').forEach((b) => b.addEventListener('click', async () => {
-          const idx = Number(b.dataset.ondcAdd);
-          const c = INDIA_ONDC_COMPANIES[idx];
-          const urlInp = body.querySelector(`[data-ondc-url="${idx}"]`);
-          const url = normalizeUrl(urlInp ? urlInp.value : '');
-          if (!c || !url) { if (urlInp) urlInp.focus(); return toast('Paste live Beckn URL first'); }
-          const row = { id: 'ONDC-' + Date.now(), company: c.name, region: 'India (ONDC)', domain: c.domain, url, apiKey: generateLiveKey('ondc_live'), status: 'Active', probeStatus: 'Pinging...', latency: null };
-          state.intlTieUps.unshift(row); save(); appendAudit('16. Intl ONDC', 'Connect', c.name); renderWorkspace();
-          const res = await pingEndpoint(url); row.probeStatus = res.note; row.latency = res.ms; save(); renderWorkspace();
-        }));
-      }
-
-      function renderKycWallet(body) {
-        const list = Array.isArray(state.kycWallet) ? state.kycWallet : [];
-        const q = kycSearchQuery.trim().toLowerCase();
-        const filtered = list.filter((k) => {
-          const roleOk = kycRoleFilter === 'All' || k.role === kycRoleFilter;
-          const qOk = !q || String(k.name).toLowerCase().includes(q) || String(k.mobile).toLowerCase().includes(q) || String(k.id).toLowerCase().includes(q);
-          return roleOk && qOk;
-        });
-        const active = filtered.find((k) => k.id === selectedKycId) || list.find((k) => k.id === selectedKycId) || filtered[0] || null;
-        if (active) selectedKycId = active.id;
-
-        body.innerHTML = `
-          <div class="card-2" style="margin-bottom:10px">
-            <div class="row" style="justify-content:space-between;margin-bottom:8px">
-              <strong>🪪 Separate Digital KYC Wallet (Riders, Customers, Shops & Job Holders)</strong>
-              <div class="row">
-                <select id="kycRoleFilter" class="select">
-                  <option value="All" ${kycRoleFilter === 'All' ? 'selected' : ''}>All Roles</option>
-                  <option value="Rider" ${kycRoleFilter === 'Rider' ? 'selected' : ''}>Riders</option>
-                  <option value="Customer" ${kycRoleFilter === 'Customer' ? 'selected' : ''}>Customers</option>
-                  <option value="Shop" ${kycRoleFilter === 'Shop' ? 'selected' : ''}>Shops</option>
-                  <option value="Job Holder" ${kycRoleFilter === 'Job Holder' ? 'selected' : ''}>Job Holders</option>
-                </select>
-                <input id="kycSearchInp" class="input" placeholder="Search Name or Mobile..." value="${escHtml(kycSearchQuery)}" style="width:210px" />
-              </div>
-            </div>
-            <div class="table-wrap">
-              <table>
-                <thead><tr><th>Name (Click)</th><th>Mobile</th><th>Role</th><th>Doc Type</th><th>Status</th><th>Quick</th></tr></thead>
-                <tbody>
-                  ${filtered.length === 0 ? '<tr><td colspan="6" style="color:var(--muted)">No KYC records match.</td></tr>' : filtered.map((k) => `
-                    <tr style="${active && active.id === k.id ? 'background:rgba(16,185,129,0.12)' : ''}">
-                      <td><button type="button" class="btn btn-sm" data-kyc-pick="${escHtml(k.id)}"><strong>${escHtml(k.name)}</strong></button></td>
-                      <td><code>${escHtml(maskPhone(k.mobile))}</code></td>
-                      <td><span class="pill pill-sky">${escHtml(k.role)}</span></td>
-                      <td>${escHtml(k.docType)}</td>
-                      <td><span class="pill ${k.status === 'Verified' ? 'pill-ok' : k.status === 'Rejected' ? 'pill-bad' : 'pill-warn'}">${escHtml(k.status)}</span></td>
-                      <td><button type="button" class="btn btn-sm btn-rose" data-kyc-del="${escHtml(k.id)}">Delete</button></td>
-                    </tr>
-                  `).join('')}
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          <div class="grid-2">
-            <div class="card-2">
-              <strong>📄 Selected KYC Detail Display</strong>
-              ${active ? `
-                <div style="margin-top:8px;display:flex;flex-direction:column;gap:6px;font-size:12.5px">
-                  <div><strong>ID:</strong> <code>${escHtml(active.id)}</code> • <span class="pill pill-sky">${escHtml(active.role)}</span></div>
-                  <div><strong>Name:</strong> ${escHtml(active.name)}</div>
-                  <div><strong>Mobile:</strong> <code>${escHtml(maskPhone(active.mobile))}</code></div>
-                  <div><strong>Document:</strong> ${escHtml(active.docType)} — <code>${escHtml(maskSecret(active.docNumber))}</code></div>
-                  <div><strong>Note:</strong> ${escHtml(active.note || '-')}</div>
-                  <div style="margin-top:4px">
-                    <img src="${active.imageUrl ? escHtml(active.imageUrl) : safeSvgPlaceholder('KYC Image Not Uploaded')}" alt="KYC Document" style="max-width:100%;max-height:190px;border-radius:8px;border:1px solid var(--border);object-fit:contain" />
-                  </div>
-                  <div class="row" style="margin-top:6px">
-                    <button type="button" class="btn btn-sm btn-emerald" data-kyc-status="Verified">Mark Verified</button>
-                    <button type="button" class="btn btn-sm btn-amber" data-kyc-status="Pending">Mark Pending</button>
-                    <button type="button" class="btn btn-sm btn-rose" data-kyc-status="Rejected">Reject</button>
-                  </div>
-                </div>
-              ` : '<div style="color:var(--muted);margin-top:8px">Select a name above to display details.</div>'}
-            </div>
-
-            <div class="card-2">
-              <strong>✏️ Add New KYC Request / Edit Selected</strong>
-              <div style="display:flex;flex-direction:column;gap:7px;margin-top:8px">
-                <div class="row">
-                  <select id="kycFormRole" class="select" style="flex:1">
-                    <option value="Rider" ${active && active.role === 'Rider' ? 'selected' : ''}>Rider</option>
-                    <option value="Customer" ${active && active.role === 'Customer' ? 'selected' : ''}>Customer</option>
-                    <option value="Shop" ${active && active.role === 'Shop' ? 'selected' : ''}>Shop</option>
-                    <option value="Job Holder" ${active && active.role === 'Job Holder' ? 'selected' : ''}>Job Holder</option>
-                  </select>
-                  <select id="kycFormStatus" class="select" style="flex:1">
-                    <option value="Pending" ${active && active.status === 'Pending' ? 'selected' : ''}>Pending</option>
-                    <option value="Verified" ${active && active.status === 'Verified' ? 'selected' : ''}>Verified</option>
-                    <option value="Rejected" ${active && active.status === 'Rejected' ? 'selected' : ''}>Rejected</option>
-                  </select>
-                </div>
-                <input id="kycFormName" class="input" placeholder="Full Name" value="${escHtml(active ? active.name : '')}" />
-                <input id="kycFormMobile" class="input" placeholder="Mobile Number (+91...)" value="${escHtml(active ? active.mobile : '')}" />
-                <div class="row">
-                  <input id="kycFormDocType" class="input" placeholder="Doc Type (Aadhaar/DL/GST/PAN)" value="${escHtml(active ? active.docType : '')}" style="flex:1" />
-                  <input id="kycFormDocNum" class="input" placeholder="Doc Number" value="${escHtml(active ? active.docNumber : '')}" style="flex:1" />
-                </div>
-                <input id="kycFormNote" class="input" placeholder="Verification Note" value="${escHtml(active ? active.note : '')}" />
-                <label class="row" style="font-size:12px">
-                  <span>Upload KYC Photo:</span>
-                  <input id="kycFormFile" type="file" accept="image/*" class="input" style="flex:1" />
-                </label>
-                <div class="row">
-                  <button type="button" id="btnKycSaveEdit" class="btn btn-sm btn-emerald">💾 Save Edit</button>
-                  <button type="button" id="btnKycAddNew" class="btn btn-sm btn-amber">+ Add New Request</button>
-                </div>
-              </div>
-            </div>
-          </div>
-        `;
-
-        document.getElementById('kycRoleFilter').addEventListener('change', (e) => { kycRoleFilter = e.target.value; renderWorkspace(); });
-        document.getElementById('kycSearchInp').addEventListener('input', (e) => { kycSearchQuery = e.target.value; renderWorkspace(); });
-        body.querySelectorAll('[data-kyc-pick]').forEach((b) => b.addEventListener('click', () => { selectedKycId = b.dataset.kycPick; kycDraftImage = ''; renderWorkspace(); }));
-        body.querySelectorAll('[data-kyc-del]').forEach((b) => {
-          b.addEventListener('click', () => {
-            const id = b.dataset.kycDel;
-            state.kycWallet = state.kycWallet.filter((x) => x.id !== id);
-            if (selectedKycId === id) selectedKycId = state.kycWallet[0] ? state.kycWallet[0].id : '';
-            save(); appendAudit('17. KYC Wallet', 'Deleted', id); renderWorkspace(); toast('KYC removed');
-          });
-        });
-        const fileInp = document.getElementById('kycFormFile');
-        if (fileInp) {
-          fileInp.addEventListener('change', () => {
-            const file = fileInp.files && fileInp.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = () => { kycDraftImage = typeof reader.result === 'string' ? reader.result : ''; toast('KYC photo ready'); };
-            reader.readAsDataURL(file);
-          });
-        }
-        body.querySelectorAll('[data-kyc-status]').forEach((b) => {
-          b.addEventListener('click', () => {
-            if (!active) return;
-            active.status = b.dataset.kycStatus;
-            save(); appendAudit('17. KYC Wallet', 'Status', `${active.id} -> ${active.status}`); renderWorkspace();
-          });
-        });
-        const readForm = () => ({
-          role: document.getElementById('kycFormRole').value,
-          status: document.getElementById('kycFormStatus').value,
-          name: document.getElementById('kycFormName').value.trim(),
-          mobile: document.getElementById('kycFormMobile').value.trim(),
-          docType: document.getElementById('kycFormDocType').value.trim() || 'ID Proof',
-          docNumber: document.getElementById('kycFormDocNum').value.trim() || 'PENDING',
-          note: document.getElementById('kycFormNote').value.trim()
-        });
-        document.getElementById('btnKycSaveEdit').addEventListener('click', () => {
-          if (!active) return toast('Select a KYC record to edit');
-          const d = readForm();
-          if (!d.name || !d.mobile) return toast('Name and Mobile required');
-          Object.assign(active, d, { imageUrl: kycDraftImage || active.imageUrl || '' });
-          kycDraftImage = '';
-          save(); appendAudit('17. KYC Wallet', 'Edited', active.id); renderWorkspace(); toast('KYC updated');
-        });
-        document.getElementById('btnKycAddNew').addEventListener('click', () => {
-          const d = readForm();
-          if (!d.name || !d.mobile) return toast('Name and Mobile required');
-          const rec = { id: 'KYC-' + Date.now().toString().slice(-4), ...d, imageUrl: kycDraftImage || '' };
-          state.kycWallet.unshift(rec);
-          selectedKycId = rec.id;
-          kycDraftImage = '';
-          save(); appendAudit('17. KYC Wallet', 'Added Request', `${rec.id} (${rec.role})`); renderWorkspace(); toast('New KYC request added');
-        });
-      }
-
-      function renderCalendar(body, f) {
-        const c = state.calendar;
-        body.innerHTML = `
-          <div class="card-2" style="margin-bottom:10px">
-            <div class="row" style="justify-content:space-between">
-              <div>
-                <span class="pill pill-sky">FESTIVAL CALENDAR</span>
-                <strong style="font-size:15px;margin-left:6px">${escHtml(state.lang === 'te' ? c.titleTe : c.titleEn)}</strong>
-                <div style="font-size:12px;color:#fcd34d;margin-top:3px">${escHtml(state.lang === 'te' ? c.notablesTe : c.notablesEn)}</div>
-                <div style="font-size:11px;color:var(--muted);margin-top:2px">Forwarded: <strong>${c.forwards}</strong> • Z-01–Z-04</div>
-              </div>
-              <div class="row">
-                <input id="calDate" type="date" class="input" value="${escHtml(c.date)}" />
-                <button type="button" id="btnFwdPromo" class="btn btn-sm btn-emerald">📤 1-Click Forward Promo</button>
-              </div>
-            </div>
-          </div>
-          <div class="card-2">
-            <div class="row" style="justify-content:space-between;margin-bottom:8px">
-              <strong>Separate Surge Controls (Company Revenue Impact)</strong>
-              <div class="row">
-                <label class="row"><input type="checkbox" id="chkFest" ${c.festivalOn ? 'checked' : ''} /> Festival</label>
-                <label class="row"><input type="checkbox" id="chkSurgeMaster" ${c.surgeOn ? 'checked' : ''} /> Surge ON/OFF</label>
-              </div>
-            </div>
-            <div class="grid-3">
-              <div class="card"><div class="kpi-lbl">Shops Surge %</div><input id="pctShop" type="number" class="input" value="${c.shopPct}" style="width:100%;margin-top:4px" /></div>
-              <div class="card"><div class="kpi-lbl">Customers Surge %</div><input id="pctCust" type="number" class="input" value="${c.customerPct}" style="width:100%;margin-top:4px" /></div>
-              <div class="card"><div class="kpi-lbl">Riders Surge %</div><input id="pctRider" type="number" class="input" value="${c.riderPct}" style="width:100%;margin-top:4px" /></div>
-            </div>
-            <div style="margin-top:10px;font-size:13px">
-              Net Company Surge Impact: <strong style="color:${f.surgeRevImpact >= 0 ? '#6ee7b7' : '#fda4af'}">${f.surgeRevImpact >= 0 ? '+' : ''}₹${f.surgeRevImpact}</strong>
-            </div>
-          </div>
-        `;
-        const sync = () => {
-          c.date = document.getElementById('calDate').value || c.date;
-          c.festivalOn = document.getElementById('chkFest').checked;
-          c.surgeOn = document.getElementById('chkSurgeMaster').checked;
-          c.shopPct = Number(document.getElementById('pctShop').value || 0);
-          c.customerPct = Number(document.getElementById('pctCust').value || 0);
-          c.riderPct = Number(document.getElementById('pctRider').value || 0);
-          save(); appendAudit('Calendar', 'Surge', `S:${c.shopPct}% C:${c.customerPct}% R:${c.riderPct}%`); renderAll();
-        };
-        ['calDate', 'chkFest', 'chkSurgeMaster', 'pctShop', 'pctCust', 'pctRider'].forEach((id) => document.getElementById(id).addEventListener('change', sync));
-        document.getElementById('btnFwdPromo').addEventListener('click', () => { c.forwards += 1; save(); appendAudit('Calendar', 'Forward', c.date); renderWorkspace(); toast('Promo forwarded to Z-01–Z-04'); });
-      }
-
-      function renderComplaints(body) {
-        body.innerHTML = `
-          <div class="card-2" style="margin-bottom:10px">
-            <div class="row">
-              <select id="cmpCh" class="select"><option>Rider</option><option>Restaurant</option><option>Shop</option><option>Support</option><option>ONDC</option><option>URL-Link</option></select>
-              <input id="cmpEnt" class="input" placeholder="Entity ID" />
-              <input id="cmpText" class="input" placeholder="Complaint / Review note" style="flex:1;min-width:200px" />
-              <button type="button" id="btnAddCmp" class="btn btn-sm btn-emerald">+ Log</button>
-            </div>
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>ID</th><th>Channel</th><th>Entity</th><th>Rating</th><th>Note</th><th>Status</th><th>SLA</th><th>Actions</th></tr></thead>
-              <tbody>
-                ${state.complaints.map((c) => `<tr>
-                  <td>${escHtml(c.id)}</td><td>${escHtml(c.channel)}</td><td>${escHtml(c.entity)}</td><td>${c.rating}/5</td><td>${escHtml(c.text)}</td>
-                  <td><span class="pill ${c.status === 'Resolved' ? 'pill-ok' : 'pill-warn'}">${escHtml(c.status)}</span></td>
-                  <td>${c.escalated ? '<span class="pill pill-bad">ESCALATED</span>' : '<span class="pill pill-sky">NORMAL</span>'}</td>
-                  <td class="row">
-                    <button type="button" class="btn btn-sm" data-cmp-toggle="${escHtml(c.id)}">Toggle</button>
-                    <button type="button" class="btn btn-sm btn-rose" data-cmp-esc="${escHtml(c.id)}">Escalate</button>
-                  </td>
-                </tr>`).join('')}
-              </tbody>
-            </table>
-          </div>
-        `;
-        document.getElementById('btnAddCmp').addEventListener('click', () => {
-          const text = document.getElementById('cmpText').value.trim();
-          if (!text) return toast('Enter complaint note');
-          state.complaints.unshift({ id: 'CMP-' + Date.now().toString().slice(-4), channel: document.getElementById('cmpCh').value, entity: document.getElementById('cmpEnt').value.trim() || 'Z-01', rating: 3, text, status: 'Open', escalated: false });
-          save(); appendAudit('Complaints', 'Logged', text); renderWorkspace();
-        });
-        body.querySelectorAll('[data-cmp-toggle]').forEach((
+window.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openDrawer()}});
+render();
+</script>
+</body>
+</html>
