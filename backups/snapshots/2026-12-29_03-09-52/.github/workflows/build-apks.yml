@@ -1,0 +1,106 @@
+name: Build All 4 Vega Drop Android APKs
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - role: Customer
+            app_id: com.maddineni.vegadrop.customer
+            app_name: Vega Drop
+            entry: customer.html
+            apk_name: VegaDrop-Customer.apk
+          - role: Partner
+            app_id: com.maddineni.vegadrop.partner
+            app_name: Vega Drop Partner
+            entry: shop.html
+            apk_name: VegaDrop-Partner.apk
+          - role: Rider
+            app_id: com.maddineni.vegadrop.rider
+            app_name: Vega Drop Rider
+            entry: rider.html
+            apk_name: VegaDrop-Rider.apk
+          - role: Admin
+            app_id: com.maddineni.vegadrop.admin
+            app_name: Vega Drop Admin
+            entry: admin.html
+            apk_name: VegaDrop-Admin.apk
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Prepare www bundle for ${{ matrix.role }}
+        run: |
+          mkdir -p www
+          cp -f *.html *.js *.json *.svg www/ 2>/dev/null || true
+          cp -f "${{ matrix.entry }}" www/index.html
+
+      - name: Initialize Capacitor Android project
+        run: |
+          npm init -y
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          cat > capacitor.config.json <<EOF
+          {
+            "appId": "${{ matrix.app_id }}",
+            "appName": "${{ matrix.app_name }}",
+            "webDir": "www",
+            "server": { "androidScheme": "https" }
+          }
+          EOF
+          rm -rf android
+          npx cap add android
+          npx cap sync android
+
+      - name: Build Android APK via Gradle
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --max-workers=2 --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk "../${{ matrix.apk_name }}"
+
+      - name: Upload ${{ matrix.apk_name }} artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.apk_name }}
+          path: ${{ matrix.apk_name }}
+
+  publish-release:
+    needs: build-apk
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all APK artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: apks
+          merge-multiple: true
+
+      - name: Attach all 4 APKs to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Vega Drop Official Android APKs (Maddineni Technologies)
+          files: apks/*.apk
+          draft: false
+          prerelease: false
