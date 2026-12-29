@@ -20,6 +20,11 @@
     lc.defer = true;
     head.appendChild(lc);
 
+    var ap = document.createElement('script');
+    ap.src = 'vega-admin-pro.js';
+    ap.defer = true;
+    head.appendChild(ap);
+
     if (path.indexOf('shop.html') !== -1 || path.indexOf('vendor.html') !== -1) {
       var pa = document.createElement('script');
       pa.src = 'vega-partner-app.js';
