@@ -1,0 +1,1494 @@
+name: Vega Drop v2026 Upgrade Run
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/vega-v2-upgrade-run.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  upgrade-and-validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Write icon.svg, manifest.json, sw.js
+        run: |
+          cat << 'ICON_EOF' > icon.svg
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+            <defs>
+              <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#ff5722"/>
+                <stop offset="100%" stop-color="#0f172a"/>
+              </linearGradient>
+            </defs>
+            <rect width="512" height="512" rx="112" fill="url(#g)"/>
+            <path d="M138 148h66l52 148 52-148h66L284 378h-56L138 148z" fill="#ffffff"/>
+            <circle cx="256" cy="112" r="22" fill="#22c55e"/>
+          </svg>
+          ICON_EOF
+
+          cat << 'MANIFEST_EOF' > manifest.json
+          {
+            "name": "Vega Drop — Made in India Super App",
+            "short_name": "Vega Drop",
+            "description": "Made in India Local Commerce, Delivery & Ride Super App",
+            "start_url": "./index.html",
+            "scope": "./",
+            "display": "standalone",
+            "orientation": "portrait-primary",
+            "background_color": "#0f172a",
+            "theme_color": "#ff5722",
+            "icons": [
+              {
+                "src": "icon.svg",
+                "sizes": "any",
+                "type": "image/svg+xml",
+                "purpose": "any maskable"
+              }
+            ]
+          }
+          MANIFEST_EOF
+
+          cat << 'SW_EOF' > sw.js
+          const CACHE_NAME = 'vega-drop-v2026-sw-2';
+          const CORE_ASSETS = [
+            './',
+            './index.html',
+            './customer.html',
+            './shop.html',
+            './rider.html',
+            './admin.html',
+            './support.html',
+            './vega-core.js',
+            './vega-sync-bridge.js',
+            './manifest.json',
+            './icon.svg'
+          ];
+
+          self.addEventListener('install', (event) => {
+            event.waitUntil(
+              caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS)).catch(() => {})
+            );
+            self.skipWaiting();
+          });
+
+          self.addEventListener('activate', (event) => {
+            event.waitUntil(
+              caches.keys().then((keys) =>
+                Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+              )
+            );
+            self.clients.claim();
+          });
+
+          self.addEventListener('fetch', (event) => {
+            const req = event.request;
+            if (req.method !== 'GET') return;
+            const url = new URL(req.url);
+            if (url.hostname.includes('firebaseio.com')) return;
+            if (url.origin !== self.location.origin) return;
+            event.respondWith(
+              fetch(req)
+                .then((res) => {
+                  const copy = res.clone();
+                  caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {});
+                  return res;
+                })
+                .catch(() => caches.match(req))
+            );
+          });
+          SW_EOF
+
+      - name: Write vega-core.js and vega-sync-bridge.js
+        run: |
+          cat << 'CORE_EOF' > vega-core.js
+          /* Vega Drop Core v2026.15 — Made in India Super App Engine */
+          (function (global) {
+            'use strict';
+
+            const RTDB_URL = 'https://vega-drop-e5448-default-rtdb.firebaseio.com/pilotState.json';
+            const RTDB_BASE = 'https://vega-drop-e5448-default-rtdb.firebaseio.com/pilotState';
+            const STORAGE_KEY = 'vega_drop_pilot_state_v1';
+            const SCHEMA_KEY = 'vega_drop_schema_ver';
+            const VEGA_SCHEMA_VERSION = '2026.15';
+            const SESSION_PREFIX = 'vega_active_session_';
+
+            function purgeStaleStorage() {
+              try {
+                const cur = localStorage.getItem(SCHEMA_KEY);
+                if (cur !== VEGA_SCHEMA_VERSION) {
+                  const keys = [];
+                  for (let i = 0; i < localStorage.length; i++) {
+                    const k = localStorage.key(i);
+                    if (!k) continue;
+                    if (k.startsWith(SESSION_PREFIX) || k === STORAGE_KEY) continue;
+                    if (k.startsWith('vega') || k.startsWith('vd_') || k.startsWith('pilot')) keys.push(k);
+                  }
+                  keys.forEach((k) => { try { localStorage.removeItem(k); } catch (_) {} });
+                  localStorage.setItem(SCHEMA_KEY, VEGA_SCHEMA_VERSION);
+                }
+              } catch (_) {}
+            }
+            purgeStaleStorage();
+
+            function defaultState() {
+              return {
+                customers: [],
+                shops: [],
+                riders: [],
+                orders: [],
+                rides: [],
+                tickets: [],
+                wallets: {},
+                companyLedger: { balance: 0, entries: [] },
+                settings: { companyUpiId: '' },
+                updatedAt: new Date().toISOString()
+              };
+            }
+
+            function normalizeState(raw) {
+              const base = defaultState();
+              const s = raw && typeof raw === 'object' ? raw : {};
+              return {
+                customers: Array.isArray(s.customers) ? s.customers : (s.customers && typeof s.customers === 'object' ? Object.values(s.customers) : []),
+                shops: Array.isArray(s.shops) ? s.shops : (s.shops && typeof s.shops === 'object' ? Object.values(s.shops) : []),
+                riders: Array.isArray(s.riders) ? s.riders : (s.riders && typeof s.riders === 'object' ? Object.values(s.riders) : []),
+                orders: Array.isArray(s.orders) ? s.orders : (s.orders && typeof s.orders === 'object' ? Object.values(s.orders) : []),
+                rides: Array.isArray(s.rides) ? s.rides : (s.rides && typeof s.rides === 'object' ? Object.values(s.rides) : []),
+                tickets: Array.isArray(s.tickets) ? s.tickets : (s.tickets && typeof s.tickets === 'object' ? Object.values(s.tickets) : []),
+                wallets: s.wallets && typeof s.wallets === 'object' ? s.wallets : base.wallets,
+                companyLedger: s.companyLedger && typeof s.companyLedger === 'object'
+                  ? { balance: Number(s.companyLedger.balance || 0), entries: Array.isArray(s.companyLedger.entries) ? s.companyLedger.entries : [] }
+                  : base.companyLedger,
+                settings: s.settings && typeof s.settings === 'object'
+                  ? Object.assign({}, base.settings, s.settings)
+                  : base.settings,
+                updatedAt: s.updatedAt || new Date().toISOString()
+              };
+            }
+
+            function getState() {
+              try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                return normalizeState(raw ? JSON.parse(raw) : defaultState());
+              } catch (_) {
+                return defaultState();
+              }
+            }
+
+            function saveState(nextState) {
+              const norm = normalizeState(nextState);
+              norm.updatedAt = new Date().toISOString();
+              try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(norm));
+              } catch (_) {}
+              try {
+                window.dispatchEvent(new CustomEvent('vega:state', { detail: norm }));
+              } catch (_) {}
+              if (global.VegaSyncBridge && typeof global.VegaSyncBridge.push === 'function') {
+                global.VegaSyncBridge.push(norm);
+              }
+              return norm;
+            }
+
+            function updateState(mutator) {
+              const cur = getState();
+              const res = mutator(cur) || cur;
+              return saveState(res);
+            }
+
+            function getSession(role) {
+              try {
+                const raw = localStorage.getItem(SESSION_PREFIX + String(role || '').toLowerCase());
+                return raw ? JSON.parse(raw) : null;
+              } catch (_) {
+                return null;
+              }
+            }
+
+            function setSession(role, userObj) {
+              try {
+                const r = String(role || '').toLowerCase();
+                const obj = Object.assign({}, userObj || {}, {
+                  role: r,
+                  vegaId: (userObj && userObj.vegaId) || makeVegaId(r, (userObj && (userObj.phone || userObj.id)) || ''),
+                  loggedInAt: (userObj && userObj.loggedInAt) || new Date().toISOString()
+                });
+                localStorage.setItem(SESSION_PREFIX + r, JSON.stringify(obj));
+                return obj;
+              } catch (_) {
+                return userObj;
+              }
+            }
+
+            function clearSession(role) {
+              try {
+                localStorage.removeItem(SESSION_PREFIX + String(role || '').toLowerCase());
+              } catch (_) {}
+            }
+
+            function makeVegaId(role, seed) {
+              const prefix = { customer: 'VD-CST', shop: 'VD-SHP', rider: 'VD-RDR', support: 'VD-SUP', admin: 'VD-ADM' }[String(role || '').toLowerCase()] || 'VD-USR';
+              const clean = String(seed || '').replace(/[^a-zA-Z0-9]/g, '').slice(-6).toUpperCase();
+              return prefix + '-' + (clean || Math.random().toString(36).slice(2, 8).toUpperCase());
+            }
+
+            function getWalletKey(role, id) {
+              return String(role || 'user').toLowerCase().trim() + ':' + String(id || 'unknown').trim();
+            }
+
+            function getWallet(state, role, id) {
+              const s = normalizeState(state || getState());
+              const key = getWalletKey(role, id);
+              const w = s.wallets[key];
+              if (!w || typeof w !== 'object') {
+                return { key, role: String(role || '').toLowerCase(), id: String(id || ''), name: '', balance: 0, ledger: [] };
+              }
+              return {
+                key,
+                role: w.role || String(role || '').toLowerCase(),
+                id: w.id || String(id || ''),
+                name: w.name || '',
+                balance: Number(Number(w.balance || 0).toFixed(2)),
+                ledger: Array.isArray(w.ledger) ? w.ledger : []
+              };
+            }
+
+            function applyWalletTx(state, tx) {
+              const s = normalizeState(state || getState());
+              const role = String(tx.role || 'customer').toLowerCase().trim();
+              const id = String(tx.id || '').trim();
+              if (!id) return s;
+              const key = getWalletKey(role, id);
+              const existing = getWallet(s, role, id);
+              const amt = Number(tx.amount || 0);
+              const nextBal = Number((existing.balance + amt).toFixed(2));
+              const entry = {
+                id: 'TX-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6).toUpperCase(),
+                ts: new Date().toISOString(),
+                type: tx.type || (amt >= 0 ? 'CREDIT' : 'DEBIT'),
+                amount: Number(amt.toFixed(2)),
+                balanceAfter: nextBal,
+                reason: String(tx.reason || 'Wallet Adjustment'),
+                refId: String(tx.refId || ''),
+                actor: String(tx.actor || 'System')
+              };
+              const ledger = [entry].concat(existing.ledger).slice(0, 120);
+              s.wallets[key] = {
+                role,
+                id,
+                name: tx.name || existing.name || id,
+                balance: nextBal,
+                ledger
+              };
+              return s;
+            }
+
+            function creditCompanyLedger(state, entry) {
+              const s = normalizeState(state || getState());
+              const amt = Number(entry.amount || 0);
+              s.companyLedger.balance = Number((Number(s.companyLedger.balance || 0) + amt).toFixed(2));
+              const item = {
+                id: 'CL-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6).toUpperCase(),
+                ts: new Date().toISOString(),
+                amount: Number(amt.toFixed(2)),
+                balanceAfter: s.companyLedger.balance,
+                source: String(entry.source || 'ORDER_PAYMENT'),
+                orderId: String(entry.orderId || ''),
+                note: String(entry.note || '')
+              };
+              s.companyLedger.entries = [item].concat(s.companyLedger.entries || []).slice(0, 200);
+              return s;
+            }
+
+            function esc(str) {
+              return String(str == null ? '' : str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+            }
+
+            function fmtINR(n) {
+              const num = Number(n || 0);
+              const abs = Math.abs(num).toFixed(2);
+              return (num < 0 ? '-₹' : '₹') + abs;
+            }
+
+            function renderWalletHtml(state, role, id, heading) {
+              const w = getWallet(state, role, id);
+              const isNeg = w.balance < 0;
+              const rows = w.ledger.length
+                ? w.ledger.map((e) => {
+                    const pos = Number(e.amount) >= 0;
+                    const dt = e.ts ? new Date(e.ts).toLocaleString('en-IN', { dateStyle: 'short', timeStyle: 'short' }) : '';
+                    return '<div class="vd-ledger-row">' +
+                      '<div style="min-width:0;flex:1;">' +
+                        '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' +
+                          '<span class="vd-pill ' + (pos ? 'vd-pill-green' : 'vd-pill-red') + '">' + esc(e.type) + '</span>' +
+                          '<strong style="font-size:13px;">' + esc(e.reason) + '</strong>' +
+                        '</div>' +
+                        '<div style="font-size:11px;color:#64748b;margin-top:3px;">' + esc(dt) + (e.refId ? ' • Ref: ' + esc(e.refId) : '') + (e.actor ? ' • By: ' + esc(e.actor) : '') + '</div>' +
+                      '</div>' +
+                      '<div class="vd-num ' + (pos ? 'vd-amt-pos' : 'vd-amt-neg') + '">' + (pos ? '+' : '') + fmtINR(e.amount) +
+                        '<div style="font-size:10px;color:#64748b;font-weight:500;">Bal: ' + fmtINR(e.balanceAfter) + '</div>' +
+                      '</div>' +
+                    '</div>';
+                  }).join('')
+                : '<div class="vd-empty">No wallet transactions recorded yet.</div>';
+
+              return '<div class="vd-card ' + (isNeg ? 'vd-wallet-neg' : 'vd-wallet-pos') + '">' +
+                '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
+                  '<div>' +
+                    '<div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;opacity:.8;">' + esc(heading || 'Vega Drop Live Wallet') + '</div>' +
+                    '<div class="vd-wallet-bal vd-num" style="font-size:32px;font-weight:800;margin-top:4px;' + (isNeg ? 'color:#dc2626;' : 'color:#0f172a;') + '">' + fmtINR(w.balance) + '</div>' +
+                  '</div>' +
+                  (isNeg
+                    ? '<span class="vd-pill vd-pill-red">NEGATIVE / SETTLEMENT DUE</span>'
+                    : '<span class="vd-pill vd-pill-green">ACTIVE • SYNCED</span>') +
+                '</div>' +
+                '<div style="font-size:12px;color:#64748b;margin-top:6px;">Account ID: <strong class="vd-num">' + esc(id || 'Not Signed In') + '</strong> • Made in India Live RTDB Ledger</div>' +
+              '</div>' +
+              '<div class="vd-card" style="margin-top:12px;">' +
+                '<h3 style="margin:0 0 10px 0;font-size:15px;">Itemized Ledger History</h3>' +
+                rows +
+              '</div>';
+            }
+
+            const QR = (function () {
+              const EXP = new Uint8Array(512);
+              const LOG = new Uint8Array(256);
+              let x = 1;
+              for (let i = 0; i < 255; i++) {
+                EXP[i] = x;
+                LOG[x] = i;
+                x <<= 1;
+                if (x & 0x100) x ^= 0x11d;
+              }
+              for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+
+              function gfMul(a, b) {
+                if (a === 0 || b === 0) return 0;
+                return EXP[LOG[a] + LOG[b]];
+              }
+
+              function rsPoly(ecLen) {
+                let p = [1];
+                for (let i = 0; i < ecLen; i++) {
+                  const next = new Array(p.length + 1).fill(0);
+                  for (let j = 0; j < p.length; j++) {
+                    next[j] ^= p[j];
+                    next[j + 1] ^= gfMul(p[j], EXP[i]);
+                  }
+                  p = next;
+                }
+                return p;
+              }
+
+              function rsEncode(data, ecLen) {
+                const gen = rsPoly(ecLen);
+                const res = new Uint8Array(data.length + ecLen);
+                res.set(data);
+                for (let i = 0; i < data.length; i++) {
+                  const coef = res[i];
+                  if (coef !== 0) {
+                    for (let j = 0; j < gen.length; j++) {
+                      res[i + j] ^= gfMul(gen[j], coef);
+                    }
+                  }
+                }
+                return res.slice(data.length);
+              }
+
+              const SPECS = [
+                null,
+                { ver: 1, size: 21, cap: 14, total: 16, ec: 10, blocks: 1 },
+                { ver: 2, size: 25, cap: 26, total: 28, ec: 16, blocks: 1 },
+                { ver: 3, size: 29, cap: 42, total: 44, ec: 26, blocks: 1 },
+                { ver: 4, size: 33, cap: 62, total: 64, ec: 18, blocks: 2 },
+                { ver: 5, size: 37, cap: 84, total: 86, ec: 24, blocks: 2 },
+                { ver: 6, size: 41, cap: 106, total: 108, ec: 16, blocks: 4 }
+              ];
+              const ALIGN = [null, [], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34]];
+
+              function encode(text) {
+                const bytes = new TextEncoder().encode(String(text || ''));
+                let spec = SPECS[6];
+                for (let v = 1; v <= 6; v++) {
+                  if (bytes.length <= SPECS[v].cap) { spec = SPECS[v]; break; }
+                }
+                const dataBytes = bytes.slice(0, spec.cap);
+                const bits = [];
+                const pushBits = (val, len) => {
+                  for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1);
+                };
+                pushBits(0b0100, 4);
+                pushBits(dataBytes.length, 8);
+                for (const b of dataBytes) pushBits(b, 8);
+                pushBits(0, Math.min(4, spec.total * 8 - bits.length));
+                while (bits.length % 8 !== 0) bits.push(0);
+                let pad = 0xec;
+                while (bits.length < spec.total * 8) {
+                  pushBits(pad, 8);
+                  pad = pad === 0xec ? 0x11 : 0xec;
+                }
+                const cw = new Uint8Array(spec.total);
+                for (let i = 0; i < spec.total; i++) {
+                  let v = 0;
+                  for (let b = 0; b < 8; b++) v = (v << 1) | bits[i * 8 + b];
+                  cw[i] = v;
+                }
+                const blkLen = Math.floor(spec.total / spec.blocks);
+                const dataBlocks = [];
+                const ecBlocks = [];
+                let off = 0;
+                for (let b = 0; b < spec.blocks; b++) {
+                  const len = blkLen + (b >= spec.blocks - (spec.total % spec.blocks) ? 1 : 0);
+                  const slice = cw.slice(off, off + len);
+                  off += len;
+                  dataBlocks.push(slice);
+                  ecBlocks.push(rsEncode(slice, spec.ec));
+                }
+                const finalBytes = [];
+                const maxD = Math.max(...dataBlocks.map((d) => d.length));
+                for (let i = 0; i < maxD; i++) for (const d of dataBlocks) if (i < d.length) finalBytes.push(d[i]);
+                for (let i = 0; i < spec.ec; i++) for (const e of ecBlocks) if (i < e.length) finalBytes.push(e[i]);
+
+                const N = spec.size;
+                const mat = Array.from({ length: N }, () => new Int8Array(N).fill(-1));
+                const res = Array.from({ length: N }, () => new Uint8Array(N));
+
+                const setMod = (r, c, v, isRes) => {
+                  if (r < 0 || c < 0 || r >= N || c >= N) return;
+                  mat[r][c] = v ? 1 : 0;
+                  if (isRes) res[r][c] = 1;
+                };
+                const finder = (r0, c0) => {
+                  for (let r = -1; r <= 7; r++) {
+                    for (let c = -1; c <= 7; c++) {
+                      const rr = r0 + r, cc = c0 + c;
+                      if (rr < 0 || cc < 0 || rr >= N || cc >= N) continue;
+                      const on = r >= 0 && r <= 6 && c >= 0 && c <= 6 && (r === 0 || r === 6 || c === 0 || c === 6 || (r >= 2 && r <= 4 && c >= 2 && c <= 4));
+                      setMod(rr, cc, on, true);
+                    }
+                  }
+                };
+                finder(0, 0);
+                finder(0, N - 7);
+                finder(N - 7, 0);
+
+                const al = ALIGN[spec.ver];
+                for (const r of al) {
+                  for (const c of al) {
+                    if (res[r][c]) continue;
+                    for (let dr = -2; dr <= 2; dr++) {
+                      for (let dc = -2; dc <= 2; dc++) {
+                        setMod(r + dr, c + dc, Math.abs(dr) === 2 || Math.abs(dc) === 2 || (dr === 0 && dc === 0), true);
+                      }
+                    }
+                  }
+                }
+                for (let i = 8; i < N - 8; i++) {
+                  if (!res[6][i]) setMod(6, i, i % 2 === 0, true);
+                  if (!res[i][6]) setMod(i, 6, i % 2 === 0, true);
+                }
+                setMod(N - 8, 8, 1, true);
+                for (let i = 0; i < 9; i++) {
+                  if (!res[8][i]) setMod(8, i, 0, true);
+                  if (!res[i][8]) setMod(i, 8, 0, true);
+                }
+                for (let i = 0; i < 8; i++) {
+                  if (!res[8][N - 1 - i]) setMod(8, N - 1 - i, 0, true);
+                  if (!res[N - 1 - i][8]) setMod(N - 1 - i, 8, 0, true);
+                }
+
+                const stream = [];
+                for (const b of finalBytes) for (let i = 7; i >= 0; i--) stream.push((b >> i) & 1);
+                let idx = 0;
+                let up = true;
+                for (let col = N - 1; col > 0; col -= 2) {
+                  if (col === 6) col--;
+                  for (let i = 0; i < N; i++) {
+                    const r = up ? N - 1 - i : i;
+                    for (let dc = 0; dc < 2; dc++) {
+                      const c = col - dc;
+                      if (!res[r][c]) {
+                        const bit = idx < stream.length ? stream[idx++] : 0;
+                        mat[r][c] = bit ^ ((r + c) % 2 === 0 ? 1 : 0);
+                      }
+                    }
+                  }
+                  up = !up;
+                }
+
+                const fmt = 0b101010000010010;
+                for (let i = 0; i < 15; i++) {
+                  const bit = (fmt >> (14 - i)) & 1;
+                  if (i < 6) mat[8][i] = bit;
+                  else if (i === 6) mat[8][7] = bit;
+                  else if (i === 7) mat[8][8] = bit;
+                  else if (i === 8) mat[7][8] = bit;
+                  else mat[14 - i][8] = bit;
+
+                  if (i < 8) mat[N - 1 - i][8] = bit;
+                  else mat[8][N - 15 + i] = bit;
+                }
+                return mat;
+              }
+
+              function toSvg(text, size) {
+                const mat = encode(text);
+                const N = mat.length;
+                const s = size || 220;
+                const pad = 4;
+                const vb = N + pad * 2;
+                let d = '';
+                for (let r = 0; r < N; r++) {
+                  for (let c = 0; c < N; c++) {
+                    if (mat[r][c] === 1) d += 'M' + (c + pad) + ',' + (r + pad) + 'h1v1h-1z';
+                  }
+                }
+                return '<svg xmlns="http://www.w3.org/2000/svg" width="' + s + '" height="' + s + '" viewBox="0 0 ' + vb + ' ' + vb + '" shape-rendering="crispEdges" style="background:#fff;border-radius:12px;border:1px solid #e2e8f0;">' +
+                  '<rect width="' + vb + '" height="' + vb + '" fill="#ffffff"/>' +
+                  '<path d="' + d + '" fill="#0f172a"/>' +
+                '</svg>';
+              }
+
+              return { toSvg };
+            })();
+
+            function makeQrSvg(text, size) {
+              return QR.toSvg(text, size);
+            }
+
+            function ensureSheetHost() {
+              let bd = document.getElementById('vd-sheet-backdrop');
+              if (bd) return bd;
+              bd = document.createElement('div');
+              bd.id = 'vd-sheet-backdrop';
+              bd.className = 'vd-sheet-backdrop';
+              bd.innerHTML = '<div class="vd-sheet" role="dialog" aria-modal="true">' +
+                '<div class="vd-sheet-handle"></div>' +
+                '<div class="vd-sheet-head"><strong id="vd-sheet-title" style="font-size:17px;"></strong><button type="button" class="vd-btn vd-btn-ghost" onclick="VegaCore.closeSheet()" style="min-height:36px;padding:6px 12px;">✕ Close</button></div>' +
+                '<div id="vd-sheet-body"></div>' +
+              '</div>';
+              bd.addEventListener('click', (e) => { if (e.target === bd) closeSheet(); });
+              document.body.appendChild(bd);
+              return bd;
+            }
+
+            function openSheet(title, htmlContent) {
+              const bd = ensureSheetHost();
+              document.getElementById('vd-sheet-title').textContent = title || 'Vega Drop';
+              document.getElementById('vd-sheet-body').innerHTML = htmlContent || '';
+              bd.classList.add('open');
+            }
+
+            function closeSheet() {
+              const bd = document.getElementById('vd-sheet-backdrop');
+              if (bd) bd.classList.remove('open');
+            }
+
+            function openDigitalIdSheet(userObj) {
+              const u = userObj || {};
+              const role = String(u.role || 'member').toUpperCase();
+              const roleLabel = { CUSTOMER: 'VERIFIED CUSTOMER', SHOP: 'PARTNER MERCHANT', RIDER: 'RIDE CAPTAIN', SUPPORT: 'SUPPORT SPECIALIST', ADMIN: 'SYSTEM ADMIN' }[role] || role;
+              const name = u.name || u.shopName || 'Vega Drop Member';
+              const phone = u.phone || u.mobile || 'Not Set';
+              const vegaId = u.vegaId || makeVegaId(role, phone || name);
+              const kycOk = u.kycStatus === 'verified' || u.kycVerified === true || role === 'ADMIN';
+              const initials = String(name).trim().split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase() || 'VD';
+              const qrPayload = 'VEGA-DROP|ID:' + vegaId + '|ROLE:' + role + '|PHONE:' + phone + '|NAME:' + name;
+              const qrSvg = makeQrSvg(qrPayload, 168);
+
+              const html = '<div class="vd-id-card">' +
+                '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+                  '<div><div style="font-size:11px;letter-spacing:.12em;opacity:.85;font-weight:700;">VEGA DROP • MADE IN INDIA</div><div style="font-size:16px;font-weight:800;">OFFICIAL DIGITAL ID</div></div>' +
+                  '<span class="vd-pill ' + (kycOk ? 'vd-pill-green' : 'vd-pill-amber') + '">' + (kycOk ? '✓ KYC VERIFIED' : 'KYC ACTIVE') + '</span>' +
+                '</div>' +
+                '<div style="display:flex;gap:14px;align-items:center;margin:16px 0;">' +
+                  (u.avatarUrl
+                    ? '<img src="' + esc(u.avatarUrl) + '" alt="Avatar" style="width:64px;height:64px;border-radius:16px;object-fit:cover;border:2px solid rgba(255,255,255,.35);">'
+                    : '<div style="width:64px;height:64px;border-radius:16px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;border:2px solid rgba(255,255,255,.35);">' + esc(initials) + '</div>') +
+                  '<div style="min-width:0;flex:1;">' +
+                    '<div style="font-size:19px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(name) + '</div>' +
+                    '<div style="margin-top:4px;"><span class="vd-pill" style="background:rgba(255,87,34,.92);color:#fff;">' + esc(roleLabel) + '</span></div>' +
+                  '</div>' +
+                '</div>' +
+                '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;background:rgba(255,255,255,.08);padding:12px;border-radius:14px;font-size:13px;">' +
+                  '<div><div style="font-size:10px;opacity:.75;">VEGA ID</div><div class="vd-num" style="font-weight:700;">' + esc(vegaId) + '</div></div>' +
+                  '<div><div style="font-size:10px;opacity:.75;">MOBILE</div><div class="vd-num" style="font-weight:700;">' + esc(phone) + '</div></div>' +
+                '</div>' +
+                '<div style="margin-top:14px;display:flex;flex-direction:column;align-items:center;gap:6px;background:#fff;padding:12px;border-radius:14px;">' +
+                  qrSvg +
+                  '<div style="font-size:11px;color:#475569;font-weight:600;">Scan to Verify Official Vega Drop Identity</div>' +
+                '</div>' +
+              '</div>';
+              openSheet('Official Digital ID Card', html);
+            }
+
+            function injectSuperAppCss() {
+              if (document.getElementById('vega-superapp-css')) return;
+              const style = document.createElement('style');
+              style.id = 'vega-superapp-css';
+              style.textContent = [
+                ':root { --vd-primary:#ff5722; --vd-navy:#0f172a; --vd-bg:#f8fafc; --vd-surface:#ffffff; --vd-border:rgba(15,23,42,0.09); }',
+                '* { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }',
+                'body { margin:0; font-family:Inter,-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif; background:var(--vd-bg); color:var(--vd-navy); padding-bottom:84px; }',
+                '.vd-num, .vd-wallet-bal, .vd-ledger-amt, .vd-price { font-variant-numeric:tabular-nums; }',
+                '.vd-topbar { position:sticky; top:0; z-index:90; backdrop-filter:blur(18px) saturate(180%); -webkit-backdrop-filter:blur(18px) saturate(180%); background:rgba(255,255,255,0.88); border-bottom:1px solid var(--vd-border); padding:10px 16px; }',
+                '.vd-topbar-row { display:flex; align-items:center; justify-content:space-between; gap:10px; max-width:960px; margin:0 auto; }',
+                '.vd-container { max-width:960px; margin:0 auto; padding:14px 16px 96px; }',
+                '.vd-card { background:var(--vd-surface); border:1px solid var(--vd-border); border-radius:18px; padding:16px; box-shadow:0 4px 20px rgba(15,23,42,0.04); }',
+                '.vd-btn, button, select, input, textarea { font-family:inherit; min-height:44px; }',
+                '.vd-btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; border:none; border-radius:12px; padding:10px 16px; font-weight:700; font-size:14px; cursor:pointer; background:var(--vd-primary); color:#fff; }',
+                '.vd-btn:active { transform:scale(0.97); }',
+                '.vd-btn-dark { background:var(--vd-navy); color:#fff; }',
+                '.vd-btn-green { background:#16a34a; color:#fff; }',
+                '.vd-btn-red { background:#dc2626; color:#fff; }',
+                '.vd-btn-ghost { background:#f1f5f9; color:#0f172a; }',
+                '.vd-pill { display:inline-flex; align-items:center; gap:4px; padding:4px 10px; border-radius:999px; font-size:11px; font-weight:700; background:#e2e8f0; color:#334155; letter-spacing:.02em; }',
+                '.vd-pill-green { background:#dcfce7; color:#166534; }',
+                '.vd-pill-red { background:#fee2e2; color:#b91c1c; }',
+                '.vd-pill-amber { background:#fef3c7; color:#92400e; }',
+                '.vd-pill-blue { background:#dbeafe; color:#1e40af; }',
+                '.vd-skeleton { background:linear-gradient(90deg,#e2e8f0 25%,#f1f5f9 50%,#e2e8f0 75%); background-size:200% 100%; animation:vdShimmer 1.4s infinite; border-radius:12px; }',
+                '@keyframes vdShimmer { 0%{background-position:200% 0;} 100%{background-position:-200% 0;} }',
+                '.vd-bottom-nav { position:fixed; bottom:0; left:0; right:0; z-index:95; backdrop-filter:blur(18px) saturate(180%); -webkit-backdrop-filter:blur(18px) saturate(180%); background:rgba(255,255,255,0.92); border-top:1px solid var(--vd-border); display:flex; justify-content:space-around; align-items:center; padding:6px 8px calc(6px + env(safe-area-inset-bottom)); }',
+                '.vd-nav-item { flex:1; min-height:46px; border:none; background:transparent; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; font-size:11px; font-weight:700; color:#64748b; cursor:pointer; border-radius:12px; }',
+                '.vd-nav-item.active { color:var(--vd-primary); background:rgba(255,87,34,0.08); }',
+                '.vd-sheet-backdrop { position:fixed; inset:0; z-index:9900; background:rgba(15,23,42,0.55); display:none; align-items:flex-end; justify-content:center; }',
+                '.vd-sheet-backdrop.open { display:flex; }',
+                '.vd-sheet { width:100%; max-width:540px; max-height:90vh; overflow-y:auto; background:#fff; border-radius:24px 24px 0 0; padding:12px 18px calc(22px + env(safe-area-inset-bottom)); box-shadow:0 -10px 40px rgba(0,0,0,0.22); }',
+                '.vd-sheet-handle { width:42px; height:5px; border-radius:99px; background:#cbd5e1; margin:0 auto 12px; }',
+                '.vd-sheet-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }',
+                '.vd-id-card { background:linear-gradient(145deg,#0f172a 0%,#1e293b 65%,#334155 100%); color:#fff; border-radius:20px; padding:18px; box-shadow:0 12px 32px rgba(15,23,42,0.28); }',
+                '.vd-wallet-neg { background:#fef2f2 !important; border:1.5px solid #fecaca !important; }',
+                '.vd-wallet-pos { background:linear-gradient(135deg,#ffffff 0%,#f8fafc 100%); }',
+                '.vd-ledger-row { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:10px 0; border-bottom:1px solid #f1f5f9; }',
+                '.vd-ledger-row:last-child { border-bottom:none; }',
+                '.vd-amt-pos { color:#16a34a; font-weight:800; text-align:right; white-space:nowrap; }',
+                '.vd-amt-neg { color:#dc2626; font-weight:800; text-align:right; white-space:nowrap; }',
+                '.vd-empty { text-align:center; padding:24px 12px; color:#64748b; font-size:13px; }',
+                '.vd-big-alert-overlay { position:fixed; inset:0; z-index:9999; background:linear-gradient(165deg,#0f172a 0%,#1e293b 100%); color:#fff; display:flex; flex-direction:column; justify-content:space-between; padding:20px 18px calc(20px + env(safe-area-inset-bottom)); overflow-y:auto; }',
+                '.vd-cash-banner { background:linear-gradient(135deg,#fef08a 0%,#fde047 100%); color:#713f12; border:2px solid #eab308; border-radius:16px; padding:14px 16px; text-align:center; font-weight:900; font-size:20px; }',
+                '.vd-paid-flash { background:#dcfce7; color:#166534; border:2px solid #22c55e; border-radius:14px; padding:14px; font-weight:800; text-align:center; }'
+              ].join('\n');
+              document.head.appendChild(style);
+            }
+
+            function registerVegaSW() {
+              if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
+              }
+            }
+
+            if (document.readyState === 'loading') {
+              document.addEventListener('DOMContentLoaded', () => { injectSuperAppCss(); registerVegaSW(); });
+            } else {
+              injectSuperAppCss();
+              registerVegaSW();
+            }
+
+            global.VegaCore = {
+              RTDB_URL,
+              RTDB_BASE,
+              STORAGE_KEY,
+              getState,
+              saveState,
+              updateState,
+              normalizeState,
+              getSession,
+              setSession,
+              clearSession,
+              makeVegaId,
+              getWalletKey,
+              getWallet,
+              applyWalletTx,
+              creditCompanyLedger,
+              renderWalletHtml,
+              makeQrSvg,
+              openSheet,
+              closeSheet,
+              openDigitalIdSheet,
+              esc,
+              fmtINR
+            };
+          })(window);
+          CORE_EOF
+
+          cat << 'SYNC_EOF' > vega-sync-bridge.js
+          /* Vega Drop Firebase RTDB Live Sync Bridge v2026.15 */
+          (function (global) {
+            'use strict';
+
+            const RTDB_URL = 'https://vega-drop-e5448-default-rtdb.firebaseio.com/pilotState.json';
+            const RTDB_BASE = 'https://vega-drop-e5448-default-rtdb.firebaseio.com/pilotState';
+            let pushing = false;
+            let lastHash = '';
+
+            async function pull() {
+              try {
+                const res = await fetch(RTDB_URL + '?t=' + Date.now(), { cache: 'no-store' });
+                if (!res.ok) return null;
+                const data = await res.json();
+                if (!data || typeof data !== 'object') return null;
+                const str = JSON.stringify(data);
+                if (str !== lastHash && global.VegaCore) {
+                  lastHash = str;
+                  const norm = global.VegaCore.normalizeState(data);
+                  localStorage.setItem(global.VegaCore.STORAGE_KEY, JSON.stringify(norm));
+                  window.dispatchEvent(new CustomEvent('vega:state', { detail: norm }));
+                  return norm;
+                }
+              } catch (_) {}
+              return null;
+            }
+
+            async function push(state) {
+              if (pushing) return;
+              pushing = true;
+              try {
+                const payload = global.VegaCore ? global.VegaCore.normalizeState(state) : state;
+                lastHash = JSON.stringify(payload);
+                await fetch(RTDB_URL, {
+                  method: 'PUT',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: lastHash
+                });
+              } catch (_) {}
+              pushing = false;
+            }
+
+            function watchOrderPayment(orderId, onPaid) {
+              let active = true;
+              const check = async () => {
+                if (!active) return;
+                try {
+                  const res = await fetch(RTDB_BASE + '/orders.json?t=' + Date.now(), { cache: 'no-store' });
+                  if (res.ok) {
+                    const orders = await res.json();
+                    const list = Array.isArray(orders) ? orders : (orders && typeof orders === 'object' ? Object.values(orders) : []);
+                    const found = list.find((o) => o && o.id === orderId);
+                    if (found && String(found.paymentStatus || '').toUpperCase() === 'PAID') {
+                      active = false;
+                      onPaid(found);
+                      return;
+                    }
+                  }
+                  const direct = await fetch(RTDB_BASE + '/orders/' + encodeURIComponent(orderId) + '/paymentStatus.json?t=' + Date.now(), { cache: 'no-store' });
+                  if (direct.ok) {
+                    const st = await direct.json();
+                    if (String(st || '').toUpperCase() === 'PAID') {
+                      active = false;
+                      onPaid({ id: orderId, paymentStatus: 'PAID' });
+                      return;
+                    }
+                  }
+                } catch (_) {}
+                if (active) setTimeout(check, 2500);
+              };
+              check();
+              return () => { active = false; };
+            }
+
+            setInterval(pull, 4000);
+            if (document.readyState === 'loading') {
+              document.addEventListener('DOMContentLoaded', pull);
+            } else {
+              pull();
+            }
+
+            global.VegaSyncBridge = { pull, push, watchOrderPayment };
+          })(window);
+          SYNC_EOF
+
+      - name: Patch all 6 HTML portals
+        run: |
+          cat << 'PATCH_EOF' > /tmp/patch-html.mjs
+          import fs from 'node:fs';
+
+          function injectPwaHead(html) {
+            const marker = '<!-- VEGA_PWA_META -->';
+            if (html.includes(marker)) return html;
+            const tags = [
+              '  ' + marker,
+              '  <link rel="manifest" href="manifest.json" />',
+              '  <link rel="icon" href="icon.svg" type="image/svg+xml" />',
+              '  <meta name="theme-color" content="#ff5722" />',
+              '  <meta name="mobile-web-app-capable" content="yes" />',
+              '  <meta name="apple-mobile-web-app-capable" content="yes" />',
+              '  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />',
+              '</head>'
+            ].join('\n');
+            return html.replace('</head>', tags);
+          }
+
+          // index.html
+          {
+            let html = fs.readFileSync('index.html', 'utf8');
+            html = injectPwaHead(html);
+            if (!html.includes('vd-install-btn')) {
+              const installBlock = [
+                '<div id="vd-install-wrap" style="max-width:960px;margin:12px auto;padding:0 16px;display:none;">',
+                '  <div class="vd-card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;background:linear-gradient(135deg,#0f172a,#1e293b);color:#fff;">',
+                '    <div>',
+                '      <div style="font-weight:800;font-size:15px;">Install Vega Drop App</div>',
+                '      <div style="font-size:12px;opacity:.8;">Standalone full-screen super-app experience • Made in India</div>',
+                '    </div>',
+                '    <button id="vd-install-btn" class="vd-btn" type="button">Install App</button>',
+                '  </div>',
+                '</div>',
+                '<script>',
+                '  (function () {',
+                '    let deferredPrompt = null;',
+                '    window.addEventListener("beforeinstallprompt", function (e) {',
+                '      e.preventDefault();',
+                '      deferredPrompt = e;',
+                '      var w = document.getElementById("vd-install-wrap");',
+                '      if (w) w.style.display = "block";',
+                '    });',
+                '    var btn = document.getElementById("vd-install-btn");',
+                '    if (btn) {',
+                '      btn.addEventListener("click", async function () {',
+                '        if (!deferredPrompt) return;',
+                '        deferredPrompt.prompt();',
+                '        await deferredPrompt.userChoice;',
+                '        deferredPrompt = null;',
+                '        var w = document.getElementById("vd-install-wrap");',
+                '        if (w) w.style.display = "none";',
+                '      });',
+                '    }',
+                '  })();',
+                '</script>',
+                '</body>'
+              ].join('\n');
+              html = html.replace('</body>', installBlock);
+            }
+            fs.writeFileSync('index.html', html, 'utf8');
+          }
+
+          function addPortalEnhancements(file, role, label) {
+            let html = fs.readFileSync(file, 'utf8');
+            html = injectPwaHead(html);
+            if (!html.includes('VEGA_V2_PORTAL_ENHANCED')) {
+              const addon = [
+                '<!-- VEGA_V2_PORTAL_ENHANCED -->',
+                '<div id="vd-v2-toolbar" style="position:sticky;top:0;z-index:92;backdrop-filter:blur(16px);background:rgba(15,23,42,0.92);color:#fff;padding:8px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;">',
+                '  <div style="display:flex;align-items:center;gap:8px;">',
+                '    <span style="font-weight:800;font-size:14px;">🇮🇳 Vega Drop • ' + label + '</span>',
+                '    <span id="vd-v2-user-pill" class="vd-pill" style="background:rgba(255,255,255,0.16);color:#fff;">Session</span>',
+                '  </div>',
+                '  <div style="display:flex;align-items:center;gap:6px;">',
+                '    <button type="button" class="vd-btn vd-btn-ghost" style="min-height:36px;padding:6px 10px;font-size:12px;" onclick="VegaPortalV2.openWallet()">💰 Wallet</button>',
+                '    <button type="button" class="vd-btn vd-btn-ghost" style="min-height:36px;padding:6px 10px;font-size:12px;" onclick="VegaPortalV2.openMenu()">🪪 Digital ID</button>',
+                '    <button type="button" class="vd-btn vd-btn-red" style="min-height:36px;padding:6px 10px;font-size:12px;" onclick="VegaPortalV2.logout()">Logout</button>',
+                '  </div>',
+                '</div>',
+                '<div id="vd-v2-auth-gate" style="display:none;position:fixed;inset:0;z-index:9500;background:rgba(15,23,42,0.92);backdrop-filter:blur(10px);align-items:center;justify-content:center;padding:20px;">',
+                '  <div class="vd-card" style="width:100%;max-width:420px;padding:22px;">',
+                '    <div style="font-size:11px;font-weight:800;color:#ff5722;letter-spacing:.08em;">VEGA DROP • MADE IN INDIA</div>',
+                '    <h2 style="margin:6px 0 4px;">' + label + ' Sign In</h2>',
+                '    <p style="margin:0 0 14px;font-size:13px;color:#64748b;">Your session stays logged in across reloads &amp; app switches until you explicitly click Logout.</p>',
+                '    <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">Full Name</label>',
+                '    <input id="vd-v2-name" type="text" placeholder="Enter your full name" style="width:100%;padding:10px 12px;border-radius:12px;border:1px solid #cbd5e1;margin-bottom:10px;" />',
+                '    <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">Mobile Number</label>',
+                '    <input id="vd-v2-phone" type="tel" placeholder="10-digit mobile number" style="width:100%;padding:10px 12px;border-radius:12px;border:1px solid #cbd5e1;margin-bottom:14px;" />',
+                '    <button type="button" class="vd-btn" style="width:100%;" onclick="VegaPortalV2.login()">Continue to ' + label + '</button>',
+                '  </div>',
+                '</div>',
+                '<script>',
+                '  window.VegaPortalV2 = (function () {',
+                '    var ROLE = "' + role + '";',
+                '    function getActiveUser() { return VegaCore.getSession(ROLE); }',
+                '    function syncHeader() {',
+                '      var u = getActiveUser();',
+                '      var pill = document.getElementById("vd-v2-user-pill");',
+                '      var gate = document.getElementById("vd-v2-auth-gate");',
+                '      if (u && u.phone) {',
+                '        if (pill) pill.textContent = (u.name || u.phone) + " • " + (u.vegaId || "");',
+                '        if (gate) gate.style.display = "none";',
+                '      } else {',
+                '        if (pill) pill.textContent = "Not Signed In";',
+                '        if (gate) gate.style.display = "flex";',
+                '      }',
+                '    }',
+                '    function login() {',
+                '      var name = (document.getElementById("vd-v2-name").value || "").trim();',
+                '      var phone = (document.getElementById("vd-v2-phone").value || "").trim();',
+                '      if (!name || phone.length < 10) { alert("Please enter your full name and valid 10-digit mobile number."); return; }',
+                '      var session = VegaCore.setSession(ROLE, { name: name, phone: phone, id: phone, kycStatus: "verified" });',
+                '      VegaCore.updateState(function (s) {',
+                '        var listKey = ROLE === "customer" ? "customers" : (ROLE === "shop" ? "shops" : (ROLE === "rider" ? "riders" : null));',
+                '        if (listKey && Array.isArray(s[listKey])) {',
+                '          var idx = s[listKey].findIndex(function (x) { return x && (x.phone === phone || x.id === phone); });',
+                '          if (idx === -1) s[listKey].push({ id: phone, phone: phone, name: name, vegaId: session.vegaId, kycStatus: "verified" });',
+                '        }',
+                '        return s;',
+                '      });',
+                '      syncHeader();',
+                '    }',
+                '    function logout() {',
+                '      if (!confirm("Log out of Vega Drop ' + label + '?")) return;',
+                '      VegaCore.clearSession(ROLE);',
+                '      syncHeader();',
+                '    }',
+                '    function openMenu() {',
+                '      var u = getActiveUser();',
+                '      if (!u) { syncHeader(); return; }',
+                '      VegaCore.openDigitalIdSheet(u);',
+                '    }',
+                '    function openWallet() {',
+                '      var u = getActiveUser();',
+                '      if (!u) { syncHeader(); return; }',
+                '      var s = VegaCore.getState();',
+                '      VegaCore.openSheet("' + label + ' Live Wallet", VegaCore.renderWalletHtml(s, ROLE, u.phone || u.id, "' + label + ' Wallet"));',
+                '    }',
+                '    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", syncHeader);',
+                '    else syncHeader();',
+                '    window.addEventListener("vega:state", function () {',
+                '      var bd = document.getElementById("vd-sheet-backdrop");',
+                '      if (bd && bd.classList.contains("open") && document.getElementById("vd-sheet-title").textContent.indexOf("Wallet") !== -1) openWallet();',
+                '    });',
+                '    return { login: login, logout: logout, openMenu: openMenu, openWallet: openWallet, getActiveUser: getActiveUser };',
+                '  })();',
+                '</script>'
+              ].join('\n');
+              html = html.replace(/<body([^>]*)>/i, '<body$1>\n' + addon);
+            }
+            fs.writeFileSync(file, html, 'utf8');
+          }
+
+          addPortalEnhancements('customer.html', 'customer', 'Customer');
+          addPortalEnhancements('shop.html', 'shop', 'Partner Shop');
+          addPortalEnhancements('support.html', 'support', 'Support');
+
+          // rider.html
+          {
+            let html = fs.readFileSync('rider.html', 'utf8');
+            html = injectPwaHead(html);
+            if (!html.includes('VEGA_V2_RIDER_PRO')) {
+              const riderAddon = [
+                '<!-- VEGA_V2_RIDER_PRO -->',
+                '<div id="vd-rider-v2-bar" style="position:sticky;top:0;z-index:92;backdrop-filter:blur(16px);background:rgba(15,23,42,0.94);color:#fff;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">',
+                '  <div style="display:flex;align-items:center;gap:8px;">',
+                '    <span style="font-weight:800;font-size:14px;">🇮🇳 Vega Drop Captain</span>',
+                '    <span id="vd-rdr-pill" class="vd-pill" style="background:rgba(255,255,255,0.16);color:#fff;">Offline</span>',
+                '  </div>',
+                '  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">',
+                '    <button id="vd-duty-btn" type="button" class="vd-btn vd-btn-green" style="min-height:36px;padding:6px 12px;font-size:12px;" onclick="VegaRiderV2.toggleDuty()">Go On-Duty</button>',
+                '    <button type="button" class="vd-btn vd-btn-ghost" style="min-height:36px;padding:6px 10px;font-size:12px;" onclick="VegaRiderV2.openWallet()">💰 Wallet</button>',
+                '    <button type="button" class="vd-btn vd-btn-ghost" style="min-height:36px;padding:6px 10px;font-size:12px;" onclick="VegaRiderV2.openMenu()">🪪 Digital ID</button>',
+                '    <button type="button" class="vd-btn vd-btn-red" style="min-height:36px;padding:6px 10px;font-size:12px;" onclick="VegaRiderV2.logout()">Logout</button>',
+                '  </div>',
+                '</div>',
+                '<div id="vd-rdr-active-panel" style="max-width:960px;margin:12px auto;padding:0 16px;"></div>',
+                '<div id="vd-rdr-auth-gate" style="display:none;position:fixed;inset:0;z-index:9500;background:rgba(15,23,42,0.92);backdrop-filter:blur(10px);align-items:center;justify-content:center;padding:20px;">',
+                '  <div class="vd-card" style="width:100%;max-width:420px;padding:22px;">',
+                '    <div style="font-size:11px;font-weight:800;color:#ff5722;letter-spacing:.08em;">VEGA DROP • RIDE CAPTAIN</div>',
+                '    <h2 style="margin:6px 0 4px;">Captain Sign In</h2>',
+                '    <p style="margin:0 0 14px;font-size:13px;color:#64748b;">Persistent session — stays logged in until you click Logout.</p>',
+                '    <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">Captain Full Name</label>',
+                '    <input id="vd-rdr-name" type="text" placeholder="Enter your full name" style="width:100%;padding:10px 12px;border-radius:12px;border:1px solid #cbd5e1;margin-bottom:10px;" />',
+                '    <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">Mobile Number</label>',
+                '    <input id="vd-rdr-phone" type="tel" placeholder="10-digit mobile number" style="width:100%;padding:10px 12px;border-radius:12px;border:1px solid #cbd5e1;margin-bottom:14px;" />',
+                '    <button type="button" class="vd-btn" style="width:100%;" onclick="VegaRiderV2.login()">Start Captain Session</button>',
+                '  </div>',
+                '</div>',
+                '<div id="vd-big-alert" class="vd-big-alert-overlay" style="display:none;"></div>',
+                '<script>',
+                '  window.VegaRiderV2 = (function () {',
+                '    var ROLE = "rider";',
+                '    var onDuty = false;',
+                '    var wakeLock = null;',
+                '    var audioCtx = null;',
+                '    var ringInterval = null;',
+                '    var vibInterval = null;',
+                '    var alertedOrderId = null;',
+                '    var declinedIds = {};',
+                '    var stopPaymentWatch = null;',
+                '    function getSession() { return VegaCore.getSession(ROLE); }',
+                '    function unlockAudio() {',
+                '      try {',
+                '        var Ctx = window.AudioContext || window.webkitAudioContext;',
+                '        if (!Ctx) return;',
+                '        if (!audioCtx) audioCtx = new Ctx();',
+                '        if (audioCtx.state === "suspended") audioCtx.resume();',
+                '      } catch (_) {}',
+                '    }',
+                '    function playChime() {',
+                '      try {',
+                '        if (!audioCtx) unlockAudio();',
+                '        if (!audioCtx) return;',
+                '        var now = audioCtx.currentTime;',
+                '        [880, 1174.66].forEach(function (freq, idx) {',
+                '          var osc = audioCtx.createOscillator();',
+                '          var gain = audioCtx.createGain();',
+                '          osc.type = "sine";',
+                '          osc.frequency.setValueAtTime(freq, now + idx * 0.18);',
+                '          gain.gain.setValueAtTime(0.001, now + idx * 0.18);',
+                '          gain.gain.exponentialRampToValueAtTime(0.35, now + idx * 0.18 + 0.04);',
+                '          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.18 + 0.35);',
+                '          osc.connect(gain);',
+                '          gain.connect(audioCtx.destination);',
+                '          osc.start(now + idx * 0.18);',
+                '          osc.stop(now + idx * 0.18 + 0.38);',
+                '        });',
+                '      } catch (_) {}',
+                '    }',
+                '    function startAlertLoop() {',
+                '      stopAlertLoop();',
+                '      playChime();',
+                '      if (navigator.vibrate) navigator.vibrate([500, 200, 500, 200, 800]);',
+                '      ringInterval = setInterval(playChime, 1600);',
+                '      vibInterval = setInterval(function () {',
+                '        if (navigator.vibrate) navigator.vibrate([500, 200, 500, 200, 800]);',
+                '      }, 2400);',
+                '    }',
+                '    function stopAlertLoop() {',
+                '      if (ringInterval) { clearInterval(ringInterval); ringInterval = null; }',
+                '      if (vibInterval) { clearInterval(vibInterval); vibInterval = null; }',
+                '      try { if (navigator.vibrate) navigator.vibrate(0); } catch (_) {}',
+                '    }',
+                '    async function requestWakeLock() {',
+                '      try {',
+                '        if ("wakeLock" in navigator && !wakeLock) {',
+                '          wakeLock = await navigator.wakeLock.request("screen");',
+                '          wakeLock.addEventListener("release", function () { wakeLock = null; });',
+                '        }',
+                '      } catch (_) {}',
+                '    }',
+                '    async function releaseWakeLock() {',
+                '      try { if (wakeLock) { await wakeLock.release(); wakeLock = null; } } catch (_) {}',
+                '    }',
+                '    document.addEventListener("visibilitychange", function () {',
+                '      if (document.visibilityState === "visible" && onDuty) requestWakeLock();',
+                '    });',
+                '    async function toggleDuty() {',
+                '      unlockAudio();',
+                '      onDuty = !onDuty;',
+                '      var btn = document.getElementById("vd-duty-btn");',
+                '      var pill = document.getElementById("vd-rdr-pill");',
+                '      if (onDuty) {',
+                '        await requestWakeLock();',
+                '        if (btn) { btn.textContent = "On-Duty (Tap Off)"; btn.className = "vd-btn vd-btn-red"; }',
+                '        if (pill) { pill.textContent = "ON-DUTY • WAKE LOCK"; pill.className = "vd-pill vd-pill-green"; }',
+                '      } else {',
+                '        await releaseWakeLock();',
+                '        stopAlertLoop();',
+                '        var modal = document.getElementById("vd-big-alert");',
+                '        if (modal) modal.style.display = "none";',
+                '        if (btn) { btn.textContent = "Go On-Duty"; btn.className = "vd-btn vd-btn-green"; }',
+                '        if (pill) { pill.textContent = "OFFLINE"; pill.className = "vd-pill"; }',
+                '      }',
+                '      checkOrders();',
+                '    }',
+                '    function syncAuth() {',
+                '      var u = getSession();',
+                '      var gate = document.getElementById("vd-rdr-auth-gate");',
+                '      var pill = document.getElementById("vd-rdr-pill");',
+                '      if (u && u.phone) {',
+                '        if (gate) gate.style.display = "none";',
+                '        if (pill && !onDuty) pill.textContent = (u.name || u.phone) + " • OFFLINE";',
+                '      } else {',
+                '        if (gate) gate.style.display = "flex";',
+                '      }',
+                '    }',
+                '    function login() {',
+                '      var name = (document.getElementById("vd-rdr-name").value || "").trim();',
+                '      var phone = (document.getElementById("vd-rdr-phone").value || "").trim();',
+                '      if (!name || phone.length < 10) { alert("Enter Captain name and 10-digit mobile number."); return; }',
+                '      var session = VegaCore.setSession(ROLE, { name: name, phone: phone, id: phone, kycStatus: "verified" });',
+                '      VegaCore.updateState(function (s) {',
+                '        var idx = s.riders.findIndex(function (r) { return r && (r.phone === phone || r.id === phone); });',
+                '        if (idx === -1) s.riders.push({ id: phone, phone: phone, name: name, vegaId: session.vegaId, kycStatus: "verified" });',
+                '        return s;',
+                '      });',
+                '      syncAuth();',
+                '      renderActiveOrder();',
+                '    }',
+                '    function logout() {',
+                '      if (!confirm("Log out of Vega Drop Captain?")) return;',
+                '      onDuty = false;',
+                '      releaseWakeLock();',
+                '      stopAlertLoop();',
+                '      VegaCore.clearSession(ROLE);',
+                '      syncAuth();',
+                '    }',
+                '    function openMenu() { var u = getSession(); if (!u) { syncAuth(); return; } VegaCore.openDigitalIdSheet(u); }',
+                '    function openWallet() {',
+                '      var u = getSession();',
+                '      if (!u) { syncAuth(); return; }',
+                '      var s = VegaCore.getState();',
+                '      VegaCore.openSheet("Captain Live Wallet", VegaCore.renderWalletHtml(s, ROLE, u.phone || u.id, "Captain Wallet (Cash Liability & Earnings)"));',
+                '    }',
+                '    function isCodOrder(o) {',
+                '      var pm = String((o && (o.paymentMode || o.paymentMethod)) || "COD").toUpperCase();',
+                '      return pm.indexOf("COD") !== -1 || pm.indexOf("CASH") !== -1;',
+                '    }',
+                '    function checkOrders() {',
+                '      var u = getSession();',
+                '      if (!u) return;',
+                '      var s = VegaCore.getState();',
+                '      var pending = (s.orders || []).find(function (o) { return o && String(o.status || "").toLowerCase() === "pending" && !declinedIds[o.id]; });',
+                '      var modal = document.getElementById("vd-big-alert");',
+                '      if (onDuty && pending && alertedOrderId !== pending.id) {',
+                '        alertedOrderId = pending.id;',
+                '        var cod = isCodOrder(pending);',
+                '        var amt = Number(pending.total || pending.amount || 0).toFixed(2);',
+                '        var payout = Number(pending.riderPayout || pending.deliveryFee || 35).toFixed(2);',
+                '        modal.innerHTML =',
+                '          "<div>" +',
+                '            "<div style=\\"display:flex;justify-content:space-between;align-items:center;\\">" +',
+                '              "<span class=\\"vd-pill\\" style=\\"background:#ff5722;color:#fff;font-size:13px;\\">🔔 NEW ORDER ALERT</span>" +',
+                '              "<span class=\\"vd-pill " + (cod ? "vd-pill-amber" : "vd-pill-blue") + "\\" style=\\"font-size:13px;\\">" + (cod ? "💵 CASH ON DELIVERY" : "📲 ONLINE / UPI QR") + "</span>" +',
+                '            "</div>" +',
+                '            "<h1 style=\\"margin:18px 0 6px;font-size:28px;\\">Order #" + VegaCore.esc(pending.id) + "</h1>" +',
+                '            "<div class=\\"vd-num\\" style=\\"font-size:22px;font-weight:800;color:#22c55e;\\">Rider Payout: ₹" + payout + "</div>" +',
+                '          "</div>" +',
+                '          "<div style=\\"background:rgba(255,255,255,0.08);border-radius:20px;padding:18px;display:grid;gap:12px;\\">" +',
+                '            "<div><div style=\\"font-size:11px;opacity:.7;\\">PICKUP</div><div style=\\"font-size:17px;font-weight:700;\\">" + VegaCore.esc(pending.pickup || pending.shopName || "Partner Store") + "</div></div>" +',
+                '            "<div><div style=\\"font-size:11px;opacity:.7;\\">DROP</div><div style=\\"font-size:17px;font-weight:700;\\">" + VegaCore.esc(pending.drop || pending.address || "Customer Location") + "</div></div>" +',
+                '            "<div style=\\"display:flex;justify-content:space-between;\\">" +',
+                '              "<div><div style=\\"font-size:11px;opacity:.7;\\">DISTANCE</div><div class=\\"vd-num\\" style=\\"font-weight:700;\\">" + VegaCore.esc(pending.distance || "2.4 km") + "</div></div>" +',
+                '              "<div><div style=\\"font-size:11px;opacity:.7;\\">ORDER AMOUNT</div><div class=\\"vd-num\\" style=\\"font-weight:800;font-size:18px;\\">₹" + amt + "</div></div>" +',
+                '            "</div>" +',
+                '          "</div>" +',
+                '          "<div style=\\"display:grid;grid-template-columns:1fr 2fr;gap:12px;\\">" +',
+                '            "<button type=\\"button\\" class=\\"vd-btn vd-btn-red\\" style=\\"min-height:56px;font-size:16px;\\" onclick=\\"VegaRiderV2.declineOrder(\x27" + VegaCore.esc(pending.id) + "\x27)\\">DECLINE</button>" +',
+                '            "<button type=\\"button\\" class=\\"vd-btn vd-btn-green\\" style=\\"min-height:56px;font-size:18px;\\" onclick=\\"VegaRiderV2.acceptOrder(\x27" + VegaCore.esc(pending.id) + "\x27)\\">ACCEPT ORDER</button>" +',
+                '          "</div>";',
+                '        modal.style.display = "flex";',
+                '        startAlertLoop();',
+                '      } else if (!pending && modal && modal.style.display !== "none") {',
+                '        modal.style.display = "none";',
+                '        stopAlertLoop();',
+                '        alertedOrderId = null;',
+                '      }',
+                '      renderActiveOrder();',
+                '    }',
+                '    function declineOrder(id) {',
+                '      declinedIds[id] = true;',
+                '      alertedOrderId = null;',
+                '      stopAlertLoop();',
+                '      var modal = document.getElementById("vd-big-alert");',
+                '      if (modal) modal.style.display = "none";',
+                '    }',
+                '    function acceptOrder(id) {',
+                '      var u = getSession();',
+                '      if (!u) return;',
+                '      stopAlertLoop();',
+                '      alertedOrderId = null;',
+                '      var modal = document.getElementById("vd-big-alert");',
+                '      if (modal) modal.style.display = "none";',
+                '      VegaCore.updateState(function (s) {',
+                '        var o = (s.orders || []).find(function (x) { return x && x.id === id; });',
+                '        if (o) { o.status = "accepted"; o.riderId = u.phone || u.id; o.riderName = u.name; }',
+                '        return s;',
+                '      });',
+                '      renderActiveOrder();',
+                '    }',
+                '    function renderActiveOrder() {',
+                '      var host = document.getElementById("vd-rdr-active-panel");',
+                '      var u = getSession();',
+                '      if (!host || !u) return;',
+                '      var s = VegaCore.getState();',
+                '      var rid = u.phone || u.id;',
+                '      var active = (s.orders || []).find(function (o) {',
+                '        return o && o.riderId === rid && ["accepted", "picked_up", "out_for_delivery"].indexOf(String(o.status || "").toLowerCase()) !== -1;',
+                '      });',
+                '      if (!active) {',
+                '        host.innerHTML = "";',
+                '        if (stopPaymentWatch) { stopPaymentWatch(); stopPaymentWatch = null; }',
+                '        return;',
+                '      }',
+                '      var cod = isCodOrder(active);',
+                '      var amt = Number(active.total || active.amount || 0).toFixed(2);',
+                '      var paid = String(active.paymentStatus || "").toUpperCase() === "PAID";',
+                '      host.innerHTML = "<div class=\\"vd-card\\" style=\\"border:2px solid #0f172a;\\">" +',
+                '        "<div style=\\"display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;\\">" +',
+                '          "<strong style=\\"font-size:16px;\\">Active Delivery #" + VegaCore.esc(active.id) + "</strong>" +',
+                '          "<span class=\\"vd-pill " + (cod ? "vd-pill-amber" : "vd-pill-blue") + "\\">" + (cod ? "CASH ON DELIVERY" : "ONLINE / UPI QR") + "</span>" +',
+                '        "</div>" +',
+                '        "<div style=\\"margin:10px 0;font-size:13px;color:#334155;\\">Drop: <strong>" + VegaCore.esc(active.drop || active.address || "Customer") + "</strong></div>" +',
+                '        (cod',
+                '          ? "<div class=\\"vd-cash-banner vd-num\\">COLLECT CASH: ₹" + amt + "</div>" +',
+                '            "<div style=\\"display:flex;gap:8px;margin-top:12px;\\">" +',
+                '              "<input id=\\"vd-cod-otp\\" type=\\"tel\\" maxlength=\\"4\\" placeholder=\\"4-Digit Delivery OTP\\" style=\\"flex:1;padding:10px 12px;border-radius:12px;border:1px solid #cbd5e1;\\" />" +',
+                '              "<button type=\\"button\\" class=\\"vd-btn vd-btn-green\\" onclick=\\"VegaRiderV2.completeCod(\x27" + VegaCore.esc(active.id) + "\x27)\\">Confirm Cash &amp; Complete</button>" +',
+                '            "</div>"',
+                '          : (paid',
+                '              ? "<div class=\\"vd-paid-flash\\">Payment Confirmed ✅ — Admin Wallet Credited</div>"',
+                '              : "<button type=\\"button\\" class=\\"vd-btn vd-btn-dark\\" style=\\"width:100%;\\" onclick=\\"VegaRiderV2.showCompanyUpiQr(\x27" + VegaCore.esc(active.id) + "\x27, " + amt + ")\\">Show Company UPI QR (₹" + amt + ")</button>")) +',
+                '      "</div>";',
+                '    }',
+                '    function completeCod(orderId) {',
+                '      var u = getSession();',
+                '      if (!u) return;',
+                '      var otp = (document.getElementById("vd-cod-otp").value || "").trim();',
+                '      var s = VegaCore.getState();',
+                '      var o = (s.orders || []).find(function (x) { return x && x.id === orderId; });',
+                '      if (!o) return;',
+                '      var expectedOtp = String(o.otp || o.deliveryOtp || "");',
+                '      if (otp.length !== 4 || (expectedOtp && otp !== expectedOtp)) { alert("Please enter the valid 4-digit delivery OTP."); return; }',
+                '      var amt = Number(o.total || o.amount || 0);',
+                '      VegaCore.updateState(function (st) {',
+                '        var ord = (st.orders || []).find(function (x) { return x && x.id === orderId; });',
+                '        if (!ord) return st;',
+                '        ord.status = "delivered";',
+                '        ord.paymentStatus = "COD_COLLECTED";',
+                '        ord.deliveredAt = new Date().toISOString();',
+                '        VegaCore.creditCompanyLedger(st, { amount: amt, source: "COD_COLLECTED", orderId: orderId, note: "Cash collected by Captain " + (u.name || u.phone) });',
+                '        VegaCore.applyWalletTx(st, { role: "rider", id: u.phone || u.id, name: u.name, type: "COD_LIABILITY", amount: -amt, reason: "COD Cash Liability for Order #" + orderId, refId: orderId, actor: "Rider COD Settlement" });',
+                '        return st;',
+                '      });',
+                '      alert("COD Collected (₹" + amt.toFixed(2) + "). Admin Ledger credited & Rider cash liability recorded.");',
+                '      renderActiveOrder();',
+                '    }',
+                '    function finalizeUpiPayment(orderId, amt, utr) {',
+                '      VegaCore.updateState(function (st) {',
+                '        var ord = (st.orders || []).find(function (x) { return x && x.id === orderId; });',
+                '        if (!ord || ord.paymentStatus === "PAID") return st;',
+                '        ord.status = "delivered";',
+                '        ord.paymentStatus = "PAID";',
+                '        ord.utr = utr || ord.utr || "RTDB_WEBHOOK";',
+                '        ord.deliveredAt = new Date().toISOString();',
+                '        VegaCore.creditCompanyLedger(st, { amount: Number(amt || ord.total || ord.amount || 0), source: "UPI_QR_PAID", orderId: orderId, note: "UPI Auto-Confirmed (UTR: " + ord.utr + ")" });',
+                '        return st;',
+                '      });',
+                '      var statusEl = document.getElementById("vd-upi-status");',
+                '      if (statusEl) statusEl.innerHTML = "<div class=\\"vd-paid-flash\\">Payment Confirmed ✅ — Admin Wallet Credited</div>";',
+                '      setTimeout(function () { VegaCore.closeSheet(); renderActiveOrder(); }, 1800);',
+                '    }',
+                '    function showCompanyUpiQr(orderId, amt) {',
+                '      var s = VegaCore.getState();',
+                '      var upiId = (s.settings && s.settings.companyUpiId) ? s.settings.companyUpiId.trim() : "";',
+                '      if (!upiId) {',
+                '        VegaCore.openSheet("Company UPI Not Configured", "<div class=\\"vd-empty\\">Admin has not configured Company UPI ID yet in <strong>admin.html</strong>. Please set Company UPI ID in Admin Wallet &amp; UPI Settings.</div>");',
+                '        return;',
+                '      }',
+                '      var upiUri = "upi://pay?pa=" + encodeURIComponent(upiId) + "&pn=VegaDrop&am=" + Number(amt).toFixed(2) + "&cu=INR&tn=" + encodeURIComponent(orderId);',
+                '      var qrSvg = VegaCore.makeQrSvg(upiUri, 220);',
+                '      VegaCore.openSheet("Company UPI QR • ₹" + Number(amt).toFixed(2),',
+                '        "<div style=\\"text-align:center;\\">" + qrSvg +',
+                '          "<div style=\\"margin-top:8px;font-size:12px;color:#475569;\\">Paying to: <strong>" + VegaCore.esc(upiId) + "</strong> • Order: <strong>" + VegaCore.esc(orderId) + "</strong></div>" +',
+                '          "<div id=\\"vd-upi-status\\" style=\\"margin-top:12px;\\"><span class=\\"vd-pill vd-pill-blue\\">⏳ Watching RTDB for Payment Confirmation...</span></div>" +',
+                '          "<div style=\\"margin-top:14px;display:flex;gap:8px;\\">" +',
+                '            "<input id=\\"vd-utr-input\\" type=\\"tel\\" maxlength=\\"12\\" placeholder=\\"12-Digit UPI UTR\\" style=\\"flex:1;padding:10px;border-radius:12px;border:1px solid #cbd5e1;\\" />" +',
+                '            "<button type=\\"button\\" class=\\"vd-btn vd-btn-green\\" onclick=\\"VegaRiderV2.verifyUtr(\x27" + VegaCore.esc(orderId) + "\x27, " + Number(amt) + ")\\">Verify UTR</button>" +',
+                '          "</div>" +',
+                '        "</div>");',
+                '      if (stopPaymentWatch) stopPaymentWatch();',
+                '      if (window.VegaSyncBridge && VegaSyncBridge.watchOrderPayment) {',
+                '        stopPaymentWatch = VegaSyncBridge.watchOrderPayment(orderId, function () { finalizeUpiPayment(orderId, amt, "WEBHOOK_PAID"); });',
+                '      }',
+                '    }',
+                '    function verifyUtr(orderId, amt) {',
+                '      var utr = (document.getElementById("vd-utr-input").value || "").trim();',
+                '      if (!/^\\d{12}$/.test(utr)) { alert("Please enter a valid 12-digit UPI UTR number."); return; }',
+                '      finalizeUpiPayment(orderId, amt, utr);',
+                '    }',
+                '    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { syncAuth(); checkOrders(); });',
+                '    else { syncAuth(); checkOrders(); }',
+                '    window.addEventListener("vega:state", checkOrders);',
+                '    return { toggleDuty: toggleDuty, login: login, logout: logout, openMenu: openMenu, openWallet: openWallet, acceptOrder: acceptOrder, declineOrder: declineOrder, completeCod: completeCod, showCompanyUpiQr: showCompanyUpiQr, verifyUtr: verifyUtr };',
+                '  })();',
+                '</script>'
+              ].join('\n');
+              html = html.replace(/<body([^>]*)>/i, '<body$1>\n' + riderAddon);
+            }
+            fs.writeFileSync('rider.html', html, 'utf8');
+          }
+
+          // admin.html
+          {
+            let html = fs.readFileSync('admin.html', 'utf8');
+            html = injectPwaHead(html);
+            if (!html.includes('VEGA_V2_ADMIN_WALLET')) {
+              const adminAddon = [
+                '<!-- VEGA_V2_ADMIN_WALLET -->',
+                '<div id="vd-admin-v2-bar" style="position:sticky;top:0;z-index:92;backdrop-filter:blur(16px);background:rgba(15,23,42,0.94);color:#fff;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;">',
+                '  <span style="font-weight:800;font-size:14px;">🇮🇳 Vega Drop Admin Authority</span>',
+                '  <div style="display:flex;gap:8px;align-items:center;">',
+                '    <button type="button" class="vd-btn vd-btn-ghost" style="min-height:36px;padding:6px 12px;font-size:12px;" onclick="VegaAdminV2.togglePanel()">💼 Wallet &amp; UPI Control</button>',
+                '    <button type="button" class="vd-btn vd-btn-red" style="min-height:36px;padding:6px 12px;font-size:12px;" onclick="VegaAdminV2.logout()">Logout</button>',
+                '  </div>',
+                '</div>',
+                '<section id="vd-admin-wallet-panel" style="max-width:960px;margin:14px auto;padding:0 16px;">',
+                '  <div class="vd-card" style="margin-bottom:14px;">',
+                '    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">',
+                '      <div>',
+                '        <div style="font-size:12px;font-weight:700;color:#64748b;">COMPANY LEDGER BALANCE</div>',
+                '        <div id="vd-adm-company-bal" class="vd-num" style="font-size:28px;font-weight:800;color:#16a34a;">₹0.00</div>',
+                '      </div>',
+                '      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">',
+                '        <input id="vd-adm-upi" type="text" placeholder="Company UPI ID (e.g. vegadrop@upi)" style="padding:10px 12px;border-radius:12px;border:1px solid #cbd5e1;min-width:220px;" />',
+                '        <button type="button" class="vd-btn vd-btn-dark" onclick="VegaAdminV2.saveUpi()">Save Company UPI</button>',
+                '      </div>',
+                '    </div>',
+                '  </div>',
+                '  <div class="vd-card">',
+                '    <h3 style="margin:0 0 12px;font-size:16px;">Wallet Control, Penalty &amp; Refund Manager</h3>',
+                '    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:12px;">',
+                '      <select id="vd-adm-role" style="padding:10px;border-radius:12px;border:1px solid #cbd5e1;" onchange="VegaAdminV2.refreshUsers()">',
+                '        <option value="customer">Customer</option>',
+                '        <option value="shop">Shop</option>',
+                '        <option value="rider">Rider</option>',
+                '      </select>',
+                '      <select id="vd-adm-user-select" style="padding:10px;border-radius:12px;border:1px solid #cbd5e1;" onchange="document.getElementById(\x27vd-adm-user-id\x27).value=this.value;">',
+                '        <option value="">-- Select Registered User --</option>',
+                '      </select>',
+                '      <input id="vd-adm-user-id" type="text" placeholder="Or enter Phone / Vega ID" style="padding:10px;border-radius:12px;border:1px solid #cbd5e1;" />',
+                '      <input id="vd-adm-amount" type="number" step="0.01" placeholder="Amount (₹)" style="padding:10px;border-radius:12px;border:1px solid #cbd5e1;" />',
+                '    </div>',
+                '    <div style="display:grid;grid-template-columns:2fr 1fr;gap:10px;margin-bottom:12px;">',
+                '      <input id="vd-adm-reason" type="text" placeholder="Reason / Audit Note (required for Penalty/Refund)" style="padding:10px;border-radius:12px;border:1px solid #cbd5e1;" />',
+                '      <input id="vd-adm-ref" type="text" placeholder="Order Ref ID (optional)" style="padding:10px;border-radius:12px;border:1px solid #cbd5e1;" />',
+                '    </div>',
+                '    <div style="display:flex;gap:8px;flex-wrap:wrap;">',
+                '      <button type="button" class="vd-btn vd-btn-green" onclick="VegaAdminV2.applyAction(\x27CREDIT\x27)">+ Add Credit</button>',
+                '      <button type="button" class="vd-btn vd-btn-dark" onclick="VegaAdminV2.applyAction(\x27DEBIT\x27)">- Deduct / Force Minus</button>',
+                '      <button type="button" class="vd-btn vd-btn-red" onclick="VegaAdminV2.applyAction(\x27PENALTY\x27)">⚠ Impose Penalty</button>',
+                '      <button type="button" class="vd-btn" onclick="VegaAdminV2.applyAction(\x27REFUND\x27)">↩ Issue Refund</button>',
+                '    </div>',
+                '    <div id="vd-adm-wallet-preview" style="margin-top:14px;"></div>',
+                '  </div>',
+                '</section>',
+                '<div id="vd-adm-auth-gate" style="display:none;position:fixed;inset:0;z-index:9500;background:rgba(15,23,42,0.92);backdrop-filter:blur(10px);align-items:center;justify-content:center;padding:20px;">',
+                '  <div class="vd-card" style="width:100%;max-width:400px;padding:22px;">',
+                '    <div style="font-size:11px;font-weight:800;color:#ff5722;">VEGA DROP • ADMIN</div>',
+                '    <h2 style="margin:6px 0 12px;">Admin Session Sign In</h2>',
+                '    <input id="vd-adm-name" type="text" placeholder="Admin Name" style="width:100%;padding:10px 12px;border-radius:12px;border:1px solid #cbd5e1;margin-bottom:10px;" />',
+                '    <input id="vd-adm-phone" type="tel" placeholder="Admin Mobile / ID" style="width:100%;padding:10px 12px;border-radius:12px;border:1px solid #cbd5e1;margin-bottom:14px;" />',
+                '    <button type="button" class="vd-btn" style="width:100%;" onclick="VegaAdminV2.login()">Unlock Admin Console</button>',
+                '  </div>',
+                '</div>',
+                '<script>',
+                '  window.VegaAdminV2 = (function () {',
+                '    var ROLE = "admin";',
+                '    function syncAuth() {',
+                '      var u = VegaCore.getSession(ROLE);',
+                '      var gate = document.getElementById("vd-adm-auth-gate");',
+                '      if (gate) gate.style.display = (u && u.phone) ? "none" : "flex";',
+                '    }',
+                '    function login() {',
+                '      var name = (document.getElementById("vd-adm-name").value || "").trim();',
+                '      var phone = (document.getElementById("vd-adm-phone").value || "").trim();',
+                '      if (!name || !phone) { alert("Enter Admin name and ID."); return; }',
+                '      VegaCore.setSession(ROLE, { name: name, phone: phone, id: phone, kycStatus: "verified" });',
+                '      syncAuth();',
+                '    }',
+                '    function logout() {',
+                '      if (!confirm("Log out of Vega Drop Admin?")) return;',
+                '      VegaCore.clearSession(ROLE);',
+                '      syncAuth();',
+                '    }',
+                '    function togglePanel() { var p = document.getElementById("vd-admin-wallet-panel"); if (p) p.scrollIntoView({ behavior: "smooth" }); }',
+                '    function refreshUsers() {',
+                '      var s = VegaCore.getState();',
+                '      var role = document.getElementById("vd-adm-role").value;',
+                '      var list = role === "customer" ? s.customers : (role === "shop" ? s.shops : s.riders);',
+                '      var sel = document.getElementById("vd-adm-user-select");',
+                '      if (!sel) return;',
+                '      sel.innerHTML = "<option value=\\"\\">-- Select " + role + " --</option>" +',
+                '        (list || []).map(function (u) {',
+                '          var id = u.phone || u.id || "";',
+                '          return "<option value=\\"" + VegaCore.esc(id) + "\\">" + VegaCore.esc((u.name || u.shopName || id) + " (" + id + ")") + "</option>";',
+                '        }).join("");',
+                '      var balEl = document.getElementById("vd-adm-company-bal");',
+                '      if (balEl) balEl.textContent = VegaCore.fmtINR((s.companyLedger && s.companyLedger.balance) || 0);',
+                '      var upiEl = document.getElementById("vd-adm-upi");',
+                '      if (upiEl && document.activeElement !== upiEl) upiEl.value = (s.settings && s.settings.companyUpiId) || "";',
+                '    }',
+                '    function saveUpi() {',
+                '      var upi = (document.getElementById("vd-adm-upi").value || "").trim();',
+                '      VegaCore.updateState(function (s) { s.settings = s.settings || {}; s.settings.companyUpiId = upi; return s; });',
+                '      alert("Company UPI ID saved: " + upi);',
+                '    }',
+                '    function applyAction(kind) {',
+                '      var role = document.getElementById("vd-adm-role").value;',
+                '      var id = (document.getElementById("vd-adm-user-id").value || "").trim();',
+                '      var rawAmt = Number(document.getElementById("vd-adm-amount").value || 0);',
+                '      var reason = (document.getElementById("vd-adm-reason").value || "").trim();',
+                '      var refId = (document.getElementById("vd-adm-ref").value || "").trim();',
+                '      if (!id || !rawAmt || rawAmt <= 0) { alert("Please specify Target Phone/ID and a positive Amount."); return; }',
+                '      if ((kind === "PENALTY" || kind === "REFUND") && !reason) { alert("Please enter a custom Reason / Audit Note."); return; }',
+                '      var signed = (kind === "DEBIT" || kind === "PENALTY") ? -Math.abs(rawAmt) : Math.abs(rawAmt);',
+                '      var u = VegaCore.getSession(ROLE);',
+                '      var next = VegaCore.updateState(function (s) {',
+                '        VegaCore.applyWalletTx(s, { role: role, id: id, type: kind, amount: signed, reason: reason || ("Admin " + kind), refId: refId, actor: (u && (u.name || u.phone)) || "Admin" });',
+                '        return s;',
+                '      });',
+                '      var prev = document.getElementById("vd-adm-wallet-preview");',
+                '      if (prev) prev.innerHTML = VegaCore.renderWalletHtml(next, role, id, "Updated " + role.toUpperCase() + " Wallet");',
+                '    }',
+                '    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { syncAuth(); refreshUsers(); });',
+                '    else { syncAuth(); refreshUsers(); }',
+                '    window.addEventListener("vega:state", refreshUsers);',
+                '    return { login: login, logout: logout, togglePanel: togglePanel, refreshUsers: refreshUsers, saveUpi: saveUpi, applyAction: applyAction };',
+                '  })();',
+                '</script>'
+              ].join('\n');
+              html = html.replace(/<body([^>]*)>/i, '<body$1>\n' + adminAddon);
+            }
+            fs.writeFileSync('admin.html', html, 'utf8');
+          }
+          PATCH_EOF
+          node /tmp/patch-html.mjs
+
+      - name: Validate JS and inline HTML scripts with node --check
+        run: |
+          cat << 'VAL_EOF' > /tmp/validate-v2.mjs
+          import fs from 'node:fs';
+          import { execFileSync } from 'node:child_process';
+
+          JSON.parse(fs.readFileSync('manifest.json', 'utf8'));
+          console.log('manifest.json OK');
+
+          for (const js of ['sw.js', 'vega-core.js', 'vega-sync-bridge.js']) {
+            execFileSync('node', ['--check', js], { stdio: 'inherit' });
+            console.log(js, 'node --check OK');
+          }
+
+          const htmlFiles = ['index.html', 'customer.html', 'shop.html', 'rider.html', 'admin.html', 'support.html'];
+          for (const f of htmlFiles) {
+            const html = fs.readFileSync(f, 'utf8');
+            const re = /<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi;
+            let m;
+            let idx = 0;
+            while ((m = re.exec(html)) !== null) {
+              idx++;
+              const tmp = '/tmp/check_' + f + '_' + idx + '.js';
+              fs.writeFileSync(tmp, m[1], 'utf8');
+              execFileSync('node', ['--check', tmp], { stdio: 'inherit' });
+            }
+            console.log(f, 'checked', idx, 'inline script(s) OK');
+          }
+          VAL_EOF
+          node /tmp/validate-v2.mjs
+
+      - name: Commit and push upgraded files to main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "Upgrade Vega Drop v2026: PWA, Universal Wallet, COD/UPI QR, Digital ID, Persistent Session, Rider Alert"
+            git push origin main
+          fi
