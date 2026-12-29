@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VEGA DROP — Maddineni Technologies Private Limited | Customer</title>
+  <style>
+    :root{--bg:#0b1020;--card:#131a2e;--ink:#eef2ff;--muted:#94a3b8;--acc:#22c55e;--line:#26314f}
+    *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);padding:16px}
+    .wrap{max-width:760px;margin:0 auto;display:grid;gap:14px}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+    h1,h2,h3{margin:0 0 8px} .muted{color:var(--muted);font-size:13px}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    input,select,button{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:#0d1426;color:var(--ink);font-size:14px}
+    button{background:var(--acc);color:#052e16;font-weight:700;border:0;cursor:pointer}
+    button.sec{background:#1e293b;color:var(--ink);border:1px solid var(--line)}
+    .item{display:flex;justify-content:space-between;align-items:center;padding:10px;border:1px solid var(--line);border-radius:8px;margin-top:8px}
+    .pill{display:inline-block;padding:3px 8px;border-radius:999px;background:#1e293b;font-size:12px}
+    .ok{color:#4ade80} .err{color:#f87171} @media(max-width:600px){.row{grid-template-columns:1fr}}
+  </style>
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <script src="vega-config.js"></script>
+  <script src="vega-otp.js"></script>
+  <script src="vega-auth-account.js"></script>
+  <script src="vega-core-engine.js"></script>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>VEGA DROP — Maddineni Technologies Private Limited</h1>
+      <div class="muted">Customer App • No KYC Required • 6-Digit WhatsApp OTP Login</div>
+      <div id="gpsStatus" class="muted" style="margin-top:6px">GPS: Initializing live location...</div>
+    </div>
+    <div class="card">
+      <h2>1. WhatsApp OTP Login</h2>
+      <div id="authStatus" class="muted">Checking session...</div>
+      <div id="otpBox" style="margin-top:10px"></div>
+    </div>
+    <div class="card">
+      <h2>2. Book Ride, Parcel or Shop Order</h2>
+      <div class="row" style="margin-bottom:10px">
+        <select id="svcType" onchange="updateFare()">
+          <option value="bike">Bike Ride</option>
+          <option value="parcel">Parcel Delivery</option>
+          <option value="shop">Admin-Published Shop Order</option>
+        </select>
+        <select id="zoneSel" onchange="updateFare()">
+          <option value="standard">Zone: Standard</option>
+          <option value="peak">Zone: Peak</option>
+          <option value="city_center">Zone: City Center</option>
+        </select>
+      </div>
+      <div class="row" style="margin-bottom:10px">
+        <input id="pickup" placeholder="Pickup address (auto-tagged with GPS)" />
+        <input id="dropoff" placeholder="Dropoff address" />
+      </div>
+      <div class="row" style="margin-bottom:10px">
+        <input id="dropLat" type="number" step="any" placeholder="Dropoff Lat (optional)" oninput="recalcGpsDistance()" />
+        <input id="dropLng" type="number" step="any" placeholder="Dropoff Lng (optional)" oninput="recalcGpsDistance()" />
+      </div>
+      <div class="row" style="margin-bottom:10px">
+        <input id="distKm" type="number" step="0.1" min="0.5" value="3.0" placeholder="Distance (km)" oninput="updateFare()" />
+        <select id="payMethod">
+          <option value="razorpay">Razorpay (Cards / UPI / NetBanking)</option>
+          <option value="upi">UPI Deep Link</option>
+          <option value="cod">Cash / COD</option>
+        </select>
+      </div>
+      <div id="selectedItemBox" class="muted" style="margin-bottom:8px"></div>
+      <div id="fareBox" class="pill" style="margin-bottom:10px">Fare: Calculating...</div>
+      <button onclick="placeBooking()">Confirm &amp; Pay / Book</button>
+      <div id="bookMsg" style="margin-top:10px"></div>
+    </div>
+    <div class="card">
+      <h2>3. Admin-Published Catalog</h2>
+      <div class="muted">Live items from /admin_published_catalog.json (no dummy shops).</div>
+      <div id="catalogList" style="margin-top:8px">Loading catalog...</div>
+    </div>
+  </div>
+  <script>
+    const cfg = () => window.VEGA_CONFIG || {};
+    const rtdbBase = () => String(cfg().rtdbUrl || '').replace(/\/+$/, '');
+    const getUser = () => (window.VegaAuth && typeof VegaAuth.getSession === 'function') ? VegaAuth.getSession() : null;
+    let currentPos = null, selectedItem = null, lastPricing = null;
+
+    function renderAuth() {
+      const u = getUser();
+      document.getElementById('authStatus').innerHTML = u
+        ? `<span class="ok">Logged in: ${u.phone || u.name || 'Customer'}</span> (No KYC required)`
+        : 'Please verify your 6-digit WhatsApp OTP below to book.';
+    }
+
+    function startGps() {
+      const el = document.getElementById('gpsStatus');
+      if (!window.VegaCoreEngine?.gps?.watchLocation) { el.textContent = 'GPS engine unavailable'; return; }
+      window.VegaCoreEngine.gps.watchLocation((pos) => {
+        currentPos = pos;
+        el.innerHTML = `<span class="ok">GPS Live:</span> ${pos.lat.toFixed(5)}, ${pos.lng.toFixed(5)} (±${Math.round(pos.accuracy || 0)}m)`;
+        recalcGpsDistance();
+      }, (err) => { el.textContent = 'GPS: ' + (err?.message || 'Permission needed'); });
+    }
+
+    function recalcGpsDistance() {
+      const dLat = parseFloat(document.getElementById('dropLat').value);
+      const dLng = parseFloat(document.getElementById('dropLng').value);
+      if (currentPos && Number.isFinite(dLat) && Number.isFinite(dLng) && window.VegaCoreEngine?.gps?.calculateDistanceKm) {
+        const km = window.VegaCoreEngine.gps.calculateDistanceKm(currentPos.lat, currentPos.lng, dLat, dLng);
+        document.getElementById('distKm').value = Math.max(0.5, km).toFixed(2);
+      }
+      updateFare();
+    }
+
+    function updateFare() {
+      const category = document.getElementById('svcType').value;
+      const zone = document.getElementById('zoneSel').value;
+      const distanceKm = parseFloat(document.getElementById('distKm').value) || 1;
+      const itemPrice = (category === 'shop' && selectedItem) ? Number(selectedItem.price || 0) : 0;
+      const commPct = (category === 'shop' && selectedItem && selectedItem.commissionPct != null) ? Number(selectedItem.commissionPct) : undefined;
+      if (window.VegaCoreEngine?.matrix?.evaluatePricing) {
+        lastPricing = window.VegaCoreEngine.matrix.evaluatePricing({ category, distanceKm, zone, weather: 'clear', adminCommissionPct: commPct });
+        const total = Number(lastPricing.totalFareInr || 0) + itemPrice;
+        document.getElementById('fareBox').textContent = `Total: ₹${total.toFixed(2)} (Delivery: ₹${Number(lastPricing.totalFareInr || 0).toFixed(2)}${itemPrice ? ` + Item: ₹${itemPrice.toFixed(2)}` : ''} • ${distanceKm} km)`;
+      }
+    }
+
+    async function loadCatalog() {
+      const box = document.getElementById('catalogList');
+      if (!rtdbBase()) { box.textContent = 'Configure rtdbUrl in vega-config.js to load catalog.'; return; }
+      try {
+        const res = await fetch(`${rtdbBase()}/admin_published_catalog.json`);
+        const data = (await res.json()) || {};
+        const items = Object.entries(data).map(([id, v]) => ({ id, ...v })).filter(v => v && (v.approved === true || v.status === 'published'));
+        if (!items.length) { box.innerHTML = '<div class="muted">No admin-published items available yet.</div>'; return; }
+        box.innerHTML = items.map(it => `<div class="item"><div><strong>${it.name || 'Item'}</strong> <span class="muted">(${it.shopName || 'Verified Merchant'})</span><div class="muted">₹${Number(it.price || 0).toFixed(2)}</div></div><button class="sec" style="width:auto" onclick='pickItem(${JSON.stringify(it).replace(/'/g, "&#39;")})'>Order</button></div>`).join('');
+      } catch (e) { box.innerHTML = '<div class="err">Failed to load catalog.</div>'; }
+    }
+
+    function pickItem(it) {
+      selectedItem = it;
+      document.getElementById('svcType').value = 'shop';
+      document.getElementById('selectedItemBox').innerHTML = `Selected Item: <strong>${it.name}</strong> (₹${Number(it.price || 0).toFixed(2)})`;
+      updateFare();
+    }
+
+    async function placeBooking() {
+      const msg = document.getElementById('bookMsg');
+      const user = getUser();
+      if (!user) { msg.innerHTML = '<span class="err">Please log in with 6-digit WhatsApp OTP first.</span>'; return; }
+      const category = document.getElementById('svcType').value;
+      const pickup = document.getElementById('pickup').value.trim();
+      const dropoff = document.getElementById('dropoff').value.trim();
+      if (!pickup || !dropoff) { msg.innerHTML = '<span class="err">Enter pickup and dropoff addresses.</span>'; return; }
+      updateFare();
+      const itemPrice = (category === 'shop' && selectedItem) ? Number(selectedItem.price || 0) : 0;
+      const amountInr = Number((Number(lastPricing?.totalFareInr || 0) + itemPrice).toFixed(2));
+      const method = document.getElementById('payMethod').value;
+      const orderId = 'VD' + Date.now();
+      let payload = { orderId, brand: 'VEGA DROP — Maddineni Technologies Private Limited', customerPhone: user.phone || '', category, pickup, dropoff, item: category === 'shop' ? selectedItem : null, pricing: lastPricing, amountInr, paymentMethod: method, paymentStatus: 'pending', createdAt: new Date().toISOString() };
+      if (window.VegaCoreEngine?.gps?.geoTagPayload) payload = window.VegaCoreEngine.gps.geoTagPayload(payload);
+
+      try {
+        if (method === 'razorpay') {
+          const rzpRes = await window.VegaCoreEngine.payments.launchRazorpayCheckout({ amountInr, currency: cfg().currency || 'INR', businessName: cfg().businessName || 'VEGA DROP — Maddineni Technologies Private Limited', description: `${category.toUpperCase()} #${orderId}`, orderId, prefill: { contact: user.phone || '' }, notes: { category, orderId } });
+          payload.paymentStatus = 'paid_razorpay';
+          payload.paymentRef = rzpRes?.razorpay_payment_id || '';
+          await window.VegaCoreEngine.payments.logPaymentVerification({ orderId, method: 'razorpay', amountInr, status: 'verified', ref: payload.paymentRef });
+        } else if (method === 'upi') {
+          const upiUrl = window.VegaCoreEngine.payments.generateUpiDeepLink({ pa: cfg().upiId || cfg().merchantUpiId || '', pn: cfg().businessName || 'VEGA DROP', am: amountInr, cu: cfg().currency || 'INR', tn: `VegaDrop ${orderId}`, tr: orderId });
+          payload.paymentStatus = 'upi_initiated';
+          payload.upiDeepLink = upiUrl;
+          await window.VegaCoreEngine.payments.logPaymentVerification({ orderId, method: 'upi', amountInr, status: 'initiated', upiUrl });
+          msg.innerHTML = `<span class="ok">Order ${orderId} created!</span> <a href="${upiUrl}" style="color:#4ade80">Pay ₹${amountInr} via UPI App</a>`;
+        } else {
+          payload.paymentStatus = 'cod_pending';
+        }
+        if (rtdbBase()) await fetch(`${rtdbBase()}/orders.json`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+        if (method !== 'upi') msg.innerHTML = `<span class="ok">Booking confirmed! Order ID: ${orderId} • Total: ₹${amountInr} (${method.toUpperCase()})</span>`;
+      } catch (e) { msg.innerHTML = `<span class="err">Payment/Booking error: ${e?.message || e}</span>`; }
+    }
+
+    renderAuth();
+    if (window.VegaOTP?.mount) VegaOTP.mount('#otpBox', { role: 'customer', onSuccess: () => renderAuth() });
+    startGps();
+    updateFare();
+    loadCatalog();
+  </script>
+</body>
+</html>
