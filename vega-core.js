@@ -11,6 +11,20 @@
     css.href = 'vega-consumer-ui.css';
     head.appendChild(css);
 
+    if (!document.querySelector('link[rel="manifest"]')) {
+      var mf = document.createElement('link');
+      mf.rel = 'manifest';
+      mf.href = 'manifest.json';
+      head.appendChild(mf);
+    }
+
+    if (!document.querySelector('meta[name="theme-color"]')) {
+      var tc = document.createElement('meta');
+      tc.name = 'theme-color';
+      tc.content = '#1d4ed8';
+      head.appendChild(tc);
+    }
+
     var s = document.createElement('script');
     s.src = './assets/vega-core.js';
     head.appendChild(s);
@@ -24,6 +38,15 @@
     ap.src = 'vega-admin-pro.js';
     ap.defer = true;
     head.appendChild(ap);
+
+    var ps = document.createElement('script');
+    ps.src = 'vega-playstore-suite.js';
+    ps.defer = true;
+    head.appendChild(ps);
+
+    if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(function () {});
+    }
 
     if (path.indexOf('shop.html') !== -1 || path.indexOf('vendor.html') !== -1) {
       var pa = document.createElement('script');
