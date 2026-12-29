@@ -19,7 +19,19 @@
       sh.defer = true;
       head.appendChild(sh);
     }
+if (!document.querySelector('script[src*="vega-promo-filters.js"]')) {
+      var pf = document.createElement('script');
+      pf.src = 'vega-promo-filters.js';
+      pf.defer = true;
+      head.appendChild(pf);
+    }
 
+    if (!document.querySelector('script[src*="vega-auth-account.js"]')) {
+      var aa = document.createElement('script');
+      aa.src = 'vega-auth-account.js';
+      aa.defer = true;
+      head.appendChild(aa);
+    }
     var css = document.createElement('link');
     css.rel = 'stylesheet';
     css.href = 'vega-consumer-ui.css';
