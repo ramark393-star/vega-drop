@@ -1,1 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VEGADROP — Support, Hiring & Account Deletion</title>
+  <link rel="manifest" href="manifest-support.webmanifest" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <script src="vega-config.js"></script>
+  <style>
+    :root { --bg:#070b14; --card:#101726; --line:#1e293b; --text:#f8fafc; --muted:#94a3b8; --accent:#22c55e; --warn:#f59e0b; --danger:#ef4444; }
+    * { box-sizing:border-box; margin:0; padding:0; font-family:system-ui,-apple-system,sans-serif; }
+    body { background:var(--bg); color:var(--text); min-height:100vh; padding:16px; }
+    .wrap { max-width:960px; margin:0 auto; }
+    header { display:flex; flex-wrap:wrap; gap:12px; justify-content:space-between; align-items:center; padding:16px; background:var(--card); border:1px solid var(--line); border-radius:14px; margin-bottom:16px; }
+    .brand h1 { font-size:20px; letter-spacing:.04em; color:var(--accent); }
+    .brand p { font-size:12px; color:var(--muted); margin-top:2px; }
+    .controls { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    select, input, textarea, button { background:#0b1220; color:var(--text); border:1px solid var(--line); border-radius:10px; padding:10px 12px; font-size:14px; }
+    button { cursor:pointer; font-weight:600; }
+    .btn-primary { background:var(--accent); color:#052e16; border:none; }
+    .btn-danger { background:var(--danger); color:#fff; border:none; text-decoration:none; display:inline-block; padding:10px 14px; border-radius:10px; font-weight:600; font-size:14px; }
+    nav { display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap; }
+    .tab { padding:10px 16px; border-radius:10px; background:var(--card); border:1px solid var(--line); color:var(--muted); }
+    .tab.active { border-color:var(--accent); color:var(--text); background:#132238; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; margin-bottom:16px; }
+    .grid { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); }
+    label { display:block; font-size:12px; color:var(--muted); margin-bottom:6px; }
+    input, textarea, select { width:100%; }
+    textarea { min-height:96px; resize:vertical; }
+    .status { margin-top:12px; font-size:13px; color:var(--accent); }
+    .error-box { background:#2a0f14; border:1px solid var(--danger); padding:16px; border-radius:12px; margin-bottom:16px; display:none; }
+    footer { text-align:center; font-size:12px; color:var(--muted); padding:16px 0; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div id="errorBoundary" class="error-box" role="alert">
+      <strong>Something went wrong.</strong>
+      <p id="errorMsg" style="margin:6px 0;font-size:13px;"></p>
+      <button onclick="location.reload()">Reload Router</button>
+    </div>
 
+    <header>
+      <div class="brand">
+        <h1>VEGADROP</h1>
+        <p data-i18n="company">Maddineni Technologies Private Limited • Support &amp; Hiring</p>
+      </div>
+      <div class="controls">
+        <select id="areaSelect" aria-label="Service Area">
+          <option value="vijayawada">Vijayawada / AP</option>
+          <option value="hyderabad">Hyderabad / TS</option>
+          <option value="bengaluru">Bengaluru / KA</option>
+          <option value="delhi">Delhi NCR</option>
+        </select>
+        <select id="langSelect" aria-label="Language Switcher">
+          <option value="en">English</option>
+          <option value="te">తెలుగు</option>
+          <option value="hi">हिन्दी</option>
+        </select>
+        <a class="btn-danger" href="account-deletion.html" data-i18n="deleteLink">Instant Account Deletion</a>
+      </div>
+    </header>
+
+    <nav>
+      <button class="tab active" data-route="support" data-i18n="tabSupport">Live Support Ticket</button>
+      <button class="tab" data-route="hiring" data-i18n="tabHiring">Rider &amp; Staff Hiring</button>
+      <button class="tab" data-route="deletion" data-i18n="tabDeletion">Account Deletion</button>
+    </nav>
+
+    <main id="routerView">
+      <section id="route-support" class="card">
+        <h2 style="margin-bottom:12px;" data-i18n="supportTitle">Raise a Live Support Ticket</h2>
+        <form id="ticketForm">
+          <div class="grid">
+            <div><label data-i18n="lblName">Full Name</label><input id="tName" required /></div>
+            <div><label data-i18n="lblPhone">Phone Number</label><input id="tPhone" type="tel" required /></div>
+            <div><label data-i18n="lblOrder">Order / Ride ID (Optional)</label><input id="tOrderId" /></div>
+            <div>
+              <label data-i18n="lblCategory">Category</label>
+              <select id="tCategory">
+                <option value="order_issue">Order Issue</option>
+                <option value="refund_request">Refund Request</option>
+                <option value="rider_support">Rider Support</option>
+                <option value="partner_support">Partner Support</option>
+              </select>
+            </div>
+          </div>
+          <div style="margin-top:12px;">
+            <label data-i18n="lblDesc">Describe your issue</label>
+            <textarea id="tDesc" required></textarea>
+          </div>
+          <button type="submit" class="btn-primary" style="margin-top:12px;" data-i18n="btnSubmitTicket">Submit Ticket</button>
+          <div id="ticketStatus" class="status"></div>
+        </form>
+      </section>
+
+      <section id="route-hiring" class="card" style="display:none;">
+        <h2 style="margin-bottom:12px;" data-i18n="hiringTitle">Rider &amp; Staff Hiring Application</h2>
+        <form id="hiringForm">
+          <div class="grid">
+            <div><label data-i18n="lblName">Full Name</label><input id="hName" required /></div>
+            <div><label data-i18n="lblPhone">Phone Number</label><input id="hPhone" type="tel" required /></div>
+            <div>
+              <label data-i18n="lblRole">Role</label>
+              <select id="hRole">
+                <option value="delivery_rider">Delivery Rider</option>
+                <option value="hub_staff">Hub Operations Staff</option>
+                <option value="support_exec">Support Executive</option>
+                <option value="city_lead">City Operations Lead</option>
+              </select>
+            </div>
+            <div><label data-i18n="lblCity">City / Area</label><input id="hCity" required /></div>
+          </div>
+          <div style="margin-top:12px;">
+            <label data-i18n="lblExp">Experience &amp; Vehicle Details</label>
+            <textarea id="hNotes"></textarea>
+          </div>
+          <button type="submit" class="btn-primary" style="margin-top:12px;" data-i18n="btnApply">Submit Application</button>
+          <div id="hiringStatus" class="status"></div>
+        </form>
+      </section>
+
+      <section id="route-deletion" class="card" style="display:none;">
+        <h2 style="margin-bottom:10px;" data-i18n="delTitle">Instant Account Deletion</h2>
+        <p style="color:var(--muted);margin-bottom:14px;" data-i18n="delDesc">
+          Permanently remove your VEGADROP account and personal session records operated by Maddineni Technologies Private Limited.
+        </p>
+        <a class="btn-danger" href="account-deletion.html" data-i18n="deleteLink">Proceed to Account Deletion</a>
+      </section>
+    </main>
+
+    <footer>
+      VEGADROP • Maddineni Technologies Private Limited
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const RTDB_URL = (typeof FIREBASE_RTDB_URL !== 'undefined' && FIREBASE_RTDB_URL) ? FIREBASE_RTDB_URL : '';
+      const STORAGE_KEYS = {
+        SESSION_USER: 'vega_session_user_v1',
+        PULSE_LOG: 'vega_system_pulse_v1',
+        LANG: 'vega_lang',
+        AREA: 'vega_area_v1',
+        SUPPORT_TICKETS: 'vega_support_tickets_v1',
+        HIRING_APPS: 'vega_hiring_apps_v1'
+      };
+
+      const I18N = {
+        en: {
+          company: 'Maddineni Technologies Private Limited • Support & Hiring',
+          deleteLink: 'Instant Account Deletion',
+          tabSupport: 'Live Support Ticket',
+          tabHiring: 'Rider & Staff Hiring',
+          tabDeletion: 'Account Deletion',
+          supportTitle: 'Raise a Live Support Ticket',
+          hiringTitle: 'Rider & Staff Hiring Application',
+          delTitle: 'Instant Account Deletion',
+          delDesc: 'Permanently remove your VEGADROP account and personal session records operated by Maddineni Technologies Private Limited.',
+          lblName: 'Full Name', lblPhone: 'Phone Number', lblOrder: 'Order / Ride ID (Optional)',
+          lblCategory: 'Category', lblDesc: 'Describe your issue', lblRole: 'Role',
+          lblCity: 'City / Area', lblExp: 'Experience & Vehicle Details',
+          btnSubmitTicket: 'Submit Ticket', btnApply: 'Submit Application'
+        },
+        te: {
+          company: 'మద్దినేని టెక్నాలజీస్ ప్రైవేట్ లిమిటెడ్ • సపోర్ట్ & హైరింగ్',
+          deleteLink: 'తక్షణ ఖాతా తొలగింపు',
+          tabSupport: 'లైవ్ సపోర్ట్ టికెట్',
+          tabHiring: 'రైడర్ & స్టాఫ్ హైరింగ్',
+          tabDeletion: 'ఖాతా తొలగింపు',
+          supportTitle: 'లైవ్ సపోర్ట్ టికెట్ నమోదు చేయండి',
+          hiringTitle: 'రైడర్ & స్టాఫ్ ఉద్యోగ దరఖాస్తు',
+          delTitle: 'తక్షణ ఖాతా తొలగింపు',
+          delDesc: 'మద్దినేని టెక్నాలజీస్ ప్రైవేట్ లిమిటెడ్ నిర్వహించే మీ VEGADROP ఖాతాను శాశ్వతంగా తొలగించండి.',
+          lblName: 'పూర్తి పేరు', lblPhone: 'ఫోన్ నంబర్', lblOrder: 'ఆర్డర్ / రైడ్ ఐడి (ఐచ్ఛికం)',
+          lblCategory: 'విభాగం', lblDesc: 'సమస్య వివరాలు', lblRole: 'ఉద్యోగ పాత్ర',
+          lblCity: 'నగరం / ప్రాంతం', lblExp: 'అనుభవం & వాహన వివరాలు',
+          btnSubmitTicket: 'టికెట్ పంపండి', btnApply: 'దరఖాస్తు పంపండి'
+        },
+        hi: {
+          company: 'मद्दिनेनी टेक्नोलॉजीज प्राइवेट लिमिटेड • सहायता और भर्ती',
+          deleteLink: 'तत्काल खाता हटाना',
+          tabSupport: 'लाइव सपोर्ट टिकट',
+          tabHiring: 'राइडर और स्टाफ भर्ती',
+          tabDeletion: 'खाता हटाना',
+          supportTitle: 'लाइव सपोर्ट टिकट दर्ज करें',
+          hiringTitle: 'राइडर और स्टाफ भर्ती आवेदन',
+          delTitle: 'तत्काल खाता हटाना',
+          delDesc: 'मद्दिनेनी टेक्नोलॉजीज प्राइवेट लिमिटेड द्वारा संचालित अपना VEGADROP खाता स्थायी रूप से हटाएं।',
+          lblName: 'पूरा नाम', lblPhone: 'फ़ोन नंबर', lblOrder: 'ऑर्डर / राइड आईडी (वैकल्पिक)',
+          lblCategory: 'श्रेणी', lblDesc: 'समस्या का विवरण', lblRole: 'पद',
+          lblCity: 'शहर / क्षेत्र', lblExp: 'अनुभव और वाहन विवरण',
+          btnSubmitTicket: 'टिकट सबमिट करें', btnApply: 'आवेदन सबमिट करें'
+        }
+      };
+
+      const AREA_DEFAULT_LANG = { vijayawada: 'te', hyderabad: 'te', bengaluru: 'en', delhi: 'hi' };
+
+      function showBoundary(err) {
+        const box = document.getElementById('errorBoundary');
+        const msg = document.getElementById('errorMsg');
+        if (box && msg) {
+          msg.textContent = (err && err.message) ? err.message : String(err || 'Unexpected error');
+          box.style.display = 'block';
+        }
+      }
+      window.addEventListener('error', (e) => showBoundary(e.error || e.message));
+      window.addEventListener('unhandledrejection', (e) => showBoundary(e.reason));
+
+      function applyLang(lang) {
+        const dict = I18N[lang] || I18N.en;
+        localStorage.setItem(STORAGE_KEYS.LANG, lang);
+        document.documentElement.lang = lang;
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          const key = el.getAttribute('data-i18n');
+          if (dict[key]) el.textContent = dict[key];
+        });
+      }
+
+      function setRoute(route) {
+        const valid = ['support', 'hiring', 'deletion'].includes(route) ? route : 'support';
+        location.hash = '#/' + valid;
+        document.querySelectorAll('.tab').forEach((b) => b.classList.toggle('active', b.dataset.route === valid));
+        ['support', 'hiring', 'deletion'].forEach((r) => {
+          const sec = document.getElementById('route-' + r);
+          if (sec) sec.style.display = r === valid ? 'block' : 'none';
+        });
+      }
+
+      async function pushRTDB(path, payload, cacheKey) {
+        const list = JSON.parse(localStorage.getItem(cacheKey) || '[]');
+        list.unshift(payload);
+        localStorage.setItem(cacheKey, JSON.stringify(list.slice(0, 50)));
+        if (!RTDB_URL) return payload;
+        const res = await fetch(`${RTDB_URL}/${path}.json`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error('RTDB write failed: ' + res.status);
+        return res.json();
+      }
+
+      try {
+        const areaEl = document.getElementById('areaSelect');
+        const langEl = document.getElementById('langSelect');
+        const savedArea = localStorage.getItem(STORAGE_KEYS.AREA) || 'vijayawada';
+        const savedLang = localStorage.getItem(STORAGE_KEYS.LANG) || AREA_DEFAULT_LANG[savedArea] || 'en';
+        areaEl.value = savedArea;
+        langEl.value = savedLang;
+        applyLang(savedLang);
+
+        areaEl.addEventListener('change', () => {
+          const area = areaEl.value;
+          localStorage.setItem(STORAGE_KEYS.AREA, area);
+          const nextLang = AREA_DEFAULT_LANG[area] || 'en';
+          langEl.value = nextLang;
+          applyLang(nextLang);
+        });
+        langEl.addEventListener('change', () => applyLang(langEl.value));
+
+        document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => setRoute(b.dataset.route)));
+        window.addEventListener('hashchange', () => setRoute(location.hash.replace('#/', '')));
+        setRoute(location.hash.replace('#/', '') || 'support');
+
+        const sessionUser = JSON.parse(localStorage.getItem(STORAGE_KEYS.SESSION_USER) || 'null');
+        if (sessionUser && sessionUser.phone) {
+          document.getElementById('tPhone').value = sessionUser.phone;
+          document.getElementById('hPhone').value = sessionUser.phone;
+        }
+
+        document.getElementById('ticketForm').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const status = document.getElementById('ticketStatus');
+          status.textContent = 'Submitting...';
+          try {
+            const payload = {
+              id: 'TKT-' + Date.now(),
+              name: document.getElementById('tName').value.trim(),
+              phone: document.getElementById('tPhone').value.trim(),
+              orderId: document.getElementById('tOrderId').value.trim(),
+              category: document.getElementById('tCategory').value,
+              description: document.getElementById('tDesc').value.trim(),
+              area: areaEl.value,
+              status: 'open',
+              createdAt: new Date().toISOString()
+            };
+            await pushRTDB('support_tickets', payload, STORAGE_KEYS.SUPPORT_TICKETS);
+            status.textContent = 'Ticket submitted: ' + payload.id;
+            e.target.reset();
+          } catch (err) {
+            showBoundary(err);
+            status.textContent = 'Saved locally; sync pending.';
+          }
+        });
+
+        document.getElementById('hiringForm').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const status = document.getElementById('hiringStatus');
+          status.textContent = 'Submitting...';
+          try {
+            const payload = {
+              id: 'HIR-' + Date.now(),
+              name: document.getElementById('hName').value.trim(),
+              phone: document.getElementById('hPhone').value.trim(),
+              role: document.getElementById('hRole').value,
+              city: document.getElementById('hCity').value.trim(),
+              notes: document.getElementById('hNotes').value.trim(),
+              area: areaEl.value,
+              status: 'pending_review',
+              createdAt: new Date().toISOString()
+            };
+            await pushRTDB('hiring_applications', payload, STORAGE_KEYS.HIRING_APPS);
+            status.textContent = 'Application received: ' + payload.id;
+            e.target.reset();
+          } catch (err) {
+            showBoundary(err);
+            status.textContent = 'Saved locally; sync pending.';
+          }
+        });
+      } catch (err) {
+        showBoundary(err);
+      }
+    })();
+  </script>
+</body>
+</html>
