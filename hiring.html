@@ -1,1 +1,158 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>VEGA DROP - Hiring & Onboarding Portal</title><link rel="stylesheet" href="vega-tactical.css"></head><body><div id="vega-hiring-root"></div><script src="vega-sync-bridge.js"></script><script src="vega-locker-system.js"></script><script>window.addEventListener('DOMContentLoaded',function(){if(window.initVegaLockerPortal)window.initVegaLockerPortal('hiring');});</script><script src="vega-legal-permissions.js"></script><button id="vdRiderAdminBtn" onclick="if(window.VegaSyncBridge&&VegaSyncBridge.activateMasterAdmin)VegaSyncBridge.activateMasterAdmin('RIDER');localStorage.setItem('vega_rider_phone','8886081409');localStorage.setItem('vega_kyc_status','VERIFIED');document.querySelectorAll('#loginScreen,#loginModal,#authScreen,.login-overlay').forEach(function(e){e.style.display='none';});alert('⚡ Admin Master Access (8886081409) — Instant Verified');" style="position:fixed;bottom:14px;right:14px;z-index:99999;background:#0f172a;color:#38bdf8;border:1px solid #38bdf8;padding:8px 12px;border-radius:999px;font-weight:800;font-size:12px;cursor:pointer">🔑 Admin Quick Verify (8886081409)</button></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VEGA DROP - Fleet Manager &amp; Hiring | Maddineni Technologies</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <style>
+    :root {
+      --vega-orange: #ff6b00;
+      --vega-bg: #0b0f19;
+      --vega-surface: #111827;
+      --vega-border: #1f2937;
+      --vega-text: #f8fafc;
+      --vega-muted: #9ca3af;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--vega-bg); color: var(--vega-text); }
+    .wrap { max-width: 1020px; margin: 0 auto; padding: 20px 16px 56px; }
+    .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; }
+    .top a { color: #ff9e5e; text-decoration: none; font-weight: 700; font-size: 14px; }
+    .card { background: var(--vega-surface); border: 1px solid var(--vega-border); border-radius: 16px; padding: 18px; margin-bottom: 16px; }
+    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-top: 10px; }
+    input, select { width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid #374151; background: #0b0f19; color: #fff; }
+    .btn { padding: 10px 14px; border-radius: 10px; border: none; background: var(--vega-orange); color: #0b0f19; font-weight: 800; cursor: pointer; }
+    .btn-sec { padding: 9px 12px; border-radius: 10px; border: 1px solid var(--vega-border); background: #1f2937; color: #fff; font-weight: 700; cursor: pointer; }
+    .app-box { background: #0b0f19; border: 1px solid var(--vega-border); border-radius: 12px; padding: 12px; margin-top: 10px; font-size: 13px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+    .status { margin-top: 10px; font-size: 13px; font-weight: 700; color: #6ee7b7; }
+    .muted { color: var(--vega-muted); font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <a href="index.html">← Master Portal</a>
+        <h1 style="margin:6px 0 0;">Fleet Manager &amp; Hiring</h1>
+        <div class="muted">Rider &amp; Partner Onboarding, Zone Allocation &amp; Approval</div>
+      </div>
+      <button class="btn-sec" id="open-login-btn" type="button">WhatsApp OTP Login</button>
+    </div>
+
+    <div class="card">
+      <strong>New Applicant Registration</strong>
+      <div class="row">
+        <input id="app-name" type="text" placeholder="Applicant Full Name" />
+        <input id="app-phone" type="tel" maxlength="10" placeholder="10-Digit Mobile" />
+        <select id="app-role">
+          <option value="Delivery Partner">Delivery Partner</option>
+          <option value="Shop / Restaurant Partner">Shop / Restaurant Partner</option>
+          <option value="Fleet Supervisor">Fleet Supervisor</option>
+          <option value="Support Executive">Support Executive</option>
+        </select>
+        <select id="app-zone">
+          <option value="Benz Circle">Benz Circle</option>
+          <option value="Patamata">Patamata</option>
+          <option value="Moghalrajpuram">Moghalrajpuram</option>
+          <option value="Gandhi Nagar">Gandhi Nagar</option>
+          <option value="Gunadala">Gunadala</option>
+          <option value="Auto Nagar">Auto Nagar</option>
+        </select>
+      </div>
+      <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn" id="submit-app-btn" type="button">Submit Application</button>
+        <button class="btn-sec" id="refresh-app-btn" type="button">Refresh Applications</button>
+      </div>
+      <div id="app-status" class="status"></div>
+    </div>
+
+    <div class="card">
+      <strong>Hiring Applications &amp; Fleet Queue</strong>
+      <div id="app-list" class="muted" style="margin-top:8px;">Loading applications...</div>
+    </div>
+  </div>
+
+  <script src="vega-config.js"></script>
+  <script src="vega-otp.js"></script>
+  <script src="vega-auth-account.js"></script>
+  <script>
+    (function () {
+      var RTDB = (window.VEGA_CONFIG && window.VEGA_CONFIG.FIREBASE_RTDB_URL) || 'https://vega-drop-e5448-default-rtdb.asia-southeast1.firebasedatabase.app';
+
+      document.getElementById('open-login-btn').onclick = function () {
+        if (window.VegaAuthAccount) window.VegaAuthAccount.openLogin();
+      };
+
+      document.getElementById('submit-app-btn').onclick = async function () {
+        var st = document.getElementById('app-status');
+        var name = document.getElementById('app-name').value.trim();
+        var phone = document.getElementById('app-phone').value.replace(/\D/g, '');
+        var role = document.getElementById('app-role').value;
+        var zone = document.getElementById('app-zone').value;
+        if (!name || !/^[6-9]\d{9}$/.test(phone)) {
+          st.style.color = '#fca5a5';
+          st.textContent = 'Enter full name and valid 10-digit mobile.';
+          return;
+        }
+        var id = 'HIRE' + Date.now().toString(36).toUpperCase();
+        var payload = { id: id, name: name, phone: phone, role: role, zone: zone, status: 'PENDING', createdAt: Date.now() };
+        try {
+          await fetch(RTDB + '/hiring_applications/' + id + '.json', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          document.getElementById('app-name').value = '';
+          document.getElementById('app-phone').value = '';
+          st.style.color = '#6ee7b7';
+          st.textContent = 'Application ' + id + ' submitted!';
+          loadApps();
+        } catch (err) {
+          st.style.color = '#fca5a5';
+          st.textContent = 'Submit failed: ' + err.message;
+        }
+      };
+
+      async function setStatus(id, status) {
+        await fetch(RTDB + '/hiring_applications/' + encodeURIComponent(id) + '.json', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: status, updatedAt: Date.now() })
+        });
+        loadApps();
+      }
+
+      async function loadApps() {
+        var box = document.getElementById('app-list');
+        try {
+          var res = await fetch(RTDB + '/hiring_applications.json', { cache: 'no-store' });
+          var data = (res.ok ? await res.json() : null) || {};
+          var list = Object.keys(data).map(function (k) { return data[k]; }).reverse();
+          if (!list.length) {
+            box.textContent = 'No hiring applications yet.';
+            return;
+          }
+          box.innerHTML = list.map(function (a) {
+            return '<div class="app-box">' +
+              '<div><strong>' + a.name + '</strong> (' + a.phone + ') • ' + a.role + ' • ' + a.zone + ' • <b>' + a.status + '</b></div>' +
+              '<div style="display:flex;gap:6px;">' +
+                '<button class="btn" data-id="' + a.id + '" data-st="APPROVED" type="button">Approve</button>' +
+                '<button class="btn-sec" data-id="' + a.id + '" data-st="REJECTED" type="button">Reject</button>' +
+              '</div>' +
+            '</div>';
+          }).join('');
+          box.querySelectorAll('button[data-id]').forEach(function (b) {
+            b.onclick = function () { setStatus(b.getAttribute('data-id'), b.getAttribute('data-st')); };
+          });
+        } catch (e) {
+          box.textContent = 'Unable to load applications.';
+        }
+      }
+
+      document.getElementById('refresh-app-btn').onclick = loadApps;
+      loadApps();
+    })();
+  </script>
+</body>
+</html>
