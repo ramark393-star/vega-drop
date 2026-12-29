@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VegaDrop — Local Vendor Portal</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #10b981;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 16px; max-width: 960px; margin: 0 auto; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding: 16px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 16px; }
+    h1 { font-size: 1.25rem; }
+    .sub { color: var(--muted); font-size: 0.85rem; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 12px; }
+    input, select, button { padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border); background: #0b1220; color: var(--text); font-size: 0.9rem; }
+    button { cursor: pointer; background: var(--accent); color: #052e16; font-weight: 600; border: none; }
+    button.secondary { background: #334155; color: var(--text); }
+    button.danger { background: var(--danger); color: #fff; }
+    .toggle-btn { min-width: 140px; }
+    .toggle-off { background: var(--danger); color: #fff; }
+    .item-card { border: 1px solid var(--border); border-radius: 10px; padding: 12px; background: #0b1220; display: flex; flex-direction: column; gap: 8px; }
+    .pill { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 0.75rem; background: #334155; color: var(--text); width: fit-content; }
+    #error-boundary { display: none; background: #450a0a; border: 1px solid var(--danger); color: #fecaca; padding: 14px; border-radius: 10px; margin-bottom: 16px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div id="error-boundary" role="alert">
+    <strong>Vendor Portal Error Boundary:</strong>
+    <span id="error-message">An unexpected error occurred.</span>
+    <button class="secondary" onclick="recoverBoundary()" style="margin-left:10px;">Recover</button>
+  </div>
+
+  <header>
+    <div>
+      <h1>VegaDrop Local Vendor Portal</h1>
+      <p class="sub">Hyperlocal Kirana, Vegetables, Milk/Bakery &amp; Daily Essentials</p>
+    </div>
+    <div class="row">
+      <button id="store-toggle-btn" class="toggle-btn" onclick="toggleStoreStatus()">Store: ONLINE</button>
+      <button id="logout-btn" class="secondary hidden" onclick="logoutVendor()">End OTP Session</button>
+    </div>
+  </header>
+
+  <section id="otp-section" class="card">
+    <h2>Vendor OTP Session</h2>
+    <p class="sub" style="margin:6px 0 12px;">Authenticate with your registered local store mobile number.</p>
+    <div class="row">
+      <input id="vendor-phone" type="tel" placeholder="10-digit Mobile Number" maxlength="10" />
+      <button onclick="sendVendorOtp()">Send OTP</button>
+      <input id="vendor-otp" type="text" placeholder="Enter 6-digit OTP" maxlength="6" class="hidden" />
+      <button id="verify-otp-btn" class="hidden" onclick="verifyVendorOtp()">Verify &amp; Start Session</button>
+    </div>
+    <p id="otp-status" class="sub" style="margin-top:8px;"></p>
+  </section>
+
+  <main id="portal-main" class="hidden">
+    <section class="card">
+      <div class="row" style="justify-content:space-between;">
+        <h2>Local Essentials Listing</h2>
+        <select id="category-filter" onchange="renderCatalog()">
+          <option value="all">All Categories</option>
+          <option value="kirana">Kirana / Groceries</option>
+          <option value="vegetables">Fresh Vegetables</option>
+          <option value="milk-bakery">Milk &amp; Bakery</option>
+          <option value="essentials">Local Essentials</option>
+        </select>
+      </div>
+      <div class="row" style="margin-top:12px;">
+        <input id="new-item-name" type="text" placeholder="Item name (e.g., Farm Milk 500ml)" style="flex:1;" />
+        <select id="new-item-cat">
+          <option value="kirana">Kirana</option>
+          <option value="vegetables">Vegetables</option>
+          <option value="milk-bakery">Milk &amp; Bakery</option>
+          <option value="essentials">Local Essentials</option>
+        </select>
+        <button onclick="addCatalogItem()">Add Item</button>
+      </div>
+      <div id="catalog-grid" class="grid"></div>
+    </section>
+
+    <section class="card">
+      <h2>Local Order Routing</h2>
+      <p class="sub">Incoming neighborhood orders routed for local fulfillment.</p>
+      <div id="orders-grid" class="grid"></div>
+    </section>
+  </main>
+
+  <script>
+    const SESSION_KEY = 'vega_local_vendor_otp_session';
+    let storeOnline = true;
+    let generatedOtp = null;
+
+    const catalog = [
+      { id: 1, name: 'Sona Masoori Rice (5kg)', category: 'kirana', inStock: true },
+      { id: 2, name: 'Fresh Tomatoes (1kg)', category: 'vegetables', inStock: true },
+      { id: 3, name: 'Toned Farm Milk (500ml)', category: 'milk-bakery', inStock: true },
+      { id: 4, name: 'Whole Wheat Bread', category: 'milk-bakery', inStock: true },
+      { id: 5, name: 'Drinking Water Can (20L)', category: 'essentials', inStock: true }
+    ];
+
+    const orders = [
+      { id: 'ORD-401', area: 'Benz Circle', items: 'Tomatoes, Farm Milk', routeStatus: 'Awaiting Pickup' },
+      { id: 'ORD-402', area: 'Patamata', items: 'Sona Masoori Rice, Bread', routeStatus: 'Rider Assigned' }
+    ];
+
+    window.onerror = function (msg) {
+      showErrorBoundary(msg);
+      return true;
+    };
+    window.addEventListener('unhandledrejection', function (e) {
+      showErrorBoundary(e.reason ? String(e.reason) : 'Async error');
+    });
+
+    function showErrorBoundary(message) {
+      document.getElementById('error-message').textContent = message;
+      document.getElementById('error-boundary').style.display = 'block';
+    }
+    function recoverBoundary() {
+      document.getElementById('error-boundary').style.display = 'none';
+    }
+
+    function sendVendorOtp() {
+      const phone = document.getElementById('vendor-phone').value.trim();
+      if (!/^\d{10}$/.test(phone)) {
+        document.getElementById('otp-status').textContent = 'Enter a valid 10-digit mobile number.';
+        return;
+      }
+      generatedOtp = '482910';
+      document.getElementById('vendor-otp').classList.remove('hidden');
+      document.getElementById('verify-otp-btn').classList.remove('hidden');
+      document.getElementById('otp-status').textContent = 'OTP dispatched to ' + phone + ' (Demo OTP: 482910)';
+    }
+
+    function verifyVendorOtp() {
+      const otp = document.getElementById('vendor-otp').value.trim();
+      if (otp !== generatedOtp) {
+        document.getElementById('otp-status').textContent = 'Invalid OTP. Please retry.';
+        return;
+      }
+      sessionStorage.setItem(SESSION_KEY, JSON.stringify({ role: 'local-vendor', verifiedAt: Date.now() }));
+      initSession();
+    }
+
+    function logoutVendor() {
+      sessionStorage.removeItem(SESSION_KEY);
+      document.getElementById('portal-main').classList.add('hidden');
+      document.getElementById('logout-btn').classList.add('hidden');
+      document.getElementById('otp-section').classList.remove('hidden');
+    }
+
+    function toggleStoreStatus() {
+      storeOnline = !storeOnline;
+      const btn = document.getElementById('store-toggle-btn');
+      btn.textContent = storeOnline ? 'Store: ONLINE' : 'Store: OFFLINE';
+      btn.classList.toggle('toggle-off', !storeOnline);
+      renderOrders();
+    }
+
+    function addCatalogItem() {
+      const nameEl = document.getElementById('new-item-name');
+      const catEl = document.getElementById('new-item-cat');
+      const name = nameEl.value.trim();
+      if (!name) return;
+      catalog.unshift({ id: Date.now(), name, category: catEl.value, inStock: true });
+      nameEl.value = '';
+      renderCatalog();
+    }
+
+    function toggleStock(id) {
+      const item = catalog.find(x => x.id === id);
+      if (item) item.inStock = !item.inStock;
+      renderCatalog();
+    }
+
+    function advanceOrderRoute(id) {
+      if (!storeOnline) {
+        showErrorBoundary('Cannot route orders while store is OFFLINE.');
+        return;
+      }
+      const order = orders.find(o => o.id === id);
+      if (!order) return;
+      order.routeStatus = order.routeStatus === 'Awaiting Pickup' ? 'Routed to Local Rider' : 'Dispatched';
+      renderOrders();
+    }
+
+    function renderCatalog() {
+      const filter = document.getElementById('category-filter').value;
+      const grid = document.getElementById('catalog-grid');
+      const visible = filter === 'all' ? catalog : catalog.filter(i => i.category === filter);
+      grid.innerHTML = visible.map(item => `
+        <div class="item-card">
+          <span class="pill">${item.category}</span>
+          <strong>${item.name}</strong>
+          <button class="secondary" onclick="toggleStock(${item.id})">
+            ${item.inStock ? 'Available (Tap to Pause)' : 'Out of Stock'}
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function renderOrders() {
+      const grid = document.getElementById('orders-grid');
+      grid.innerHTML = orders.map(o => `
+        <div class="item-card">
+          <span class="pill">${o.id} • ${o.area}</span>
+          <div>${o.items}</div>
+          <div class="sub">Status: ${storeOnline ? o.routeStatus : 'Paused (Store Offline)'}</div>
+          <button onclick="advanceOrderRoute('${o.id}')">Route Order</button>
+        </div>
+      `).join('');
+    }
+
+    function initSession() {
+      const raw = sessionStorage.getItem(SESSION_KEY);
+      if (!raw) return;
+      document.getElementById('otp-section').classList.add('hidden');
+      document.getElementById('portal-main').classList.remove('hidden');
+      document.getElementById('logout-btn').classList.remove('hidden');
+      renderCatalog();
+      renderOrders();
+    }
+
+    initSession();
+  </script>
+</body>
+</html>
