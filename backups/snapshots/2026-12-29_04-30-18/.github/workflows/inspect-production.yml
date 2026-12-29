@@ -1,0 +1,22 @@
+name: Inspect Production Readiness
+on:
+  workflow_dispatch:
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inspect files
+        run: |
+          python3 - << 'EOF'
+          import re
+          files = ['vega-core.js','vega-sync-bridge.js','index.html','customer.html','shop.html','rider.html','admin.html','support.html']
+          terms = ['shescale','loadshare','demo','dummy','seed','sample','mock','fake','localStorage','firebase','partnerRequests','riderRequests','Verification Pending','New Partner','Shop Perms','Rider Perms','commission','tickets','support']
+          pat = re.compile('|'.join(terms), re.I)
+          for f in files:
+            lines = open(f, encoding='utf-8').read().splitlines()
+            print(f"=== {f} ({len(lines)} lines) ===")
+            for i, l in enumerate(lines, 1):
+              if pat.search(l):
+                print(f"{i}: {l[:180]}")
+          EOF
