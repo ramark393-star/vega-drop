@@ -1,4 +1,4 @@
-/* VegaDrop Location & GPS Distance Utility (Pan-India) */
+/* VegaDrop Location & GPS Distance Utility */
 (function (global) {
   'use strict';
   function toRad(deg) { return (Number(deg) || 0) * Math.PI / 180; }
