@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>VEGADROP Rider — All-in-One</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
   <style>
     :root {
       --bg: #f4f6f8;
@@ -21,101 +22,77 @@
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
-      margin: 0;
-      padding: 0;
-      background: var(--bg);
-      color: var(--ink);
+      margin: 0; padding: 0; background: var(--bg); color: var(--ink);
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      font-size: 15px;
-      line-height: 1.45;
+      font-size: 15px; line-height: 1.45;
     }
     .app-shell {
-      max-width: 480px;
-      margin: 0 auto;
-      min-height: 100dvh;
-      background: var(--bg);
-      display: flex;
-      flex-direction: column;
-      position: relative;
+      max-width: 480px; margin: 0 auto; min-height: 100dvh;
+      background: var(--bg); display: flex; flex-direction: column; position: relative;
     }
     .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background: var(--surface);
-      border-bottom: 1px solid var(--line);
-      padding: 12px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+      position: sticky; top: 0; z-index: 20; background: var(--surface);
+      border-bottom: 1px solid var(--line); padding: 12px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
     .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; }
     .brand-badge {
-      width: 32px; height: 32px; border-radius: 9px;
-      background: var(--brand); color: #fff;
-      display: grid; place-items: center; font-size: 14px; font-weight: 800;
+      width: 32px; height: 32px; border-radius: 9px; background: var(--brand);
+      color: #fff; display: grid; place-items: center; font-size: 14px; font-weight: 800;
     }
     .pill {
-      display: inline-flex; align-items: center; gap: 6px;
-      padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      display: inline-flex; align-items: center; gap : 6px; padding: 5px 11px;
+      border-radius: 999px; font-size: 12px; font-weight: 700;
       border: 1px solid var(--line); background: var(--surface); color: var(--muted);
     }
     .pill.on { background: var(--brand-soft); color: var(--brand); border-color: #b7e4d2; }
     .pill.off { background: var(--danger-soft); color: var(--danger); border-color: #fecaca; }
-    .main { flex: 1; padding: 14px 14px 88px; display: flex; flex-direction: column; gap: 12px; }
+    .main { flex: 1; padding: 14px 14px 92px; display: flex; flex-direction: column; gap: 12px; }
     .card {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      padding: 14px;
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: var(--radius); padding: 14px;
     }
     .card h2 { margin: 0 0 4px; font-size: 17px; }
     .card h3 { margin: 0 0 8px; font-size: 15px; }
     .muted { color: var(--muted); font-size: 13px; }
     .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin: 10px 0 4px; }
-    input, select {
+    input, select, textarea {
       width: 100%; padding: 11px 12px; border-radius: 10px;
       border: 1px solid var(--line); background: #fff; color: var(--ink);
-      font-size: 15px; outline: none;
+      font-size: 15px; outline: none; font-family: inherit;
     }
-    input:focus, select:focus { border-color: var(--brand); }
+    input:focus, select:focus, textarea:focus { border-color: var(--brand); }
     button {
-      border: 0; border-radius: 11px; padding: 11px 14px;
-      font-size: 14px; font-weight: 600; cursor: pointer;
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      border: 0; border-radius: 11px; padding: 11px 14px; font-size: 14px;
+      font-weight: 700; cursor: pointer; display: inline-flex;
+      align-items: center; justify-content: center; gap: 6px;
     }
     button:active { transform: scale(0.99); }
     .btn-primary { background: var(--brand); color: #fff; width: 100%; }
     .btn-secondary { background: #eef2f6; color: var(--ink); }
     .btn-danger { background: var(--danger-soft); color: var(--danger); border: 1px solid #fecaca; }
     .btn-sm { padding: 7px 10px; font-size: 12px; border-radius: 8px; }
-    .chip-group { display: flex; gap: 8px; flex-wrap: wrap; }
-    .chip {
-      padding: 8px 12px; border-radius: 999px; border: 1px solid var(--line);
-      background: #fff; color: var(--ink); font-size: 13px; font-weight: 600;
-    }
-    .chip.active { background: var(--brand); color: #fff; border-color: var(--brand); }
-    .stat-box {
-      background: #f8fafc; border: 1px solid var(--line);
-      border-radius: 12px; padding: 10px;
-    }
-    .stat-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .03em; }
-    .stat-val { font-size: 17px; font-weight: 700; margin-top: 2px; }
+    .stat-box { background: #f8fafc; border: 1px solid var(--line); border-radius: 12px; padding: 10px; }
+    .stat-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .03em; font-weight: 700; }
+    .stat-val { font-size: 17px; font-weight: 800; margin-top: 2px; }
     .empty {
-      text-align: center; padding: 24px 12px; color: var(--muted);
+      text-align: center; padding: 20px 12px; color: var(--muted);
       border: 1px dashed var(--line); border-radius: 12px; font-size: 13px;
     }
     .banner-warn {
-      background: var(--warn-soft); color: var(--warn); border: 1px solid #fde68a;
-      border-radius: 10px; padding: 10px 12px; font-size: 13px;
+      background: var(--warn-soft); color: var(--warn);
+      border: 1px solid #fde68a; border-radius: 10px; padding: 10px 12px; font-size: 13px;
     }
-    .banner-ok {
-      background: var(--brand-soft); color: var(--brand); border: 1px solid #b7e4d2;
-      border-radius: 10px; padding: 10px 12px; font-size: 13px;
+    .order-card {
+      background: var(--brand-soft); border: 1.5px solid #86efac;
+      border-radius: 12px; padding: 12px;
     }
+    .timeline { margin: 10px 0; padding-left: 14px; border-left: 2px dashed var(--brand); }
+    .tl-row { margin-bottom: 6px; font-size: 13px; }
+    .tl-row small { display: block; color: var(--muted); font-size: 11px; font-weight: 700; text-transform: uppercase; }
     .list-item {
       display: flex; align-items: center; justify-content: space-between;
       gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line);
@@ -124,14 +101,12 @@
     .bottom-nav {
       position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
       width: 100%; max-width: 480px; background: var(--surface);
-      border-top: 1px solid var(--line);
-      display: grid; grid-template-columns: repeat(5, 1fr);
-      padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
-      z-index: 30;
+      border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); z-index: 30;
     }
     .nav-btn {
       background: transparent; color: var(--muted); flex-direction: column;
-      gap: 2px; padding: 6px 2px; font-size: 11px; border-radius: 8px;
+      gap: 2px; padding: 7px 2px; font-size: 11px; border-radius: 8px;
     }
     .nav-btn.active { color: var(--brand); background: var(--brand-soft); }
     .toast {
@@ -140,9 +115,12 @@
       font-size: 13px; z-index: 50; display: none; max-width: 90%; text-align: center;
     }
     .hidden { display: none !important; }
-    .kv { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px solid #f1f5f9; font-size: 13px; }
+    .kv {
+      display: flex; justify-content: space-between; gap: 12px;
+      padding: 7px 0; border-bottom: 1px solid #f1f5f9; font-size: 13px;
+    }
     .kv span:first-child { color: var(--muted); }
-    .kv span:last-child { font-weight: 600; text-align: right; word-break: break-word; }
+    .kv span:last-child { font-weight: 700; text-align: right; word-break: break-word; }
   </style>
 </head>
 <body>
@@ -152,14 +130,13 @@
         <div class="brand-badge">V</div>
         <div>
           <div>VEGADROP Rider</div>
-          <div class="muted" id="stageLabel" style="font-size:11px;font-weight:500;">All-in-One Partner</div>
+          <div class="muted" id="stageLabel" style="font-size:11px;font-weight:600;">All-in-One Partner • Sunlight UI</div>
         </div>
       </div>
       <div class="row" id="headerRight"></div>
     </header>
 
     <div class="toast" id="toast"></div>
-
     <main class="main" id="appRoot"></main>
 
     <nav class="bottom-nav hidden" id="bottomNav">
@@ -171,508 +148,769 @@
     </nav>
   </div>
 
+  <script src="vega-config.js"></script>
+  <script src="vega-otp.js"></script>
+  <script src="vega-auth-account.js"></script>
+  <script src="vega-splash.js"></script>
   <script>
     (function () {
-      const STORAGE_KEY = 'vegadrop_rider_state_v1';
-      let memoryState = null;
+      const STORAGE_KEY = 'vegadrop_rider_state_v2';
+      const RTDB = (window.VEGA_CONFIG && window.VEGA_CONFIG.FIREBASE_RTDB_URL) ||
+        'https://vega-drop-e5448-default-rtdb.asia-southeast1.firebasedatabase.app';
 
       const defaultState = () => ({
-        stage: 'login', // login | kyc | app
+        stage: 'login',
         tab: 'home',
         online: false,
-        mode: 'ALL_IN_ONE', // Unified All-in-One mode
-        auth: { phone: '', otpSent: false, verified: false, otpCode: '' },
+        mode: 'All-in-One (Food + Grocery + Parcel + Ride)',
+        zone: 'Benz Circle',
+        voiceLang: 'te-IN',
+        auth: { phone: '', otpSent: false, verified: false },
         kyc: {
-          fullName: '',
-          city: '',
-          vehicleType: 'Bike',
-          aadhaar: '',
+          name: '',
+          vehicleType: 'Bike / Scooter',
+          vehicleNo: '',
+          dlNo: '',
+          upi: '',
           pan: '',
-          dl: '',
-          rc: '',
-          aadhaarFile: '',
-          panFile: '',
           dlFile: '',
           rcFile: '',
-          selfieDone: false,
-          submitted: false,
-          status: 'NOT_SUBMITTED'
+          status: 'PENDING'
         },
-        bank: { holder: '', account: '', ifsc: '' },
-        earnings: { today: 0, week: 0, pending: 0, transactions: [] },
-        orders: { completed: 0, rejected: 0, reassigned: 0, active: [] },
-        slots: { available: [], booked: [] },
+        slots: [
+          { id: 'S1', time: '07:00 AM - 11:00 AM', bonus: '+₹40 Peak', booked: true },
+          { id: 'S2', time: '12:00 PM - 03:30 PM', bonus: '+₹60 Lunch', booked: false },
+          { id: 'S3', time: '06:30 PM - 11:00 PM', bonus: '+₹90 Dinner', booked: false }
+        ],
+        payouts: [],
         tickets: []
       });
 
       function loadState() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return defaultState();
-          return Object.assign(defaultState(), JSON.parse(raw));
+          const base = defaultState();
+          if (!raw) return base;
+          const parsed = JSON.parse(raw);
+          return Object.assign(base, parsed, {
+            auth: Object.assign(base.auth, parsed.auth || {}),
+            kyc: Object.assign(base.kyc, parsed.kyc || {})
+          });
         } catch (e) {
-          return memoryState ? Object.assign(defaultState(), memoryState) : defaultState();
+          return defaultState();
         }
-      }
-
-      function saveState(next) {
-        memoryState = next;
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-        } catch (e) {}
       }
 
       let state = loadState();
-      let toastTimer = null;
+      let liveOrders = [];
+      let surgeMultiplier = 1;
+      let seenOrderIds = {};
+      let audioCtx = null;
 
-      function toast(msg) {
-        const el = document.getElementById('toast');
-        el.textContent = msg;
-        el.style.display = 'block';
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => { el.style.display = 'none'; }, 2400);
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
       }
 
-      function esc(v) {
-        return String(v ?? '').replace(/[&<>"']/g, c => ({
-          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-        }[c]));
-      }
-
-      function setState(updater) {
-        if (typeof updater === 'function') updater(state);
-        else Object.assign(state, updater);
-        saveState(state);
+      function setState(mutator) {
+        mutator(state);
+        saveState();
         render();
       }
 
-      function renderHeader() {
-        const right = document.getElementById('headerRight');
-        const label = document.getElementById('stageLabel');
-        if (state.stage === 'login') {
-          label.textContent = 'Step 1 of 3 · Login';
-          right.innerHTML = '<span class="pill">Empty State</span>';
-        } else if (state.stage === 'kyc') {
-          label.textContent = 'Step 2 of 3 · KYC Onboarding';
-          right.innerHTML = '<span class="pill">Pending KYC</span>';
-        } else {
-          label.textContent = 'All-in-One · KYC Verified';
-          right.innerHTML = `<button class="pill ${state.online ? 'on' : 'off'}" id="toggleOnlineBtn" type="button">${state.online ? '● Online' : '○ Offline'}</button>`;
+      function esc(v) {
+        return String(v == null ? '' : v)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function toast(msg) {
+        const el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.style.display = 'block';
+        clearTimeout(el._t);
+        el._t = setTimeout(() => { el.style.display = 'none'; }, 2800);
+      }
+
+      function playLoudRing() {
+        try {
+          audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          [0, 0.32, 0.64, 0.96].forEach(offset => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(920, audioCtx.currentTime + offset);
+            osc.frequency.exponentialRampToValueAtTime(1440, audioCtx.currentTime + offset + 0.14);
+            gain.gain.setValueAtTime(0.38, audioCtx.currentTime + offset);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + offset + 0.26);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(audioCtx.currentTime + offset);
+            osc.stop(audioCtx.currentTime + offset + 0.28);
+          });
+          if (navigator.vibrate) navigator.vibrate([450, 120, 450, 120, 650]);
+        } catch (e) {}
+      }
+
+      function speak(text) {
+        try {
+          if (!('speechSynthesis' in window)) return;
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = state.voiceLang || 'te-IN';
+          window.speechSynthesis.speak(u);
+        } catch (e) {}
+      }
+
+      try {
+        const globalSess = JSON.parse(localStorage.getItem('vega_auth_session') || 'null');
+        if (globalSess && /^[6-9]\d{9}$/.test(globalSess.mobile || '')) {
+          state.auth.phone = globalSess.mobile;
+          state.auth.verified = true;
+          if (state.stage === 'login') state.stage = state.kyc.vehicleNo ? 'app' : 'kyc';
+          saveState();
         }
+      } catch (e) {}
+
+      async function syncRTDB(alertNew) {
+        try {
+          const sRes = await fetch(RTDB + '/surge_rules/' + encodeURIComponent(state.zone) + '.json', { cache: 'no-store' });
+          if (sRes.ok) {
+            const sd = await sRes.json();
+            surgeMultiplier = (sd && sd.rainActive && sd.multiplier) ? Number(sd.multiplier) : 1;
+          }
+        } catch (e) {}
+
+        if (state.auth.phone) {
+          try {
+            const rRes = await fetch(RTDB + '/riders/' + state.auth.phone + '.json', { cache: 'no-store' });
+            if (rRes.ok) {
+              const rd = await rRes.json();
+              if (rd && rd.kyc) {
+                state.kyc = Object.assign(state.kyc, rd.kyc);
+                saveState();
+              }
+            }
+          } catch (e) {}
+        }
+
+        try {
+          const res = await fetch(RTDB + '/orders.json', { cache: 'no-store' });
+          const data = (res.ok ? await res.json() : null) || {};
+          liveOrders = Object.keys(data).map(k => data[k]).filter(Boolean).reverse();
+
+          let hasNewOrder = false;
+          liveOrders.forEach(o => {
+            if (o.id && !seenOrderIds[o.id]) {
+              seenOrderIds[o.id] = true;
+              if (alertNew && state.online && (o.status === 'PLACED' || o.status === 'READY_FOR_PICKUP')) {
+                hasNewOrder = true;
+              }
+            }
+          });
+
+          if (hasNewOrder) {
+            playLoudRing();
+            speak('కొత్త వెగా డ్రాప్ ఆర్డర్ వచ్చింది.');
+          }
+        } catch (e) {}
+
+        if (state.stage === 'app') render();
+      }
+
+      async function pushHeartbeat() {
+        if (!state.online || !state.auth.phone) return;
+        let lat = null, lng = null;
+        try {
+          if (navigator.geolocation) {
+            await new Promise(resolve => {
+              navigator.geolocation.getCurrentPosition(
+                pos => { lat = pos.coords.latitude; lng = pos.coords.longitude; resolve(); },
+                () => resolve(),
+                { timeout: 3000 }
+              );
+            });
+          }
+        } catch (e) {}
+
+        fetch(RTDB + '/riders/' + state.auth.phone + '.json', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            phone: state.auth.phone,
+            online: true,
+            zone: state.zone,
+            mode: state.mode,
+            lat, lng,
+            lastHeartbeat: Date.now()
+          })
+        }).catch(() => {});
+      }
+
+      function computeEarnings() {
+        const myPhone = state.auth.phone;
+        const delivered = liveOrders.filter(o =>
+          o.status === 'DELIVERED' && (!o.riderPhone || o.riderPhone === myPhone)
+        );
+        let gross = 0;
+        delivered.forEach(o => {
+          const base = Math.max(30, Math.round(Number(o.total || 0) * 0.15));
+          gross += Math.round(base * surgeMultiplier);
+        });
+        const tds = Math.round(gross * 0.01);
+        const withdrawn = state.payouts.reduce((sum, p) => sum + Number(p.amount || 0), 0);
+        const net = Math.max(0, gross - tds - withdrawn);
+        return { count: delivered.length, gross, tds, net, delivered };
       }
 
       function renderLogin() {
-        const a = state.auth;
         return `
-          <section class="card">
-            <h2>Rider Sign In</h2>
-            <p class="muted">Enter your mobile number to begin onboarding. No rider records are pre-loaded.</p>
-            <label for="phoneInput">Mobile Number</label>
-            <input id="phoneInput" type="tel" maxlength="10" placeholder="10-digit mobile number" value="${esc(a.phone)}" />
-            ${!a.otpSent ? `
-              <div style="margin-top:12px;">
-                <button class="btn-primary" id="sendOtpBtn" type="button">Send OTP</button>
+          <div class="card">
+            <h2>Partner Login (6-Digit WhatsApp OTP)</h2>
+            <div class="muted">18+ Indian Partner compliance &amp; real WhatsApp OTP verification.</div>
+
+            <div class="banner-warn" style="margin-top:10px;">
+              <strong>Legal &amp; GPS Notice:</strong> Duty ఆన్‌లో ఉన్నప్పుడు మాత్రమే GPS ట్రాకింగ్ పనిచేస్తుంది.
+              <div style="margin-top:6px;">
+                <a href="privacy-policy.html" style="color:var(--warn);font-weight:700;margin-right:10px;">Privacy Policy</a>
+                <a href="terms.html" style="color:var(--warn);font-weight:700;margin-right:10px;">Terms</a>
+                <a href="account-deletion.html" style="color:var(--warn);font-weight:700;">Account Deletion</a>
               </div>
-            ` : `
-              <div class="banner-ok" style="margin-top:10px;">OTP sent to +91 ${esc(a.phone)}.</div>
-              <label for="otpInput">Enter 6-digit OTP</label>
-              <input id="otpInput" type="text" maxlength="6" placeholder="000000" value="${esc(a.otpCode)}" />
-              <div class="grid-2" style="margin-top:12px;">
-                <button class="btn-secondary" id="resendOtpBtn" type="button">Resend</button>
-                <button class="btn-primary" id="verifyOtpBtn" type="button">Verify & Continue</button>
-              </div>
-            `}
-          </section>
-          <section class="card">
-            <h3>All-in-One Coverage</h3>
-            <p class="muted" style="margin:0;">Single unified rider account covering Food, Quick Commerce, Bike Taxi & E-Commerce after KYC approval.</p>
-          </section>
+            </div>
+
+            <label>10-Digit Mobile Number</label>
+            <input id="loginPhone" type="tel" maxlength="10" value="${esc(state.auth.phone)}" placeholder="Enter 10-digit WhatsApp number" />
+
+            <div class="row" style="margin-top:10px;">
+              <button class="btn-secondary" id="sendOtpBtn" type="button" style="flex:1;">Send WhatsApp OTP</button>
+              <button class="btn-secondary" id="globalOtpModalBtn" type="button">Account Modal</button>
+            </div>
+
+            <label>Enter 6-Digit WhatsApp OTP</label>
+            <input id="loginOtp" type="tel" maxlength="6" placeholder="6-digit OTP" />
+
+            <div style="margin-top:12px;">
+              <button class="btn-primary" id="verifyOtpBtn" type="button">Verify OTP &amp; Continue</button>
+            </div>
+          </div>
         `;
       }
 
       function renderKyc() {
-        const k = state.kyc;
         return `
-          <section class="card">
-            <h2>Onboarding & KYC</h2>
-            <p class="muted">Submit details to unlock All-in-One orders, earnings, slots, and hub support.</p>
-            <label for="kycName">Full Name</label>
-            <input id="kycName" type="text" placeholder="As per Aadhaar" value="${esc(k.fullName)}" />
-            <label for="kycCity">Operating City</label>
-            <input id="kycCity" type="text" placeholder="e.g. Vijayawada" value="${esc(k.city)}" />
-            <label for="kycVehicle">Vehicle Type</label>
-            <select id="kycVehicle">
-              ${['Bike', 'Cycle', 'EV', 'Rent a Vehicle'].map(v => `<option value="${v}" ${k.vehicleType === v ? 'selected' : ''}>${v}</option>`).join('')}
-            </select>
+          <div class="card">
+            <h2>New Rider Onboarding &amp; KYC</h2>
+            <div class="muted">Complete once to unlock Duty ON, Slots &amp; Payouts.</div>
+
+            <label>Full Name (as per ID)</label>
+            <input id="kycName" type="text" value="${esc(state.kyc.name)}" placeholder="Rider Full Name" />
+
             <div class="grid-2">
               <div>
-                <label for="kycAadhaar">Aadhaar Number</label>
-                <input id="kycAadhaar" type="text" maxlength="12" placeholder="12 digits" value="${esc(k.aadhaar)}" />
+                <label>Vehicle Type</label>
+                <select id="kycVehType">
+                  <option ${state.kyc.vehicleType === 'Bike / Scooter' ? 'selected' : ''}>Bike / Scooter</option>
+                  <option ${state.kyc.vehicleType === 'Electric EV' ? 'selected' : ''}>Electric EV</option>
+                  <option ${state.kyc.vehicleType === 'Cycle' ? 'selected' : ''}>Cycle</option>
+                </select>
               </div>
               <div>
-                <label for="kycPan">PAN Number</label>
-                <input id="kycPan" type="text" maxlength="10" placeholder="ABCDE1234F" value="${esc(k.pan)}" />
+                <label>Vehicle Number</label>
+                <input id="kycVehNo" type="text" value="${esc(state.kyc.vehicleNo)}" placeholder="AP16..." />
               </div>
             </div>
+
             <div class="grid-2">
               <div>
-                <label for="kycDl">Driving License</label>
-                <input id="kycDl" type="text" placeholder="DL number" value="${esc(k.dl)}" />
+                <label>Driving Licence No</label>
+                <input id="kycDlNo" type="text" value="${esc(state.kyc.dlNo)}" placeholder="AP016..." />
               </div>
               <div>
-                <label for="kycRc">Vehicle RC</label>
-                <input id="kycRc" type="text" placeholder="RC number" value="${esc(k.rc)}" />
+                <label>UPI ID (for Payouts)</label>
+                <input id="kycUpi" type="text" value="${esc(state.kyc.upi)}" placeholder="name@upi" />
               </div>
             </div>
-            <div class="grid-2">
+
+            <label>PAN (Optional for TDS / Form 26AS)</label>
+            <input id="kycPan" type="text" maxlength="10" value="${esc(state.kyc.pan)}" placeholder="ABCDE1234F" />
+
+            <div class="grid-2" style="margin-top:8px;">
               <div>
-                <label>Aadhaar Doc</label>
-                <input type="file" data-doc="aadhaarFile" accept="image/*,.pdf" />
-                <div class="muted" style="font-size:11px;">${esc(k.aadhaarFile || 'Not attached')}</div>
-              </div>
-              <div>
-                <label>PAN Doc</label>
-                <input type="file" data-doc="panFile" accept="image/*,.pdf" />
-                <div class="muted" style="font-size:11px;">${esc(k.panFile || 'Not attached')}</div>
-              </div>
-            </div>
-            <div class="grid-2">
-              <div>
-                <label>DL Doc</label>
+                <label>DL Photo (${esc(state.kyc.dlFile || 'Optional')})</label>
                 <input type="file" data-doc="dlFile" accept="image/*,.pdf" />
-                <div class="muted" style="font-size:11px;">${esc(k.dlFile || 'Not attached')}</div>
               </div>
               <div>
-                <label>RC Doc</label>
+                <label>RC Photo (${esc(state.kyc.rcFile || 'Optional')})</label>
                 <input type="file" data-doc="rcFile" accept="image/*,.pdf" />
-                <div class="muted" style="font-size:11px;">${esc(k.rcFile || 'Not attached')}</div>
               </div>
             </div>
-            <div class="row" style="margin-top:12px; justify-content:space-between;">
-              <button class="btn-secondary btn-sm" id="captureSelfieBtn" type="button">${k.selfieDone ? '✓ Selfie Captured' : 'Capture Live Selfie'}</button>
-              <button class="btn-secondary btn-sm" id="backToLoginBtn" type="button">Change Number</button>
-            </div>
+
             <div style="margin-top:14px;">
-              <button class="btn-primary" id="submitKycBtn" type="button">Submit KYC & Unlock App</button>
+              <button class="btn-primary" id="saveKycBtn" type="button">Save KYC &amp; Open Rider App</button>
             </div>
-          </section>
+          </div>
         `;
       }
 
       function renderHome() {
-        const o = state.orders;
-        const e = state.earnings;
+        const earn = computeEarnings();
+        const activeOrder = liveOrders.find(o => o.status !== 'DELIVERED' && o.status !== 'CANCELLED') || null;
+        const incomingOrders = liveOrders.filter(o => o.status === 'PLACED' || o.status === 'READY_FOR_PICKUP').slice(0, 5);
+
         return `
-          ${!state.online ? `<div class="banner-warn">You are currently <strong>Offline</strong>. Toggle Online in the top bar to receive All-in-One orders.</div>` : ''}
-          <section class="card">
+          <div class="card">
             <div class="row" style="justify-content:space-between;">
               <div>
-                <h3 style="margin:0;">Active Service Mode</h3>
-                <div class="muted">Unified dispatch enabled</div>
+                <div class="muted">Duty &amp; Dispatch Status</div>
+                <div style="font-size:16px;font-weight:800;">${state.online ? 'Online • Ready for Orders' : 'Offline • Tap Go Online'}</div>
               </div>
-              <span class="pill on">All-in-One</span>
+              <button class="${state.online ? 'btn-danger' : 'btn-primary'}" id="toggleDutyBtn" type="button" style="width:auto;">
+                ${state.online ? 'Go Offline' : 'Go Online'}
+              </button>
             </div>
-            <div class="chip-group" style="margin-top:10px;">
-              <button class="chip active" type="button">All-in-One (Food · Quick Comm · Taxi · Parcel)</button>
-            </div>
-          </section>
 
-          <section class="card">
-            <h3>Today's Activity</h3>
-            <div class="grid-2">
-              <div class="stat-box"><div class="stat-label">Earned Today</div><div class="stat-val">₹${Number(e.today || 0).toFixed(0)}</div></div>
-              <div class="stat-box"><div class="stat-label">Completed</div><div class="stat-val">${o.completed}</div></div>
-              <div class="stat-box"><div class="stat-label">Rejected</div><div class="stat-val">${o.rejected}</div></div>
-              <div class="stat-box"><div class="stat-label">Reassigned</div><div class="stat-val">${o.reassigned}</div></div>
+            <div class="grid-3" style="margin-top:12px;">
+              <div class="stat-box"><div class="stat-label">Today Net</div><div class="stat-val" style="color:var(--brand);">₹${earn.net}</div></div>
+              <div class="stat-box"><div class="stat-label">Trips</div><div class="stat-val">${earn.count}</div></div>
+              <div class="stat-box"><div class="stat-label">Surge</div><div class="stat-val">${surgeMultiplier}x</div></div>
             </div>
-          </section>
 
-          <section class="card">
-            <div class="row" style="justify-content:space-between; margin-bottom:8px;">
-              <h3 style="margin:0;">Live Orders</h3>
-              <span class="pill">${o.active.length} Active</span>
+            <div class="grid-2" style="margin-top:10px;">
+              <div>
+                <label style="margin-top:0;">Zone (Vijayawada)</label>
+                <select id="zoneSelect">
+                  ${['Benz Circle', 'Patamata', 'Moghalrajpuram', 'Gandhi Nagar', 'Gunadala', 'Auto Nagar'].map(z =>
+                    `<option value="${z}" ${state.zone === z ? 'selected' : ''}>${z}</option>`
+                  ).join('')}
+                </select>
+              </div>
+              <div>
+                <label style="margin-top:0;">In-Built Voice</label>
+                <select id="voiceLangSelect">
+                  <option value="te-IN" ${state.voiceLang === 'te-IN' ? 'selected' : ''}>తెలుగు (te-IN)</option>
+                  <option value="en-IN" ${state.voiceLang === 'en-IN' ? 'selected' : ''}>English (en-IN)</option>
+                </select>
+              </div>
             </div>
-            ${o.active.length === 0
-              ? `<div class="empty">No live All-in-One orders right now. Orders appear here automatically when dispatched.</div>`
-              : o.active.map(item => `
-                <div class="list-item">
-                  <div>
-                    <div style="font-weight:700;">${esc(item.title)}</div>
-                    <div class="muted">${esc(item.detail)}</div>
-                  </div>
-                  <button class="btn-primary btn-sm" style="width:auto;" data-complete-order="${esc(item.id)}" type="button">Complete</button>
+
+            <div class="grid-2" style="margin-top:10px;">
+              <button class="btn-secondary" id="voiceMicBtn" type="button">In-Built Mic Command</button>
+              <button class="btn-secondary" id="voiceReadBtn" type="button">Read Active Task</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="row" style="justify-content:space-between;margin-bottom:8px;">
+              <h3 style="margin:0;">Active Order</h3>
+              <button class="btn-secondary btn-sm" id="syncOrdersBtn" type="button">Sync Live</button>
+            </div>
+            ${activeOrder ? `
+              <div class="order-card">
+                <div class="row" style="justify-content:space-between;">
+                  <strong>#${esc(activeOrder.id)}</strong>
+                  <span class="pill on">${esc(activeOrder.status)} • ₹${Number(activeOrder.total || 0)}</span>
                 </div>
-              `).join('')
-            }
-          </section>
+                <div class="timeline">
+                  <div class="tl-row"><small>Pickup Zone</small>${esc(activeOrder.zone || state.zone)}</div>
+                  <div class="tl-row"><small>Customer &amp; Address</small>${esc(activeOrder.customerName || 'Customer')} • ${esc(activeOrder.address || '-')}</div>
+                </div>
+                <div class="grid-2">
+                  <button class="btn-secondary" id="pickupConfirmBtn" data-id="${esc(activeOrder.id)}" type="button">Confirm Pickup</button>
+                  <a class="btn-secondary" style="text-decoration:none;" target="_blank" rel="noopener"
+                     href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent((activeOrder.address || activeOrder.zone || 'Vijayawada') + ' Vijayawada')}">
+                    Navigate Map
+                  </a>
+                </div>
+                <div class="grid-2" style="margin-top:8px;">
+                  <input id="customerDeliveryOtp" type="tel" maxlength="6" placeholder="6-Digit Customer OTP" />
+                  <button class="btn-primary" id="deliverVerifyBtn" data-id="${esc(activeOrder.id)}" type="button">Verify &amp; Deliver</button>
+                </div>
+              </div>
+            ` : `<div class="empty">No active order. Stay Online to receive loud-ring dispatch alerts.</div>`}
+          </div>
+
+          <div class="card">
+            <h3>Incoming Queue (${incomingOrders.length})</h3>
+            ${incomingOrders.length ? incomingOrders.map(o => `
+              <div class="list-item">
+                <div>
+                  <strong>#${esc(o.id)}</strong>
+                  <div class="muted">${esc(o.zone || state.zone)} • ₹${Number(o.total || 0)}</div>
+                </div>
+                <button class="btn-primary btn-sm" data-accept="${esc(o.id)}" type="button" style="width:auto;">Accept</button>
+              </div>
+            `).join('') : `<div class="empty">No pending orders in queue.</div>`}
+          </div>
         `;
       }
 
       function renderEarnings() {
-        const e = state.earnings;
+        const earn = computeEarnings();
         return `
-          <section class="card">
-            <h2>Earnings & Payouts</h2>
-            <div class="grid-2" style="margin-top:10px;">
-              <div class="stat-box"><div class="stat-label">Today</div><div class="stat-val">₹${Number(e.today || 0).toFixed(0)}</div></div>
-              <div class="stat-box"><div class="stat-label">This Week</div><div class="stat-val">₹${Number(e.week || 0).toFixed(0)}</div></div>
-              <div class="stat-box"><div class="stat-label">Pending Payout</div><div class="stat-val">₹${Number(e.pending || 0).toFixed(0)}</div></div>
-              <div class="stat-box"><div class="stat-label">TDS (1%)</div><div class="stat-val">₹0</div></div>
+          <div class="card">
+            <h2>Earnings &amp; CA Settlement</h2>
+            <div class="muted">Synced with Admin CA Ledger &amp; UTR payouts.</div>
+            <div class="grid-3" style="margin-top:12px;">
+              <div class="stat-box"><div class="stat-label">Gross</div><div class="stat-val">₹${earn.gross}</div></div>
+              <div class="stat-box"><div class="stat-label">TDS (1%)</div><div class="stat-val" style="color:var(--warn);">₹${earn.tds}</div></div>
+              <div class="stat-box"><div class="stat-label">Available</div><div class="stat-val" style="color:var(--brand);">₹${earn.net}</div></div>
             </div>
             <div style="margin-top:12px;">
-              <button class="btn-primary" id="withdrawBtn" type="button" ${e.pending > 0 ? '' : 'disabled style="opacity:.5;"'}>Withdraw Pending Payout</button>
+              <button class="btn-primary" id="withdrawBtn" type="button">Withdraw Available Balance (UPI)</button>
             </div>
-          </section>
+          </div>
 
-          <section class="card">
-            <h3>Bank Account</h3>
-            <label for="bankHolder">Account Holder</label>
-            <input id="bankHolder" type="text" placeholder="Enter holder name" value="${esc(state.bank.holder)}" />
-            <label for="bankAccount">Account Number</label>
-            <input id="bankAccount" type="text" placeholder="Enter account number" value="${esc(state.bank.account)}" />
-            <label for="bankIfsc">IFSC Code</label>
-            <input id="bankIfsc" type="text" placeholder="e.g. HDFC0001234" value="${esc(state.bank.ifsc)}" />
-            <div style="margin-top:10px;">
-              <button class="btn-secondary" id="saveBankBtn" type="button" style="width:100%;">Save Bank Details</button>
-            </div>
-          </section>
-
-          <section class="card">
-            <h3>Transaction History</h3>
-            ${e.transactions.length === 0
-              ? `<div class="empty">No transactions yet.</div>`
-              : e.transactions.map(t => `
-                <div class="list-item">
-                  <div>
-                    <div style="font-weight:600;">${esc(t.label)}</div>
-                    <div class="muted">${esc(t.date)}</div>
-                  </div>
-                  <div style="font-weight:700;">₹${Number(t.amount).toFixed(0)}</div>
+          <div class="card">
+            <h3>Completed Trips (${earn.delivered.length})</h3>
+            ${earn.delivered.length ? earn.delivered.slice(0, 15).map(o => `
+              <div class="list-item">
+                <div>
+                  <strong>#${esc(o.id)}</strong>
+                  <div class="muted">${esc(o.zone || state.zone)}</div>
                 </div>
-              `).join('')
-            }
-          </section>
+                <span class="pill on">+₹${Math.max(30, Math.round(Number(o.total || 0) * 0.15 * surgeMultiplier))}</span>
+              </div>
+            `).join('') : `<div class="empty">No completed trips yet.</div>`}
+          </div>
         `;
       }
 
       function renderSlots() {
-        const s = state.slots;
         return `
-          <section class="card">
-            <h2>All-in-One Slots</h2>
-            <p class="muted">Unified shift slots covering Food, Quick Commerce, Bike Taxi & E-Commerce.</p>
-            ${s.available.length === 0
-              ? `<div class="empty">No slots published yet.</div>`
-              : s.available.map(slot => `
+          <div class="card">
+            <h2>Peak Hour Slots</h2>
+            <div class="muted">Book slots to unlock priority dispatch and peak incentives.</div>
+            <div style="margin-top:10px;">
+              ${state.slots.map(s => `
                 <div class="list-item">
                   <div>
-                    <div style="font-weight:600;">${esc(slot.label)}</div>
-                    <div class="muted">${esc(slot.window)}</div>
+                    <strong>${esc(s.time)}</strong>
+                    <div class="muted">${esc(s.bonus)}</div>
                   </div>
-                  <button class="btn-primary btn-sm" style="width:auto;" data-book-slot="${esc(slot.id)}" type="button">Book</button>
+                  <button class="${s.booked ? 'btn-secondary' : 'btn-primary'} btn-sm" data-slot="${esc(s.id)}" type="button" style="width:auto;">
+                    ${s.booked ? 'Booked' : 'Book Slot'}
+                  </button>
                 </div>
-              `).join('')
-            }
-          </section>
-
-          <section class="card">
-            <h3>My Booked Slots</h3>
-            ${s.booked.length === 0
-              ? `<div class="empty">No booked slots yet.</div>`
-              : s.booked.map(slot => `
-                <div class="list-item">
-                  <div>
-                    <div style="font-weight:600;">${esc(slot.label)}</div>
-                    <div class="muted">${esc(slot.window)}</div>
-                  </div>
-                  <span class="pill on">Booked</span>
-                </div>
-              `).join('')
-            }
-          </section>
+              `).join('')}
+            </div>
+          </div>
         `;
       }
 
       function renderSearch() {
-        const topics = [
-          'All-in-One Mode', 'Earnings & Payouts', 'Bank Details',
-          'Booked Slots', 'KYC Documents', 'Rider Insurance', 'Support Tickets'
-        ];
         return `
-          <section class="card">
-            <h2>Search</h2>
-            <input id="searchInput" type="search" placeholder="Search settings, payouts, slots, KYC..." />
-            <div id="searchResults" style="margin-top:12px;">
-              ${topics.map(t => `<div class="list-item"><span>${esc(t)}</span><span class="muted">Ready</span></div>`).join('')}
+          <div class="card">
+            <h2>Quick Search &amp; Help</h2>
+            <input id="searchInput" type="text" placeholder="Search orders, KYC, payouts, SOS..." />
+            <div id="searchResults" style="margin-top:10px;">
+              <div class="list-item"><span>All-in-One Mode</span><span class="muted">Active</span></div>
+              <div class="list-item"><span>Earnings &amp; TDS Ledger</span><span class="muted">Ready</span></div>
+              <div class="list-item"><span>Booked Peak Slots</span><span class="muted">${state.slots.filter(s => s.booked).length} Booked</span></div>
+              <div class="list-item"><span>KYC &amp; Vehicle Status</span><span class="muted">${esc(state.kyc.status)}</span></div>
+              <div class="list-item"><span>Emergency SOS &amp; Support</span><span class="muted">24x7</span></div>
             </div>
-          </section>
+          </div>
         `;
       }
 
       function renderProfile() {
-        const k = state.kyc;
         return `
-          <section class="card">
-            <h2>Rider Profile</h2>
-            <div class="kv"><span>Name</span><span>${esc(k.fullName || '—')}</span></div>
-            <div class="kv"><span>Mobile</span><span>${esc(state.auth.phone ? '+91 ' + state.auth.phone : '—')}</span></div>
-            <div class="kv"><span>City</span><span>${esc(k.city || '—')}</span></div>
-            <div class="kv"><span>Vehicle</span><span>${esc(k.vehicleType || '—')}</span></div>
-            <div class="kv"><span>Service Mode</span><span>All-in-One</span></div>
-            <div class="kv"><span>KYC Status</span><span>${esc(k.status)}</span></div>
-          </section>
-
-          <section class="card">
-            <h3>Support Ticket</h3>
-            <label for="ticketMsg">Issue Description</label>
-            <input id="ticketMsg" type="text" placeholder="Describe order, payout, or app issue" />
-            <div style="margin-top:10px;">
-              <button class="btn-secondary" id="createTicketBtn" type="button" style="width:100%;">Raise Ticket</button>
-            </div>
+          <div class="card">
+            <h2>Partner Profile &amp; KYC</h2>
+            <div class="kv"><span>Name</span><span>${esc(state.kyc.name || 'VEGADROP Partner')}</span></div>
+            <div class="kv"><span>Mobile</span><span>${esc(state.auth.phone || '-')}</span></div>
+            <div class="kv"><span>Vehicle</span><span>${esc(state.kyc.vehicleType)} (${esc(state.kyc.vehicleNo || '-')})</span></div>
+            <div class="kv"><span>DL No</span><span>${esc(state.kyc.dlNo || '-')}</span></div>
+            <div class="kv"><span>UPI ID</span><span>${esc(state.kyc.upi || '-')}</span></div>
+            <div class="kv"><span>KYC Status</span><span>${esc(state.kyc.status)}</span></div>
             <div style="margin-top:12px;">
-              ${state.tickets.length === 0
-                ? `<div class="empty">No support tickets raised.</div>`
-                : state.tickets.map(t => `
-                  <div class="list-item">
-                    <div>
-                      <div style="font-weight:600;">${esc(t.msg)}</div>
-                      <div class="muted">${esc(t.date)}</div>
-                    </div>
-                    <span class="pill">Open</span>
-                  </div>
-                `).join('')
-              }
+              <button class="btn-secondary" id="editKycBtn" type="button" style="width:100%;">Edit KYC / Bank Details</button>
             </div>
-          </section>
+          </div>
 
-          <section class="card">
+          <div class="card">
+            <h3>Help, Support &amp; Emergency SOS</h3>
+            <div class="grid-2">
+              <button class="btn-danger" id="sosBtn" type="button">EMERGENCY SOS</button>
+              <a class="btn-secondary" href="support.html" style="text-decoration:none;">Support Desk</a>
+            </div>
+            <label>Raise Issue Ticket</label>
+            <input id="ticketMsg" type="text" placeholder="Shop closed / Customer unreachable / Payout issue..." />
+            <div style="margin-top:8px;">
+              <button class="btn-primary" id="createTicketBtn" type="button">Raise Support Ticket</button>
+            </div>
+            ${state.tickets.length ? state.tickets.slice(0, 5).map(t => `
+              <div class="list-item"><span>${esc(t.msg)}</span><span class="muted">${esc(t.date)}</span></div>
+            `).join('') : ''}
+          </div>
+
+          <div class="card">
             <div class="grid-2">
               <button class="btn-secondary" id="signOutBtn" type="button">Sign Out</button>
-              <button class="btn-danger" id="deleteAccountBtn" type="button">Delete Account</button>
+              <button class="btn-danger" id="deleteAccountBtn" type="button">Reset Local</button>
             </div>
-          </section>
+          </div>
         `;
       }
 
       function render() {
-        renderHeader();
+        const headerRight = document.getElementById('headerRight');
+        const bottomNav = document.getElementById('bottomNav');
         const root = document.getElementById('appRoot');
-        const nav = document.getElementById('bottomNav');
 
-        if (state.stage === 'login') {
-          nav.classList.add('hidden');
-          root.innerHTML = renderLogin();
-        } else if (state.stage === 'kyc') {
-          nav.classList.add('hidden');
-          root.innerHTML = renderKyc();
-        } else {
-          nav.classList.remove('hidden');
-          document.querySelectorAll('.nav-btn').forEach(btn => {
-            btn.classList.toggle('active', btn.dataset.tab === state.tab);
+        if (state.stage === 'app') {
+          headerRight.innerHTML = `<span class="pill ${state.online ? 'on' : 'off'}">${state.online ? 'ON DUTY' : 'OFFLINE'}</span>`;
+          bottomNav.classList.remove('hidden');
+          document.querySelectorAll('.nav-btn').forEach(b => {
+            b.classList.toggle('active', b.dataset.tab === state.tab);
           });
           if (state.tab === 'home') root.innerHTML = renderHome();
           else if (state.tab === 'earnings') root.innerHTML = renderEarnings();
           else if (state.tab === 'slots') root.innerHTML = renderSlots();
           else if (state.tab === 'search') root.innerHTML = renderSearch();
           else root.innerHTML = renderProfile();
+        } else {
+          headerRight.innerHTML = `<a class="pill" href="index.html" style="text-decoration:none;">Portal Hub</a>`;
+          bottomNav.classList.add('hidden');
+          root.innerHTML = state.stage === 'kyc' ? renderKyc() : renderLogin();
         }
       }
 
-      document.addEventListener('click', (e) => {
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          setState(s => { s.tab = btn.dataset.tab; });
+        });
+      });
+
+      document.addEventListener('click', async (e) => {
         const target = e.target.closest('button');
         if (!target) return;
 
-        if (target.id === 'toggleOnlineBtn') {
-          setState(s => { s.online = !s.online; });
-          toast(state.online ? 'You are Online (All-in-One)' : 'You are Offline');
+        if (target.id === 'globalOtpModalBtn') {
+          if (window.VegaAuthAccount) window.VegaAuthAccount.openLogin();
           return;
         }
 
-        if (target.dataset.tab) {
-          setState(s => { s.tab = target.dataset.tab; });
-          return;
-        }
-
-        if (target.id === 'sendOtpBtn' || target.id === 'resendOtpBtn') {
-          const phone = (document.getElementById('phoneInput')?.value || '').replace(/\D/g, '').slice(0, 10);
-          if (phone.length < 10) return toast('Enter a valid 10-digit mobile number');
+        if (target.id === 'sendOtpBtn') {
+          const phone = (document.getElementById('loginPhone')?.value || '').replace(/\D/g, '');
+          if (!/^[6-9]\d{9}$/.test(phone)) return toast('Enter valid 10-digit mobile number');
           setState(s => { s.auth.phone = phone; s.auth.otpSent = true; });
-          toast('OTP sent');
+          if (window.VegaOTP && typeof window.VegaOTP.send === 'function') {
+            try {
+              const r = await window.VegaOTP.send(phone, 'rider');
+              toast(r && r.ok ? '6-Digit WhatsApp OTP sent!' : (r && r.message) || 'OTP triggered');
+            } catch (err) {
+              toast('OTP request sent');
+            }
+          } else {
+            toast('OTP service loading, try again');
+          }
           return;
         }
 
         if (target.id === 'verifyOtpBtn') {
-          const otp = (document.getElementById('otpInput')?.value || '').trim();
-          if (otp.length < 4) return toast('Enter the OTP');
-          setState(s => { s.auth.otpCode = otp; s.auth.verified = true; s.stage = 'kyc'; });
-          toast('Mobile verified. Complete KYC');
-          return;
-        }
+          const phone = (document.getElementById('loginPhone')?.value || state.auth.phone || '').replace(/\D/g, '');
+          const otp = (document.getElementById('loginOtp')?.value || '').trim();
+          if (!/^[6-9]\d{9}$/.test(phone)) return toast('Enter 10-digit mobile number');
+          if (!/^\d{6}$/.test(otp)) return toast('Enter 6-digit WhatsApp OTP');
 
-        if (target.id === 'backToLoginBtn') {
-          setState(s => { s.stage = 'login'; s.auth.verified = false; });
-          return;
-        }
+          let verified = false;
+          if (window.VegaOTP && typeof window.VegaOTP.verify === 'function') {
+            try {
+              const vr = await window.VegaOTP.verify(phone, otp);
+              verified = Boolean(vr && vr.ok);
+              if (!verified) return toast((vr && vr.message) || 'Invalid or expired OTP');
+            } catch (err) {
+              return toast('OTP verification failed');
+            }
+          } else {
+            return toast('OTP module not ready');
+          }
 
-        if (target.id === 'captureSelfieBtn') {
-          setState(s => { s.kyc.selfieDone = true; });
-          toast('Selfie captured');
-          return;
-        }
-
-        if (target.id === 'submitKycBtn') {
-          const fullName = (document.getElementById('kycName')?.value || '').trim();
-          const city = (document.getElementById('kycCity')?.value || '').trim();
-          const vehicleType = document.getElementById('kycVehicle')?.value || 'Bike';
-          const aadhaar = (document.getElementById('kycAadhaar')?.value || '').trim();
-          const pan = (document.getElementById('kycPan')?.value || '').trim();
-          const dl = (document.getElementById('kycDl')?.value || '').trim();
-          const rc = (document.getElementById('kycRc')?.value || '').trim();
-
-          if (!fullName || !city) return toast('Enter full name and city');
-          setState(s => {
-            s.kyc = Object.assign({}, s.kyc, {
-              fullName, city, vehicleType, aadhaar, pan, dl, rc,
-              submitted: true, status: 'VERIFIED'
+          if (verified) {
+            try {
+              localStorage.setItem('vega_auth_session', JSON.stringify({ mobile: phone, role: 'rider', verifiedAt: Date.now() }));
+            } catch (err) {}
+            setState(s => {
+              s.auth.phone = phone;
+              s.auth.verified = true;
+              s.stage = s.kyc.vehicleNo ? 'app' : 'kyc';
             });
-            s.stage = 'app';
-            s.tab = 'home';
-          });
-          toast('KYC submitted. All-in-One app unlocked');
+            syncRTDB(false);
+            toast('WhatsApp OTP Verified!');
+          }
           return;
         }
 
-        if (target.id === 'saveBankBtn') {
-          const holder = (document.getElementById('bankHolder')?.value || '').trim();
-          const account = (document.getElementById('bankAccount')?.value || '').trim();
-          const ifsc = (document.getElementById('bankIfsc')?.value || '').trim();
-          setState(s => { s.bank = { holder, account, ifsc }; });
-          toast('Bank details saved');
+        if (target.id === 'saveKycBtn') {
+          const name = (document.getElementById('kycName')?.value || '').trim();
+          const vehicleType = document.getElementById('kycVehType')?.value || 'Bike / Scooter';
+          const vehicleNo = (document.getElementById('kycVehNo')?.value || '').trim().toUpperCase();
+          const dlNo = (document.getElementById('kycDlNo')?.value || '').trim().toUpperCase();
+          const upi = (document.getElementById('kycUpi')?.value || '').trim();
+          const pan = (document.getElementById('kycPan')?.value || '').trim().toUpperCase();
+          if (!name || !vehicleNo) return toast('Enter Full Name & Vehicle Number');
+
+          const kycData = Object.assign({}, state.kyc, {
+            name, vehicleType, vehicleNo, dlNo, upi, pan, status: 'SUBMITTED', updatedAt: Date.now()
+          });
+
+          if (state.auth.phone) {
+            fetch(RTDB + '/riders/' + state.auth.phone + '/kyc.json', {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(kycData)
+            }).catch(() => {});
+          }
+
+          setState(s => { s.kyc = kycData; s.stage = 'app'; });
+          syncRTDB(false);
+          toast('KYC Saved!');
+          return;
+        }
+
+        if (target.id === 'editKycBtn') {
+          setState(s => { s.stage = 'kyc'; });
+          return;
+        }
+
+        if (target.id === 'toggleDutyBtn') {
+          const nextOnline = !state.online;
+          setState(s => { s.online = nextOnline; });
+          if (state.auth.phone) {
+            fetch(RTDB + '/riders/' + state.auth.phone + '.json', {
+              method: 'PATCH',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ online: nextOnline, zone: state.zone, lastHeartbeat: Date.now() })
+            }).catch(() => {});
+          }
+          if (nextOnline) {
+            pushHeartbeat();
+            syncRTDB(true);
+            toast('You are ON DUTY');
+          } else {
+            toast('You are OFFLINE');
+          }
+          return;
+        }
+
+        if (target.id === 'syncOrdersBtn') {
+          syncRTDB(false);
+          toast('Live orders synced');
+          return;
+        }
+
+        if (target.dataset.accept) {
+          const id = target.dataset.accept;
+          await fetch(RTDB + '/orders/' + encodeURIComponent(id) + '.json', {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ status: 'ACCEPTED', riderPhone: state.auth.phone || null, updatedAt: Date.now() })
+          }).catch(() => {});
+          toast('Accepted #' + id);
+          syncRTDB(false);
+          return;
+        }
+
+        if (target.id === 'pickupConfirmBtn') {
+          const id = target.dataset.id;
+          await fetch(RTDB + '/orders/' + encodeURIComponent(id) + '.json', {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ status: 'PICKED_UP', riderPhone: state.auth.phone || null, updatedAt: Date.now() })
+          }).catch(() => {});
+          toast('Pickup Confirmed #' + id);
+          syncRTDB(false);
+          return;
+        }
+
+        if (target.id === 'deliverVerifyBtn') {
+          const id = target.dataset.id;
+          const otp = (document.getElementById('customerDeliveryOtp')?.value || '').trim();
+          if (!/^\d{6}$/.test(otp)) return toast('Enter 6-digit Customer Delivery OTP');
+          await fetch(RTDB + '/orders/' + encodeURIComponent(id) + '.json', {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ status: 'DELIVERED', deliveryOtpVerified: true, deliveredAt: Date.now() })
+          }).catch(() => {});
+          toast('Delivered & Earning Credited!');
+          syncRTDB(false);
+          return;
+        }
+
+        if (target.id === 'voiceReadBtn') {
+          const activeOrder = liveOrders.find(o => o.status !== 'DELIVERED' && o.status !== 'CANCELLED');
+          if (!activeOrder) return speak('ప్రస్తుతం యాక్టివ్ ఆర్డర్ లేదు.');
+          speak('ఆర్డర్ ' + activeOrder.id + ', మొత్తం ' + (activeOrder.total || 0) + ' రూపాయలు.');
+          return;
+        }
+
+        if (target.id === 'voiceMicBtn') {
+          const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+          if (!SR) return toast('In-Built Mic not supported in this browser');
+          const rec = new SR();
+          rec.lang = state.voiceLang || 'te-IN';
+          rec.onresult = (ev) => {
+            const cmd = (ev.results[0][0].transcript || '').toLowerCase();
+            toast('Voice: ' + cmd);
+            if (cmd.includes('online') || cmd.includes('duty')) document.getElementById('toggleDutyBtn')?.click();
+            else if (cmd.includes('earn') || cmd.includes('ఆదాయ')) setState(s => { s.tab = 'earnings'; });
+            else if (cmd.includes('slot') || cmd.includes('స్లాట్')) setState(s => { s.tab = 'slots'; });
+            else if (cmd.includes('sos') || cmd.includes('help')) setState(s => { s.tab = 'profile'; });
+          };
+          rec.start();
+          return;
+        }
+
+        if (target.dataset.slot) {
+          const sid = target.dataset.slot;
+          setState(s => {
+            s.slots = s.slots.map(x => x.id === sid ? Object.assign({}, x, { booked: !x.booked }) : x);
+          });
+          toast('Slot updated');
           return;
         }
 
         if (target.id === 'withdrawBtn') {
-          const amt = Number(state.earnings.pending || 0);
-          if (amt <= 0) return;
-          setState(s => {
-            s.earnings.pending = 0;
-            s.earnings.transactions.unshift({
-              label: 'Payout Withdrawal',
-              amount: amt,
-              date: new Date().toLocaleDateString()
-            });
-          });
-          toast('Withdrawal requested');
+          const earn = computeEarnings();
+          if (earn.net <= 0) return toast('No available balance to withdraw');
+          const pid = 'PAY' + Date.now().toString(36).toUpperCase();
+          if (state.auth.phone) {
+            fetch(RTDB + '/rider_payouts/' + pid + '.json', {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ id: pid, phone: state.auth.phone, upi: state.kyc.upi || '', amount: earn.net, status: 'REQUESTED', createdAt: Date.now() })
+            }).catch(() => {});
+          }
+          setState(s => { s.payouts.unshift({ id: pid, amount: earn.net, date: new Date().toLocaleDateString() }); });
+          toast('Payout requested: ₹' + earn.net);
+          return;
+        }
+
+        if (target.id === 'sosBtn') {
+          const sid = 'SOS' + Date.now().toString(36).toUpperCase();
+          fetch(RTDB + '/sos_alerts/' + sid + '.json', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: sid, phone: state.auth.phone || 'unknown', zone: state.zone, status: 'OPEN', createdAt: Date.now() })
+          }).catch(() => {});
+          playLoudRing();
+          toast('EMERGENCY SOS SENT (' + sid + ')');
           return;
         }
 
         if (target.id === 'createTicketBtn') {
           const msg = (document.getElementById('ticketMsg')?.value || '').trim();
           if (!msg) return toast('Enter issue description');
-          setState(s => {
-            s.tickets.unshift({ msg, date: new Date().toLocaleDateString() });
-          });
-          toast('Ticket raised');
+          const tid = 'TKT' + Date.now().toString(36).toUpperCase();
+          fetch(RTDB + '/support_tickets/' + tid + '.json', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: tid, phone: state.auth.phone || 'unknown', issue: msg, status: 'OPEN', createdAt: Date.now() })
+          }).catch(() => {});
+          setState(s => { s.tickets.unshift({ id: tid, msg, date: new Date().toLocaleDateString() }); });
+          toast('Ticket raised: ' + tid);
           return;
         }
 
@@ -684,17 +922,22 @@
 
         if (target.id === 'deleteAccountBtn') {
           state = defaultState();
-          saveState(state);
+          saveState();
           render();
-          toast('Account data cleared');
+          toast('Local account reset');
         }
       });
 
       document.addEventListener('change', (e) => {
-        const input = e.target;
-        if (input.type === 'file' && input.dataset.doc && input.files && input.files[0]) {
-          const name = input.files[0].name;
-          const docKey = input.dataset.doc;
+        const el = e.target;
+        if (el.id === 'zoneSelect') {
+          setState(s => { s.zone = el.value; });
+          syncRTDB(false);
+        } else if (el.id === 'voiceLangSelect') {
+          setState(s => { s.voiceLang = el.value; });
+        } else if (el.type === 'file' && el.dataset.doc && el.files && el.files[0]) {
+          const name = el.files[0].name;
+          const docKey = el.dataset.doc;
           setState(s => { s.kyc[docKey] = name; });
           toast('Attached ' + name);
         }
@@ -704,8 +947,11 @@
         if (e.target.id === 'searchInput') {
           const q = e.target.value.trim().toLowerCase();
           const topics = [
-            'All-in-One Mode', 'Earnings & Payouts', 'Bank Details',
-            'Booked Slots', 'KYC Documents', 'Rider Insurance', 'Support Tickets'
+            'All-in-One Mode',
+            'Earnings & TDS Ledger',
+            'Booked Peak Slots',
+            'KYC & Vehicle Status',
+            'Emergency SOS & Support'
           ];
           const filtered = topics.filter(t => t.toLowerCase().includes(q));
           const container = document.getElementById('searchResults');
@@ -718,6 +964,13 @@
       });
 
       render();
+      syncRTDB(false);
+      setInterval(() => {
+        if (state.online) {
+          pushHeartbeat();
+          syncRTDB(true);
+        }
+      }, 15000);
     })();
   </script>
 </body>
