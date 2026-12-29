@@ -1,0 +1,60 @@
+name: Fix Portals Live
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Apply portal fixes
+        run: |
+          node << 'EOF'
+          const fs = require('fs');
+          const path = require('path');
+          function findFile(dir, target) {
+            for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+              if (e.name === '.git' || e.name === 'node_modules') continue;
+              const p = path.join(dir, e.name);
+              if (e.isDirectory()) { const r = findFile(p, target); if (r) return r; }
+              else if (e.name === target) return p;
+            }
+            return null;
+          }
+          const bPath = findFile('.', 'vega-sync-bridge.js');
+          if (!bPath) throw new Error('vega-sync-bridge.js not found');
+          let b = fs.readFileSync(bPath, 'utf8');
+          if (!b.includes('bridge.get = dbGet') && !b.includes('get: dbGet')) {
+            if (/window\.VegaSyncBridge\s*=\s*bridge\s*;?/.test(b)) {
+              b = b.replace(/(window\.VegaSyncBridge\s*=\s*bridge\s*;?)/, 'bridge.get = dbGet; bridge.set = dbPut; bridge.update = dbPatch;\n  $1');
+            } else if (/dbPatch\s*:\s*dbPatch/.test(b)) {
+              b = b.replace(/(dbPatch\s*:\s*dbPatch)/, '$1, get: dbGet, set: dbPut, update: dbPatch');
+            } else {
+              throw new Error('Could not patch vega-sync-bridge.js');
+            }
+            fs.writeFileSync(bPath, b);
+          }
+          const cPath = findFile('.', 'vega-live-catalog.js');
+          if (!cPath) throw new Error('vega-live-catalog.js not found');
+          let c = fs.readFileSync(cPath, 'utf8');
+          const reAuth = /var\s+authBtn\s*=\s*document\.getElementById\(['"]vdAuthBtn['"]\)\s*\|\|\s*document\.getElementById\(['"]vdAcctAuth['"]\)\s*;/;
+          if (reAuth.test(c)) {
+            c = c.replace(reAuth, "var authBtn = document.getElementById('vdAuthBtn');\n  var acctAuthBtn = document.getElementById('vdAcctAuth');\n  if (acctAuthBtn) acctAuthBtn.addEventListener('click', openAuthModal);");
+            fs.writeFileSync(cPath, c);
+          }
+          const sPath = findFile('.', 'shop.html');
+          if (!sPath) throw new Error('shop.html not found');
+          let s = fs.readFileSync(sPath, 'utf8');
+          s = s.replace(/getElementById\(['"]tab-[\r\n]+['"]\s*\+\s*t\)/g, "getElementById('tab-'+t)");
+          fs.writeFileSync(sPath, s);
+          EOF
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || (git commit -m "Fix portals live" && git push)
