@@ -11,7 +11,7 @@
       ecoCss.href = 'vega-ecosystem.css';
       head.appendChild(ecoCss);
     }
-    ['vega-strict-rules.js', 'vega-rides-services.js', 'vega-rider-dual.js'].forEach(function (src) {
+    ['vega-strict-rules.js', 'vega-rides-services.js', 'vega-rider-dual.js', 'vega-third-party-routing.js'].forEach(function (src) {
       if (!document.querySelector('script[src*="' + src + '"]')) {
         var s = document.createElement('script');
         s.src = src;
@@ -32,7 +32,7 @@
       sh.defer = true;
       head.appendChild(sh);
     }
-if (!document.querySelector('script[src*="vega-promo-filters.js"]')) {
+    if (!document.querySelector('script[src*="vega-promo-filters.js"]')) {
       var pf = document.createElement('script');
       pf.src = 'vega-promo-filters.js';
       pf.defer = true;
@@ -44,12 +44,13 @@ if (!document.querySelector('script[src*="vega-promo-filters.js"]')) {
       aa.src = 'vega-auth-account.js';
       aa.defer = true;
       head.appendChild(aa);
+    }
     if (!document.querySelector('script[src*="vega-master-suite.js"]')) {
       var ms = document.createElement('script');
       ms.src = 'vega-master-suite.js';
       ms.defer = true;
       head.appendChild(ms);
-    }}
+    }
     var css = document.createElement('link');
     css.rel = 'stylesheet';
     css.href = 'vega-consumer-ui.css';
@@ -88,67 +89,68 @@ if (!document.querySelector('script[src*="vega-promo-filters.js"]')) {
     ps.defer = true;
     head.appendChild(ps);
 
-    if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
-      navigator.serviceWorker.register('sw.js').catch(function () {});
-    }
-
-    if (path.indexOf('shop.html') !== -1 || path.indexOf('vendor.html') !== -1) {
-      var pa = document.createElement('script');
-      pa.src = 'vega-partner-app.js';
-      pa.defer = true;
-      head.appendChild(pa);
-    }
-
-    if (path.indexOf('customer.html') !== -1) {
-      var mergePartnerProducts = function () {
-        try {
-          var raw = localStorage.getItem('vega_partner_products');
-          if (!raw) return;
-          var list = JSON.parse(raw);
-          if (!Array.isArray(list)) return;
-          var approved = list.filter(function (p) {
-            return p && (p.live === true || p.status === 'Approved') && p.inStock !== false;
-          });
-          if (!approved.length) return;
-
-          var upsertInto = function (arr) {
-            if (!Array.isArray(arr)) return;
-            approved.forEach(function (item) {
-              var exists = arr.some(function (x) { return x && x.id === item.id; });
-              if (!exists) arr.unshift(item);
-            });
-          };
-
-          if (global.VegaLiveCatalog) {
-            if (typeof global.VegaLiveCatalog.mergeProducts === 'function') {
-              global.VegaLiveCatalog.mergeProducts(approved);
-            } else if (typeof global.VegaLiveCatalog.addProducts === 'function') {
-              global.VegaLiveCatalog.addProducts(approved);
-            } else if (Array.isArray(global.VegaLiveCatalog)) {
-              upsertInto(global.VegaLiveCatalog);
-            } else if (Array.isArray(global.VegaLiveCatalog.products)) {
-              upsertInto(global.VegaLiveCatalog.products);
-            } else if (Array.isArray(global.VegaLiveCatalog.items)) {
-              upsertInto(global.VegaLiveCatalog.items);
-            }
-          }
-          if (Array.isArray(global.VEGA_CATALOG)) upsertInto(global.VEGA_CATALOG);
-          if (Array.isArray(global.catalog)) upsertInto(global.catalog);
-          global.dispatchEvent(new CustomEvent('vega:catalog-updated', { detail: { partnerProducts: approved } }));
-        } catch (e) { /* ignore */ }
-      };
-
-      global.VegaPartnerCatalogMerge = mergePartnerProducts;
-      lc.addEventListener('load', mergePartnerProducts);
-      document.addEventListener('DOMContentLoaded', mergePartnerProducts);
-      global.addEventListener('storage', function (e) {
-        if (e.key === 'vega_partner_products') mergePartnerProducts();
-      });
+    if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator && path.indexOf('/admin') === -1) {
+      try {
+        navigator.serviceWorker.register('sw.js').catch(function () {});
+      } catch (e) {}
     }
   }
-  global.VegaCore = new Proxy({}, {
-    get: function (_t, prop) {
-      return global.__VegaCoreImpl ? global.__VegaCoreImpl[prop] : undefined;
+  function get(k, d) {
+    try { return JSON.parse(localStorage.getItem(k) || 'null') || d; } catch (e) { return d; }
+  }
+  function upsertInto(k, item) {
+    var list = get(k, []);
+    var idx = list.findIndex(function (x) { return x && x.id === item.id; });
+    if (idx >= 0) list[idx] = Object.assign({}, list[idx], item); else list.unshift(item);
+    try { localStorage.setItem(k, JSON.stringify(list)); } catch (e) {}
+    return list;
+  }
+  function mergePartnerProducts(id, arr) {
+    var list = get('vd_partner_products_' + id, []);
+    var map = {};
+    list.forEach(function (p) { if (p && p.id) map[p.id] = p; });
+    (arr || []).forEach(function (p) { if (p && p.id) map[p.id] = Object.assign({}, map[p.id] || {}, p); });
+    var out = Object.keys(map).map(function (k) { return map[k]; });
+    try { localStorage.setItem('vd_partner_products_' + id, JSON.stringify(out)); } catch (e) {}
+    return out;
+  }
+  global.VegaCore = {
+    get: get,
+    set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} return true; },
+    upsertInto: upsertInto,
+    mergePartnerProducts: mergePartnerProducts,
+    removeFrom: function (k, id) {
+      var list = get(k, []).filter(function (x) { return !x || x.id !== id; });
+      try { localStorage.setItem(k, JSON.stringify(list)); } catch (e) {}
+      return list;
+    },
+    getAllOrders: function () { return get('vd_orders', []); },
+    saveOrder: function (o) { return upsertInto('vd_orders', o); },
+    getAllPartners: function () { return get('vd_partners', []); },
+    savePartner: function (p) { return upsertInto('vd_partners', p); },
+    getPartnerProducts: function (id) { return get('vd_partner_products_' + id, []); },
+    savePartnerProduct: function (id, p) { return mergePartnerProducts(id, [p]); },
+    getAllRiders: function () { return get('vd_riders', []); },
+    saveRider: function (r) { return upsertInto('vd_riders', r); },
+    getWallet: function () { return get('vd_wallet', { balance: 0, txns: [] }); },
+    saveWallet: function (w) { try { localStorage.setItem('vd_wallet', JSON.stringify(w)); } catch (e) {} return w; },
+    getTickets: function () { return get('vd_tickets', []); },
+    saveTicket: function (t) { return upsertInto('vd_tickets', t); },
+    getReviews: function () { return get('vd_reviews', []); },
+    saveReview: function (r) { return upsertInto('vd_reviews', r); },
+    getPromos: function () { return get('vd_promos', []); },
+    savePromo: function (p) { return upsertInto('vd_promos', p); },
+    getNotifications: function () { return get('vd_notifications', []); },
+    pushNotification: function (n) { return upsertInto('vd_notifications', n); },
+    getAds: function () { return get('vd_ads', []); },
+    saveAd: function (a) { return upsertInto('vd_ads', a); },
+    trackEvent: function () { return true; },
+    clearCacheAndReload: function () {
+      try {
+        if ('caches' in window) caches.keys().then(function (ks) { ks.forEach(function (k) { caches.delete(k); }); });
+        localStorage.removeItem('vega_app_cache_version');
+      } catch (e) {}
+      location.reload();
     }
-  });
-})(typeof window !== 'undefined' ? window : globalThis);
+  };
+})(window);
