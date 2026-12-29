@@ -1,7 +1,7 @@
 (function (global) {
   "use strict";
 
-  var RTDB_ROOT = "https://" + "vega-drop-e5448-default-rtdb." + "firebaseio.com";
+  var RTDB_ROOT = ((typeof window !== 'undefined' && ((window.VEGA_CONFIG && window.VEGA_CONFIG.FIREBASE_RTDB_URL) || window.FIREBASE_RTDB_URL)) || 'https://vega-drop-e5448-default-rtdb.asia-southeast1.firebasedatabase.app');
   var RTDB_BASE = RTDB_ROOT + "/pilotState";
   var RTDB_URL = RTDB_BASE + ".json";
   var VEGA_OTP_API = "https://" + "script.google." + "com/macros/s/AKfycbywwOixScNRRnPjva_9z4wv66Liv7u4Lsv2NILdXMf1RXHE3NwAyib6Us46DNrJwRrqg/exec";

@@ -3,7 +3,7 @@
 
   const COMPANY_NAME = 'VEGA DROP';
   const RAZORPAY_ME_BASE = 'https://razorpay.me/@vegadrop';
-  const RTDB_BASE = 'https://vega-drop-e5448-default-rtdb.asia-southeast1.firebasedatabase.app';
+  const RTDB_BASE = ((typeof window !== 'undefined' && ((window.VEGA_CONFIG && window.VEGA_CONFIG.FIREBASE_RTDB_URL) || window.FIREBASE_RTDB_URL)) || 'https://vega-drop-e5448-default-rtdb.asia-southeast1.firebasedatabase.app');
   const DEFAULT_ADMIN_KEYWORD = '';
 
   // --- Internal Helpers ---

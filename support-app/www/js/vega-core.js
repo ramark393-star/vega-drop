@@ -1,7 +1,7 @@
 (function (global) {
   "use strict";
 
-  const RTDB_BASE = "https://" + "vega-drop-e5448-default-rtdb" + ".firebaseio.com";
+  const RTDB_BASE = ((typeof window !== 'undefined' && ((window.VEGA_CONFIG && window.VEGA_CONFIG.FIREBASE_RTDB_URL) || window.FIREBASE_RTDB_URL)) || 'https://vega-drop-e5448-default-rtdb.asia-southeast1.firebasedatabase.app');
   const MAX_OTP_PER_DAY = 3;
 
   const DEFAULT_TICKETS = [

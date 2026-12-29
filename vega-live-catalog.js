@@ -407,8 +407,9 @@
     if (authBtn) {
       authBtn.onclick = function () {
         if (typeof g.openAuthModal === 'function') g.openAuthModal();
-        else if (g.VegaOTP && typeof g.VegaOTP.open === 'function') g.VegaOTP.open();
-        else toast('Sign in via OTP ready');
+          else if (g.VegaAuth && typeof g.VegaAuth.openLogin === 'function') g.VegaAuth.openLogin();
+          else if (g.VegaOTP && typeof g.VegaOTP.open === 'function') g.VegaOTP.open();
+          else { var b = document.getElementById('vega-bar-login'); if (b) b.click(); else toast('Sign in via OTP ready'); }
       };
     }
     var micBtn = document.getElementById('vdMicBtn');

@@ -26,7 +26,7 @@
             return global.VegaSyncBridge.FIREBASE_RTDB_URL;
         }
         const apis = getPartnerAPIs();
-        return apis.firebaseRtdbUrl || ('https://vega-drop-e5448-default-rtdb.' + 'firebaseio.com');
+        return apis.firebaseRtdbUrl || (((typeof window !== 'undefined' && ((window.VEGA_CONFIG && window.VEGA_CONFIG.FIREBASE_RTDB_URL) || window.FIREBASE_RTDB_URL)) || 'https://vega-drop-e5448-default-rtdb.asia-southeast1.firebasedatabase.app'));
     }
 
     // 1. Custom Vega Drop SVG Brand Logo
