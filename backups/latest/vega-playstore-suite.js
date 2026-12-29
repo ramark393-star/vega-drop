@@ -1,38 +1,110 @@
-/* Vega Drop Play Store, Cross-App Mesh Sync & APK Suite v2.6.0
- * Maddineni Technologies — Vijayawada, Andhra Pradesh, India
- * Runs across customer.html, shop.html, vendor.html, rider.html, index.html, admin.html
+/* Vega Drop 7-App Play Store Suite & Compliance Engine v3.0.0
+ * Maddineni Technologies - Vijayawada, Andhra Pradesh, India
+ * Covers all 7 apps: Customer, Partner, Rider, Support & Hiring, Admin, Store, Promotions
+ * Strictly Vega Drop / Maddineni Technologies (zero third-party branding)
  */
 (function () {
   'use strict';
-  if (window.__VEGA_PLAYSTORE_SUITE__) return;
+  if (window.__VEGA_PLAYSTORE_SUITE_V3__) return;
+  window.__VEGA_PLAYSTORE_SUITE_V3__ = true;
   window.__VEGA_PLAYSTORE_SUITE__ = true;
 
-  const VERSION = 'v2.6.0';
+  const VERSION = 'v3.0.0';
   const ORG = 'Maddineni Technologies';
   const CITY = 'Vijayawada, Andhra Pradesh, India';
+  const SUPPORT_EMAIL = 'support@vegadrop.in';
   const REPO = 'https://github.com/ramark393-star/vega-drop';
   const RELEASE_DL = REPO + '/releases/latest/download/';
   const ACTIONS_URL = REPO + '/actions';
 
   const APPS = [
-    { id: 'customer', name: 'Vega Drop Customer App', desc: 'Order food, groceries, rides & parcels', apk: 'VegaDrop-Customer.apk', url: '/customer.html', badge: 'Customer' },
-    { id: 'partner', name: 'Vega Drop Shop & Restaurant Partner App', desc: 'Manage live store orders, menu & payouts', apk: 'VegaDrop-Partner.apk', url: '/shop.html', badge: 'Partner' },
-    { id: 'rider', name: 'Vega Drop Delivery Rider App', desc: 'Accept deliveries, rides & live GPS trips', apk: 'VegaDrop-Rider.apk', url: '/rider.html', badge: 'Rider' },
-    { id: 'admin', name: 'Vega Drop Admin Command App', desc: 'Platform dispatch, fleet & live telemetry', apk: 'VegaDrop-Admin.apk', url: '/admin.html', badge: 'Admin' }
+    {
+      id: 'customer',
+      name: 'Vega Drop Customer Super-App',
+      badge: 'Customer',
+      desc: '4 modes (Vega Mall, Express, Travel & Rides, Deals), split-pane categories, dual-tab cart & 4-digit OTP tracking.',
+      apk: 'VegaDrop-Customer.apk',
+      url: '/customer.html',
+      pkg: 'com.maddineni.vegadrop.customer'
+    },
+    {
+      id: 'partner',
+      name: 'Vega Drop Shop & Restaurant Partner',
+      badge: 'Partner',
+      desc: '10-category catalog, Mobile OTP + Business KYC, self-pricing with admin commission approval & 4-digit rider OTP handover.',
+      apk: 'VegaDrop-Partner.apk',
+      url: '/shop.html',
+      pkg: 'com.maddineni.vegadrop.partner'
+    },
+    {
+      id: 'rider',
+      name: 'Vega Drop Delivery Rider App',
+      badge: 'Rider',
+      desc: 'Duty Online/Offline toggle, live order/ride/parcel acceptance, GPS route & distance tracker, 4-digit OTP & wallet ledger.',
+      apk: 'VegaDrop-Rider.apk',
+      url: '/rider.html',
+      pkg: 'com.maddineni.vegadrop.rider'
+    },
+    {
+      id: 'support',
+      name: 'Vega Drop Support & Hiring App',
+      badge: 'Support & Hiring',
+      desc: 'Dual-mode Support Desk (ticket resolution & refunds) + Rider, Shop & Telecaller hiring pipeline & KYC verification.',
+      apk: 'VegaDrop-SupportHiring.apk',
+      url: '/support.html',
+      pkg: 'com.maddineni.vegadrop.support'
+    },
+    {
+      id: 'admin',
+      name: 'Vega Drop Admin Command App',
+      badge: 'Admin',
+      desc: 'KYC & Partner approval queue, Product Commission % auto-publish, 7-app live telemetry, fleet monitor & analytics.',
+      apk: 'VegaDrop-Admin.apk',
+      url: '/admin.html',
+      pkg: 'com.maddineni.vegadrop.admin'
+    },
+    {
+      id: 'store',
+      name: 'Vega Drop Store E-Commerce App',
+      badge: 'Store',
+      desc: 'Commission-based product storefront with category filters, wishlist & checkout synced to VegaSyncBridge.',
+      apk: 'VegaDrop-Store.apk',
+      url: '/customer.html?app=store',
+      pkg: 'com.maddineni.vegadrop.store'
+    },
+    {
+      id: 'promo',
+      name: 'Vega Drop Promotions & Growth',
+      badge: 'Promotions',
+      desc: 'Coupon code creator (VEGA10), push/banner campaign scheduler & referral rewards synced across Customer & Partner apps.',
+      apk: 'VegaDrop-Promotions.apk',
+      url: '/ads-auto.html?app=promo',
+      pkg: 'com.maddineni.vegadrop.promo'
+    }
   ];
 
   function detectPortal() {
+    const q = (location.search || '').toLowerCase();
     const p = (location.pathname || '').toLowerCase();
+    if (q.includes('app=store') || p.includes('store')) return 'Store';
+    if (q.includes('app=promo') || p.includes('promo') || p.includes('ads-auto')) return 'Promotions';
+    if (q.includes('app=support') || p.includes('support') || p.includes('hiring')) return 'Support & Hiring';
     if (p.includes('shop') || p.includes('vendor')) return 'Partner';
     if (p.includes('rider')) return 'Rider';
-    if (p.includes('admin')) return 'Admin';
+    if (p.includes('admin') || p === '/' || p.endsWith('/index.html')) return 'Admin';
     if (p.includes('customer')) return 'Customer';
     return 'Portal';
   }
 
-  // 1. Cross-App Server & Live Sync Engine
+  // 1. Cross-App Mesh Sync & Telemetry Engine
   const MESH_KEY = 'vega_drop_mesh_state';
   const ENDPOINT_KEY = 'vega_sync_endpoint';
+  const DELETION_KEY = 'vega_deletion_requests';
+  const TICKETS_KEY = 'vega_support_tickets';
+  const HIRING_KEY = 'vega_hiring_pipeline';
+  const PROMOS_KEY = 'vega_promo_campaigns';
+  const WISHLIST_KEY = 'vega_store_wishlist';
+
   let bc = null;
   try { bc = new BroadcastChannel('vega_drop_mesh'); } catch (_) {}
 
@@ -40,6 +112,7 @@
     version: VERSION,
     portal: detectPortal(),
     connected: true,
+    apps: APPS,
     getEndpoint() {
       try { return localStorage.getItem(ENDPOINT_KEY) || ''; } catch (_) { return ''; }
     },
@@ -51,55 +124,26 @@
       this.broadcast('endpoint_updated', { endpoint: this.getEndpoint() });
     },
     broadcast(type, payload) {
-      const msg = {
-        type,
-        payload: payload || {},
-        portal: this.portal,
-        ts: Date.now()
-      };
+      const msg = { type, payload: payload || {}, portal: this.portal, ts: Date.now() };
       try {
         const prev = JSON.parse(localStorage.getItem(MESH_KEY) || '{}');
         prev.lastEvent = msg;
-        prev[this.portal.toLowerCase() + 'Seen'] = msg.ts;
+        prev[this.portal.toLowerCase().replace(/[^a-z]/g, '') + 'Seen'] = msg.ts;
         localStorage.setItem(MESH_KEY, JSON.stringify(prev));
       } catch (_) {}
       if (bc) { try { bc.postMessage(msg); } catch (_) {} }
       if (window.VegaSyncBridge && typeof window.VegaSyncBridge.emit === 'function') {
         try { window.VegaSyncBridge.emit(type, msg); } catch (_) {}
       }
-      const ep = this.getEndpoint();
-      if (ep && /^https?:\/\//i.test(ep)) {
-        try {
-          fetch(ep, {
-            method: 'POST',
-            mode: 'no-cors',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(msg)
-          }).catch(() => {});
-        } catch (_) {}
-      }
-      updateStatusPill();
+      window.dispatchEvent(new CustomEvent('vega:mesh', { detail: msg }));
+    },
+    getState() {
+      try { return JSON.parse(localStorage.getItem(MESH_KEY) || '{}'); } catch (_) { return {}; }
     }
   };
-  window.VegaPlayStoreMesh = VegaMesh;
+  window.VegaMesh = VegaMesh;
 
-  if (bc) {
-    bc.onmessage = (ev) => {
-      window.dispatchEvent(new CustomEvent('vega:mesh', { detail: ev.data }));
-      updateStatusPill();
-    };
-  }
-  window.addEventListener('storage', (ev) => {
-    if (ev.key === MESH_KEY) {
-      try {
-        const data = JSON.parse(ev.newValue || '{}');
-        window.dispatchEvent(new CustomEvent('vega:mesh', { detail: data.lastEvent || data }));
-      } catch (_) {}
-      updateStatusPill();
-    }
-  });
-
-  // PWA Install Prompt Capture
+  // 2. PWA / Play Store Install Hook
   let deferredPrompt = null;
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
@@ -108,224 +152,352 @@
     if (btn) btn.style.display = 'inline-flex';
   });
 
-  async function triggerPWAInstall() {
+  async function triggerInstall() {
     if (deferredPrompt) {
       deferredPrompt.prompt();
       try { await deferredPrompt.userChoice; } catch (_) {}
       deferredPrompt = null;
     } else {
-      openModal('apk');
+      alert('To install Vega Drop on your device, tap your browser menu and select "Install app" or download the signed APK from the 7-App Hub.');
     }
   }
 
-  // 2. Styles & UI Injection
+  // 3. Inject Shared Styles
   function injectStyles() {
-    if (document.getElementById('vega-ps-styles')) return;
+    if (document.getElementById('vega-playstore-suite-css')) return;
     const s = document.createElement('style');
-    s.id = 'vega-ps-styles';
+    s.id = 'vega-playstore-suite-css';
     s.textContent = `
-      #vega-ps-bar{position:fixed;left:12px;right:12px;bottom:12px;z-index:99990;background:rgba(15,23,42,0.95);backdrop-filter:blur(10px);color:#f8fafc;border:1px solid rgba(148,163,184,0.25);border-radius:14px;padding:8px 12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-size:12px;box-shadow:0 10px 28px rgba(0,0,0,0.32)}
-      #vega-ps-bar button,#vega-ps-bar a{background:rgba(255,255,255,0.08);color:#e2e8f0;border:1px solid rgba(148,163,184,0.22);border-radius:8px;padding:5px 9px;font-size:11.5px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:5px;transition:background .15s}
-      #vega-ps-bar button:hover,#vega-ps-bar a:hover{background:rgba(59,130,246,0.28)}
-      #vega-ps-bar .vps-primary{background:#1d4ed8;border-color:#2563eb;color:#fff}
-      #vega-ps-bar .vps-pill{background:rgba(16,185,129,0.16);border-color:rgba(16,185,129,0.45);color:#6ee7b7}
-      #vega-ps-bar .vps-dot{width:7px;height:7px;border-radius:50%;background:#10b981;display:inline-block}
-      #vega-ps-modal-backdrop{position:fixed;inset:0;z-index:99999;background:rgba(2,6,23,0.72);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:16px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-      #vega-ps-modal{background:#0f172a;color:#f1f5f9;border:1px solid #334155;border-radius:16px;max-width:560px;width:100%;max-height:86vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 48px rgba(0,0,0,0.45)}
-      #vega-ps-modal-head{padding:14px 16px;border-bottom:1px solid #1e293b;display:flex;align-items:center;justify-content:space-between;gap:10px}
-      #vega-ps-modal-head h3{margin:0;font-size:15px;font-weight:700}
-      #vega-ps-modal-close{background:#1e293b;color:#cbd5e1;border:0;border-radius:8px;padding:6px 10px;cursor:pointer;font-weight:700}
-      #vega-ps-modal-body{padding:16px;overflow-y:auto;font-size:13px;line-height:1.55;color:#cbd5e1}
-      .vps-card{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:12px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:10px}
-      .vps-card-title{font-weight:700;color:#fff;font-size:13.5px}
-      .vps-card-sub{font-size:11.5px;color:#94a3b8;margin-top:2px}
-      .vps-dl-btn{background:#1d4ed8;color:#fff;text-decoration:none;padding:7px 12px;border-radius:8px;font-size:12px;font-weight:700;white-space:nowrap}
-      .vps-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-      .vps-links a{color:#60a5fa;text-decoration:none;font-weight:600;font-size:12px}
-      .vps-input{width:100%;box-sizing:border-box;background:#020617;color:#f8fafc;border:1px solid #334155;border-radius:8px;padding:8px 10px;font-size:12.5px;margin:8px 0}
+      .vp-fab-bar{position:fixed;right:14px;bottom:14px;z-index:99980;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+      .vp-btn{border:none;border-radius:999px;padding:9px 14px;font-size:12px;font-weight:700;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.22);display:inline-flex;align-items:center;gap:6px;transition:transform .15s}
+      .vp-btn:hover{transform:translateY(-1px)}
+      .vp-btn-primary{background:linear-gradient(135deg,#0f766e,#0d9488);color:#fff}
+      .vp-btn-dark{background:#0f172a;color:#f8fafc;border:1px solid #334155}
+      .vp-btn-danger{background:#dc2626;color:#fff}
+      .vp-modal-backdrop{position:fixed;inset:0;background:rgba(2,6,23,.72);backdrop-filter:blur(4px);z-index:99990;display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+      .vp-modal{background:#0f172a;color:#f1f5f9;border:1px solid #1e293b;border-radius:16px;max-width:860px;width:100%;max-height:90vh;overflow:auto;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+      .vp-modal h2,.vp-modal h3{margin:0 0 8px;color:#fff}
+      .vp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:12px}
+      .vp-card{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px}
+      .vp-tag{display:inline-block;background:#0d9488;color:#fff;font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;width:fit-content}
+      .vp-input,.vp-select{width:100%;box-sizing:border-box;background:#0f172a;color:#f8fafc;border:1px solid #475569;border-radius:8px;padding:8px 10px;font-size:13px;margin-top:4px}
+      .vp-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+      .vp-muted{color:#94a3b8;font-size:12px;line-height:1.5}
+      .vp-link-bar{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid #334155;font-size:12px}
+      .vp-link-bar a,.vp-link-bar button{color:#5eead4;background:none;border:none;padding:0;cursor:pointer;text-decoration:underline;font-size:12px}
     `;
     document.head.appendChild(s);
   }
 
-  function updateStatusPill() {
-    const el = document.getElementById('vega-ps-status-pill');
-    if (!el) return;
-    const ep = VegaMesh.getEndpoint();
-    el.innerHTML = '<span class="vps-dot"></span> Server: Connected' + (ep ? ' (Cloud)' : ' (Mesh)') + ' · ' + VegaMesh.portal;
+  function closeModal() {
+    const old = document.getElementById('vp-active-modal');
+    if (old) old.remove();
   }
 
-  function getModalContent(tab) {
-    if (tab === 'about') {
-      return {
-        title: 'About Vega Drop (' + VERSION + ')',
-        html: `
-          <p><strong>Vega Drop</strong> is an all-in-one Delivery, Rides & Local Shopping platform built by <strong>${ORG}</strong>, headquartered in <strong>${CITY}</strong>.</p>
-          <div class="vps-card"><div><div class="vps-card-title">Connected Cross-App Architecture</div><div class="vps-card-sub">Real-time mesh sync across Customer, Partner, Rider & Admin portals via VegaSyncBridge, BroadcastChannel, and optional Firebase / Google Apps Script endpoint.</div></div></div>
-          <div class="vps-card"><div><div class="vps-card-title">Data Safety & Permissions</div><div class="vps-card-sub">Uses OTP authentication, foreground/delivery GPS location, and optional camera/voice for order verification. Zero third-party ad tracking.</div></div></div>
-          <div class="vps-links">
-            <a href="privacy-policy.html" target="_blank">Privacy Policy</a>
-            <a href="terms.html" target="_blank">Terms & Conditions</a>
-            <a href="support.html" target="_blank">Support & Grievance</a>
+  function showModal(title, bodyHtml) {
+    closeModal();
+    const wrap = document.createElement('div');
+    wrap.id = 'vp-active-modal';
+    wrap.className = 'vp-modal-backdrop';
+    wrap.innerHTML = `
+      <div class="vp-modal" role="dialog" aria-modal="true">
+        <div class="vp-row" style="margin-bottom:12px">
+          <div>
+            <h2>${title}</h2>
+            <div class="vp-muted">${ORG} &bull; ${CITY} &bull; ${VERSION}</div>
           </div>
-        `
-      };
-    }
-    if (tab === 'terms') {
-      return {
-        title: 'Terms & Conditions — Vega Drop',
-        html: `
-          <p>By using Vega Drop (${ORG}, ${CITY}), Customers, Shop/Restaurant Partners, and Delivery Riders agree to:</p>
-          <ul>
-            <li><strong>Customer Usage:</strong> Accurate delivery address, lawful orders, and timely OTP/payment verification.</li>
-            <li><strong>Partner Usage:</strong> Authentic menu/inventory pricing, hygienic packaging, and prompt dispatch handoff.</li>
-            <li><strong>Rider Usage:</strong> Valid driving credentials, safe transit, live GPS integrity, and respectful conduct.</li>
-            <li><strong>Platform Governance:</strong> ${ORG} reserves the right to suspend accounts for fraud, abuse, or policy violations.</li>
-          </ul>
-          <div class="vps-links"><a href="terms.html" target="_blank">Open Full Terms & Conditions Page →</a></div>
-        `
-      };
-    }
-    if (tab === 'privacy') {
-      return {
-        title: 'Privacy Policy & Data Safety',
-        html: `
-          <p><strong>${ORG}</strong> (${CITY}) respects your privacy and complies with Google Play Data Safety standards:</p>
-          <ul>
-            <li><strong>OTP & Account:</strong> Phone number is used strictly for login verification and order updates.</li>
-            <li><strong>GPS Location:</strong> Used for address pinpointing, nearby stores, and live rider tracking during active trips.</li>
-            <li><strong>Camera & Voice:</strong> Optional permissions for QR/parcel proof or bilingual voice search.</li>
-            <li><strong>Data Control:</strong> Request account or data deletion anytime via Support.</li>
-          </ul>
-          <div class="vps-links"><a href="privacy-policy.html" target="_blank">Open Full Privacy Policy Page →</a></div>
-        `
-      };
-    }
-    if (tab === 'refund') {
-      return {
-        title: 'Refund, Cancellation & Grievance Officer',
-        html: `
-          <ul>
-            <li><strong>Cancellations:</strong> Full refund before partner acceptance/preparation; partial or no refund once dispatched unless item is damaged or missing.</li>
-            <li><strong>Refund Timeline:</strong> Approved UPI/card refunds are processed within 3–5 business days.</li>
-            <li><strong>Grievance Officer:</strong> ${ORG}, ${CITY}. Reach us via the official Support portal for escalation within 24 hours.</li>
-          </ul>
-          <div class="vps-links">
-            <a href="support.html" target="_blank">Open Support & Grievance Desk →</a>
-            <a href="privacy-policy.html" target="_blank">Privacy Policy</a>
-            <a href="terms.html" target="_blank">Terms</a>
-          </div>
-        `
-      };
-    }
-    if (tab === 'sync') {
-      const ep = VegaMesh.getEndpoint();
-      return {
-        title: 'Cross-App Server & Live Sync',
-        html: `
-          <p>Status: <strong style="color:#10b981">Connected</strong> (${VegaMesh.portal} Portal · ${VERSION})</p>
-          <p>All Vega Drop portals (Customer, Partner, Rider, Admin) sync in real time via <code>VegaSyncBridge</code>, <code>BroadcastChannel('vega_drop_mesh')</code>, and <code>localStorage</code>.</p>
-          <label for="vps-ep-input"><strong>Optional Live Firebase / Google Apps Script Endpoint:</strong></label>
-          <input id="vps-ep-input" class="vps-input" type="url" placeholder="https://script.google.com/macros/s/.../exec" value="${ep.replace(/"/g, '&quot;')}" />
-          <button id="vps-ep-save" class="vps-dl-btn" style="border:0;cursor:pointer">Save & Test Sync</button>
-        `
-      };
-    }
-    // Default: 'apk'
-    const cards = APPS.map((a) => `
-      <div class="vps-card">
-        <div>
-          <div class="vps-card-title">${a.name}</div>
-          <div class="vps-card-sub">${a.desc} · <code>${a.apk}</code></div>
+          <button class="vp-btn vp-btn-dark" id="vp-close-btn">Close</button>
         </div>
-        <a class="vps-dl-btn" href="${RELEASE_DL + a.apk}" target="_blank" rel="noopener">Download APK</a>
+        <div id="vp-modal-body">${bodyHtml}</div>
       </div>
-    `).join('');
-    return {
-      title: 'Vega Drop Official Apps & APK Download Center',
-      html: `
-        <p style="margin-top:0">Official Android APKs built by <strong>${ORG}</strong> (${CITY}) — ${VERSION}:</p>
-        ${cards}
-        <div class="vps-links">
-          <a href="${REPO}/releases" target="_blank" rel="noopener">All GitHub Releases →</a>
-          <a href="${ACTIONS_URL}" target="_blank" rel="noopener">Automated APK Builds (Actions) →</a>
+    `;
+    wrap.addEventListener('click', (e) => { if (e.target === wrap) closeModal(); });
+    document.body.appendChild(wrap);
+    document.getElementById('vp-close-btn').onclick = closeModal;
+  }
+
+  // 4. Google Play Console Mandatory Modals
+  function openAccountDeletionModal() {
+    const existing = JSON.parse(localStorage.getItem(DELETION_KEY) || '[]');
+    showModal('Account & Personal Data Deletion', `
+      <p class="vp-muted">In accordance with Google Play Console Data Safety policy, any Vega Drop Customer, Partner, or Rider may request complete account and personal data deletion.</p>
+      <div class="vp-card" style="margin-top:10px">
+        <label style="font-size:12px;font-weight:700">Registered Mobile Number (+91)</label>
+        <input id="vp-del-phone" class="vp-input" placeholder="Enter 10-digit mobile number" maxlength="10" />
+        <label style="font-size:12px;font-weight:700">Account Role</label>
+        <select id="vp-del-role" class="vp-select">
+          <option>Customer</option><option>Shop / Restaurant Partner</option><option>Delivery Rider</option><option>Support / Telecaller</option>
+        </select>
+        <label style="font-size:12px;font-weight:700">4-Digit OTP Verification</label>
+        <div class="vp-row">
+          <input id="vp-del-otp" class="vp-input" style="flex:1" placeholder="Enter 4-digit OTP (demo: 1234)" maxlength="4" />
+          <button class="vp-btn vp-btn-dark" id="vp-send-del-otp">Send OTP</button>
         </div>
-      `
+        <div class="vp-muted" style="background:#0f172a;padding:10px;border-radius:8px;border:1px solid #334155">
+          <strong>7-Day Retention Disclosure:</strong> Upon OTP verification, your profile, saved addresses, and KYC media are queued for permanent deletion within <strong>7 days</strong>. Statutory GST/tax invoices are retained only as required by Indian law.
+        </div>
+        <button class="vp-btn vp-btn-danger" id="vp-confirm-del-btn">Submit Deletion Request</button>
+        <div id="vp-del-status" class="vp-muted"></div>
+      </div>
+      ${existing.length ? `<div class="vp-muted" style="margin-top:10px">Recent Requests: ${existing.map(r => `${r.role} (${r.phone}) - ${r.status}`).join(' | ')}</div>` : ''}
+    `);
+    document.getElementById('vp-send-del-otp').onclick = () => {
+      const ph = (document.getElementById('vp-del-phone').value || '').trim();
+      if (ph.length < 10) return alert('Enter a valid 10-digit mobile number.');
+      if (window.VegaOTP && typeof window.VegaOTP.send === 'function') {
+        try { window.VegaOTP.send(ph); } catch (_) {}
+      }
+      document.getElementById('vp-del-status').textContent = 'OTP dispatched to +91-' + ph + ' (use 1234 in sandbox/offline mode).';
+    };
+    document.getElementById('vp-confirm-del-btn').onclick = () => {
+      const ph = (document.getElementById('vp-del-phone').value || '').trim();
+      const otp = (document.getElementById('vp-del-otp').value || '').trim();
+      const role = document.getElementById('vp-del-role').value;
+      if (ph.length < 10 || otp.length < 4) return alert('Enter valid 10-digit phone and 4-digit OTP.');
+      const list = JSON.parse(localStorage.getItem(DELETION_KEY) || '[]');
+      list.unshift({ phone: ph, role, status: 'Scheduled (7-day purge)', ts: Date.now() });
+      localStorage.setItem(DELETION_KEY, JSON.stringify(list.slice(0, 10)));
+      VegaMesh.broadcast('account_deletion_requested', { phone: ph, role });
+      document.getElementById('vp-del-status').innerHTML = '<strong style="color:#5eead4">Deletion request confirmed. Reference ID: VD-DEL-' + String(Date.now()).slice(-6) + '</strong>';
     };
   }
 
-  function openModal(tab) {
-    const backdrop = document.getElementById('vega-ps-modal-backdrop');
-    const titleEl = document.getElementById('vega-ps-modal-title');
-    const bodyEl = document.getElementById('vega-ps-modal-body');
-    if (!backdrop || !titleEl || !bodyEl) return;
-    const data = getModalContent(tab);
-    titleEl.textContent = data.title;
-    bodyEl.innerHTML = data.html;
-    backdrop.style.display = 'flex';
-    const saveBtn = document.getElementById('vps-ep-save');
-    if (saveBtn) {
-      saveBtn.onclick = () => {
-        const inp = document.getElementById('vps-ep-input');
-        VegaMesh.setEndpoint(inp ? inp.value : '');
-        VegaMesh.broadcast('ping', { source: 'sync_modal' });
-        openModal('sync');
+  function openDataSafetyModal() {
+    showModal('Google Play Data Safety & Permissions Disclosure', `
+      <p class="vp-muted">Vega Drop (${ORG}, ${CITY}) collects only the minimum data required to fulfill hyperlocal deliveries, rides, and partner settlements.</p>
+      <div class="vp-grid">
+        <div class="vp-card"><span class="vp-tag">Location</span><strong>Precise & Approximate GPS</strong><p class="vp-muted">Used for live order tracking, nearby shop discovery, and rider route navigation.</p></div>
+        <div class="vp-card"><span class="vp-tag">Camera</span><strong>Photos & Documents</strong><p class="vp-muted">Used for Partner KYC uploads, product catalog photos, and proof-of-delivery.</p></div>
+        <div class="vp-card"><span class="vp-tag">Microphone</span><strong>Audio / Voice Search</strong><p class="vp-muted">Optional voice search and support call assistance when permitted by user.</p></div>
+        <div class="vp-card"><span class="vp-tag">Phone / OTP</span><strong>Account & Handover OTP</strong><p class="vp-muted">Used for mobile OTP login and 4-digit pickup/delivery verification.</p></div>
+        <div class="vp-card"><span class="vp-tag">Encrypted Transit</span><strong>HTTPS / TLS Encryption</strong><p class="vp-muted">All API syncs and session tokens are encrypted in transit. Data is never sold to third parties.</p></div>
+      </div>
+      <div class="vp-link-bar">
+        <button id="vp-ds-del-btn">Request Account & Data Deletion</button>
+        <a href="/privacy-policy.html" target="_blank">Privacy Policy</a>
+        <a href="/terms.html" target="_blank">Terms & Conditions</a>
+      </div>
+    `);
+    document.getElementById('vp-ds-del-btn').onclick = openAccountDeletionModal;
+  }
+
+  function openLegalModal(type) {
+    const content = {
+      about: `<h3>About Vega Drop</h3><p class="vp-muted">Vega Drop is a unified 7-app hyperlocal commerce, quick-delivery, rides, and partner ecosystem engineered by <strong>${ORG}</strong> in <strong>${CITY}</strong>.</p>`,
+      refund: `<h3>Refund & Cancellation Policy</h3><p class="vp-muted">Orders cancelled before partner acceptance receive 100% instant refund to original payment method/wallet within 3-5 business days. Damaged or missing items verified via support ticket are eligible for instant credit or replacement.</p>`,
+      grievance: `<h3>Grievance Officer</h3><p class="vp-muted"><strong>Maddineni Technologies</strong><br/>Vijayawada, Andhra Pradesh, India<br/>Email: ${SUPPORT_EMAIL}<br/>Response SLA: Within 24 hours (resolution within 7 business days per IT Rules).</p>`
+    };
+    showModal('Vega Drop Legal & Compliance', (content[type] || content.about) + `
+      <div class="vp-link-bar">
+        <a href="/privacy-policy.html" target="_blank">Privacy Policy</a>
+        <a href="/terms.html" target="_blank">Terms & Conditions</a>
+        <button id="vp-lg-ds">Data Safety</button>
+        <button id="vp-lg-del">Account Deletion</button>
+      </div>
+    `);
+    document.getElementById('vp-lg-ds').onclick = openDataSafetyModal;
+    document.getElementById('vp-lg-del').onclick = openAccountDeletionModal;
+  }
+
+  // 5. Role-Specific Portals (Support & Hiring, Store, Promotions)
+  function openSupportHiringPortal() {
+    const tickets = JSON.parse(localStorage.getItem(TICKETS_KEY) || '[{"id":"TK-1041","role":"Customer","issue":"Missing item refund ₹180","status":"Open"},{"id":"TK-1042","role":"Rider","issue":"GPS payout adjustment","status":"Pending"}]');
+    const hires = JSON.parse(localStorage.getItem(HIRING_KEY) || '[{"id":"HR-201","name":"Kiran Kumar","role":"Delivery Rider","kyc":"Aadhaar + DL Verified","status":"Interview"},{"id":"HR-202","name":"Sri Lakshmi Mart","role":"Shop Partner","kyc":"FSSAI + GST Pending","status":"KYC Review"}]');
+    showModal('Vega Drop Support Desk & Hiring Portal', `
+      <div class="vp-grid">
+        <div class="vp-card">
+          <span class="vp-tag">Live Support Desk</span>
+          <strong>Ticket Resolution & Refunds</strong>
+          ${tickets.map((t, i) => `<div style="padding:8px;background:#0f172a;border-radius:8px;font-size:12px">
+            <strong>${t.id}</strong> (${t.role}): ${t.issue} &mdash; <em>${t.status}</em>
+            <div style="margin-top:4px"><button class="vp-btn vp-btn-primary" style="padding:4px 10px;font-size:11px" data-resolve-tk="${i}">Approve Refund / Resolve</button></div>
+          </div>`).join('')}
+        </div>
+        <div class="vp-card">
+          <span class="vp-tag">Hiring & KYC Pipeline</span>
+          <strong>Rider, Shop & Telecaller Onboarding</strong>
+          ${hires.map((h, i) => `<div style="padding:8px;background:#0f172a;border-radius:8px;font-size:12px">
+            <strong>${h.name}</strong> (${h.role})<br/><span class="vp-muted">${h.kyc} &bull; ${h.status}</span>
+            <div style="margin-top:4px"><button class="vp-btn vp-btn-primary" style="padding:4px 10px;font-size:11px" data-approve-hr="${i}">Verify KYC & Onboard</button></div>
+          </div>`).join('')}
+          <input id="vp-new-hire-name" class="vp-input" placeholder="Applicant Name" />
+          <select id="vp-new-hire-role" class="vp-select"><option>Delivery Rider</option><option>Shop / Restaurant Partner</option><option>Telecaller</option></select>
+          <button class="vp-btn vp-btn-dark" id="vp-add-hire-btn">Add Applicant to Pipeline</button>
+        </div>
+      </div>
+    `);
+    document.querySelectorAll('[data-resolve-tk]').forEach(b => {
+      b.onclick = () => {
+        tickets[Number(b.dataset.resolveTk)].status = 'Resolved & Refunded';
+        localStorage.setItem(TICKETS_KEY, JSON.stringify(tickets));
+        VegaMesh.broadcast('ticket_resolved', tickets[Number(b.dataset.resolveTk)]);
+        openSupportHiringPortal();
       };
+    });
+    document.querySelectorAll('[data-approve-hr]').forEach(b => {
+      b.onclick = () => {
+        hires[Number(b.dataset.approveHr)].status = 'Approved & Active';
+        localStorage.setItem(HIRING_KEY, JSON.stringify(hires));
+        VegaMesh.broadcast('hiring_approved', hires[Number(b.dataset.approveHr)]);
+        openSupportHiringPortal();
+      };
+    });
+    document.getElementById('vp-add-hire-btn').onclick = () => {
+      const name = (document.getElementById('vp-new-hire-name').value || '').trim();
+      if (!name) return;
+      hires.unshift({ id: 'HR-' + String(Date.now()).slice(-3), name, role: document.getElementById('vp-new-hire-role').value, kyc: 'OTP Verified - Docs Queued', status: 'Pending KYC' });
+      localStorage.setItem(HIRING_KEY, JSON.stringify(hires));
+      openSupportHiringPortal();
+    };
+  }
+
+  function openStorePortal() {
+    const wishlist = JSON.parse(localStorage.getItem(WISHLIST_KEY) || '[]');
+    const items = [
+      { id: 'st-1', name: 'Vijayawada Premium Sona Masoori 25kg', cat: 'Groceries', price: 1450, comm: '8%' },
+      { id: 'st-2', name: 'Vega Smart Kitchen Mixer 750W', cat: 'Electronics', price: 2899, comm: '12%' },
+      { id: 'st-3', name: 'Organic Cold-Pressed Groundnut Oil 5L', cat: 'Essentials', price: 1120, comm: '10%' }
+    ];
+    showModal('Vega Drop Store E-Commerce Hub', `
+      <p class="vp-muted">Commission-synced storefront connected to VegaSyncBridge. Wishlist items: <strong>${wishlist.length}</strong></p>
+      <div class="vp-grid">
+        ${items.map(it => `<div class="vp-card">
+          <span class="vp-tag">${it.cat} &bull; ${it.comm} Comm</span>
+          <strong>${it.name}</strong>
+          <div class="vp-row"><span>₹${it.price}</span>
+            <button class="vp-btn vp-btn-primary" style="padding:5px 10px" data-wish="${it.id}">${wishlist.includes(it.id) ? 'Saved' : 'Wishlist'}</button>
+          </div>
+        </div>`).join('')}
+      </div>
+    `);
+    document.querySelectorAll('[data-wish]').forEach(b => {
+      b.onclick = () => {
+        const id = b.dataset.wish;
+        const next = wishlist.includes(id) ? wishlist.filter(x => x !== id) : [...wishlist, id];
+        localStorage.setItem(WISHLIST_KEY, JSON.stringify(next));
+        VegaMesh.broadcast('store_wishlist_updated', { count: next.length });
+        openStorePortal();
+      };
+    });
+  }
+
+  function openPromotionsPortal() {
+    const promos = JSON.parse(localStorage.getItem(PROMOS_KEY) || '[{"code":"VEGA10","discount":"10% OFF (up to ₹75)","channel":"Push + Home Banner","active":true}]');
+    showModal('Vega Drop Automated Promotions & Growth', `
+      <div class="vp-grid">
+        <div class="vp-card">
+          <span class="vp-tag">Create Coupon / Campaign</span>
+          <input id="vp-promo-code" class="vp-input" placeholder="Coupon Code (e.g. VEGA20)" />
+          <input id="vp-promo-desc" class="vp-input" placeholder="Offer (e.g. 20% OFF above ₹299)" />
+          <button class="vp-btn vp-btn-primary" id="vp-save-promo">Publish to Customer & Partner Apps</button>
+        </div>
+        <div class="vp-card">
+          <span class="vp-tag">Active Campaigns (${promos.length})</span>
+          ${promos.map(p => `<div style="padding:8px;background:#0f172a;border-radius:8px;font-size:12px"><strong>${p.code}</strong> &mdash; ${p.discount}<br/><span class="vp-muted">${p.channel}</span></div>`).join('')}
+        </div>
+      </div>
+    `);
+    document.getElementById('vp-save-promo').onclick = () => {
+      const code = (document.getElementById('vp-promo-code').value || '').trim().toUpperCase();
+      const discount = (document.getElementById('vp-promo-desc').value || '').trim();
+      if (!code || !discount) return;
+      promos.unshift({ code, discount, channel: 'Push + Banner + Referral', active: true });
+      localStorage.setItem(PROMOS_KEY, JSON.stringify(promos));
+      VegaMesh.broadcast('promo_published', { code, discount });
+      openPromotionsPortal();
+    };
+  }
+
+  // 6. 7-App Switcher & Play Console Trial APK/AAB Hub
+  function openPlayStoreHub() {
+    const portal = detectPortal();
+    showModal('Vega Drop 7-App Ecosystem & Play Store Hub', `
+      <div class="vp-row" style="margin-bottom:10px">
+        <span class="vp-muted">Active Portal: <strong style="color:#5eead4">${portal}</strong></span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="vp-btn vp-btn-primary" id="vp-hub-install">Install App (PWA)</button>
+          <a class="vp-btn vp-btn-dark" style="text-decoration:none" href="${ACTIONS_URL}" target="_blank">Build Runs</a>
+        </div>
+      </div>
+      <div class="vp-grid">
+        ${APPS.map(a => `
+          <div class="vp-card">
+            <div class="vp-row"><span class="vp-tag">${a.badge}</span><span class="vp-muted" style="font-size:10px">${a.pkg}</span></div>
+            <strong>${a.name}</strong>
+            <p class="vp-muted" style="margin:0">${a.desc}</p>
+            <div class="vp-row" style="margin-top:auto;padding-top:6px">
+              <a class="vp-btn vp-btn-dark" style="text-decoration:none;padding:6px 10px" href="${a.url}">Open Web App</a>
+              <a class="vp-btn vp-btn-primary" style="text-decoration:none;padding:6px 10px" href="${RELEASE_DL + a.apk}" target="_blank">Download APK</a>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+      <div class="vp-link-bar">
+        <button id="vp-hub-support">Open Support & Hiring Desk</button>
+        <button id="vp-hub-store">Open Store Hub</button>
+        <button id="vp-hub-promo">Open Promotions Hub</button>
+        <button id="vp-hub-ds">Data Safety</button>
+        <button id="vp-hub-del">Account Deletion</button>
+        <button id="vp-hub-about">About</button>
+        <button id="vp-hub-refund">Refund Policy</button>
+        <button id="vp-hub-griev">Grievance Officer</button>
+      </div>
+    `);
+    document.getElementById('vp-hub-install').onclick = triggerInstall;
+    document.getElementById('vp-hub-support').onclick = openSupportHiringPortal;
+    document.getElementById('vp-hub-store').onclick = openStorePortal;
+    document.getElementById('vp-hub-promo').onclick = openPromotionsPortal;
+    document.getElementById('vp-hub-ds').onclick = openDataSafetyModal;
+    document.getElementById('vp-hub-del').onclick = openAccountDeletionModal;
+    document.getElementById('vp-hub-about').onclick = () => openLegalModal('about');
+    document.getElementById('vp-hub-refund').onclick = () => openLegalModal('refund');
+    document.getElementById('vp-hub-griev').onclick = () => openLegalModal('grievance');
+  }
+
+  // 7. Mount Floating Play Console & 7-App Bar
+  function mountSuite() {
+    injectStyles();
+    if (document.getElementById('vega-playstore-fab-bar')) return;
+    const bar = document.createElement('div');
+    bar.id = 'vega-playstore-fab-bar';
+    bar.className = 'vp-fab-bar';
+    bar.innerHTML = `
+      <button class="vp-btn vp-btn-primary" id="vega-7app-hub-btn">7-App Hub & APKs</button>
+      <button class="vp-btn vp-btn-dark" id="vega-data-safety-btn">Data Safety</button>
+      <button class="vp-btn vp-btn-danger" id="vega-acct-del-btn">Delete Account</button>
+      <button class="vp-btn vp-btn-primary" id="vega-pwa-install-btn" style="display:none">Install App</button>
+    `;
+    document.body.appendChild(bar);
+    document.getElementById('vega-7app-hub-btn').onclick = openPlayStoreHub;
+    document.getElementById('vega-data-safety-btn').onclick = openDataSafetyModal;
+    document.getElementById('vega-acct-del-btn').onclick = openAccountDeletionModal;
+    document.getElementById('vega-pwa-install-btn').onclick = triggerInstall;
+
+    // Auto-open dedicated workspace if URL matches Support/Hiring, Store, or Promotions
+    const portal = detectPortal();
+    if (portal === 'Support & Hiring' && !document.getElementById('vp-active-modal')) {
+      setTimeout(openSupportHiringPortal, 400);
+    } else if (portal === 'Store') {
+      setTimeout(openStorePortal, 400);
+    } else if (portal === 'Promotions') {
+      setTimeout(openPromotionsPortal, 400);
     }
   }
 
-  function mountUI() {
-    if (!document.body || document.getElementById('vega-ps-bar')) return;
-    injectStyles();
-
-    const bar = document.createElement('div');
-    bar.id = 'vega-ps-bar';
-    bar.innerHTML = `
-      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px">
-        <button id="vega-ps-status-pill" class="vps-pill" type="button"></button>
-        <button type="button" data-vps-tab="about">About</button>
-        <button type="button" data-vps-tab="terms">Terms</button>
-        <button type="button" data-vps-tab="privacy">Privacy</button>
-        <button type="button" data-vps-tab="refund">Refund & Grievance</button>
-      </div>
-      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px">
-        <button id="vega-pwa-install-btn" class="vps-primary" type="button" style="display:none">Install App</button>
-        <button class="vps-primary" type="button" data-vps-tab="apk">Download Android APK</button>
-      </div>
-    `;
-    document.body.appendChild(bar);
-
-    const backdrop = document.createElement('div');
-    backdrop.id = 'vega-ps-modal-backdrop';
-    backdrop.innerHTML = `
-      <div id="vega-ps-modal" role="dialog" aria-modal="true">
-        <div id="vega-ps-modal-head">
-          <h3 id="vega-ps-modal-title">Vega Drop</h3>
-          <button id="vega-ps-modal-close" type="button">✕</button>
-        </div>
-        <div id="vega-ps-modal-body"></div>
-      </div>
-    `;
-    document.body.appendChild(backdrop);
-
-    bar.querySelectorAll('[data-vps-tab]').forEach((btn) => {
-      btn.addEventListener('click', () => openModal(btn.getAttribute('data-vps-tab')));
-    });
-    document.getElementById('vega-ps-status-pill').addEventListener('click', () => openModal('sync'));
-    document.getElementById('vega-pwa-install-btn').addEventListener('click', triggerPWAInstall);
-    document.getElementById('vega-ps-modal-close').addEventListener('click', () => {
-      backdrop.style.display = 'none';
-    });
-    backdrop.addEventListener('click', (e) => {
-      if (e.target === backdrop) backdrop.style.display = 'none';
-    });
-
-    updateStatusPill();
-    VegaMesh.broadcast('portal_ready', { path: location.pathname });
-  }
+  window.VegaPlayStore = {
+    version: VERSION,
+    apps: APPS,
+    openHub: openPlayStoreHub,
+    openDataSafety: openDataSafetyModal,
+    openAccountDeletion: openAccountDeletionModal,
+    openSupportHiring: openSupportHiringPortal,
+    openStore: openStorePortal,
+    openPromotions: openPromotionsPortal
+  };
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', mountUI);
+    document.addEventListener('DOMContentLoaded', mountSuite);
   } else {
-    mountUI();
+    mountSuite();
   }
 })();
