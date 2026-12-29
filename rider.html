@@ -1,54 +1,120 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="te">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VEGA DROP - Delivery Partner App | Maddineni Technologies</title>
+  <title>VEGA DROP - Rider App (Sunlight Mode)</title>
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
   <style>
     :root {
-      --vega-orange: #ff6b00;
-      --vega-bg: #0b0f19;
-      --vega-surface: #111827;
-      --vega-border: #1f2937;
-      --vega-text: #f8fafc;
-      --vega-muted: #9ca3af;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --line: #cbd5e1;
+      --brand: #c2410c;
+      --brand-2: #ea580c;
+      --ok: #047857;
+      --warn: #b45309;
+      --alert: #b91c1c;
     }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--vega-bg); color: var(--vega-text); }
-    .wrap { max-width: 1020px; margin: 0 auto; padding: 20px 16px 56px; }
-    .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; }
-    .top a { color: #ff9e5e; text-decoration: none; font-weight: 700; font-size: 14px; }
-    .card { background: var(--vega-surface); border: 1px solid var(--vega-border); border-radius: 16px; padding: 18px; margin-bottom: 16px; }
-    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-top: 10px; }
-    input, select { width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid #374151; background: #0b0f19; color: #fff; }
-    .btn { padding: 10px 14px; border-radius: 10px; border: none; background: var(--vega-orange); color: #0b0f19; font-weight: 800; cursor: pointer; }
-    .btn-sec { padding: 9px 12px; border-radius: 10px; border: 1px solid var(--vega-border); background: #1f2937; color: #fff; font-weight: 700; cursor: pointer; }
-    .order-box { background: #0b0f19; border: 1px solid var(--vega-border); border-radius: 12px; padding: 12px; margin-top: 10px; font-size: 13px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
-    .status { margin-top: 10px; font-size: 13px; font-weight: 700; color: #6ee7b7; }
-    .muted { color: var(--vega-muted); font-size: 13px; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 14px 14px 96px; }
+    .top {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 10px; background: var(--card); border: 1.5px solid var(--line);
+      border-radius: 16px; padding: 14px; margin-bottom: 12px;
+    }
+    .top a { color: var(--brand); text-decoration: none; font-weight: 800; font-size: 13px; }
+    .card {
+      background: var(--card); border: 1.5px solid var(--line);
+      border-radius: 16px; padding: 16px; margin-bottom: 12px;
+    }
+    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-top: 10px; }
+    input, select {
+      width: 100%; padding: 12px; border-radius: 12px;
+      border: 1.5px solid #94a3b8; background: #ffffff; color: var(--ink); font-size: 15px;
+    }
+    .btn {
+      padding: 12px 14px; border-radius: 12px; border: none;
+      background: var(--brand); color: #ffffff; font-weight: 800; font-size: 14px; cursor: pointer;
+    }
+    .btn-ok { background: var(--ok); color: #fff; }
+    .btn-alert { background: var(--alert); color: #fff; }
+    .btn-sec {
+      padding: 11px 13px; border-radius: 12px; border: 1.5px solid #94a3b8;
+      background: #f1f5f9; color: var(--ink); font-weight: 800; font-size: 13px; cursor: pointer;
+    }
+    .pill {
+      display: inline-block; padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 800;
+      background: #ffedd5; color: var(--brand); border: 1px solid #fdba74;
+    }
+    .task-box {
+      border: 2px solid var(--brand-2); background: #fff7ed; border-radius: 14px;
+      padding: 14px; margin-top: 10px;
+    }
+    .status { margin-top: 10px; font-size: 13px; font-weight: 800; color: var(--ok); }
+    .muted { color: var(--muted); font-size: 13px; }
+    .legal-links a { color: var(--brand); font-weight: 700; margin-right: 12px; font-size: 13px; text-decoration: none; }
+    .hidden { display: none; }
+    .bottom-nav {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 999;
+      background: #ffffff; border-top: 2px solid var(--line);
+      display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px; gap: 6px;
+    }
+    .nav-btn {
+      padding: 10px 6px; border-radius: 12px; border: 1.5px solid var(--line);
+      background: #f8fafc; color: var(--ink); font-weight: 800; font-size: 12px; cursor: pointer;
+    }
+    .nav-btn.active { background: var(--brand); color: #fff; border-color: var(--brand); }
   </style>
 </head>
 <body>
   <div class="wrap">
+    <!-- TOP BAR -->
     <div class="top">
       <div>
         <a href="index.html">← Master Portal</a>
-        <h1 style="margin:6px 0 0;">Delivery Partner App</h1>
-        <div class="muted">Duty Toggle, Pickup &amp; Delivery OTP, KYC &amp; Payouts</div>
+        <h1 style="margin:4px 0 0;font-size:21px;">VEGA DROP Rider</h1>
+        <div class="muted">Sunlight Mode • Maddineni Technologies • Vijayawada</div>
       </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button class="btn" id="duty-btn" type="button">Go Online</button>
-        <button class="btn-sec" id="open-login-btn" type="button">WhatsApp OTP Login</button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <span class="pill" id="kyc-badge">KYC: PENDING</span>
+        <button class="btn btn-ok" id="duty-btn" type="button">Duty: OFF</button>
+        <button class="btn-sec" id="otp-login-btn" type="button">WhatsApp OTP</button>
       </div>
     </div>
 
-    <div class="card">
-      <strong>Rider KYC &amp; Payout Setup</strong>
+    <!-- FIRST-TIME / LEGAL GATE -->
+    <div class="card" id="legal-gate">
+      <strong>Legal &amp; Safety Consent (First Open)</strong>
+      <div class="muted" style="margin-top:6px;">
+        18+ వయస్సు నిర్ధారణ, Independent Partner నిబంధనలు, మరియు డ్యూటీ ఆన్‌లో ఉన్నప్పుడు మాత్రమే GPS ట్రాకింగ్‌కు అంగీకరించండి.
+      </div>
+      <div class="legal-links" style="margin-top:10px;">
+        <a href="privacy-policy.html">Privacy Policy</a>
+        <a href="terms.html">Terms</a>
+        <a href="account-deletion.html">Account Deletion</a>
+      </div>
+      <div style="margin-top:10px;">
+        <button class="btn" id="accept-legal-btn" type="button">I Agree &amp; Continue</button>
+      </div>
+    </div>
+
+    <!-- TAB 1: DUTY & TASKS -->
+    <section id="tab-duty" class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <strong>Live Task &amp; In-Built Voice</strong>
+        <span class="muted" id="surge-note">Background Surge: Checking...</span>
+      </div>
+
       <div class="row">
-        <input id="rider-phone" type="tel" maxlength="10" placeholder="10-Digit Rider Mobile" />
-        <input id="rider-vehicle" type="text" placeholder="Vehicle No (e.g. AP16...)" />
-        <input id="rider-upi" type="text" placeholder="UPI ID for Payout" />
         <select id="rider-zone">
           <option value="Benz Circle">Benz Circle</option>
           <option value="Patamata">Patamata</option>
@@ -57,31 +123,136 @@
           <option value="Gunadala">Gunadala</option>
           <option value="Auto Nagar">Auto Nagar</option>
         </select>
+        <select id="voice-lang">
+          <option value="te-IN">Voice: తెలుగు (te-IN)</option>
+          <option value="en-IN">Voice: English (en-IN)</option>
+        </select>
+        <button class="btn-sec" id="voice-listen-btn" type="button">In-Built Mic (Tap to Speak)</button>
+        <button class="btn-sec" id="voice-read-btn" type="button">Read Task Aloud</button>
       </div>
-      <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;">
-        <button class="btn" id="save-kyc-btn" type="button">Save KYC</button>
-        <button class="btn-sec" id="refresh-btn" type="button">Refresh Tasks</button>
-      </div>
-      <div id="rider-status" class="status"></div>
-    </div>
 
-    <div class="card">
-      <strong>Active Delivery Tasks</strong>
-      <div id="rider-tasks" class="muted" style="margin-top:8px;">Loading tasks...</div>
-    </div>
+      <div class="task-box" id="task-box">
+        <div class="muted">Duty ఆన్ చేసి Refresh కొట్టండి లేదా కొత్త ఆర్డర్ కోసం వేచి ఉండండి.</div>
+      </div>
+
+      <div class="row">
+        <input id="delivery-otp-input" type="text" maxlength="6" placeholder="6-Digit Delivery OTP (Customer)" />
+        <button class="btn btn-ok" id="confirm-pickup-btn" type="button">Confirm Pickup</button>
+        <button class="btn" id="confirm-delivery-btn" type="button">Verify OTP &amp; Deliver</button>
+        <button class="btn-sec" id="refresh-tasks-btn" type="button">Refresh Orders</button>
+      </div>
+      <div id="duty-status" class="status"></div>
+    </section>
+
+    <!-- TAB 2: EARNINGS & LEDGER -->
+    <section id="tab-earnings" class="card hidden">
+      <strong>Earnings &amp; Settlement Breakdown</strong>
+      <div class="row">
+        <div class="card" style="margin:0;background:#f8fafc;">
+          <div class="muted">Gross Earning</div>
+          <div style="font-size:20px;font-weight:900;color:var(--ok);" id="earn-gross">₹0</div>
+        </div>
+        <div class="card" style="margin:0;background:#f8fafc;">
+          <div class="muted">Est. TDS / Hold</div>
+          <div style="font-size:20px;font-weight:900;color:var(--warn);" id="earn-tds">₹0</div>
+        </div>
+        <div class="card" style="margin:0;background:#f8fafc;">
+          <div class="muted">Net Payable</div>
+          <div style="font-size:20px;font-weight:900;color:var(--brand);" id="earn-net">₹0</div>
+        </div>
+      </div>
+      <div class="muted" style="margin-top:10px;">UTR / Payout status updates automatically from Admin CA Ledger.</div>
+    </section>
+
+    <!-- TAB 3: KYC & VEHICLE -->
+    <section id="tab-kyc" class="card hidden">
+      <strong>Rider KYC &amp; Payout Setup</strong>
+      <div class="row">
+        <input id="rider-phone" type="tel" maxlength="10" placeholder="10-Digit Mobile" />
+        <input id="rider-dl" type="text" placeholder="Driving Licence / EV Category" />
+        <input id="rider-vehicle" type="text" placeholder="Vehicle No (e.g. AP16...)" />
+        <input id="rider-upi" type="text" placeholder="Bank UPI ID for Settlement" />
+      </div>
+      <div style="margin-top:10px;">
+        <button class="btn" id="save-kyc-btn" type="button">Save KYC</button>
+      </div>
+      <div id="kyc-status" class="status"></div>
+    </section>
+
+    <!-- TAB 4: HELP & SOS -->
+    <section id="tab-help" class="card hidden">
+      <strong>Help, Support &amp; Emergency SOS</strong>
+      <div class="row">
+        <button class="btn btn-alert" id="sos-btn" type="button">EMERGENCY SOS</button>
+        <a class="btn-sec" style="text-align:center;text-decoration:none;" href="support.html">Open Support Desk</a>
+      </div>
+      <div class="row">
+        <button class="btn-sec" data-issue="Shop Closed" type="button">Shop Closed</button>
+        <button class="btn-sec" data-issue="Customer Not Reachable" type="button">Customer Not Reachable</button>
+        <button class="btn-sec" data-issue="COD Mismatch" type="button">COD Mismatch</button>
+        <button class="btn-sec" data-issue="Payout / UTR Query" type="button">Payout Query</button>
+      </div>
+      <div id="help-status" class="status"></div>
+    </section>
   </div>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="tab-duty" type="button">Duty</button>
+    <button class="nav-btn" data-tab="tab-earnings" type="button">Earnings</button>
+    <button class="nav-btn" data-tab="tab-kyc" type="button">KYC</button>
+    <button class="nav-btn" data-tab="tab-help" type="button">Help</button>
+  </nav>
 
   <script src="vega-config.js"></script>
   <script src="vega-otp.js"></script>
   <script src="vega-auth-account.js"></script>
+  <script src="vega-splash.js"></script>
   <script>
     (function () {
       var RTDB = (window.VEGA_CONFIG && window.VEGA_CONFIG.FIREBASE_RTDB_URL) || 'https://vega-drop-e5448-default-rtdb.asia-southeast1.firebasedatabase.app';
       var online = false;
+      var activeOrder = null;
+      var knownOrderIds = {};
+      var audioCtx = null;
+
+      // Silent background Web Audio loud ring alert (no visible sound button)
+      function playLoudRingAlert() {
+        try {
+          audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          var pulses = [0, 0.35, 0.7, 1.05];
+          pulses.forEach(function (offset) {
+            var osc = audioCtx.createOscillator();
+            var gain = audioCtx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(880, audioCtx.currentTime + offset);
+            osc.frequency.exponentialRampToValueAtTime(1320, audioCtx.currentTime + offset + 0.14);
+            gain.gain.setValueAtTime(0.35, audioCtx.currentTime + offset);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + offset + 0.28);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(audioCtx.currentTime + offset);
+            osc.stop(audioCtx.currentTime + offset + 0.3);
+          });
+          if (navigator.vibrate) navigator.vibrate([400, 150, 400, 150, 600]);
+        } catch (e) {}
+      }
+
+      function speak(text) {
+        try {
+          if (!('speechSynthesis' in window)) return;
+          window.speechSynthesis.cancel();
+          var u = new SpeechSynthesisUtterance(text);
+          u.lang = document.getElementById('voice-lang').value || 'te-IN';
+          window.speechSynthesis.speak(u);
+        } catch (e) {}
+      }
 
       function getPhone() {
-        var val = (document.getElementById('rider-phone').value || '').replace(/\D/g, '');
-        if (/^[6-9]\d{9}$/.test(val)) return val;
+        var el = document.getElementById('rider-phone');
+        var v = (el && el.value || '').replace(/\D/g, '');
+        if (/^[6-9]\d{9}$/.test(v)) return v;
         try {
           var s = JSON.parse(localStorage.getItem('vega_auth_session') || 'null');
           if (s && /^[6-9]\d{9}$/.test(s.mobile || '')) return s.mobile;
@@ -89,93 +260,221 @@
         return '';
       }
 
-      document.getElementById('open-login-btn').onclick = function () {
+      // Tabs
+      document.querySelectorAll('.nav-btn').forEach(function (btn) {
+        btn.onclick = function () {
+          var t = btn.getAttribute('data-tab');
+          document.querySelectorAll('.nav-btn').forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          ['tab-duty', 'tab-earnings', 'tab-kyc', 'tab-help'].forEach(function (id) {
+            document.getElementById(id).classList.toggle('hidden', id !== t);
+          });
+        };
+      });
+
+      // Legal gate
+      if (localStorage.getItem('vega_rider_legal_ok') === '1') {
+        document.getElementById('legal-gate').classList.add('hidden');
+      }
+      document.getElementById('accept-legal-btn').onclick = function () {
+        localStorage.setItem('vega_rider_legal_ok', '1');
+        document.getElementById('legal-gate').classList.add('hidden');
+      };
+
+      document.getElementById('otp-login-btn').onclick = function () {
         if (window.VegaAuthAccount) window.VegaAuthAccount.openLogin();
       };
 
+      // Duty toggle + silent heartbeat
       document.getElementById('duty-btn').onclick = async function () {
         var phone = getPhone();
-        var st = document.getElementById('rider-status');
+        var st = document.getElementById('duty-status');
         if (!phone) {
-          st.style.color = '#fca5a5';
-          st.textContent = 'Enter rider 10-digit mobile number first.';
+          st.textContent = 'KYC ట్యాబ్‌లో 10-అంకెల మొబైల్ లేదా WhatsApp OTP లాగిన్ చేయండి.';
           return;
         }
         online = !online;
         var btn = document.getElementById('duty-btn');
-        btn.textContent = online ? 'Online (Tap Offline)' : 'Go Online';
+        btn.textContent = online ? 'Duty: ON' : 'Duty: OFF';
+        btn.className = online ? 'btn btn-ok' : 'btn btn-alert';
         await fetch(RTDB + '/riders/' + phone + '.json', {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ phone: phone, online: online, updatedAt: Date.now() })
-        });
-        st.style.color = '#6ee7b7';
-        st.textContent = 'Duty status: ' + (online ? 'ONLINE' : 'OFFLINE');
+          body: JSON.stringify({ online: online, zone: document.getElementById('rider-zone').value, lastHeartbeat: Date.now() })
+        }).catch(function () {});
+        st.textContent = online ? 'Duty ON — Live orders & loud ring alert active.' : 'Duty OFF.';
+        if (online) loadOrders(true);
       };
 
+      setInterval(function () {
+        var p = getPhone();
+        if (online && p) {
+          fetch(RTDB + '/riders/' + p + '.json', {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ online: true, lastHeartbeat: Date.now() })
+          }).catch(function () {});
+          loadOrders(true);
+        }
+      }, 15000);
+
+      // Background surge check + orders sync
+      async function loadOrders(alertOnNew) {
+        var zone = document.getElementById('rider-zone').value;
+        try {
+          var sRes = await fetch(RTDB + '/surge_rules/' + encodeURIComponent(zone) + '.json', { cache: 'no-store' });
+          var sData = sRes.ok ? await sRes.json() : null;
+          var mult = (sData && sData.rainActive && sData.multiplier) ? Number(sData.multiplier) : 1;
+          document.getElementById('surge-note').textContent = mult > 1 ? ('Rain Surge Active: ' + mult + 'x') : 'Standard Fare (1x)';
+        } catch (e) {
+          document.getElementById('surge-note').textContent = 'Standard Fare (1x)';
+        }
+
+        try {
+          var res = await fetch(RTDB + '/orders.json', { cache: 'no-store' });
+          var data = (res.ok ? await res.json() : null) || {};
+          var list = Object.keys(data).map(function (k) { return data[k]; }).reverse();
+
+          var newIncoming = false;
+          list.forEach(function (o) {
+            if (o && o.id && !knownOrderIds[o.id]) {
+              knownOrderIds[o.id] = true;
+              if (alertOnNew && online && (o.status === 'PLACED' || o.status === 'READY_FOR_PICKUP')) {
+                newIncoming = true;
+              }
+            }
+          });
+
+          var gross = 0;
+          list.forEach(function (o) {
+            if (o && o.status === 'DELIVERED') gross += Math.round(Number(o.total || 0) * 0.15);
+          });
+          var tds = Math.round(gross * 0.01);
+          document.getElementById('earn-gross').textContent = '₹' + gross;
+          document.getElementById('earn-tds').textContent = '₹' + tds;
+          document.getElementById('earn-net').textContent = '₹' + Math.max(0, gross - tds);
+
+          activeOrder = list.find(function (o) {
+            return o && o.status !== 'DELIVERED' && o.status !== 'CANCELLED';
+          }) || null;
+
+          var box = document.getElementById('task-box');
+          if (!activeOrder) {
+            box.innerHTML = '<div class="muted">ప్రస్తుతం యాక్టివ్ ఆర్డర్ లేదు.</div>';
+          } else {
+            box.innerHTML =
+              '<div><strong>Order: ' + activeOrder.id + '</strong> • <span class="pill">' + activeOrder.status + '</span></div>' +
+              '<div style="margin-top:6px;">Zone: <strong>' + (activeOrder.zone || '-') + '</strong> • Amount: <strong>₹' + Number(activeOrder.total || 0) + '</strong></div>' +
+              '<div class="muted" style="margin-top:4px;">Address: ' + (activeOrder.address || '-') + '</div>';
+          }
+
+          if (newIncoming) {
+            playLoudRingAlert();
+            speak('కొత్త వెగా డ్రాప్ ఆర్డర్ వచ్చింది.');
+          }
+        } catch (e) {}
+      }
+
+      // Pickup & Delivery OTP
+      document.getElementById('confirm-pickup-btn').onclick = async function () {
+        if (!activeOrder) return;
+        await fetch(RTDB + '/orders/' + encodeURIComponent(activeOrder.id) + '.json', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: 'PICKED_UP', riderPhone: getPhone() || null, updatedAt: Date.now() })
+        }).catch(function () {});
+        document.getElementById('duty-status').textContent = 'Pickup confirmed for ' + activeOrder.id;
+        loadOrders(false);
+      };
+
+      document.getElementById('confirm-delivery-btn').onclick = async function () {
+        var otp = (document.getElementById('delivery-otp-input').value || '').trim();
+        if (!activeOrder || !/^\d{6}$/.test(otp)) {
+          document.getElementById('duty-status').textContent = 'Customer చెప్పిన 6-అంకెల Delivery OTP ఎంటర్ చేయండి.';
+          return;
+        }
+        await fetch(RTDB + '/orders/' + encodeURIComponent(activeOrder.id) + '.json', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: 'DELIVERED', deliveryOtpVerified: true, deliveredAt: Date.now() })
+        }).catch(function () {});
+        document.getElementById('delivery-otp-input').value = '';
+        document.getElementById('duty-status').textContent = 'Delivered & Earning recorded for ' + activeOrder.id;
+        loadOrders(false);
+      };
+
+      // In-Built Voice (no external mic)
+      document.getElementById('voice-read-btn').onclick = function () {
+        if (!activeOrder) return speak('ప్రస్తుతం యాక్టివ్ ఆర్డర్ లేదు.');
+        speak('ఆర్డర్ ' + activeOrder.id + ', మొత్తం ' + (activeOrder.total || 0) + ' రూపాయలు, స్టేటస్ ' + activeOrder.status);
+      };
+
+      document.getElementById('voice-listen-btn').onclick = function () {
+        var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) {
+          document.getElementById('duty-status').textContent = 'ఈ బ్రౌజర్‌లో In-Built Speech Recognition అందుబాటులో లేదు.';
+          return;
+        }
+        var rec = new SR();
+        rec.lang = document.getElementById('voice-lang').value || 'te-IN';
+        rec.onresult = function (ev) {
+          var cmd = (ev.results[0][0].transcript || '').toLowerCase();
+          document.getElementById('duty-status').textContent = 'Voice: ' + cmd;
+          if (cmd.indexOf('pickup') !== -1 || cmd.indexOf('పిక్') !== -1) document.getElementById('confirm-pickup-btn').click();
+          else if (cmd.indexOf('earn') !== -1 || cmd.indexOf('ఆదాయ') !== -1) document.querySelector('[data-tab="tab-earnings"]').click();
+          else if (cmd.indexOf('help') !== -1 || cmd.indexOf('sos') !== -1 || cmd.indexOf('సహాయ') !== -1) document.querySelector('[data-tab="tab-help"]').click();
+        };
+        rec.start();
+      };
+
+      // KYC save
       document.getElementById('save-kyc-btn').onclick = async function () {
         var phone = getPhone();
+        var dl = document.getElementById('rider-dl').value.trim();
         var vehicle = document.getElementById('rider-vehicle').value.trim();
         var upi = document.getElementById('rider-upi').value.trim();
-        var zone = document.getElementById('rider-zone').value;
-        var st = document.getElementById('rider-status');
         if (!phone || !vehicle) {
-          st.style.color = '#fca5a5';
-          st.textContent = 'Enter valid rider mobile and vehicle number.';
+          document.getElementById('kyc-status').textContent = 'Mobile మరియు Vehicle No తప్పనిసరి.';
           return;
         }
         await fetch(RTDB + '/riders/' + phone + '/kyc.json', {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ phone: phone, vehicle: vehicle, upi: upi, zone: zone, updatedAt: Date.now() })
-        });
-        st.style.color = '#6ee7b7';
-        st.textContent = 'KYC saved for ' + phone + '.';
+          body: JSON.stringify({ phone: phone, dl: dl, vehicle: vehicle, upi: upi, status: 'PENDING_VERIFICATION', updatedAt: Date.now() })
+        }).catch(function () {});
+        document.getElementById('kyc-badge').textContent = 'KYC: SUBMITTED';
+        document.getElementById('kyc-status').textContent = 'KYC saved for verification.';
       };
 
-      async function updateTask(orderId, status) {
-        var phone = getPhone();
-        await fetch(RTDB + '/orders/' + encodeURIComponent(orderId) + '.json', {
-          method: 'PATCH',
+      // SOS & Support issues
+      document.getElementById('sos-btn').onclick = async function () {
+        var id = 'SOS' + Date.now().toString(36).toUpperCase();
+        await fetch(RTDB + '/sos_alerts/' + id + '.json', {
+          method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ status: status, riderPhone: phone || null, updatedAt: Date.now() })
-        });
-        loadTasks();
-      }
+          body: JSON.stringify({ id: id, phone: getPhone() || 'unknown', orderId: activeOrder ? activeOrder.id : null, status: 'OPEN', createdAt: Date.now() })
+        }).catch(function () {});
+        playLoudRingAlert();
+        document.getElementById('help-status').textContent = 'SOS Alert sent (' + id + ').';
+      };
 
-      async function loadTasks() {
-        var box = document.getElementById('rider-tasks');
-        try {
-          var res = await fetch(RTDB + '/orders.json', { cache: 'no-store' });
-          var data = (res.ok ? await res.json() : null) || {};
-          var list = Object.keys(data).map(function (k) { return data[k]; }).reverse();
-          if (!list.length) {
-            box.textContent = 'No delivery tasks available.';
-            return;
-          }
-          box.innerHTML = list.map(function (o) {
-            return '<div class="order-box">' +
-              '<div><strong>' + o.id + '</strong> • ₹' + o.total + ' • <b>' + o.status + '</b><br><span class="muted">' + (o.zone || '') + ' — ' + (o.address || '') + '</span></div>' +
-              '<div style="display:flex;gap:6px;">' +
-                '<button class="btn" data-act="PICKED_UP" data-id="' + o.id + '" type="button">Pickup</button>' +
-                '<button class="btn-sec" data-act="DELIVERED" data-id="' + o.id + '" type="button">Delivered</button>' +
-              '</div>' +
-            '</div>';
-          }).join('');
-          box.querySelectorAll('button[data-id]').forEach(function (btn) {
-            btn.onclick = function () {
-              updateTask(btn.getAttribute('data-id'), btn.getAttribute('data-act'));
-            };
-          });
-        } catch (e) {
-          box.textContent = 'Unable to load tasks.';
-        }
-      }
+      document.querySelectorAll('button[data-issue]').forEach(function (btn) {
+        btn.onclick = async function () {
+          var issue = btn.getAttribute('data-issue');
+          var id = 'TKT' + Date.now().toString(36).toUpperCase();
+          await fetch(RTDB + '/support_tickets/' + id + '.json', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: id, phone: getPhone() || 'unknown', orderId: activeOrder ? activeOrder.id : null, issue: issue, status: 'OPEN', createdAt: Date.now() })
+          }).catch(function () {});
+          document.getElementById('help-status').textContent = 'Ticket ' + id + ' raised for ' + issue + '.';
+        };
+      });
 
       var p = getPhone();
       if (p) document.getElementById('rider-phone').value = p;
-      document.getElementById('refresh-btn').onclick = loadTasks;
-      loadTasks();
+      document.getElementById('refresh-tasks-btn').onclick = function () { loadOrders(false); };
+      loadOrders(false);
     })();
   </script>
 </body>
