@@ -3,225 +3,756 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VEGA DROP - Owner &amp; Master Admin | Maddineni Technologies</title>
+  <title>VEGA DROP — Maddineni Technologies Private Limited | Admin &amp; Operations Command Center</title>
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
   <style>
-    :root { --vega-orange: #ff6b00; --vega-bg: #0b0f19; --vega-surface: #111827; --vega-border: #1f2937; --vega-text: #f8fafc; --vega-muted: #9ca3af; }
+    :root {
+      --vega-orange: #ff6b00;
+      --vega-bg: #0b0f19;
+      --vega-surface: #111827;
+      --vega-card: #161f30;
+      --vega-border: #1f2937;
+      --vega-text: #f8fafc;
+      --vega-muted: #9ca3af;
+      --vega-green: #10b981;
+      --vega-red: #ef4444;
+      --vega-amber: #f59e0b;
+    }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--vega-bg); color: var(--vega-text); }
-    .wrap { max-width: 1080px; margin: 0 auto; padding: 20px 16px 56px; }
-    .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; }
-    .top a { color: #ff9e5e; text-decoration: none; font-weight: 700; font-size: 14px; }
-    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-    .tab-btn { padding: 10px 16px; border-radius: 10px; border: 1px solid var(--vega-border); background: var(--vega-surface); color: var(--vega-text); font-weight: 700; cursor: pointer; }
-    .tab-btn.active { background: var(--vega-orange); color: #0b0f19; border-color: var(--vega-orange); }
-    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 16px; }
-    .stat { background: var(--vega-surface); border: 1px solid var(--vega-border); border-radius: 14px; padding: 16px; }
-    .stat .val { font-size: 22px; font-weight: 800; color: #6ee7b7; margin-top: 6px; }
-    .card { background: var(--vega-surface); border: 1px solid var(--vega-border); border-radius: 16px; padding: 18px; margin-bottom: 16px; }
-    .btn { padding: 10px 14px; border-radius: 10px; border: none; background: var(--vega-orange); color: #0b0f19; font-weight: 800; cursor: pointer; }
-    .btn-sec { padding: 9px 12px; border-radius: 10px; border: 1px solid var(--vega-border); background: #1f2937; color: #fff; font-weight: 700; cursor: pointer; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 12px; }
-    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--vega-border); }
-    th { color: #ff9e5e; }
-    .muted { color: var(--vega-muted); font-size: 13px; }
-    .table-wrap { overflow-x: auto; }
-    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-top: 10px; }
-    input { width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid #374151; background: #0b0f19; color: #fff; }
-    .status { margin-top: 10px; font-size: 13px; font-weight: 700; color: #6ee7b7; }
-    .hidden { display: none; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--vega-bg);
+      color: var(--vega-text);
+      line-height: 1.5;
+    }
+    .wrap { max-width: 1200px; margin: 0 auto; padding: 20px 16px 64px; }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 20px;
+      background: var(--vega-surface);
+      border: 1px solid var(--vega-border);
+      border-radius: 14px;
+      margin-bottom: 20px;
+    }
+    .brand h1 { margin: 0; font-size: 1.2rem; color: var(--vega-orange); letter-spacing: 0.3px; }
+    .brand p { margin: 2px 0 0; font-size: 0.85rem; color: var(--vega-muted); }
+    .top-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: #1e293b;
+      color: var(--vega-text);
+      border: 1px solid var(--vega-border);
+    }
+    .pill.ok { background: rgba(16, 185, 129, 0.14); color: #34d399; border-color: rgba(16, 185, 129, 0.35); }
+    .pill.warn { background: rgba(245, 158, 11, 0.14); color: #fbbf24; border-color: rgba(245, 158, 11, 0.35); }
+    .pill.bad { background: rgba(239, 68, 68, 0.14); color: #f87171; border-color: rgba(239, 68, 68, 0.35); }
+    button, .btn {
+      cursor: pointer;
+      border: 1px solid var(--vega-border);
+      background: #1f2937;
+      color: var(--vega-text);
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      transition: opacity 0.15s, background 0.15s;
+    }
+    button:hover { opacity: 0.92; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--vega-orange); border-color: var(--vega-orange); color: #0b0f19; }
+    .btn-green { background: var(--vega-green); border-color: var(--vega-green); color: #06281e; }
+    .btn-red { background: var(--vega-red); border-color: var(--vega-red); color: #fff; }
+    .btn-sm { padding: 6px 10px; font-size: 0.8rem; }
+    input, select {
+      background: #0b0f19;
+      color: var(--vega-text);
+      border: 1px solid var(--vega-border);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 0.9rem;
+    }
+    input:focus { outline: 1px solid var(--vega-orange); border-color: var(--vega-orange); }
+    .gate-card {
+      max-width: 440px;
+      margin: 40px auto;
+      background: var(--vega-surface);
+      border: 1px solid var(--vega-border);
+      border-radius: 16px;
+      padding: 24px;
+    }
+    .gate-card h2 { margin: 0 0 6px; font-size: 1.15rem; }
+    .gate-card p { margin: 0 0 18px; color: var(--vega-muted); font-size: 0.88rem; }
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+    .field label { font-size: 0.82rem; color: var(--vega-muted); font-weight: 600; }
+    .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .tab-btn { background: var(--vega-surface); border: 1px solid var(--vega-border); color: var(--vega-muted); }
+    .tab-btn.active { background: var(--vega-orange); border-color: var(--vega-orange); color: #0b0f19; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .stat {
+      background: var(--vega-surface);
+      border: 1px solid var(--vega-border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .stat .k { font-size: 0.78rem; color: var(--vega-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .stat .v { font-size: 1.5rem; font-weight: 700; margin-top: 4px; color: var(--vega-text); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; }
+    .card {
+      background: var(--vega-surface);
+      border: 1px solid var(--vega-border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .item-head { display: flex; gap: 12px; align-items: flex-start; }
+    .thumb {
+      width: 68px;
+      height: 68px;
+      border-radius: 10px;
+      object-fit: cover;
+      background: #0b0f19;
+      border: 1px solid var(--vega-border);
+      flex-shrink: 0;
+    }
+    .meta { font-size: 0.83rem; color: var(--vega-muted); }
+    .meta strong { color: var(--vega-text); }
+    .price-box {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      background: var(--vega-card);
+      border: 1px solid var(--vega-border);
+      border-radius: 10px;
+      padding: 10px;
+      align-items: center;
+    }
+    .empty {
+      background: var(--vega-surface);
+      border: 1px dashed var(--vega-border);
+      border-radius: 12px;
+      padding: 28px;
+      text-align: center;
+      color: var(--vega-muted);
+      font-size: 0.9rem;
+    }
+    .section-title { font-size: 1rem; font-weight: 700; margin: 18px 0 10px; color: var(--vega-text); }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #1e293b;
+      color: var(--vega-text);
+      border: 1px solid var(--vega-orange);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      display: none;
+      z-index: 9999;
+    }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <div class="top">
-      <div>
-        <a href="index.html">← Master Portal</a>
-        <h1 style="margin:6px 0 0;">Owner &amp; Master Admin</h1>
-        <div class="muted">VEGA DROP • Maddineni Technologies • Command, Orders &amp; CA Finance Suite</div>
+    <header class="topbar">
+      <div class="brand">
+        <h1>VEGA DROP — Maddineni Technologies Private Limited</h1>
+        <p>Admin &amp; Operations Command Center</p>
       </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button class="btn-sec" id="refresh-all-btn" type="button">Refresh Live Data</button>
-        <button class="btn-sec" id="open-login-btn" type="button">WhatsApp OTP Login</button>
+      <div class="top-actions">
+        <span id="authBadge" class="pill warn">Locked — OTP Required</span>
+        <button id="refreshBtn" class="btn-sm hidden" type="button">Refresh RTDB</button>
+        <button id="logoutBtn" class="btn-sm btn-red hidden" type="button">Logout</button>
       </div>
-    </div>
+    </header>
 
-    <div class="tabs">
-      <button class="tab-btn active" data-tab="overview" type="button">Command &amp; Orders</button>
-      <button class="tab-btn" data-tab="finance" type="button">Finance &amp; CA Ledger</button>
-      <button class="tab-btn" data-tab="gateway" type="button">OTP &amp; Commission Settings</button>
-    </div>
-
-    <div class="stats">
-      <div class="stat"><div class="muted">Total Orders</div><div class="val" id="st-count">0</div></div>
-      <div class="stat"><div class="muted">Gross Volume</div><div class="val" id="st-gross">₹0</div></div>
-      <div class="stat"><div class="muted">VEGA Commission</div><div class="val" id="st-comm">₹0</div></div>
-      <div class="stat"><div class="muted">Partner Settlement</div><div class="val" id="st-settle">₹0</div></div>
-    </div>
-
-    <!-- TAB 1: COMMAND & ORDERS -->
-    <section id="tab-overview" class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-        <strong>Live Orders Control</strong>
-        <span class="muted">Synced with Firebase RTDB</span>
+    <section id="authGate" class="gate-card">
+      <h2>Admin 6-Digit WhatsApp OTP Login</h2>
+      <p>Verify your registered Admin WhatsApp number via <code>vega_auth_session</code> to unlock operations.</p>
+      <div class="field">
+        <label for="adminPhone">Admin WhatsApp Number</label>
+        <input id="adminPhone" type="tel" placeholder="+91 9876543210" autocomplete="tel" />
       </div>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>Order ID</th><th>Customer</th><th>Phone</th><th>Zone</th><th>Total (₹)</th><th>Status</th></tr></thead>
-          <tbody id="orders-body"><tr><td colspan="6" class="muted">Loading orders...</td></tr></tbody>
-        </table>
+      <div class="row" style="margin-bottom: 14px;">
+        <button id="sendOtpBtn" class="btn-primary" type="button">Send 6-Digit WhatsApp OTP</button>
       </div>
-    </section>
-
-    <!-- TAB 2: FINANCE & CA LEDGER -->
-    <section id="tab-finance" class="card hidden">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-        <div>
-          <strong>Senior CA Audit &amp; Settlement Ledger</strong>
-          <div class="muted">Commission, Partner Payouts &amp; GST-ready CSV Export</div>
-        </div>
-        <button class="btn" id="export-csv-btn" type="button">Export CA Ledger CSV</button>
+      <div class="field">
+        <label for="adminOtp">6-Digit OTP</label>
+        <input id="adminOtp" type="text" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit OTP" />
       </div>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>Order ID</th><th>Customer</th><th>Zone</th><th>Status</th><th>Gross (₹)</th><th>Commission (₹)</th><th>Settlement (₹)</th></tr></thead>
-          <tbody id="ledger-body"><tr><td colspan="7" class="muted">Loading ledger...</td></tr></tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- TAB 3: GATEWAY & COMMISSION -->
-    <section id="tab-gateway" class="card hidden">
-      <strong>WhatsApp OTP Gateway &amp; Default Commission</strong>
       <div class="row">
-        <input id="gas-url-input" type="url" placeholder="Google Apps Script Web App URL (/exec)" />
-        <input id="default-comm-input" type="number" min="0" max="100" placeholder="Default Commission %" value="10" />
+        <button id="verifyOtpBtn" class="btn-green" type="button">Verify &amp; Unlock Admin</button>
       </div>
-      <div style="margin-top:12px;">
-        <button class="btn" id="save-settings-btn" type="button">Save to Firebase RTDB</button>
-      </div>
-      <div id="settings-status" class="status"></div>
+      <p id="authMsg" class="meta" style="margin-top: 12px;"></p>
     </section>
+
+    <main id="adminDashboard" class="hidden" aria-hidden="true">
+      <div class="stats">
+        <div class="stat"><div class="k">Shop Catalog Items</div><div class="v" id="statCatalog">0</div></div>
+        <div class="stat"><div class="k">Shops / Riders</div><div class="v" id="statKyc">0 / 0</div></div>
+        <div class="stat"><div class="k">Live Rides / Parcels</div><div class="v" id="statMobility">0 / 0</div></div>
+        <div class="stat"><div class="k">Orders / SOS Alerts</div><div class="v" id="statOrdersSos">0 / 0</div></div>
+      </div>
+
+      <nav class="tabs">
+        <button class="tab-btn active" data-tab="catalog" type="button">Catalog &amp; Commission</button>
+        <button class="tab-btn" data-tab="kyc" type="button">Shop &amp; Rider KYC</button>
+        <button class="tab-btn" data-tab="mobility" type="button">Live Rides &amp; Parcels</button>
+        <button class="tab-btn" data-tab="orders" type="button">Orders &amp; SOS</button>
+        <button class="tab-btn" data-tab="surge" type="button">Rain Surge Zones</button>
+      </nav>
+
+      <section id="tab-catalog" class="panel active">
+        <div class="section-title">Shop Catalog Approval &amp; Commission Publisher (/shop_catalog &rarr; /admin_published_catalog)</div>
+        <div id="catalogList" class="grid"></div>
+      </section>
+
+      <section id="tab-kyc" class="panel">
+        <div class="section-title">Shop KYC Verification (/shops)</div>
+        <div id="shopsKycList" class="grid"></div>
+        <div class="section-title">Rider KYC Verification (/riders)</div>
+        <div id="ridersKycList" class="grid"></div>
+      </section>
+
+      <section id="tab-mobility" class="panel">
+        <div class="section-title">Live Rides (/rides)</div>
+        <div id="ridesList" class="grid"></div>
+        <div class="section-title">Live Parcels (/parcels)</div>
+        <div id="parcelsList" class="grid"></div>
+      </section>
+
+      <section id="tab-orders" class="panel">
+        <div class="section-title">SOS Alerts (/sos_alerts)</div>
+        <div id="sosList" class="grid"></div>
+        <div class="section-title">Live Orders (/orders)</div>
+        <div id="ordersList" class="grid"></div>
+      </section>
+
+      <section id="tab-surge" class="panel">
+        <div class="section-title">Vijayawada Rain Surge Controls (/surge_rules/{zone})</div>
+        <div id="surgeList" class="grid"></div>
+      </section>
+    </main>
   </div>
+
+  <div id="toast" class="toast"></div>
 
   <script src="vega-config.js"></script>
   <script src="vega-otp.js"></script>
   <script src="vega-auth-account.js"></script>
   <script>
     (function () {
-      var RTDB = (window.VEGA_CONFIG && window.VEGA_CONFIG.FIREBASE_RTDB_URL) || 'https://vega-drop-e5448-default-rtdb.asia-southeast1.firebasedatabase.app';
-      var rows = [];
+      const SESSION_KEY = 'vega_auth_session';
+      const DEFAULT_ZONES = [
+        { key: 'benz_circle', label: 'Benz Circle' },
+        { key: 'mg_road', label: 'MG Road' },
+        { key: 'auto_nagar', label: 'Auto Nagar' },
+        { key: 'patamata', label: 'Patamata' },
+        { key: 'labbipet', label: 'Labbipet' },
+        { key: 'governorpet', label: 'Governorpet' },
+        { key: 'vijayawada_central', label: 'Vijayawada Central' },
+        { key: 'gannavaram', label: 'Gannavaram' }
+      ];
 
-      document.getElementById('open-login-btn').onclick = function () {
-        if (window.VegaAuthAccount) window.VegaAuthAccount.openLogin();
-      };
+      const $ = (id) => document.getElementById(id);
+      let pollTimer = null;
 
-      document.querySelectorAll('.tab-btn').forEach(function (btn) {
-        btn.onclick = function () {
-          var target = btn.getAttribute('data-tab');
-          document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.remove('active'); });
-          btn.classList.add('active');
-          ['overview', 'finance', 'gateway'].forEach(function (name) {
-            document.getElementById('tab-' + name).classList.toggle('hidden', name !== target);
-          });
-        };
-      });
-
-      async function loadAll() {
-        var ordersBody = document.getElementById('orders-body');
-        var ledgerBody = document.getElementById('ledger-body');
-        try {
-          var res = await fetch(RTDB + '/orders.json', { cache: 'no-store' });
-          var data = (res.ok ? await res.json() : null) || {};
-          rows = Object.keys(data).map(function (k) {
-            var o = data[k] || {};
-            var gross = Number(o.total || o.amount || 0);
-            var comm = Number(o.commissionAmount != null ? o.commissionAmount : Math.round(gross * 0.1));
-            var settle = Number(o.settlementAmount != null ? o.settlementAmount : Math.max(0, gross - comm));
-            return {
-              id: o.id || k,
-              customer: o.customerName || '-',
-              phone: o.phone || '-',
-              zone: o.zone || '-',
-              status: o.status || 'PLACED',
-              gross: gross,
-              comm: comm,
-              settle: settle
-            };
-          }).reverse();
-
-          document.getElementById('st-count').textContent = String(rows.length);
-          document.getElementById('st-gross').textContent = '₹' + rows.reduce(function (s, r) { return s + r.gross; }, 0);
-          document.getElementById('st-comm').textContent = '₹' + rows.reduce(function (s, r) { return s + r.comm; }, 0);
-          document.getElementById('st-settle').textContent = '₹' + rows.reduce(function (s, r) { return s + r.settle; }, 0);
-
-          if (!rows.length) {
-            ordersBody.innerHTML = '<tr><td colspan="6" class="muted">No orders yet.</td></tr>';
-            ledgerBody.innerHTML = '<tr><td colspan="7" class="muted">No ledger entries yet.</td></tr>';
-          } else {
-            ordersBody.innerHTML = rows.map(function (r) {
-              return '<tr><td><strong>' + r.id + '</strong></td><td>' + r.customer + '</td><td>' + r.phone + '</td><td>' + r.zone + '</td><td>₹' + r.gross + '</td><td>' + r.status + '</td></tr>';
-            }).join('');
-            ledgerBody.innerHTML = rows.map(function (r) {
-              return '<tr><td><strong>' + r.id + '</strong></td><td>' + r.customer + '</td><td>' + r.zone + '</td><td>' + r.status + '</td><td>₹' + r.gross + '</td><td>₹' + r.comm + '</td><td>₹' + r.settle + '</td></tr>';
-            }).join('');
-          }
-        } catch (e) {
-          ordersBody.innerHTML = '<tr><td colspan="6" class="muted">Failed to load orders.</td></tr>';
-          ledgerBody.innerHTML = '<tr><td colspan="7" class="muted">Failed to load ledger.</td></tr>';
-        }
-
-        try {
-          var gRes = await fetch(RTDB + '/settings/whatsapp/gasOtpUrl.json', { cache: 'no-store' });
-          if (gRes.ok) {
-            var gasUrl = await gRes.json();
-            if (typeof gasUrl === 'string' && gasUrl) document.getElementById('gas-url-input').value = gasUrl;
-          }
-        } catch (e) {}
+      function esc(val) {
+        return String(val == null ? '' : val)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
       }
 
-      document.getElementById('save-settings-btn').onclick = async function () {
-        var st = document.getElementById('settings-status');
-        var gasUrl = document.getElementById('gas-url-input').value.trim();
-        var comm = Number(document.getElementById('default-comm-input').value || 10);
+      function toast(msg) {
+        const el = $('toast');
+        el.textContent = msg;
+        el.style.display = 'block';
+        clearTimeout(el._t);
+        el._t = setTimeout(() => { el.style.display = 'none'; }, 3200);
+      }
+
+      function getRtdbUrl() {
+        const raw = window.VEGA_CONFIG && window.VEGA_CONFIG.FIREBASE_RTDB_URL;
+        if (!raw) throw new Error('window.VEGA_CONFIG.FIREBASE_RTDB_URL is not configured.');
+        return String(raw).replace(/\/+$/, '');
+      }
+
+      async function rtdbGet(path) {
+        const res = await fetch(`${getRtdbUrl()}/${path}.json`);
+        if (!res.ok) throw new Error(`RTDB GET ${path} failed (${res.status})`);
+        return res.json();
+      }
+
+      async function rtdbPut(path, data) {
+        const res = await fetch(`${getRtdbUrl()}/${path}.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+        if (!res.ok) throw new Error(`RTDB PUT ${path} failed (${res.status})`);
+        return res.json();
+      }
+
+      async function rtdbPatch(path, data) {
+        const res = await fetch(`${getRtdbUrl()}/${path}.json`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+        if (!res.ok) throw new Error(`RTDB PATCH ${path} failed (${res.status})`);
+        return res.json();
+      }
+
+      async function rtdbDelete(path) {
+        const res = await fetch(`${getRtdbUrl()}/${path}.json`, { method: 'DELETE' });
+        if (!res.ok) throw new Error(`RTDB DELETE ${path} failed (${res.status})`);
+        return res.json();
+      }
+
+      function readSession() {
         try {
-          if (gasUrl) {
-            await fetch(RTDB + '/settings/whatsapp/gasOtpUrl.json', {
-              method: 'PUT',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(gasUrl)
-            });
+          if (window.VegaOTP && typeof window.VegaOTP.getSession === 'function') {
+            const s = window.VegaOTP.getSession();
+            if (s) return s;
           }
-          await fetch(RTDB + '/settings/finance.json', {
-            method: 'PATCH',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ defaultCommissionPercent: comm, updatedAt: Date.now() })
-          });
-          st.textContent = 'Settings saved to Firebase RTDB!';
-        } catch (err) {
-          st.style.color = '#fca5a5';
-          st.textContent = 'Save failed: ' + err.message;
+          const raw = localStorage.getItem(SESSION_KEY);
+          return raw ? JSON.parse(raw) : null;
+        } catch (e) {
+          return null;
         }
-      };
+      }
 
-      document.getElementById('export-csv-btn').onclick = function () {
-        var header = ['Order ID', 'Customer', 'Zone', 'Status', 'Gross INR', 'Commission INR', 'Settlement INR'];
-        var lines = [header.join(',')].concat(rows.map(function (r) {
-          return [r.id, r.customer, r.zone, r.status, r.gross, r.comm, r.settle].map(function (v) {
-            return '"' + String(v).replace(/"/g, '""') + '"';
-          }).join(',');
-        }));
-        var blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-        var url = URL.createObjectURL(blob);
-        var a = document.createElement('a');
-        a.href = url;
-        a.download = 'vegadrop-ca-ledger-' + new Date().toISOString().slice(0, 10) + '.csv';
-        a.click();
-        URL.revokeObjectURL(url);
-      };
+      function isSessionVerified(session) {
+        return Boolean(session && (session.verified || session.authenticated || session.phone));
+      }
 
-      document.getElementById('refresh-all-btn').onclick = loadAll;
-      loadAll();
+      function syncAuthUI() {
+        const session = readSession();
+        const unlocked = isSessionVerified(session);
+        const badge = $('authBadge');
+        const gate = $('authGate');
+        const dash = $('adminDashboard');
+
+        if (unlocked) {
+          badge.textContent = `Verified Admin: ${session.phone || 'Active'}`;
+          badge.className = 'pill ok';
+          gate.classList.add('hidden');
+          dash.classList.remove('hidden');
+          dash.setAttribute('aria-hidden', 'false');
+          $('refreshBtn').classList.remove('hidden');
+          $('logoutBtn').classList.remove('hidden');
+          loadAllData();
+          if (!pollTimer) pollTimer = setInterval(loadAllData, 15000);
+        } else {
+          badge.textContent = 'Locked — OTP Required';
+          badge.className = 'pill warn';
+          gate.classList.remove('hidden');
+          dash.classList.add('hidden');
+          dash.setAttribute('aria-hidden', 'true');
+          $('refreshBtn').classList.add('hidden');
+          $('logoutBtn').classList.add('hidden');
+          if (pollTimer) {
+            clearInterval(pollTimer);
+            pollTimer = null;
+          }
+        }
+      }
+
+      $('sendOtpBtn').addEventListener('click', async () => {
+        const phone = $('adminPhone').value.trim();
+        if (!phone) { $('authMsg').textContent = 'Enter your Admin WhatsApp number.'; return; }
+        $('authMsg').textContent = 'Sending 6-digit WhatsApp OTP...';
+        try {
+          const otpApi = window.VegaOTP || window.VegaDropOTP;
+          if (!otpApi) throw new Error('vega-otp.js not loaded');
+          const fn = otpApi.sendWhatsAppOtp || otpApi.sendOTP;
+          await fn.call(otpApi, phone, { role: 'admin' });
+          $('authMsg').textContent = '6-digit OTP sent to your WhatsApp. Enter it below.';
+        } catch (err) {
+          $('authMsg').textContent = `OTP send failed: ${err.message}`;
+        }
+      });
+
+      $('verifyOtpBtn').addEventListener('click', async () => {
+        const phone = $('adminPhone').value.trim();
+        const otp = $('adminOtp').value.trim();
+        if (!phone || !/^\d{6}$/.test(otp)) {
+          $('authMsg').textContent = 'Enter a valid phone number and 6-digit OTP.';
+          return;
+        }
+        $('authMsg').textContent = 'Verifying OTP...';
+        try {
+          const otpApi = window.VegaOTP || window.VegaDropOTP;
+          if (!otpApi) throw new Error('vega-otp.js not loaded');
+          const fn = otpApi.verifyOtp || otpApi.verifyOTP;
+          const res = await fn.call(otpApi, phone, otp, { role: 'admin' });
+          if (res && res.ok === false) throw new Error(res.message || 'Invalid OTP');
+          if (!readSession()) {
+            const sessionObj = { phone, role: 'admin', verified: true, verifiedAt: Date.now() };
+            localStorage.setItem(SESSION_KEY, JSON.stringify(sessionObj));
+            if (typeof otpApi.persistSession === 'function') otpApi.persistSession(sessionObj);
+          }
+          $('authMsg').textContent = '';
+          syncAuthUI();
+        } catch (err) {
+          $('authMsg').textContent = `Verification failed: ${err.message}`;
+        }
+      });
+
+      $('logoutBtn').addEventListener('click', () => {
+        try {
+          const otpApi = window.VegaOTP || window.VegaDropOTP;
+          if (otpApi && typeof otpApi.logout === 'function') otpApi.logout();
+        } catch (e) {}
+        localStorage.removeItem(SESSION_KEY);
+        syncAuthUI();
+      });
+
+      $('refreshBtn').addEventListener('click', () => loadAllData());
+
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+          document.querySelectorAll('.panel').forEach((p) => p.classList.remove('active'));
+          btn.classList.add('active');
+          $(`tab-${btn.dataset.tab}`).classList.add('active');
+        });
+      });
+
+      function entries(obj) {
+        if (!obj || typeof obj !== 'object') return [];
+        return Object.entries(obj).map(([id, val]) => ({ id, ...(val && typeof val === 'object' ? val : { value: val }) }));
+      }
+
+      function computeCustomerPrice(basePrice, pct) {
+        const b = Number(basePrice) || 0;
+        const c = Number(pct) || 0;
+        return Math.round((b + (b * c / 100)) * 100) / 100;
+      }
+
+      function statusPill(status) {
+        const s = String(status || 'PENDING').toUpperCase();
+        const cls = s === 'APPROVED' || s === 'COMPLETED' || s === 'DELIVERED' ? 'ok'
+          : s === 'REJECTED' || s === 'CANCELLED' || s === 'SOS' ? 'bad' : 'warn';
+        return `<span class="pill ${cls}">${esc(s)}</span>`;
+      }
+
+      function renderCatalog(items) {
+        const root = $('catalogList');
+        if (!items.length) {
+          root.innerHTML = '<div class="empty">No items submitted in /shop_catalog yet.</div>';
+          return;
+        }
+        root.innerHTML = items.map((item) => {
+          const name = item.name || item.itemName || item.title || 'Unnamed Item';
+          const photo = item.photoUrl || item.imageUrl || item.image || item.photo || '';
+          const desc = item.description || item.desc || 'No description';
+          const shopName = item.shopName || 'Unknown Shop';
+          const shopPhone = item.shopPhone || item.phone || 'N/A';
+          const category = item.category || 'General';
+          const basePrice = Number(item.basePrice ?? item.price ?? 0);
+          const pct = item.commissionPct != null ? Number(item.commissionPct) : 15;
+          const custPrice = item.customerPrice != null ? Number(item.customerPrice) : computeCustomerPrice(basePrice, pct);
+          return `
+            <div class="card" data-item-id="${esc(item.id)}">
+              <div class="item-head">
+                ${photo ? `<img class="thumb" src="${esc(photo)}" alt="${esc(name)}" />` : `<div class="thumb"></div>`}
+                <div style="flex:1; min-width:0;">
+                  <div class="row" style="justify-content:space-between;">
+                    <strong>${esc(name)}</strong>
+                    ${statusPill(item.status || (item.approved ? 'APPROVED' : 'PENDING'))}
+                  </div>
+                  <div class="meta">Category: <strong>${esc(category)}</strong></div>
+                  <div class="meta">Shop: <strong>${esc(shopName)}</strong> (${esc(shopPhone)})</div>
+                </div>
+              </div>
+              <div class="meta">${esc(desc)}</div>
+              <div class="price-box">
+                <div>
+                  <div class="meta">Base Price</div>
+                  <strong>&#8377;${basePrice.toFixed(2)}</strong>
+                </div>
+                <div>
+                  <div class="meta">Customer Price</div>
+                  <strong class="cust-price" style="color:var(--vega-orange);">&#8377;${custPrice.toFixed(2)}</strong>
+                </div>
+                <div style="grid-column: 1 / -1;" class="row">
+                  <label class="meta" style="margin-right:6px;">Commission %:</label>
+                  <input type="number" min="0" max="100" step="0.5" value="${pct}" class="comm-input" style="width:95px;" />
+                </div>
+              </div>
+              <div class="row">
+                <button class="btn-green btn-sm approve-pub-btn" type="button">Approve &amp; Publish to Customer App</button>
+                <button class="btn-red btn-sm reject-unpub-btn" type="button">Unpublish / Reject</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        root.querySelectorAll('.card').forEach((card) => {
+          const itemId = card.dataset.itemId;
+          const item = items.find((x) => x.id === itemId);
+          const basePrice = Number(item.basePrice ?? item.price ?? 0);
+          const commInput = card.querySelector('.comm-input');
+          const custEl = card.querySelector('.cust-price');
+
+          commInput.addEventListener('input', () => {
+            const cp = computeCustomerPrice(basePrice, commInput.value);
+            custEl.textContent = `\u20B9${cp.toFixed(2)}`;
+          });
+
+          card.querySelector('.approve-pub-btn').addEventListener('click', async () => {
+            const commissionPct = Number(commInput.value) || 0;
+            const customerPrice = computeCustomerPrice(basePrice, commissionPct);
+            const now = Date.now();
+            const publishedPayload = {
+              ...item,
+              id: itemId,
+              basePrice,
+              commissionPct,
+              customerPrice,
+              published: true,
+              approved: true,
+              status: 'APPROVED',
+              approvedAt: now
+            };
+            try {
+              await rtdbPut(`admin_published_catalog/${encodeURIComponent(itemId)}`, publishedPayload);
+              await rtdbPatch(`shop_catalog/${encodeURIComponent(itemId)}`, {
+                status: 'APPROVED',
+                approved: true,
+                published: true,
+                commissionPct,
+                customerPrice,
+                updatedAt: now
+              });
+              toast(`Published "${item.name || itemId}" at \u20B9${customerPrice.toFixed(2)}`);
+              loadAllData();
+            } catch (err) {
+              toast(`Publish failed: ${err.message}`);
+            }
+          });
+
+          card.querySelector('.reject-unpub-btn').addEventListener('click', async () => {
+            try {
+              await rtdbDelete(`admin_published_catalog/${encodeURIComponent(itemId)}`);
+              await rtdbPatch(`shop_catalog/${encodeURIComponent(itemId)}`, {
+                status: 'REJECTED',
+                approved: false,
+                published: false,
+                updatedAt: Date.now()
+              });
+              toast(`Unpublished / Rejected "${item.name || itemId}"`);
+              loadAllData();
+            } catch (err) {
+              toast(`Reject failed: ${err.message}`);
+            }
+          });
+        });
+      }
+
+      function renderKycList(rootId, nodeName, items, emptyText) {
+        const root = $(rootId);
+        if (!items.length) {
+          root.innerHTML = `<div class="empty">${esc(emptyText)}</div>`;
+          return;
+        }
+        root.innerHTML = items.map((entry) => {
+          const title = entry.shopName || entry.name || entry.fullName || entry.id;
+          const phone = entry.phone || entry.mobile || 'N/A';
+          const doc = entry.gst || entry.pan || entry.licenseNumber || entry.vehicleNumber || entry.documentId || 'N/A';
+          const extra = entry.category || entry.vehicleType || entry.zone || '';
+          return `
+            <div class="card" data-kyc-id="${esc(entry.id)}">
+              <div class="row" style="justify-content:space-between;">
+                <strong>${esc(title)}</strong>
+                ${statusPill(entry.kycStatus || 'PENDING')}
+              </div>
+              <div class="meta">Phone: <strong>${esc(phone)}</strong></div>
+              <div class="meta">Doc / ID: <strong>${esc(doc)}</strong>${extra ? ` &bull; ${esc(extra)}` : ''}</div>
+              <div class="row">
+                <button class="btn-green btn-sm kyc-approve" type="button">Approve KYC</button>
+                <button class="btn-red btn-sm kyc-reject" type="button">Reject KYC</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        root.querySelectorAll('.card').forEach((card) => {
+          const id = card.dataset.kycId;
+          card.querySelector('.kyc-approve').addEventListener('click', async () => {
+            try {
+              await rtdbPatch(`${nodeName}/${encodeURIComponent(id)}`, {
+                kycStatus: 'APPROVED',
+                verified: true,
+                kycUpdatedAt: Date.now()
+              });
+              toast(`KYC Approved for ${id}`);
+              loadAllData();
+            } catch (err) {
+              toast(`KYC update failed: ${err.message}`);
+            }
+          });
+          card.querySelector('.kyc-reject').addEventListener('click', async () => {
+            try {
+              await rtdbPatch(`${nodeName}/${encodeURIComponent(id)}`, {
+                kycStatus: 'REJECTED',
+                verified: false,
+                kycUpdatedAt: Date.now()
+              });
+              toast(`KYC Rejected for ${id}`);
+              loadAllData();
+            } catch (err) {
+              toast(`KYC update failed: ${err.message}`);
+            }
+          });
+        });
+      }
+
+      function renderGenericCards(rootId, items, emptyText, isSos) {
+        const root = $(rootId);
+        if (!items.length) {
+          root.innerHTML = `<div class="empty">${esc(emptyText)}</div>`;
+          return;
+        }
+        root.innerHTML = items.map((item) => {
+          const title = item.title || item.customerName || item.riderName || item.shopName || item.id;
+          const status = isSos ? (item.status || 'SOS') : (item.status || 'ACTIVE');
+          const details = Object.entries(item)
+            .filter(([k]) => !['id', 'status'].includes(k))
+            .slice(0, 6)
+            .map(([k, v]) => `<div class="meta">${esc(k)}: <strong>${esc(typeof v === 'object' ? JSON.stringify(v) : v)}</strong></div>`)
+            .join('');
+          return `
+            <div class="card">
+              <div class="row" style="justify-content:space-between;">
+                <strong>${esc(title)}</strong>
+                ${statusPill(status)}
+              </div>
+              ${details}
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderSurge(surgeObj) {
+        const root = $('surgeList');
+        const map = new Map(DEFAULT_ZONES.map((z) => [z.key, z.label]));
+        if (surgeObj && typeof surgeObj === 'object') {
+          Object.keys(surgeObj).forEach((k) => {
+            if (!map.has(k)) map.set(k, k.replace(/_/g, ' '));
+          });
+        }
+        const zones = Array.from(map.entries());
+        root.innerHTML = zones.map(([zoneKey, label]) => {
+          const rule = (surgeObj && surgeObj[zoneKey]) || {};
+          const active = Boolean(rule.rainSurge);
+          const mult = rule.multiplier || (active ? 1.5 : 1.0);
+          return `
+            <div class="card" data-zone="${esc(zoneKey)}">
+              <div class="row" style="justify-content:space-between;">
+                <strong>${esc(label)}</strong>
+                <span class="pill ${active ? 'bad' : 'ok'}">${active ? `RAIN SURGE ON (${mult}x)` : 'NORMAL (1.0x)'}</span>
+              </div>
+              <div class="meta">Zone key: <code>/surge_rules/${esc(zoneKey)}</code></div>
+              <div class="row">
+                <button class="btn-sm ${active ? 'btn-green' : 'btn-primary'} toggle-surge-btn" type="button">
+                  ${active ? 'Disable Rain Surge' : 'Enable Rain Surge (1.5x)'}
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        root.querySelectorAll('.toggle-surge-btn').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const zoneKey = btn.closest('.card').dataset.zone;
+            const current = Boolean(surgeObj && surgeObj[zoneKey] && surgeObj[zoneKey].rainSurge);
+            const next = !current;
+            try {
+              await rtdbPut(`surge_rules/${encodeURIComponent(zoneKey)}`, {
+                zone: zoneKey,
+                rainSurge: next,
+                multiplier: next ? 1.5 : 1.0,
+                updatedAt: Date.now()
+              });
+              toast(`Rain Surge ${next ? 'ENABLED' : 'DISABLED'} for ${zoneKey}`);
+              loadAllData();
+            } catch (err) {
+              toast(`Surge update failed: ${err.message}`);
+            }
+          });
+        });
+      }
+
+      async function loadAllData() {
+        if (!isSessionVerified(readSession())) return;
+        try {
+          const [catalogRaw, shopsRaw, ridersRaw, ridesRaw, parcelsRaw, ordersRaw, sosRaw, surgeRaw] = await Promise.all([
+            rtdbGet('shop_catalog'),
+            rtdbGet('shops'),
+            rtdbGet('riders'),
+            rtdbGet('rides'),
+            rtdbGet('parcels'),
+            rtdbGet('orders'),
+            rtdbGet('sos_alerts'),
+            rtdbGet('surge_rules')
+          ]);
+
+          const catalog = entries(catalogRaw);
+          const shops = entries(shopsRaw);
+          const riders = entries(ridersRaw);
+          const rides = entries(ridesRaw);
+          const parcels = entries(parcelsRaw);
+          const orders = entries(ordersRaw);
+          const sos = entries(sosRaw);
+
+          $('statCatalog').textContent = catalog.length;
+          $('statKyc').textContent = `${shops.length} / ${riders.length}`;
+          $('statMobility').textContent = `${rides.length} / ${parcels.length}`;
+          $('statOrdersSos').textContent = `${orders.length} / ${sos.length}`;
+
+          renderCatalog(catalog);
+          renderKycList('shopsKycList', 'shops', shops, 'No shops registered in /shops.');
+          renderKycList('ridersKycList', 'riders', riders, 'No riders registered in /riders.');
+          renderGenericCards('ridesList', rides, 'No live rides in /rides.', false);
+          renderGenericCards('parcelsList', parcels, 'No live parcels in /parcels.', false);
+          renderGenericCards('sosList', sos, 'No active SOS alerts in /sos_alerts.', true);
+          renderGenericCards('ordersList', orders, 'No live orders in /orders.', false);
+          renderSurge(surgeRaw || {});
+        } catch (err) {
+          toast(`RTDB load error: ${err.message}`);
+        }
+      }
+
+      window.addEventListener('storage', (e) => {
+        if (e.key === SESSION_KEY) syncAuthUI();
+      });
+      syncAuthUI();
     })();
   </script>
 </body>
