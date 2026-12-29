@@ -452,7 +452,21 @@
     return rtdbPath('riders/' + p + '/kyc', 'GET');
   }
 
+  async function getProducts() {
+    try {
+      var data = await rtdbPath('products', 'GET');
+      if (!data) data = await rtdbPath('catalog', 'GET');
+      if (Array.isArray(data)) return data.filter(Boolean);
+      if (data && typeof data === 'object') return Object.keys(data).map(function (k) {
+        var item = data[k];
+        return item && typeof item === 'object' ? Object.assign({ id: item.id || k }, item) : item;
+      }).filter(Boolean);
+    } catch (e) {}
+    return [];
+  }
+
   var bridge = {
+    getProducts: getProducts,
     MESSAGES: MESSAGES,
     getConfig: getConfig,
     getGasOtpUrl: getGasOtpUrl,
