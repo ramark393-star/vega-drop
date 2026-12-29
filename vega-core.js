@@ -13,6 +13,13 @@
       head.appendChild(themeCss);
     }
 
+    if (!document.querySelector('script[src*="vega-shared-header.js"]')) {
+      var sh = document.createElement('script');
+      sh.src = 'vega-shared-header.js';
+      sh.defer = true;
+      head.appendChild(sh);
+    }
+
     var css = document.createElement('link');
     css.rel = 'stylesheet';
     css.href = 'vega-consumer-ui.css';
