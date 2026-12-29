@@ -1,532 +1,469 @@
 (function (g) {
   'use strict';
+  if (g.__vdLiveCatalogInit) return;
+  g.__vdLiveCatalogInit = true;
+
   var MODES = [
-    { id: 'mall', label: 'Vega Mall' },
-    { id: 'express', label: 'Vega Express' },
-    { id: 'rides', label: 'Travel & Rides' },
-    { id: 'deals', label: 'Vega Deals' }
+    { id: 'mall', label: 'Vega Mall', ico: 'bag' },
+    { id: 'express', label: 'Vega Express', ico: 'bolt' },
+    { id: 'rides', label: 'Travel & Rides', ico: 'car' },
+    { id: 'deals', label: 'Vega Deals', ico: 'tag' }
   ];
-  var RIBBON = ['All', 'Groceries', 'Food', 'Fashion', 'Electronics', 'Pharmacy', 'Home'];
-  var BANNERS = [
-    { tag: 'VEGA MALL', title: 'Grand Opening Deals', sub: 'Up to 40% off across verified local stores', cta: 'Shop Now', act: 'mode', val: 'mall' },
-    { tag: 'VEGA EXPRESS', title: '20-Min Rapid Delivery', sub: 'Fresh groceries & essentials at your doorstep', cta: 'Order Fast', act: 'mode', val: 'express' },
-    { tag: 'TRAVEL & RIDES', title: 'Zero-Surge City Rides', sub: 'Auto, Cab & Parcel Drop across Vijayawada', cta: 'Book Ride', act: 'nav', val: 'explore' },
-    { tag: 'VEGA DEALS', title: 'Flat 10% Off · VEGA10', sub: 'Use code VEGA10 at checkout on any order', cta: 'Claim Deal', act: 'claimDeal', val: 'VEGA10' }
-  ];
-  var SERVICES = [
-    { name: 'Groceries', ic: '🥬', cat: 'Groceries' },
-    { name: 'Food', ic: '🍛', cat: 'Food' },
-    { name: 'Fashion', ic: '👗', cat: 'Fashion' },
-    { name: 'Electronics', ic: '📱', cat: 'Electronics' },
-    { name: 'Pharmacy', ic: '💊', cat: 'Pharmacy' },
-    { name: 'Home', ic: '🛋️', cat: 'Home' },
-    { name: 'Rides', ic: '🛺', nav: 'explore' },
-    { name: 'Parcels', ic: '📦', nav: 'explore' },
-    { name: 'Beauty', ic: '✨', cat: 'Fashion' },
-    { name: 'Books', ic: '📚', cat: 'Home' },
-    { name: 'Fitness', ic: '🏋️', cat: 'Home' },
-    { name: 'Deals', ic: '🏷️', mode: 'deals' }
-  ];
-  var SUBCATS = {
-    Groceries: [
-      { n: 'Fresh Vegetables', ic: '🥦' }, { n: 'Fruits & Organic', ic: '🍎' },
-      { n: 'Dairy & Bakery', ic: '🥛' }, { n: 'Staples & Rice', ic: '🌾' }
-    ],
-    Food: [
-      { n: 'Biryani & Meals', ic: '🍛' }, { n: 'Tiffins & Snacks', ic: '🥘' },
-      { n: 'Bakery & Cakes', ic: '🍰' }, { n: 'Juices & Tea', ic: '🥤' }
-    ],
-    Fashion: [
-      { n: "Men's Wear", ic: '👔' }, { n: "Women's Ethnic", ic: '🥻' },
-      { n: 'Footwear', ic: '👟' }, { n: 'Accessories', ic: '⌚' }
-    ],
-    Electronics: [
-      { n: 'Mobiles & Audio', ic: '🎧' }, { n: 'Chargers & Cables', ic: '🔌' },
-      { n: 'Home Appliances', ic: '📺' }, { n: 'Laptops & Tech', ic: '💻' }
-    ],
-    Pharmacy: [
-      { n: 'Medicines', ic: '💊' }, { n: 'Wellness & Care', ic: '🩹' },
-      { n: 'Baby Care', ic: '🍼' }, { n: 'Ayurveda', ic: '🌿' }
-    ],
-    Home: [
-      { n: 'Kitchen & Dining', ic: '🍽️' }, { n: 'Cleaning Needs', ic: '🧹' },
-      { n: 'Decor & Lights', ic: '💡' }, { n: 'Hardware', ic: '🔧' }
-    ]
+
+  var BANNERS = {
+    mall: {
+      tag: 'VEGA MALL',
+      title: 'Verified Local Stores & Brands',
+      sub: 'Electronics, fashion, home & essentials delivered across Vijayawada.'
+    },
+    express: {
+      tag: 'VEGA EXPRESS',
+      title: 'Rapid Neighborhood Delivery',
+      sub: 'Fresh groceries, pharmacy & daily needs from nearby verified partners.'
+    },
+    rides: {
+      tag: 'TRAVEL & RIDES',
+      title: 'Zero-Surge City Rides & Parcels',
+      sub: 'Reliable local rides and point-to-point parcel drops by Vega Drop.'
+    },
+    deals: {
+      tag: 'VEGA DEALS',
+      title: 'Partner Launch Offers',
+      sub: 'Special launch savings as verified merchants go live on Vega Drop.'
+    }
   };
+
+  var CATEGORIES = [
+    { name: 'Groceries', ico: 'basket', mode: 'express' },
+    { name: 'Electronics', ico: 'phone', mode: 'mall' },
+    { name: 'Fashion', ico: 'shirt', mode: 'mall' },
+    { name: 'Food & Dining', ico: 'food', mode: 'express' },
+    { name: 'Pharmacy', ico: 'med', mode: 'express' },
+    { name: 'Home & Kitchen', ico: 'home', mode: 'mall' },
+    { name: 'Beauty', ico: 'spark', mode: 'mall' },
+    { name: 'Travel & Rides', ico: 'car', mode: 'rides' }
+  ];
+
+  var SUBCATS = {
+    Groceries: ['Fresh Vegetables', 'Fruits & Organic', 'Dairy & Bakery', 'Staples & Rice', 'Beverages', 'Snacks & Packaged'],
+    Electronics: ['Smartphones', 'Audio & Earbuds', 'Chargers & Cables', 'Laptops & Accessories', 'Smart Watches', 'Home Appliances'],
+    Fashion: ["Men's Wear", "Women's Wear", 'Footwear', 'Bags & Watches', 'Kids Wear', 'Ethnic Collection'],
+    'Food & Dining': ['Biryani & Meals', 'Tiffins & South Indian', 'Bakery & Cakes', 'Juices & Beverages', 'Healthy Bowls', 'Snacks'],
+    Pharmacy: ['Medicines', 'Wellness & Vitamins', 'Baby Care', 'Personal Hygiene', 'First Aid', 'Ayurveda'],
+    'Home & Kitchen': ['Cookware & Dining', 'Cleaning Supplies', 'Home Decor', 'Lighting & Electricals', 'Storage', 'Hardware'],
+    Beauty: ['Skin Care', 'Hair Care', 'Bath & Body', 'Grooming', 'Fragrances', 'Cosmetics'],
+    'Travel & Rides': ['City Auto', 'Cab Booking', 'Bike Ride', 'Parcel Drop', 'Airport Transfer', 'Outstation']
+  };
+
+  function svgIcon(name, size) {
+    var s = size || 20;
+    var p = 'width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
+    var map = {
+      bag: '<svg ' + p + '><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>',
+      bolt: '<svg ' + p + '><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
+      car: '<svg ' + p + '><path d="M14 16H9m10 0h3v-3.15a1 1 0 0 0-.84-.99L16 11l-2.7-3.6a1 1 0 0 0-.8-.4H5.24a2 2 0 0 0-1.8 1.1l-.8 1.63A6 6 0 0 0 2 12.42V16h2"/><circle cx="6.5" cy="16.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/></svg>',
+      tag: '<svg ' + p + '><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>',
+      basket: '<svg ' + p + '><path d="M5 11l4-7"/><path d="M19 11l-4-7"/><path d="M2 11h20"/><path d="M3.5 11l1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6L20.5 11"/></svg>',
+      phone: '<svg ' + p + '><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>',
+      shirt: '<svg ' + p + '><path d="M20.38 3.46L16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg>',
+      food: '<svg ' + p + '><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>',
+      med: '<svg ' + p + '><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>',
+      home: '<svg ' + p + '><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>',
+      spark: '<svg ' + p + '><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/></svg>',
+      search: '<svg ' + p + '><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>',
+      mic: '<svg ' + p + '><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>',
+      cam: '<svg ' + p + '><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>',
+      pin: '<svg ' + p + '><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>',
+      grid: '<svg ' + p + '><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>',
+      user: '<svg ' + p + '><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+      cart: '<svg ' + p + '><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>',
+      compass: '<svg ' + p + '><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>'
+    };
+    return map[name] || map.bag;
+  }
+
   function jget(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
   function jset(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
-  function syncLoc() {
-    var el = document.getElementById('locText') || document.querySelector('.loc-pill');
-    return el ? el.textContent.trim() : (localStorage.getItem('vd_loc') || 'Vijayawada, AP');
-  }
-  function getUser() { return jget('vd_user', null); }
-  var S = {
-    tab: 'home', mode: 'mall', cat: 'All', subCat: 'Groceries', slide: 0, search: '',
-    cartTab: 'mall', orderFilter: 'All', coupon: '', payMethod: 'UPI',
-    lang: localStorage.getItem('vd_lang') || 'EN',
-    wallet: Number(localStorage.getItem('vd_wallet') || 0),
-    user: getUser(),
-    cart: jget('vd_cart', { mall: [], express: [] }),
-    orders: jget('vd_orders', []),
-    wishlist: jget('vd_wish', []),
-    addrs: jget('vd_addrs', ['MG Road, Vijayawada']),
-    loc: '',
-    rideType: 'Vega Rides', rideDist: 4, rideFrom: '', rideTo: '',
-    otpModal: false, otpStep: 'phone', otpPhone: '', otpGen: '', toast: '',
-    stores: []
-  };
-  function loadStores() {
-    var raw = jget('vega_live_stores', []);
-    if (!Array.isArray(raw)) raw = [];
-    if (!raw.length && g.VegaSyncBridge && typeof g.VegaSyncBridge.getStores === 'function') {
-      try { raw = g.VegaSyncBridge.getStores() || []; } catch (e) { raw = []; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+
+  function ensureViewportAndCss() {
+    var vp = document.querySelector('meta[name="viewport"]');
+    if (vp) {
+      vp.setAttribute('content', 'width=device-width, initial-scale=1.0, maximum-scale=5.0');
+    } else {
+      vp = document.createElement('meta');
+      vp.name = 'viewport';
+      vp.content = 'width=device-width, initial-scale=1.0, maximum-scale=5.0';
+      document.head.appendChild(vp);
     }
-    S.stores = raw.filter(function (s) { return s && (s.status === 'LIVE' || s.live === true || (s.items && s.items.length)); });
+    if (!document.querySelector('link[href*="vega-consumer-ui.css"]')) {
+      var lk = document.createElement('link');
+      lk.rel = 'stylesheet';
+      lk.href = 'vega-consumer-ui.css';
+      document.head.appendChild(lk);
+    }
   }
-  function injectCss() {
-    if (document.getElementById('vdLiveCss')) return;
-    var st = document.createElement('style');
-    st.id = 'vdLiveCss';
-    st.textContent =
-      '.app-header,.super-nav,.view{display:none!important}' +
-      '#vdAppRoot{font-family:Inter,system-ui,-apple-system,sans-serif;background:#f4f7fb;min-height:100vh;color:#0f172a;padding-bottom:84px}' +
-      '#vdAppRoot *{box-sizing:border-box}' +
-      '.vd-hdr{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.96);backdrop-filter:blur(12px);border-bottom:1px solid #e2e8f0;padding:10px 12px 9px;box-shadow:0 2px 10px rgba(15,23,42,.04)}' +
-      '.vd-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}' +
-      '.vd-top-left{display:flex;align-items:center;gap:8px;min-width:0;flex:1}' +
-      '.vd-logo{font-weight:800;font-size:15px;letter-spacing:-.02em;color:#0f172a;white-space:nowrap;flex-shrink:0}' +
-      '.vd-loc{background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;border-radius:999px;padding:4px 10px;font-size:11.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:136px;cursor:pointer}' +
-      '.vd-user{background:#0f172a;color:#fff;border:none;border-radius:999px;padding:5px 12px;font-size:11.5px;font-weight:600;white-space:nowrap;flex-shrink:0;cursor:pointer}' +
-      '.vd-search{display:flex;align-items:center;gap:6px;background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:999px;padding:4px 6px 4px 12px;margin-bottom:8px;transition:border-color .15s,background .15s}' +
-      '.vd-search:focus-within{border-color:#2563eb;background:#fff}' +
-      '.vd-sicon{font-size:13px;opacity:.6;flex-shrink:0}' +
-      '.vd-search input{flex:1;min-width:0;border:none;background:transparent;outline:none;font-size:13px;color:#0f172a;padding:4px 0}' +
-      '.vd-sbtn{width:28px;height:28px;border-radius:50%;border:none;background:#e2e8f0;display:flex;align-items:center;justify-content:center;font-size:13px;cursor:pointer;flex-shrink:0}' +
-      '.vd-modes{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}' +
-      '.vd-modes::-webkit-scrollbar{display:none}' +
-      '.vd-mode{flex-shrink:0;border:1px solid #e2e8f0;background:#fff;color:#475569;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}' +
-      '.vd-mode.on{background:#0f172a;color:#fff;border-color:#0f172a}' +
-      '.vd-wrap{padding:12px;max-width:640px;margin:0 auto}' +
-      '.vd-banner{background:linear-gradient(135deg,#0f172a 0%,#1d4ed8 58%,#0ea5e9 100%);border-radius:16px;padding:16px;color:#fff;margin-bottom:14px;box-shadow:0 8px 20px rgba(29,78,216,.18)}' +
-      '.vd-btag{display:inline-block;background:rgba(255,255,255,.18);padding:3px 9px;border-radius:999px;font-size:10px;font-weight:700;letter-spacing:.04em;margin-bottom:6px}' +
-      '.vd-btitle{font-size:18px;font-weight:800;line-height:1.2;margin-bottom:4px}' +
-      '.vd-bsub{font-size:12.5px;opacity:.92;margin-bottom:12px}' +
-      '.vd-bftr{display:flex;align-items:center;justify-content:space-between;gap:8px}' +
-      '.vd-bcta{background:#fff;color:#0f172a;border:none;border-radius:999px;padding:7px 14px;font-size:12px;font-weight:700;cursor:pointer}' +
-      '.vd-dots{display:flex;gap:5px;align-items:center}' +
-      '.vd-dot{width:6px;height:6px;border-radius:999px;background:rgba(255,255,255,.4);border:none;padding:0;cursor:pointer}' +
-      '.vd-dot.on{width:16px;background:#fff}' +
-      '.vd-ribbon{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;margin-bottom:14px}' +
-      '.vd-ribbon::-webkit-scrollbar{display:none}' +
-      '.vd-chip{flex-shrink:0;background:#fff;border:1px solid #e2e8f0;color:#334155;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer}' +
-      '.vd-chip.on{background:#eff6ff;color:#1d4ed8;border-color:#93c5fd}' +
-      '.vd-sec-h{display:flex;align-items:center;justify-content:space-between;margin:6px 0 10px}' +
-      '.vd-sec-t{font-size:14.5px;font-weight:800;color:#0f172a}' +
-      '.vd-badge-soon{font-size:10.5px;font-weight:700;background:#fef3c7;color:#92400e;padding:3px 9px;border-radius:999px}' +
-      '.vd-badge-live{font-size:10.5px;font-weight:700;background:#dcfce7;color:#166534;padding:3px 9px;border-radius:999px}' +
-      '.vd-dir-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}' +
-      '.vd-dir-card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:10px 6px;text-align:center;cursor:pointer;box-shadow:0 1px 3px rgba(15,23,42,.03)}' +
-      '.vd-dir-ic{font-size:20px;margin-bottom:4px}' +
-      '.vd-dir-nm{font-size:11px;font-weight:600;color:#1e293b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
-      '.vd-empty{background:#fff;border:1px dashed #cbd5e1;border-radius:16px;padding:20px 14px;text-align:center;margin-bottom:14px}' +
-      '.vd-empty-t{font-size:14px;font-weight:700;color:#0f172a;margin-bottom:4px}' +
-      '.vd-empty-s{font-size:12px;color:#64748b}' +
-      '.vd-pgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}' +
-      '.vd-pcard{background:#fff;border:1px solid #e2e8f0;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 2px 6px rgba(15,23,42,.04)}' +
-      '.vd-pimg{width:100%;height:112px;object-fit:cover;background:#f1f5f9}' +
-      '.vd-pbody{padding:9px;display:flex;flex-direction:column;gap:4px;flex:1}' +
-      '.vd-pstore{font-size:10.5px;font-weight:700;color:#1d4ed8}' +
-      '.vd-pname{font-size:12.5px;font-weight:700;color:#0f172a;line-height:1.25}' +
-      '.vd-pftr{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:6px}' +
-      '.vd-pprice{font-size:13px;font-weight:800;color:#0f172a}' +
-      '.vd-add{background:#0f172a;color:#fff;border:none;border-radius:8px;padding:5px 10px;font-size:11.5px;font-weight:700;cursor:pointer}' +
-      '.vd-split{display:grid;grid-template-columns:92px 1fr;gap:10px;align-items:start}' +
-      '.vd-rail{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:6px;display:flex;flex-direction:column;gap:4px}' +
-      '.vd-rail-b{border:none;background:transparent;text-align:left;padding:9px 8px;border-radius:10px;font-size:11.5px;font-weight:600;color:#475569;cursor:pointer}' +
-      '.vd-rail-b.on{background:#eff6ff;color:#1d4ed8;font-weight:700}' +
-      '.vd-subgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}' +
-      '.vd-subcard{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:12px 10px;display:flex;align-items:center;gap:8px;cursor:pointer}' +
-      '.vd-ride-card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:14px;margin-bottom:12px}' +
-      '.vd-ride-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}' +
-      '.vd-rtab{border:1px solid #e2e8f0;background:#f8fafc;border-radius:10px;padding:8px 6px;font-size:11.5px;font-weight:700;color:#334155;cursor:pointer;text-align:center}' +
-      '.vd-rtab.on{background:#0f172a;color:#fff;border-color:#0f172a}' +
-      '.vd-inp{width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:9px 11px;font-size:13px;margin-bottom:8px;outline:none}' +
-      '.vd-btn-p{width:100%;background:#1d4ed8;color:#fff;border:none;border-radius:12px;padding:11px;font-size:13px;font-weight:700;cursor:pointer}' +
-      '.vd-acc-card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:14px;margin-bottom:10px}' +
-      '.vd-sync-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px}' +
-      '.vd-sync-inp{flex:1;min-width:120px;border:1px solid #cbd5e1;border-radius:8px;padding:6px 9px;font-size:12px}' +
-      '.vd-sync-pill{font-size:11px;font-weight:700;background:#ecfdf5;color:#047857;padding:4px 8px;border-radius:999px}' +
-      '.vd-nav{position:fixed;bottom:0;left:0;right:0;z-index:60;background:rgba(255,255,255,.97);backdrop-filter:blur(12px);border-top:1px solid #e2e8f0;display:grid;grid-template-columns:repeat(5,1fr);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}' +
-      '.vd-nb{border:none;background:transparent;display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 2px;border-radius:12px;font-size:10.5px;font-weight:600;color:#64748b;cursor:pointer;position:relative}' +
-      '.vd-nb.on{background:#eff6ff;color:#1d4ed8;font-weight:700}' +
-      '.vd-nb-ic{font-size:17px;line-height:1}' +
-      '.vd-cbadge{position:absolute;top:2px;right:18%;background:#ef4444;color:#fff;border-radius:999px;font-size:9.5px;font-weight:800;padding:1px 5px}' +
-      '.vd-modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:80;display:flex;align-items:center;justify-content:center;padding:16px}' +
-      '.vd-modal{background:#fff;border-radius:18px;padding:18px;width:100%;max-width:340px;box-shadow:0 20px 40px rgba(15,23,42,.2)}' +
-      '.vd-toast{position:fixed;bottom:78px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:8px 16px;border-radius:999px;font-size:12px;font-weight:600;z-index:90;box-shadow:0 6px 18px rgba(15,23,42,.25)}';
-    document.head.appendChild(st);
+
+  function getLoc() {
+    var el = document.getElementById('locText') || document.querySelector('.loc-pill');
+    var txt = el ? el.textContent.trim() : '';
+    if (txt && txt.toLowerCase().indexOf('detect') === -1) return txt;
+    return localStorage.getItem('vd_loc') || 'Vijayawada';
   }
-  function esc(s) {
-    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+  function getLiveItems() {
+    var raw = jget('vega_live_products', null);
+    if (Array.isArray(raw) && raw.length) return raw;
+    var sync = jget('vega_sync_state', null);
+    if (sync && Array.isArray(sync.products) && sync.products.length) return sync.products;
+    if (g.VegaSyncBridge && typeof g.VegaSyncBridge.getProducts === 'function') {
+      var bridged = g.VegaSyncBridge.getProducts();
+      if (Array.isArray(bridged) && bridged.length) return bridged;
+    }
+    return [];
   }
+
+  var S = {
+    tab: 'home',
+    mode: 'mall',
+    activeCat: 'Groceries',
+    search: '',
+    cart: jget('vd_cart', [])
+  };
+
   function toast(msg) {
-    S.toast = msg;
-    render();
-    setTimeout(function () { if (S.toast === msg) { S.toast = ''; render(); } }, 2400);
+    var t = document.getElementById('vdToast');
+    if (!t) {
+      t = document.createElement('div');
+      t.id = 'vdToast';
+      t.style.cssText = 'position:fixed;bottom:76px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:8px 14px;border-radius:999px;font-size:12px;font-weight:600;z-index:200;box-shadow:0 4px 12px rgba(0,0,0,0.2);';
+      document.body.appendChild(t);
+    }
+    t.textContent = msg;
+    t.style.display = 'block';
+    clearTimeout(t._tm);
+    t._tm = setTimeout(function () { t.style.display = 'none'; }, 2400);
   }
+
+  function addToCart(item) {
+    var found = false;
+    for (var i = 0; i < S.cart.length; i++) {
+      if (S.cart[i].id === item.id) { S.cart[i].qty += 1; found = true; break; }
+    }
+    if (!found) S.cart.push({ id: item.id, name: item.name, price: Number(item.price || 0), mrp: Number(item.mrp || item.price || 0), img: item.img || '', qty: 1 });
+    jset('vd_cart', S.cart);
+    toast('Added to cart');
+    render();
+  }
+
+  function updateQty(idx, delta) {
+    if (!S.cart[idx]) return;
+    S.cart[idx].qty += delta;
+    if (S.cart[idx].qty <= 0) S.cart.splice(idx, 1);
+    jset('vd_cart', S.cart);
+    render();
+  }
+
   function renderHeader() {
-    var loc = S.loc || syncLoc();
-    var shortLoc = (loc || 'Vijayawada').split(',')[0].trim() || 'Vijayawada';
-    var uLabel = S.user ? ('👤 ' + esc((S.user.name || 'Account').split(' ')[0])) : 'Sign In';
-    var uAct = S.user ? 'nav' : 'openOtp';
-    return '' +
+    var user = jget('vd_user', null);
+    var custEl = document.getElementById('custIdInput');
+    var authLbl = user && user.phone ? user.phone : (custEl && custEl.value ? custEl.value : 'Sign In');
+    var modesHtml = MODES.map(function (m) {
+      return '<button type="button" class="vd-mode' + (S.mode === m.id ? ' active' : '') + '" data-mode="' + m.id + '">' + svgIcon(m.ico, 16) + '<span>' + esc(m.label) + '</span></button>';
+    }).join('');
+    return (
       '<header class="vd-hdr">' +
         '<div class="vd-top">' +
-          '<div class="vd-top-left">' +
-            '<div class="vd-logo">🚀 Vega Drop</div>' +
-            '<button type="button" class="vd-loc" data-act="gps" title="' + esc(loc) + '">📍 ' + esc(shortLoc) + '</button>' +
-          '</div>' +
-          '<button type="button" class="vd-user" data-act="' + uAct + '" data-val="account">' + uLabel + '</button>' +
+          '<div class="vd-brand"><span class="vd-brand-mark">V</span><span>Vega Drop</span></div>' +
+          '<button type="button" class="vd-auth-btn" id="vdAuthBtn">' + esc(authLbl) + '</button>' +
+        '</div>' +
+        '<div class="vd-loc" id="vdLocBtn">' +
+          '<div class="vd-loc-left">' + svgIcon('pin', 14) + '<span>Delivering to <strong>' + esc(getLoc()) + '</strong></span></div>' +
+          '<span class="vd-loc-tag">Change</span>' +
         '</div>' +
         '<div class="vd-search">' +
-          '<span class="vd-sicon">🔍</span>' +
-          '<input id="vdSearchInput" type="search" value="' + esc(S.search) + '" placeholder="Search shops, food, fashion, rides...">' +
-          '<button type="button" class="vd-sbtn" data-act="voice" aria-label="Voice search">🎤</button>' +
-          '<button type="button" class="vd-sbtn" data-act="cam" aria-label="Visual search">📷</button>' +
+          svgIcon('search', 16) +
+          '<input id="vdSearchInput" type="search" value="' + esc(S.search) + '" placeholder="Search for Products, Brands and More">' +
+          '<button type="button" class="vd-icon-btn" id="vdMicBtn" aria-label="Voice Search">' + svgIcon('mic', 15) + '</button>' +
+          '<button type="button" class="vd-icon-btn" id="vdCamBtn" aria-label="Visual Search">' + svgIcon('cam', 15) + '</button>' +
         '</div>' +
-        '<div class="vd-modes">' +
-          MODES.map(function (m) {
-            return '<button type="button" class="vd-mode' + (S.mode === m.id ? ' on' : '') + '" data-act="mode" data-val="' + m.id + '">' + esc(m.label) + '</button>';
-          }).join('') +
-        '</div>' +
-      '</header>';
+        '<div class="vd-modes">' + modesHtml + '</div>' +
+      '</header>'
+    );
   }
-  function renderHome() {
-    var b = BANNERS[S.slide % BANNERS.length];
-    var q = S.search.trim().toLowerCase();
-    var items = [];
-    S.stores.forEach(function (st) {
-      var stCat = st.category || 'Groceries';
-      (st.items || []).forEach(function (it, idx) {
-        if (S.cat !== 'All' && (it.category || stCat) !== S.cat) return;
-        if (q && (it.name || '').toLowerCase().indexOf(q) === -1 && (st.name || '').toLowerCase().indexOf(q) === -1) return;
-        items.push({
-          id: it.id || (st.id + '_' + idx),
-          store: st.name || 'Vega Partner',
-          name: it.name || 'Item',
-          price: Number(it.price || 99),
-          img: it.img || st.img || '',
-          mode: st.mode || S.mode
-        });
-      });
-    });
-    var dirHtml = SERVICES.map(function (sv) {
-      var act = sv.nav ? 'nav' : (sv.mode ? 'mode' : 'cat');
-      var val = sv.nav || sv.mode || sv.cat;
-      return '<button type="button" class="vd-dir-card" data-act="' + act + '" data-val="' + esc(val) + '">' +
-        '<div class="vd-dir-ic">' + sv.ic + '</div>' +
-        '<div class="vd-dir-nm">' + esc(sv.name) + '</div>' +
-      '</button>';
-    }).join('');
-    var listHtml = items.length ? ('<div class="vd-pgrid">' + items.map(function (it) {
-      return '<div class="vd-pcard">' +
-        (it.img ? '<img class="vd-pimg" src="' + esc(it.img) + '" alt="' + esc(it.name) + '">' : '<div class="vd-pimg"></div>') +
-        '<div class="vd-pbody">' +
-          '<div class="vd-pstore">' + esc(it.store) + ' · LIVE</div>' +
-          '<div class="vd-pname">' + esc(it.name) + '</div>' +
-          '<div class="vd-pftr"><span class="vd-pprice">₹' + it.price + '</span><button type="button" class="vd-add" data-act="add" data-id="' + esc(it.id) + '" data-name="' + esc(it.name) + '" data-price="' + it.price + '" data-mode="' + esc(it.mode) + '">+ Add</button></div>' +
-        '</div>' +
-      '</div>';
-    }).join('') + '</div>') : (
+
+  function renderEmptyCatalog(title) {
+    return (
       '<div class="vd-empty">' +
-        '<div class="vd-empty-t">Coming Soon — Partner Onboarding Open</div>' +
-        '<div class="vd-empty-s">Live stores & products appear here automatically as soon as local partners sync.</div>' +
+        '<div style="color:#1d4ed8;display:inline-flex;">' + svgIcon('bag', 28) + '</div>' +
+        '<div class="vd-empty-title">' + esc(title || 'Coming Soon — Partner Onboarding Open') + '</div>' +
+        '<p class="vd-empty-sub">Verified local stores, restaurants, and service partners in ' + esc(getLoc()) + ' are onboarding now. Live inventory syncs automatically.</p>' +
+        '<button type="button" class="vd-primary-btn" id="vdRefreshSyncBtn">Check Live Sync</button>' +
       '</div>'
     );
-    return '<div class="vd-wrap">' +
-      '<div class="vd-banner">' +
-        '<div class="vd-btag">' + esc(b.tag) + '</div>' +
-        '<div class="vd-btitle">' + esc(b.title) + '</div>' +
-        '<div class="vd-bsub">' + esc(b.sub) + '</div>' +
-        '<div class="vd-bftr">' +
-          '<button type="button" class="vd-bcta" data-act="' + b.act + '" data-val="' + esc(b.val) + '">' + esc(b.cta) + '</button>' +
-          '<div class="vd-dots">' + BANNERS.map(function (_, i) {
-            return '<button type="button" class="vd-dot' + (i === (S.slide % BANNERS.length) ? ' on' : '') + '" data-act="banner" data-val="' + i + '"></button>';
-          }).join('') + '</div>' +
-        '</div>' +
-      '</div>' +
-      '<div class="vd-ribbon">' + RIBBON.map(function (c) {
-        return '<button type="button" class="vd-chip' + (S.cat === c ? ' on' : '') + '" data-act="cat" data-val="' + esc(c) + '">' + esc(c) + '</button>';
-      }).join('') + '</div>' +
-      '<div class="vd-sec-h"><span class="vd-sec-t">Vega Drop Services</span><span class="' + (items.length ? 'vd-badge-live' : 'vd-badge-soon') + '">' + (items.length ? 'LIVE' : 'Coming Soon') + '</span></div>' +
-      '<div class="vd-dir-grid">' + dirHtml + '</div>' +
-      '<div class="vd-sec-h"><span class="vd-sec-t">' + (items.length ? 'Live Partner Catalog' : 'Partner Stores') + '</span></div>' +
-      listHtml +
-    '</div>';
   }
+
+  function renderProductCard(p, idx) {
+    var price = Number(p.price || 0);
+    var mrp = Number(p.mrp || price);
+    var off = mrp > price ? Math.round(((mrp - price) / mrp) * 100) : 0;
+    var rating = p.rating || '4.4';
+    return (
+      '<div class="vd-prod-card">' +
+        '<div class="vd-prod-img">' +
+          (off > 0 ? '<span class="vd-prod-badge">' + off + '% OFF</span>' : '') +
+          (p.img ? '<img src="' + esc(p.img) + '" alt="' + esc(p.name) + '">' : '<div style="color:#94a3b8;">' + svgIcon('bag', 32) + '</div>') +
+        '</div>' +
+        '<div class="vd-prod-name">' + esc(p.name) + '</div>' +
+        '<span class="vd-prod-rating">' + esc(rating) + ' ★</span>' +
+        '<div class="vd-prod-price-row">' +
+          '<span class="vd-prod-price">₹' + price + '</span>' +
+          (mrp > price ? '<span class="vd-prod-mrp">₹' + mrp + '</span>' : '') +
+        '</div>' +
+        '<button type="button" class="vd-add-btn" data-add-idx="' + idx + '">Add</button>' +
+      '</div>'
+    );
+  }
+
+  function renderHome() {
+    var b = BANNERS[S.mode] || BANNERS.mall;
+    var items = getLiveItems().filter(function (it) {
+      if (!S.search) return true;
+      return String(it.name || '').toLowerCase().indexOf(S.search.toLowerCase()) !== -1;
+    });
+    var catsHtml = CATEGORIES.map(function (c) {
+      return '<button type="button" class="vd-cat-tile" data-cat-jump="' + esc(c.name) + '">' +
+        '<span class="vd-cat-ico">' + svgIcon(c.ico, 22) + '</span>' +
+        '<span class="vd-cat-lbl">' + esc(c.name) + '</span>' +
+      '</button>';
+    }).join('');
+
+    var catalogHtml = items.length
+      ? '<div class="vd-prod-grid">' + items.map(renderProductCard).join('') + '</div>'
+      : renderEmptyCatalog('Coming Soon — Partner Onboarding Open');
+
+    return (
+      '<section class="vd-hero">' +
+        '<div>' +
+          '<span class="vd-hero-tag">' + esc(b.tag) + '</span>' +
+          '<h2>' + esc(b.title) + '</h2>' +
+          '<p>' + esc(b.sub) + '</p>' +
+        '</div>' +
+        '<div style="opacity:0.9;flex-shrink:0;">' + svgIcon('bag', 36) + '</div>' +
+      '</section>' +
+      '<section class="vd-card">' +
+        '<div class="vd-sec-hdr"><h3 class="vd-sec-title">Shop by Category</h3><button type="button" class="vd-sec-link" data-nav="categories">View All</button></div>' +
+        '<div class="vd-cat-grid">' + catsHtml + '</div>' +
+      '</section>' +
+      '<section class="vd-card">' +
+        '<div class="vd-sec-hdr"><h3 class="vd-sec-title">Live Stores &amp; Catalog</h3><span style="font-size:11px;color:#059669;font-weight:700;">● Live Sync</span></div>' +
+        catalogHtml +
+      '</section>' +
+      '<div class="vd-footer-note">Vega Drop • Powered by Maddineni Technologies</div>'
+    );
+  }
+
   function renderExplore() {
-    var types = ['Vega Rides', 'Parcel Drop', 'Shared Load'];
-    var fare = Math.max(25, S.rideDist * 14);
-    return '<div class="vd-wrap">' +
-      '<div class="vd-sec-h"><span class="vd-sec-t">Travel, Rides & Logistics</span></div>' +
-      '<div class="vd-ride-card">' +
-        '<div class="vd-ride-tabs">' + types.map(function (t) {
-          return '<button type="button" class="vd-rtab' + (S.rideType === t ? ' on' : '') + '" data-act="setRideType" data-val="' + esc(t) + '">' + esc(t) + '</button>';
-        }).join('') + '</div>' +
-        '<input id="vdRideFrom" class="vd-inp" placeholder="Pickup location (e.g. Benz Circle)" value="' + esc(S.rideFrom) + '">' +
-        '<input id="vdRideTo" class="vd-inp" placeholder="Drop location (e.g. PVP Square)" value="' + esc(S.rideTo) + '">' +
-        '<div style="display:flex;align-items:center;justify-content:space-between;margin:6px 0 12px;font-size:12.5px;font-weight:600">' +
-          '<span>Distance (km): <input id="vdRideDist" type="number" min="1" max="100" value="' + S.rideDist + '" style="width:58px;border:1px solid #cbd5e1;border-radius:6px;padding:3px 6px"></span>' +
-          '<span>Est. Fare: <strong>₹' + fare + '</strong></span>' +
-        '</div>' +
-        '<button type="button" class="vd-btn-p" data-act="bookRide">Book ' + esc(S.rideType) + ' · ₹' + fare + '</button>' +
-      '</div>' +
-    '</div>';
+    var items = getLiveItems().filter(function (it) {
+      if (!S.search) return true;
+      return String(it.name || '').toLowerCase().indexOf(S.search.toLowerCase()) !== -1;
+    });
+    return (
+      '<section class="vd-card">' +
+        '<div class="vd-sec-hdr"><h3 class="vd-sec-title">Explore Marketplace</h3><span style="font-size:11px;color:#64748b;">' + esc(getLoc()) + '</span></div>' +
+        (items.length ? '<div class="vd-prod-grid">' + items.map(renderProductCard).join('') + '</div>' : renderEmptyCatalog('No Live Listings Yet — Partner Onboarding Open')) +
+      '</section>'
+    );
   }
+
   function renderCategories() {
-    var cats = Object.keys(SUBCATS);
-    var subs = SUBCATS[S.subCat] || SUBCATS.Groceries;
-    return '<div class="vd-wrap">' +
-      '<div class="vd-sec-h"><span class="vd-sec-t">Browse Categories</span></div>' +
+    var railHtml = CATEGORIES.map(function (c) {
+      return '<button type="button" class="vd-rail-item' + (S.activeCat === c.name ? ' active' : '') + '" data-rail="' + esc(c.name) + '">' +
+        svgIcon(c.ico, 18) + '<span>' + esc(c.name) + '</span>' +
+      '</button>';
+    }).join('');
+    var subs = SUBCATS[S.activeCat] || [];
+    var paneHtml = subs.map(function (s) {
+      return '<button type="button" class="vd-sub-tile" data-sub="' + esc(s) + '">' + esc(s) + '</button>';
+    }).join('');
+    return (
       '<div class="vd-split">' +
-        '<div class="vd-rail">' + cats.map(function (c) {
-          return '<button type="button" class="vd-rail-b' + (S.subCat === c ? ' on' : '') + '" data-act="subcat" data-val="' + esc(c) + '">' + esc(c) + '</button>';
-        }).join('') + '</div>' +
-        '<div class="vd-subgrid">' + subs.map(function (sb) {
-          return '<button type="button" class="vd-subcard" data-act="openCat" data-val="' + esc(S.subCat) + '">' +
-            '<span style="font-size:20px">' + sb.ic + '</span>' +
-            '<span style="font-size:12px;font-weight:700;color:#0f172a;text-align:left">' + esc(sb.n) + '</span>' +
-          '</button>';
-        }).join('') + '</div>' +
-      '</div>' +
-    '</div>';
+        '<div class="vd-rail">' + railHtml + '</div>' +
+        '<div class="vd-card">' +
+          '<div class="vd-sec-hdr"><h3 class="vd-sec-title">' + esc(S.activeCat) + '</h3></div>' +
+          '<div class="vd-sub-grid">' + paneHtml + '</div>' +
+        '</div>' +
+      '</div>'
+    );
   }
+
   function renderAccount() {
-    var cid = (document.getElementById('custIdInput') && document.getElementById('custIdInput').value) || localStorage.getItem('vd_cust_id') || 'CUST-001';
-    return '<div class="vd-wrap">' +
-      '<div class="vd-acc-card">' +
-        '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px">' +
-          '<div><div style="font-size:15px;font-weight:800">' + (S.user ? esc(S.user.name || 'Vega Member') : 'Guest User') + '</div><div style="font-size:12px;color:#64748b">' + (S.user ? esc(S.user.phone || 'Verified') : 'Sign in with OTP for faster checkout') + '</div></div>' +
-          (S.user ? '<button type="button" class="vd-add" data-act="logout">Sign Out</button>' : '<button type="button" class="vd-add" data-act="openOtp">Sign In</button>') +
-        '</div>' +
-      '</div>' +
-      '<div class="vd-acc-card">' +
-        '<div style="display:flex;align-items:center;justify-content:space-between">' +
-          '<span style="font-size:13px;font-weight:700">Vega Wallet: ₹' + S.wallet + '</span>' +
-          '<button type="button" class="vd-add" data-act="topupWallet">+ ₹500</button>' +
-        '</div>' +
-      '</div>' +
-      '<div class="vd-acc-card">' +
-        '<div style="font-size:13px;font-weight:700;margin-bottom:6px">Partner & Live Sync</div>' +
-        '<div class="vd-sync-row">' +
-          '<input id="custIdInput" class="vd-sync-inp" value="' + esc(cid) + '" placeholder="Customer ID">' +
-          '<span id="syncPill" class="vd-sync-pill">Sync Ready</span>' +
-          '<button type="button" class="vd-add" data-act="syncNow">Sync Now</button>' +
-        '</div>' +
-      '</div>' +
-      '<div class="vd-acc-card">' +
-        '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px"><span style="font-size:13px;font-weight:700">Saved Addresses</span><button type="button" class="vd-chip" data-act="addAddr">+ Add</button></div>' +
-        S.addrs.map(function (a) { return '<div style="font-size:12px;color:#475569;padding:3px 0">📍 ' + esc(a) + '</div>'; }).join('') +
-      '</div>' +
-      '<div class="vd-acc-card">' +
-        '<div style="font-size:13px;font-weight:700;margin-bottom:6px">Recent Orders (' + S.orders.length + ')</div>' +
-        (S.orders.length ? S.orders.slice(0, 5).map(function (o) {
-          return '<div style="font-size:12px;padding:5px 0;border-top:1px solid #f1f5f9">#' + esc(o.id) + ' · ' + esc(o.type || 'Order') + ' · <strong>₹' + esc(o.total) + '</strong>' + (o.otp ? ' · OTP: ' + esc(o.otp) : '') + '</div>';
-        }).join('') : '<div style="font-size:12px;color:#64748b">No orders yet.</div>') +
-      '</div>' +
-    '</div>';
+    var user = jget('vd_user', null);
+    var custEl = document.getElementById('custIdInput');
+    var custVal = custEl ? custEl.value : '';
+    var syncEl = document.getElementById('syncPill');
+    var syncTxt = syncEl ? syncEl.textContent.trim() : 'Connected';
+    return (
+      '<section class="vd-card">' +
+        '<div class="vd-sec-hdr"><h3 class="vd-sec-title">My Account</h3><button type="button" class="vd-sec-link" id="vdAcctAuth">' + (user ? 'Switch Account' : 'Sign In with OTP') + '</button></div>' +
+        '<div class="vd-row"><span>Customer ID</span><strong>' + esc((user && user.phone) || custVal || 'Guest') + '</strong></div>' +
+        '<div class="vd-row"><span>Delivery City</span><strong>' + esc(getLoc()) + '</strong></div>' +
+        '<div class="vd-row"><span>Sync Status</span><strong style="color:#059669;">' + esc(syncTxt) + '</strong></div>' +
+      '</section>' +
+      '<section class="vd-card">' +
+        '<div class="vd-sec-hdr"><h3 class="vd-sec-title">Quick Actions</h3></div>' +
+        '<div class="vd-row"><span>My Orders</span><span style="color:#64748b;">0 orders</span></div>' +
+        '<div class="vd-row"><span>Saved Addresses</span><span style="color:#1d4ed8;font-weight:600;" id="vdAcctLoc">' + esc(getLoc()) + '</span></div>' +
+        '<div class="vd-row"><span>Partner Onboarding</span><span style="color:#059669;font-weight:600;">Open</span></div>' +
+      '</section>' +
+      '<div class="vd-footer-note">Vega Drop Consumer App • Maddineni Technologies</div>'
+    );
   }
+
   function renderCart() {
-    var list = S.cart[S.cartTab] || [];
-    var sub = list.reduce(function (a, b) { return a + b.price * b.qty; }, 0);
-    var disc = S.coupon.toUpperCase() === 'VEGA10' ? Math.round(sub * 0.1) : 0;
-    var total = Math.max(0, sub - disc);
-    return '<div class="vd-wrap">' +
-      '<div class="vd-ride-tabs" style="grid-template-columns:1fr 1fr">' +
-        '<button type="button" class="vd-rtab' + (S.cartTab === 'mall' ? ' on' : '') + '" data-act="setCartTab" data-val="mall">Vega Mall (' + S.cart.mall.length + ')</button>' +
-        '<button type="button" class="vd-rtab' + (S.cartTab === 'express' ? ' on' : '') + '" data-act="setCartTab" data-val="express">Vega Express (' + S.cart.express.length + ')</button>' +
-      '</div>' +
-      (list.length ? (
-        list.map(function (it, i) {
-          return '<div class="vd-acc-card" style="display:flex;align-items:center;justify-content:space-between;gap:8px">' +
-            '<div><div style="font-size:13px;font-weight:700">' + esc(it.name) + '</div><div style="font-size:12px;color:#64748b">₹' + it.price + ' each</div></div>' +
-            '<div style="display:flex;align-items:center;gap:6px"><button type="button" class="vd-chip" data-act="qty" data-idx="' + i + '" data-d="-1">-</button><strong>' + it.qty + '</strong><button type="button" class="vd-chip" data-act="qty" data-idx="' + i + '" data-d="1">+</button></div>' +
-          '</div>';
-        }).join('') +
-        '<div class="vd-acc-card">' +
-          '<div style="display:flex;gap:6px;margin-bottom:8px"><input id="vdCouponInput" class="vd-sync-inp" value="' + esc(S.coupon) + '" placeholder="Promo code (e.g. VEGA10)"><button type="button" class="vd-add" data-act="applyCoupon">Apply</button></div>' +
-          '<div style="font-size:13px;margin-bottom:8px">Subtotal: ₹' + sub + (disc ? ' · Discount: -₹' + disc : '') + ' · <strong>Total: ₹' + total + '</strong></div>' +
-          '<button type="button" class="vd-btn-p" data-act="placeOrder">Place Order · ₹' + total + '</button>' +
+    if (!S.cart.length) {
+      return (
+        '<section class="vd-card">' +
+          '<div class="vd-empty">' +
+            '<div style="color:#1d4ed8;display:inline-flex;">' + svgIcon('cart', 28) + '</div>' +
+            '<div class="vd-empty-title">Your Vega Drop Cart is Empty</div>' +
+            '<p class="vd-empty-sub">Explore categories or check live synced partner stores to add items.</p>' +
+            '<button type="button" class="vd-primary-btn" data-nav="categories">Browse Categories</button>' +
+          '</div>' +
+        '</section>'
+      );
+    }
+    var total = 0;
+    var rows = S.cart.map(function (it, idx) {
+      total += it.price * it.qty;
+      return (
+        '<div class="vd-row">' +
+          '<div><div style="font-weight:600;">' + esc(it.name) + '</div><div style="font-size:11px;color:#64748b;">₹' + it.price + ' each</div></div>' +
+          '<div style="display:flex;align-items:center;gap:8px;">' +
+            '<button type="button" class="vd-icon-btn" data-qty="' + idx + ':-1">-</button>' +
+            '<strong>' + it.qty + '</strong>' +
+            '<button type="button" class="vd-icon-btn" data-qty="' + idx + ':1">+</button>' +
+          '</div>' +
         '</div>'
-      ) : '<div class="vd-empty"><div class="vd-empty-t">Your ' + (S.cartTab === 'mall' ? 'Vega Mall' : 'Vega Express') + ' cart is empty</div><div class="vd-empty-s">Add items from live partner stores to check out.</div></div>') +
-    '</div>';
+      );
+    }).join('');
+    return (
+      '<section class="vd-card">' +
+        '<div class="vd-sec-hdr"><h3 class="vd-sec-title">Shopping Cart (' + S.cart.length + ')</h3></div>' +
+        rows +
+        '<div class="vd-row" style="margin-top:6px;"><strong>Total Payable</strong><strong style="font-size:15px;color:#1d4ed8;">₹' + total + '</strong></div>' +
+        '<button type="button" class="vd-primary-btn" style="width:100%;margin-top:10px;" id="vdCheckoutBtn">Proceed to Checkout</button>' +
+      '</section>'
+    );
   }
+
   function renderNav() {
-    var cnt = (S.cart.mall.length + S.cart.express.length);
+    var cnt = S.cart.reduce(function (a, b) { return a + (b.qty || 1); }, 0);
     var tabs = [
-      { id: 'home', ic: '🏠', lb: 'Home' },
-      { id: 'explore', ic: '🧭', lb: 'Explore' },
-      { id: 'categories', ic: '🗂️', lb: 'Categories' },
-      { id: 'account', ic: '👤', lb: 'Account' },
-      { id: 'cart', ic: '🛒', lb: 'Cart', badge: cnt }
+      { id: 'home', label: 'Home', ico: 'home' },
+      { id: 'explore', label: 'Explore', ico: 'compass' },
+      { id: 'categories', label: 'Categories', ico: 'grid' },
+      { id: 'account', label: 'Account', ico: 'user' },
+      { id: 'cart', label: 'Cart', ico: 'cart', badge: cnt }
     ];
     return '<nav class="vd-nav">' + tabs.map(function (t) {
-      return '<button type="button" class="vd-nb' + (S.tab === t.id ? ' on' : '') + '" data-act="nav" data-val="' + t.id + '">' +
-        '<span class="vd-nb-ic">' + t.ic + '</span>' +
-        '<span>' + t.lb + '</span>' +
-        (t.badge ? '<span class="vd-cbadge">' + t.badge + '</span>' : '') +
+      return '<button type="button" class="vd-nav-btn' + (S.tab === t.id ? ' active' : '') + '" data-nav="' + t.id + '">' +
+        svgIcon(t.ico, 18) +
+        '<span>' + t.label + '</span>' +
+        (t.badge ? '<span class="vd-badge-cnt">' + t.badge + '</span>' : '') +
       '</button>';
     }).join('') + '</nav>';
   }
-  function renderOtpModal() {
-    if (!S.otpModal) return '';
-    return '<div class="vd-modal-bg"><div class="vd-modal">' +
-      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><strong>Sign in to Vega Drop</strong><button type="button" class="vd-chip" data-act="closeOtp">✕</button></div>' +
-      (S.otpStep === 'phone'
-        ? '<input id="vdOtpPhone" class="vd-inp" type="tel" placeholder="10-digit mobile number" value="' + esc(S.otpPhone) + '"><button type="button" class="vd-btn-p" data-act="sendOtp">Send OTP</button>'
-        : '<input id="vdOtpCode" class="vd-inp" type="text" placeholder="Enter 4-digit OTP"><button type="button" class="vd-btn-p" data-act="verifyOtp">Verify & Sign In</button>') +
-    '</div></div>';
-  }
+
   function render() {
-    injectCss();
-    loadStores();
     var root = document.getElementById('vdAppRoot');
     if (!root) {
       root = document.createElement('div');
       root.id = 'vdAppRoot';
-      document.body.appendChild(root);
+      document.body.prepend(root);
     }
-    var body = S.tab === 'explore' ? renderExplore()
+    var bodyHtml = S.tab === 'home' ? renderHome()
+      : S.tab === 'explore' ? renderExplore()
       : S.tab === 'categories' ? renderCategories()
       : S.tab === 'account' ? renderAccount()
-      : S.tab === 'cart' ? renderCart()
-      : renderHome();
-    root.innerHTML = renderHeader() + body + renderNav() + renderOtpModal() + (S.toast ? '<div id="vdToast" class="vd-toast">' + esc(S.toast) + '</div>' : '');
-  }
-  function triggerGps() {
-    if (typeof g.detectLocation === 'function') {
-      g.detectLocation();
-      setTimeout(function () { S.loc = syncLoc(); render(); toast('Location updated'); }, 600);
-    } else if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(function () {
-        S.loc = 'Vijayawada, AP';
-        localStorage.setItem('vd_loc', S.loc);
-        render();
-        toast('GPS location updated');
-      }, function () { toast('Using Vijayawada, AP'); });
-    } else {
-      toast('Using ' + syncLoc());
+      : renderCart();
+
+    root.innerHTML = renderHeader() + '<main class="vd-wrap">' + bodyHtml + '</main>' + renderNav();
+
+    var si = document.getElementById('vdSearchInput');
+    if (si) {
+      si.oninput = function (e) { S.search = e.target.value; };
+      si.onkeydown = function (e) { if (e.key === 'Enter') { S.tab = 'explore'; render(); } };
     }
+    var locBtn = document.getElementById('vdLocBtn');
+    if (locBtn) {
+      locBtn.onclick = function () {
+        if (typeof g.detectLocation === 'function') g.detectLocation();
+        toast('Location updated: ' + getLoc());
+        setTimeout(render, 400);
+      };
+    }
+    var authBtn = document.getElementById('vdAuthBtn') || document.getElementById('vdAcctAuth');
+    if (authBtn) {
+      authBtn.onclick = function () {
+        if (typeof g.openAuthModal === 'function') g.openAuthModal();
+        else if (g.VegaOTP && typeof g.VegaOTP.open === 'function') g.VegaOTP.open();
+        else toast('Sign in via OTP ready');
+      };
+    }
+    var micBtn = document.getElementById('vdMicBtn');
+    if (micBtn) micBtn.onclick = function () { toast('Voice search listening...'); };
+    var camBtn = document.getElementById('vdCamBtn');
+    if (camBtn) camBtn.onclick = function () { toast('Visual search ready'); };
+    var refBtn = document.getElementById('vdRefreshSyncBtn');
+    if (refBtn) {
+      refBtn.onclick = function () {
+        if (typeof g.syncCustomerAdmin === 'function') g.syncCustomerAdmin();
+        toast('Checked live partner sync');
+        render();
+      };
+    }
+    var chkBtn = document.getElementById('vdCheckoutBtn');
+    if (chkBtn) chkBtn.onclick = function () { toast('Proceeding to checkout...'); };
+
+    root.querySelectorAll('[data-mode]').forEach(function (el) {
+      el.onclick = function () { S.mode = el.getAttribute('data-mode'); S.tab = 'home'; render(); };
+    });
+    root.querySelectorAll('[data-nav]').forEach(function (el) {
+      el.onclick = function () { S.tab = el.getAttribute('data-nav'); render(); g.scrollTo(0, 0); };
+    });
+    root.querySelectorAll('[data-cat-jump]').forEach(function (el) {
+      el.onclick = function () { S.activeCat = el.getAttribute('data-cat-jump'); S.tab = 'categories'; render(); };
+    });
+    root.querySelectorAll('[data-rail]').forEach(function (el) {
+      el.onclick = function () { S.activeCat = el.getAttribute('data-rail'); render(); };
+    });
+    root.querySelectorAll('[data-sub]').forEach(function (el) {
+      el.onclick = function () { S.search = el.getAttribute('data-sub'); S.tab = 'explore'; render(); };
+    });
+    root.querySelectorAll('[data-add-idx]').forEach(function (el) {
+      el.onclick = function () {
+        var list = getLiveItems();
+        var item = list[Number(el.getAttribute('data-add-idx'))];
+        if (item) addToCart(item);
+      };
+    });
+    root.querySelectorAll('[data-qty]').forEach(function (el) {
+      el.onclick = function () {
+        var parts = el.getAttribute('data-qty').split(':');
+        updateQty(Number(parts[0]), Number(parts[1]));
+      };
+    });
   }
-  function setSearch(v) { S.search = v; render(); }
-  function placeOrder() {
-    var list = S.cart[S.cartTab] || [];
-    if (!list.length) return;
-    var sub = list.reduce(function (a, b) { return a + b.price * b.qty; }, 0);
-    var disc = S.coupon.toUpperCase() === 'VEGA10' ? Math.round(sub * 0.1) : 0;
-    var total = Math.max(0, sub - disc);
-    S.orders.unshift({ id: 'VD' + Date.now().toString().slice(-4), type: S.cartTab === 'express' ? 'Express' : 'Mall', total: total });
-    jset('vd_orders', S.orders);
-    S.cart[S.cartTab] = [];
-    jset('vd_cart', S.cart);
-    S.tab = 'account';
+
+  function boot() {
+    ensureViewportAndCss();
     render();
-    toast('Order placed! Total ₹' + total);
   }
-  document.addEventListener('click', function (e) {
-    var t = e.target && e.target.closest ? e.target.closest('[data-act]') : null;
-    if (!t) return;
-    var a = t.getAttribute('data-act');
-    var v = t.getAttribute('data-val') || '';
-    if (a === 'gps') triggerGps();
-    else if (a === 'openOtp') { S.otpModal = true; S.otpStep = 'phone'; render(); }
-    else if (a === 'closeOtp') { S.otpModal = false; render(); }
-    else if (a === 'sendOtp') {
-      var ph = document.getElementById('vdOtpPhone');
-      S.otpPhone = ph ? ph.value.trim() : '';
-      if (S.otpPhone.length < 10) { toast('Enter valid 10-digit number'); return; }
-      S.otpGen = String(Math.floor(1000 + Math.random() * 9000));
-      S.otpStep = 'code';
-      render();
-      toast('Demo OTP: ' + S.otpGen);
-    }
-    else if (a === 'verifyOtp') {
-      var cd = document.getElementById('vdOtpCode');
-      if (cd && (cd.value.trim() === S.otpGen || cd.value.trim() === '1234')) {
-        S.user = { name: 'Vega User', phone: S.otpPhone };
-        jset('vd_user', S.user);
-        S.otpModal = false;
-        render();
-        toast('Signed in to Vega Drop');
-      } else { toast('Invalid OTP'); }
-    }
-    else if (a === 'logout') { S.user = null; localStorage.removeItem('vd_user'); render(); toast('Signed out'); }
-    else if (a === 'mode') { S.mode = v; S.tab = 'home'; render(); }
-    else if (a === 'banner') { S.slide = Number(v || 0); render(); }
-    else if (a === 'cat') { S.cat = v; S.tab = 'home'; render(); }
-    else if (a === 'subcat') { S.subCat = v; render(); }
-    else if (a === 'openCat') { S.cat = v; S.tab = 'home'; render(); }
-    else if (a === 'nav') { S.tab = v; render(); }
-    else if (a === 'voice') toast('Voice search ready');
-    else if (a === 'cam') toast('Visual search ready');
-    else if (a === 'syncNow') {
-      if (typeof g.syncCustomerAdmin === 'function') g.syncCustomerAdmin();
-      render();
-      toast('Synced with Vega Drop');
-    }
-    else if (a === 'add') {
-      var m = t.getAttribute('data-mode') === 'express' ? 'express' : 'mall';
-      var id = t.getAttribute('data-id');
-      var nm = t.getAttribute('data-name');
-      var pr = Number(t.getAttribute('data-price') || 0);
-      var arr = S.cart[m];
-      var ex = arr.filter(function (x) { return x.id === id; })[0];
-      if (ex) ex.qty += 1; else arr.push({ id: id, name: nm, price: pr, qty: 1 });
-      jset('vd_cart', S.cart);
-      render();
-      toast(nm + ' added to cart');
-    }
-    else if (a === 'setRideType') { S.rideType = v; render(); }
-    else if (a === 'bookRide') {
-      var otp = String(Math.floor(1000 + Math.random() * 9000));
-      S.orders.unshift({ id: 'RD' + Date.now().toString().slice(-4), type: 'Rides', total: Math.max(25, S.rideDist * 14), otp: otp });
-      jset('vd_orders', S.orders);
-      S.tab = 'account';
-      render();
-      toast(S.rideType + ' booked! OTP: ' + otp);
-    }
-    else if (a === 'claimDeal') { S.coupon = 'VEGA10'; S.tab = 'cart'; render(); toast('VEGA10 applied to Cart'); }
-    else if (a === 'topupWallet') { S.wallet += 500; localStorage.setItem('vd_wallet', S.wallet); render(); toast('+₹500 added to Vega Wallet'); }
-    else if (a === 'setOrderFilter') { S.orderFilter = v; render(); }
-    else if (a === 'addAddr') { var na = prompt('Enter delivery address:'); if (na) { S.addrs.push(na); jset('vd_addrs', S.addrs); render(); } }
-    else if (a === 'setLang') { S.lang = v; localStorage.setItem('vd_lang', v); render(); toast('Language: ' + v); }
-    else if (a === 'setCartTab') { S.cartTab = v; render(); }
-    else if (a === 'qty') {
-      var i = Number(t.getAttribute('data-idx')), d = Number(t.getAttribute('data-d'));
-      var arr2 = S.cart[S.cartTab];
-      arr2[i].qty += d;
-      if (arr2[i].qty <= 0) arr2.splice(i, 1);
-      jset('vd_cart', S.cart);
-      render();
-    }
-    else if (a === 'applyCoupon') {
-      var ci = document.getElementById('vdCouponInput');
-      S.coupon = ci ? ci.value.trim() : '';
-      render();
-      toast(S.coupon.toUpperCase() === 'VEGA10' ? 'VEGA10 10% off applied' : 'Coupon updated');
-    }
-    else if (a === 'setPay') { S.payMethod = v; render(); }
-    else if (a === 'placeOrder') placeOrder();
-  });
-  document.addEventListener('input', function (e) {
-    if (e.target && e.target.id === 'vdSearchInput') setSearch(e.target.value);
-    else if (e.target && e.target.id === 'vdRideDist') { S.rideDist = Math.max(1, Number(e.target.value || 1)); render(); }
-  });
-  g.VegaLiveCatalog = {
-    render: render, renderHome: renderHome, renderExplore: renderExplore, renderCategories: renderCategories,
-    renderAccount: renderAccount, renderCart: renderCart, renderNav: renderNav, renderOtpModal: renderOtpModal,
-    triggerGps: triggerGps, setSearch: setSearch, placeOrder: placeOrder
-  };
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', render);
-  else render();
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
 })(window);
