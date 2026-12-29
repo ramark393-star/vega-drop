@@ -1,0 +1,55 @@
+name: Final Production Patch
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Apply final production patch
+        run: |
+          node - << 'EOF'
+          const fs = require('fs');
+
+          const cfg = fs.readFileSync('vega-config.js', 'utf8');
+          const m = cfg.match(/FIREBASE_RTDB_URL\s*=\s*['"]([^'"]+)['"]/);
+          if (!m) throw new Error('FIREBASE_RTDB_URL not found in vega-config.js');
+          const rtdbUrl = m[1];
+
+          let pay = fs.readFileSync('vega-payments.js', 'utf8');
+          pay = pay.replace(/const\s+RTDB_BASE\s*=\s*['"][^'"]*firebaseio\.com[^'"]*['"]\s*;/, `const RTDB_BASE = '${rtdbUrl}';`);
+          pay = pay.replace(/'VEGAADMIN'/g, "''");
+          fs.writeFileSync('vega-payments.js', pay);
+
+          let bridge = fs.readFileSync('vega-sync-bridge.js', 'utf8');
+          if (!bridge.includes('function getProducts(')) {
+            const fnCode = `  async function getProducts() {\n    try {\n      var data = await rtdbPath('products', 'GET');\n      if (!data) data = await rtdbPath('catalog', 'GET');\n      if (Array.isArray(data)) return data.filter(Boolean);\n      if (data && typeof data === 'object') return Object.keys(data).map(function (k) {\n        var item = data[k];\n        return item && typeof item === 'object' ? Object.assign({ id: item.id || k }, item) : item;\n      }).filter(Boolean);\n    } catch (e) {}\n    return [];\n  }\n\n`;
+            bridge = bridge.replace('  var bridge = {', fnCode + '  var bridge = {\n    getProducts: getProducts,');
+            fs.writeFileSync('vega-sync-bridge.js', bridge);
+          }
+
+          let shop = fs.readFileSync('shop.html', 'utf8');
+          shop = shop.replace(/^[ \t]*<script\s+src=["']vega-legal-permissions\.js["']\s*><\/script>[ \t]*\r?\n?/gm, '');
+          fs.writeFileSync('shop.html', shop);
+          EOF
+
+      - name: Remove backups directory and verify syntax
+        run: |
+          git rm -rf --ignore-unmatch backups/
+          node --check vega-payments.js
+          node --check vega-sync-bridge.js
+
+      - name: Commit and push to main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -m "Apply final production patch"
+          git push origin main
