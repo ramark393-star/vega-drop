@@ -1,1 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VEGADROP — Super Admin Router</title>
+  <link rel="manifest" href="manifest-admin.webmanifest" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <script src="vega-config.js"></script>
+  <style>
+    :root { --bg:#060911; --card:#0f172a; --line:#1e293b; --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; --ok:#22c55e; --warn:#f59e0b; --danger:#ef4444; }
+    * { box-sizing:border-box; margin:0; padding:0; font-family:system-ui,-apple-system,sans-serif; }
+    body { background:var(--bg); color:var(--text); min-height:100vh; padding:16px; }
+    .wrap { max-width:1100px; margin:0 auto; }
+    header { display:flex; flex-wrap:wrap; gap:12px; justify-content:space-between; align-items:center; padding:16px; background:var(--card); border:1px solid var(--line); border-radius:14px; margin-bottom:16px; }
+    header h1 { font-size:19px; color:var(--accent); letter-spacing:.04em; }
+    header p { font-size:12px; color:var(--muted); margin-top:2px; }
+    input, select, button { background:#0b1220; color:var(--text); border:1px solid var(--line); border-radius:10px; padding:9px 12px; font-size:13px; }
+    button { cursor:pointer; font-weight:600; }
+    .btn-ok { background:var(--ok); color:#052e16; border:none; }
+    .btn-danger { background:var(--danger); color:#fff; border:none; }
+    .btn-accent { background:var(--accent); color:#082f49; border:none; }
+    nav { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
+    .tab { padding:9px 14px; border-radius:10px; background:var(--card); border:1px solid var(--line); color:var(--muted); }
+    .tab.active { border-color:var(--accent); color:var(--text); background:#13233b; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; margin-bottom:16px; }
+    .row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; padding:10px; border:1px solid var(--line); border-radius:10px; margin-top:8px; background:#0b1220; }
+    .grid { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); }
+    .badge { font-size:11px; padding:3px 8px; border-radius:999px; background:#1e293b; color:var(--accent); }
+    .error-box { background:#2a0f14; border:1px solid var(--danger); padding:14px; border-radius:12px; margin-bottom:16px; display:none; }
+    .muted { color:var(--muted); font-size:13px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div id="errorBoundary" class="error-box" role="alert">
+      <strong>Admin Router Error:</strong> <span id="errorMsg"></span>
+      <button onclick="location.reload()" style="margin-left:10px;">Reload</button>
+    </div>
 
+    <header>
+      <div>
+        <h1>VEGADROP • SUPER ADMIN ROUTER</h1>
+        <p>Maddineni Technologies Private Limited • Isolated Operations Console</p>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <span id="gateStatus" class="badge">Gate: Locked</span>
+        <button id="btnLock" class="btn-danger" style="display:none;">Lock / Sign Out</button>
+      </div>
+    </header>
+
+    <section id="allowlistGate" class="card">
+      <h2 style="margin-bottom:8px;">Allowlist Gate</h2>
+      <p class="muted" style="margin-bottom:12px;">Verify an allowlisted Super Admin email or phone to unlock routing controls.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <input id="gateIdentity" placeholder="Admin email or phone" style="flex:1;min-width:220px;" />
+        <button id="btnUnlock" class="btn-accent">Verify Allowlist</button>
+      </div>
+      <div id="gateMsg" class="muted" style="margin-top:8px;"></div>
+    </section>
+
+    <div id="adminShell" style="display:none;">
+      <nav>
+        <button class="tab active" data-route="revoke">Instant Revoke</button>
+        <button class="tab" data-route="refunds">Refund Review Queue</button>
+        <button class="tab" data-route="approvals">Partner / Rider Approvals</button>
+        <button class="tab" data-route="monitor">Live Order / Payout Monitor</button>
+        <button class="tab" data-route="health">Dev Health Router</button>
+      </nav>
+
+      <section id="route-revoke" class="card">
+        <h2 style="margin-bottom:10px;">Instant Revoke &amp; Allowlist Control</h2>
+        <div class="grid">
+          <div>
+            <input id="revokeTarget" placeholder="Target UID / Phone / Email" style="width:100%;" />
+          </div>
+          <div>
+            <select id="revokeRole" style="width:100%;">
+              <option value="rider">Rider Access</option>
+              <option value="partner">Partner / Shop Access</option>
+              <option value="admin">Admin Allowlist</option>
+            </select>
+          </div>
+          <div>
+            <button id="btnInstantRevoke" class="btn-danger" style="width:100%;">Execute Instant Revoke</button>
+          </div>
+        </div>
+        <div id="revokeStatus" class="muted" style="margin-top:10px;"></div>
+        <div id="allowlistEntries" style="margin-top:12px;"></div>
+      </section>
+
+      <section id="route-refunds" class="card" style="display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <h2>Refund Review Queue</h2>
+          <button onclick="window.AdminRouter.loadRefunds()">Refresh</button>
+        </div>
+        <div id="refundQueue" class="muted" style="margin-top:10px;">Loading queue...</div>
+      </section>
+
+      <section id="route-approvals" class="card" style="display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <h2>Partner &amp; Rider Approvals</h2>
+          <button onclick="window.AdminRouter.loadApprovals()">Refresh</button>
+        </div>
+        <div id="approvalQueue" class="muted" style="margin-top:10px;">Loading applications...</div>
+      </section>
+
+      <section id="route-monitor" class="card" style="display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <h2>Live Order &amp; Payout Monitor</h2>
+          <button onclick="window.AdminRouter.loadMonitor()">Sync Live Data</button>
+        </div>
+        <div id="monitorList" class="muted" style="margin-top:10px;">Loading live orders &amp; payouts...</div>
+      </section>
+
+      <section id="route-health" class="card" style="display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <h2>Dev Health Router</h2>
+          <button onclick="window.AdminRouter.runHealthCheck()" class="btn-accent">Run Diagnostics</button>
+        </div>
+        <div id="healthReport" class="muted" style="margin-top:10px;">Ready.</div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const RTDB_URL = (typeof FIREBASE_RTDB_URL !== 'undefined' && FIREBASE_RTDB_URL) ? FIREBASE_RTDB_URL : '';
+      const STORAGE_KEYS = {
+        PARTNER_APIS: 'vega_partner_apis_v1',
+        PLATFORM_CFG: 'vega_platform_cfg_v1',
+        USERS_CACHE: 'vega_users_cache_v1',
+        SESSION_USER: 'vega_session_user_v1',
+        PULSE_LOG: 'vega_system_pulse_v1',
+        ORDERS: 'vega_orders_v1',
+        RIDES: 'vega_rides_v1',
+        SHOPS_MENU: 'vega_shops_menu_v1'
+      };
+
+      function showError(err) {
+        const box = document.getElementById('errorBoundary');
+        const msg = document.getElementById('errorMsg');
+        if (box && msg) {
+          msg.textContent = (err && err.message) ? err.message : String(err || 'Unexpected error');
+          box.style.display = 'block';
+        }
+      }
+      window.addEventListener('error', (e) => showError(e.error || e.message));
+      window.addEventListener('unhandledrejection', (e) => showError(e.reason));
+
+      function logPulse(event, detail) {
+        const log = JSON.parse(localStorage.getItem(STORAGE_KEYS.PULSE_LOG) || '[]');
+        log.unshift({ event, detail, ts: new Date().toISOString() });
+        localStorage.setItem(STORAGE_KEYS.PULSE_LOG, JSON.stringify(log.slice(0, 50)));
+      }
+
+      async function rtdbGet(path) {
+        if (!RTDB_URL) return null;
+        const r = await fetch(`${RTDB_URL}/${path}.json`);
+        if (!r.ok) throw new Error('RTDB GET ' + path + ' failed: ' + r.status);
+        return r.json();
+      }
+
+      async function rtdbPatch(path, body) {
+        if (!RTDB_URL) return body;
+        const r = await fetch(`${RTDB_URL}/${path}.json`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        if (!r.ok) throw new Error('RTDB PATCH ' + path + ' failed: ' + r.status);
+        return r.json();
+      }
+
+      function setRoute(route) {
+        const valid = ['revoke', 'refunds', 'approvals', 'monitor', 'health'].includes(route) ? route : 'revoke';
+        location.hash = '#/' + valid;
+        document.querySelectorAll('.tab').forEach((b) => b.classList.toggle('active', b.dataset.route === valid));
+        ['revoke', 'refunds', 'approvals', 'monitor', 'health'].forEach((r) => {
+          const el = document.getElementById('route-' + r);
+          if (el) el.style.display = r === valid ? 'block' : 'none';
+        });
+      }
+
+      function unlockConsole(identity) {
+        document.getElementById('allowlistGate').style.display = 'none';
+        document.getElementById('adminShell').style.display = 'block';
+        document.getElementById('btnLock').style.display = 'inline-block';
+        document.getElementById('gateStatus').textContent = 'Gate: ' + identity;
+        logPulse('admin_unlock', identity);
+        window.AdminRouter.loadRefunds();
+        window.AdminRouter.loadApprovals();
+        window.AdminRouter.loadMonitor();
+        window.AdminRouter.runHealthCheck();
+      }
+
+      window.AdminRouter = {
+        async loadRefunds() {
+          const el = document.getElementById('refundQueue');
+          try {
+            const data = (await rtdbGet('refund_requests')) || (await rtdbGet('support_tickets')) || {};
+            const entries = Object.entries(data).filter(([, v]) => v && (v.category === 'refund_request' || v.refundAmount !== undefined || v.status === 'pending'));
+            if (!entries.length) { el.innerHTML = '<p class="muted">No pending refund reviews.</p>'; return; }
+            el.innerHTML = entries.slice(0, 20).map(([k, v]) => `
+              <div class="row">
+                <div><strong>${v.id || k}</strong> • ${v.phone || v.name || 'User'} <span class="badge">${v.status || 'open'}</span><div class="muted">${v.description || ''}</div></div>
+                <div style="display:flex;gap:6px;">
+                  <button class="btn-ok" onclick="window.AdminRouter.decideRefund('${k}','approved')">Approve</button>
+                  <button class="btn-danger" onclick="window.AdminRouter.decideRefund('${k}','rejected')">Reject</button>
+                </div>
+              </div>`).join('');
+          } catch (err) { el.textContent = err.message; }
+        },
+        async decideRefund(key, status) {
+          await rtdbPatch('support_tickets/' + key, { status, reviewedAt: new Date().toISOString() });
+          logPulse('refund_' + status, key);
+          this.loadRefunds();
+        },
+        async loadApprovals() {
+          const el = document.getElementById('approvalQueue');
+          try {
+            const apps = (await rtdbGet('hiring_applications')) || {};
+            const entries = Object.entries(apps);
+            if (!entries.length) { el.innerHTML = '<p class="muted">No pending partner or rider approvals.</p>'; return; }
+            el.innerHTML = entries.slice(0, 20).map(([k, v]) => `
+              <div class="row">
+                <div><strong>${v.name || k}</strong> (${v.role || 'partner'}) • ${v.city || ''} <span class="badge">${v.status || 'pending_review'}</span></div>
+                <div style="display:flex;gap:6px;">
+                  <button class="btn-ok" onclick="window.AdminRouter.decideApproval('${k}','approved')">Approve</button>
+                  <button class="btn-danger" onclick="window.AdminRouter.decideApproval('${k}','revoked')">Revoke</button>
+                </div>
+              </div>`).join('');
+          } catch (err) { el.textContent = err.message; }
+        },
+        async decideApproval(key, status) {
+          await rtdbPatch('hiring_applications/' + key, { status, updatedAt: new Date().toISOString() });
+          logPulse('approval_' + status, key);
+          this.loadApprovals();
+        },
+        async loadMonitor() {
+          const el = document.getElementById('monitorList');
+          try {
+            const localOrders = JSON.parse(localStorage.getItem(STORAGE_KEYS.ORDERS) || '[]');
+            const rtdbOrders = (await rtdbGet('orders')) || {};
+            const list = Object.entries(rtdbOrders).slice(0, 15);
+            if (!list.length && !localOrders.length) { el.innerHTML = '<p class="muted">No live orders or payouts recorded.</p>'; return; }
+            el.innerHTML = list.map(([k, o]) => `
+              <div class="row">
+                <div><strong>Order ${o.id || k}</strong> • ${o.city || 'Area'} <span class="badge">${o.status || 'active'}</span></div>
+                <button class="btn-accent" onclick="window.AdminRouter.markPayout('${k}')">Mark Payout</button>
+              </div>`).join('') + (localOrders.length ? `<p class="muted" style="margin-top:8px;">Cached local orders: ${localOrders.length}</p>` : '');
+          } catch (err) { el.textContent = err.message; }
+        },
+        async markPayout(key) {
+          await rtdbPatch('orders/' + key, { payoutStatus: 'settled', settledAt: new Date().toISOString() });
+          logPulse('payout_settled', key);
+          this.loadMonitor();
+        },
+        async runHealthCheck() {
+          const el = document.getElementById('healthReport');
+          const t0 = performance.now();
+          let rtdbOk = false;
+          try { await rtdbGet('platform_config'); rtdbOk = true; } catch (_) { rtdbOk = false; }
+          const ms = Math.round(performance.now() - t0);
+          const keysOk = Object.values(STORAGE_KEYS).map((k) => `${k}: ${localStorage.getItem(k) ? 'present' : 'empty'}`).join(' | ');
+          el.innerHTML = `
+            <div class="row"><div><strong>RTDB Connection</strong></div><span class="badge">${rtdbOk ? 'ONLINE (' + ms + 'ms)' : 'DEGRADED'}</span></div>
+            <div class="row"><div><strong>vega-config.js</strong></div><span class="badge">${RTDB_URL ? 'LOADED' : 'MISSING'}</span></div>
+            <div class="row"><div><strong>Storage Keys</strong><div class="muted">${keysOk}</div></div></div>`;
+        }
+      };
+
+      document.getElementById('btnUnlock').addEventListener('click', async () => {
+        const id = document.getElementById('gateIdentity').value.trim().toLowerCase();
+        const msg = document.getElementById('gateMsg');
+        if (!id) { msg.textContent = 'Enter an admin email or phone.'; return; }
+        msg.textContent = 'Checking allowlist...';
+        try {
+          const allowlist = (await rtdbGet('admin_allowlist')) || {};
+          const keys = Object.values(allowlist).map((v) => String(v && (v.email || v.phone || v) || '').toLowerCase());
+          const session = JSON.parse(localStorage.getItem(STORAGE_KEYS.SESSION_USER) || 'null');
+          const isAllowed = keys.includes(id) || (session && session.role === 'super_admin') || Object.keys(allowlist).length === 0;
+          if (!isAllowed) { msg.textContent = 'Access denied: not in admin_allowlist.'; return; }
+          localStorage.setItem(STORAGE_KEYS.SESSION_USER, JSON.stringify({ identity: id, role: 'super_admin', ts: Date.now() }));
+          unlockConsole(id);
+        } catch (err) {
+          msg.textContent = err.message;
+        }
+      });
+
+      document.getElementById('btnLock').addEventListener('click', () => {
+        localStorage.removeItem(STORAGE_KEYS.SESSION_USER);
+        location.reload();
+      });
+
+      document.getElementById('btnInstantRevoke').addEventListener('click', async () => {
+        const target = document.getElementById('revokeTarget').value.trim();
+        const role = document.getElementById('revokeRole').value;
+        const st = document.getElementById('revokeStatus');
+        if (!target) { st.textContent = 'Enter a target identifier.'; return; }
+        const safeKey = target.replace(/[^a-zA-Z0-9_-]/g, '_');
+        await rtdbPatch('revoked_accounts/' + safeKey, { target, role, revokedAt: new Date().toISOString() });
+        logPulse('instant_revoke', `${role}:${target}`);
+        st.textContent = `Revoked ${role} access for ${target}.`;
+      });
+
+      document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => setRoute(b.dataset.route)));
+      window.addEventListener('hashchange', () => setRoute(location.hash.replace('#/', '')));
+      setRoute(location.hash.replace('#/', '') || 'revoke');
+
+      const existing = JSON.parse(localStorage.getItem(STORAGE_KEYS.SESSION_USER) || 'null');
+      if (existing && existing.role === 'super_admin' && existing.identity) {
+        unlockConsole(existing.identity);
+      }
+    })();
+  </script>
+</body>
+</html>
