@@ -1,0 +1,25 @@
+name: Fix Project ID
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Update projectId and commit
+        run: |
+          python3 - << 'EOF'
+          s = open('vega-core.js', encoding='utf-8').read()
+          orig = len(s.splitlines())
+          s2 = s.replace('vegadrop-785f1', 'vega-drop-e5448')
+          open('vega-core.js', 'w', encoding='utf-8', newline='').write(s2)
+          print(f"vega-core.js: {orig} -> {len(s2.splitlines())} lines")
+          EOF
+          git diff
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add vega-core.js
+          git commit -m "Unify Firebase projectId to vega-drop-e5448 in vega-core.js"
+          git push
