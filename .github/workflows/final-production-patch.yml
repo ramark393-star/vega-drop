@@ -15,29 +15,120 @@ jobs:
 
       - name: Apply final production patch
         run: |
-          node - << 'EOF'
+          node << 'EOF'
           const fs = require('fs');
+          const path = require('path');
 
           const cfg = fs.readFileSync('vega-config.js', 'utf8');
           const m = cfg.match(/FIREBASE_RTDB_URL\s*=\s*['"]([^'"]+)['"]/);
           if (!m) throw new Error('FIREBASE_RTDB_URL not found in vega-config.js');
           const rtdbUrl = m[1];
+          const rtdbExpr = "((typeof window !== 'undefined' && ((window.VEGA_CONFIG && window.VEGA_CONFIG.FIREBASE_RTDB_URL) || window.FIREBASE_RTDB_URL)) || '" + rtdbUrl + "')";
 
-          let pay = fs.readFileSync('vega-payments.js', 'utf8');
-          pay = pay.replace(/const\s+RTDB_BASE\s*=\s*['"][^'"]*firebaseio\.com[^'"]*['"]\s*;/, `const RTDB_BASE = '${rtdbUrl}';`);
-          pay = pay.replace(/'VEGAADMIN'/g, "''");
-          fs.writeFileSync('vega-payments.js', pay);
-
-          let bridge = fs.readFileSync('vega-sync-bridge.js', 'utf8');
-          if (!bridge.includes('function getProducts(')) {
-            const fnCode = `  async function getProducts() {\n    try {\n      var data = await rtdbPath('products', 'GET');\n      if (!data) data = await rtdbPath('catalog', 'GET');\n      if (Array.isArray(data)) return data.filter(Boolean);\n      if (data && typeof data === 'object') return Object.keys(data).map(function (k) {\n        var item = data[k];\n        return item && typeof item === 'object' ? Object.assign({ id: item.id || k }, item) : item;\n      }).filter(Boolean);\n    } catch (e) {}\n    return [];\n  }\n\n`;
-            bridge = bridge.replace('  var bridge = {', fnCode + '  var bridge = {\n    getProducts: getProducts,');
-            fs.writeFileSync('vega-sync-bridge.js', bridge);
+          function walk(dir) {
+            let out = [];
+            for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+              if (entry.name === '.git' || entry.name === '.github' || entry.name === 'backups' || entry.name === 'node_modules') continue;
+              const full = path.join(dir, entry.name);
+              if (entry.isDirectory()) out = out.concat(walk(full));
+              else if (/\.(js|html|webmanifest)$/i.test(entry.name)) out.push(full);
+            }
+            return out;
           }
 
-          let shop = fs.readFileSync('shop.html', 'utf8');
-          shop = shop.replace(/^[ \t]*<script\s+src=["']vega-legal-permissions\.js["']\s*><\/script>[ \t]*\r?\n?/gm, '');
-          fs.writeFileSync('shop.html', shop);
+          for (const file of walk('.')) {
+            let txt = fs.readFileSync(file, 'utf8');
+            const orig = txt;
+            txt = txt.replace(/\["https:\/",\s*"vega-drop-e5448-default-rtdb\.firebaseio\.com"\]\.join\("\/"\)/g, rtdbExpr);
+            txt = txt.replace(/["']https:\/\/["']\s*\+\s*["']vega-drop-e5448-default-rtdb\.?["']\s*\+\s*["']\.?firebaseio\.com["']/g, rtdbExpr);
+            txt = txt.replace(/["']https:\/\/vega-drop-e5448-default-rtdb\.["']\s*\+\s*["']firebaseio\.com["']/g, rtdbExpr);
+            txt = txt.replace(/(['"])https:\/\/vega-drop-e5448-default-rtdb\.firebaseio\.com\/?\1/g, (file.endsWith('.js') || file.endsWith('.html')) ? rtdbExpr : ("'" + rtdbUrl + "'"));
+            if (txt !== orig) {
+              fs.writeFileSync(file, txt);
+              console.log('Updated firebaseio.com in:', file);
+            }
+          }
+
+          for (const html of ['admin.html', 'shop.html', 'rider.html', 'customer.html']) {
+            if (!fs.existsSync(html)) continue;
+            let h = fs.readFileSync(html, 'utf8');
+            if (!h.includes('vega-config.js')) {
+              h = h.replace(/<head([^>]*)>/i, '<head$1>\n<script src="vega-config.js"></script>');
+            }
+            fs.writeFileSync(html, h);
+          }
+
+          if (fs.existsSync('vega-payments.js')) {
+            let pay = fs.readFileSync('vega-payments.js', 'utf8');
+            pay = pay.replace(/const\s+RTDB_BASE\s*=\s*[^;]+;/, 'const RTDB_BASE = ' + rtdbExpr + ';');
+            pay = pay.replace(/'VEGAADMIN'/g, "''");
+            fs.writeFileSync('vega-payments.js', pay);
+          }
+
+          if (fs.existsSync('vega-sync-bridge.js')) {
+            let bridge = fs.readFileSync('vega-sync-bridge.js', 'utf8');
+            if (!bridge.includes('function getProducts(')) {
+              const fnCode = '  async function getProducts() {\n    try {\n      var data = await rtdbPath(\'products\', \'GET\');\n      if (!data) data = await rtdbPath(\'catalog\', \'GET\');\n      if (Array.isArray(data)) return data.filter(Boolean);\n      if (data && typeof data === \'object\') return Object.keys(data).map(function (k) {\n        var item = data[k];\n        return item && typeof item === \'object\' ? Object.assign({ id: item.id || k }, item) : item;\n      }).filter(Boolean);\n    } catch (e) {}\n    return [];\n  }\n\n';
+              bridge = bridge.replace('  var bridge = {', fnCode + '  var bridge = {\n    getProducts: getProducts,');
+              fs.writeFileSync('vega-sync-bridge.js', bridge);
+            }
+          }
+
+          if (fs.existsSync('shop.html')) {
+            let shop = fs.readFileSync('shop.html', 'utf8');
+            shop = shop.replace(/^[ \t]*<script\s+src=["']vega-legal-permissions\.js["']\s*><\/script>[ \t]*\r?\n?/gm, '');
+            shop = shop.replace(/orders=JSON\.parse\(localStorage\.getItem\('vd_shop_orders'\)\|\|'null'\)\|\|\[[\s\S]*?\];/, "orders=JSON.parse(localStorage.getItem('vd_shop_orders')||'null')||[];");
+            shop = shop.replace(/menu=JSON\.parse\(localStorage\.getItem\('vd_shop_menu'\)\|\|'null'\)\|\|\[[\s\S]*?\];/, "menu=JSON.parse(localStorage.getItem('vd_shop_menu')||'null')||[];");
+            shop = shop.replace(/coupons=JSON\.parse\(localStorage\.getItem\('vd_shop_coupons'\)\|\|'null'\)\|\|\[[\s\S]*?\];/, "coupons=JSON.parse(localStorage.getItem('vd_shop_coupons')||'null')||[];");
+            shop = shop.replace(/referrals=JSON\.parse\(localStorage\.getItem\('vd_shop_referrals'\)\|\|'null'\)\|\|\[[\s\S]*?\];/, "referrals=JSON.parse(localStorage.getItem('vd_shop_referrals')||'null')||[];");
+            shop = shop.replace(/reviews=\[[\s\S]*?\];/, 'reviews=[];');
+            shop = shop.replace(/payouts=\[[\s\S]*?\];/, 'payouts=[];');
+            shop = shop.replace(/value="srisaibiryani@upi"/g, 'value="" placeholder="yourshop@upi"');
+            shop = shop.replace(/srisaibiryani@upi/g, '');
+            shop = shop.replace(/Sri Sai Biryani/g, 'My Store');
+            shop = shop.replace(/#VD-9042/g, '');
+            fs.writeFileSync('shop.html', shop);
+          }
+
+          if (fs.existsSync('rider.html')) {
+            let rider = fs.readFileSync('rider.html', 'utf8');
+            rider = rider.replace(/bank:\s*\{\s*upi:\s*'vegarider@upi',\s*acc:\s*'309812345678',\s*ifsc:\s*'SBIN0001234'\s*\}/g, "bank: { upi: '', acc: '', ifsc: '' }");
+            rider = rider.replace(/\{id:\s*'TX-504'[^}]*\},?\s*/g, '');
+            rider = rider.replace(/vegarider@upi/g, '');
+            rider = rider.replace(/Sri Sai Biryani/g, 'Partner Store');
+            rider = rider.replace(/#VD-9042/g, '');
+            fs.writeFileSync('rider.html', rider);
+          }
+
+          if (fs.existsSync('customer.html')) {
+            let cust = fs.readFileSync('customer.html', 'utf8');
+            cust = cust.replace(/Active Order:\s*#VD-9042\s*•\s*Vega Mart Express\s*•\s*ETA 9 mins/g, 'No active order yet');
+            cust = cust.replace(/#VD-9042/g, '');
+            if (!cust.includes('vega-auth-account.js')) {
+              cust = cust.replace(/<\/body>/i, '<script src="vega-auth-account.js"></script>\n</body>');
+            }
+            fs.writeFileSync('customer.html', cust);
+          }
+
+          if (fs.existsSync('vega-auth-account.js')) {
+            let auth = fs.readFileSync('vega-auth-account.js', 'utf8');
+            if (!auth.includes('window.openAuthModal')) {
+              auth = auth.replace(
+                'window.VegaAuth = {',
+                "window.openAuthModal = function () { openModal('login'); };\n  if (window.VegaOTP) window.VegaOTP.open = function () { openModal('login'); };\n  window.VegaAuth = {"
+              );
+            }
+            fs.writeFileSync('vega-auth-account.js', auth);
+          }
+
+          if (fs.existsSync('vega-live-catalog.js')) {
+            let cat = fs.readFileSync('vega-live-catalog.js', 'utf8');
+            cat = cat.replace(
+              /if\s*\(typeof g\.openAuthModal === 'function'\)\s*g\.openAuthModal\(\);\s*else if\s*\(g\.VegaOTP && typeof g\.VegaOTP\.open === 'function'\)\s*g\.VegaOTP\.open\(\);\s*else\s*toast\('Sign in via OTP ready'\);/,
+              "if (typeof g.openAuthModal === 'function') g.openAuthModal();\n          else if (g.VegaAuth && typeof g.VegaAuth.openLogin === 'function') g.VegaAuth.openLogin();\n          else if (g.VegaOTP && typeof g.VegaOTP.open === 'function') g.VegaOTP.open();\n          else { var b = document.getElementById('vega-bar-login'); if (b) b.click(); else toast('Sign in via OTP ready'); }"
+            );
+            fs.writeFileSync('vega-live-catalog.js', cat);
+          }
           EOF
 
       - name: Remove backups directory and verify syntax
@@ -45,6 +136,11 @@ jobs:
           git rm -rf --ignore-unmatch backups/
           node --check vega-payments.js
           node --check vega-sync-bridge.js
+          node --check vega-auth-account.js
+          node --check vega-live-catalog.js
+          node --check vega-auto-promo.js
+          node --check vega-seat-commission.js
+          node --check vega-portal-engine.js
 
       - name: Commit and push to main
         run: |
