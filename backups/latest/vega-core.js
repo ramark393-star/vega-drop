@@ -31,7 +31,12 @@ if (!document.querySelector('script[src*="vega-promo-filters.js"]')) {
       aa.src = 'vega-auth-account.js';
       aa.defer = true;
       head.appendChild(aa);
-    }
+    if (!document.querySelector('script[src*="vega-master-suite.js"]')) {
+      var ms = document.createElement('script');
+      ms.src = 'vega-master-suite.js';
+      ms.defer = true;
+      head.appendChild(ms);
+    }}
     var css = document.createElement('link');
     css.rel = 'stylesheet';
     css.href = 'vega-consumer-ui.css';
