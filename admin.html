@@ -3,315 +3,225 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VEGADROP — Super Admin Router</title>
-  <link rel="manifest" href="manifest-admin.webmanifest" />
+  <title>VEGA DROP - Owner &amp; Master Admin | Maddineni Technologies</title>
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
-  <script src="vega-config.js"></script>
   <style>
-    :root { --bg:#060911; --card:#0f172a; --line:#1e293b; --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; --ok:#22c55e; --warn:#f59e0b; --danger:#ef4444; }
-    * { box-sizing:border-box; margin:0; padding:0; font-family:system-ui,-apple-system,sans-serif; }
-    body { background:var(--bg); color:var(--text); min-height:100vh; padding:16px; }
-    .wrap { max-width:1100px; margin:0 auto; }
-    header { display:flex; flex-wrap:wrap; gap:12px; justify-content:space-between; align-items:center; padding:16px; background:var(--card); border:1px solid var(--line); border-radius:14px; margin-bottom:16px; }
-    header h1 { font-size:19px; color:var(--accent); letter-spacing:.04em; }
-    header p { font-size:12px; color:var(--muted); margin-top:2px; }
-    input, select, button { background:#0b1220; color:var(--text); border:1px solid var(--line); border-radius:10px; padding:9px 12px; font-size:13px; }
-    button { cursor:pointer; font-weight:600; }
-    .btn-ok { background:var(--ok); color:#052e16; border:none; }
-    .btn-danger { background:var(--danger); color:#fff; border:none; }
-    .btn-accent { background:var(--accent); color:#082f49; border:none; }
-    nav { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
-    .tab { padding:9px 14px; border-radius:10px; background:var(--card); border:1px solid var(--line); color:var(--muted); }
-    .tab.active { border-color:var(--accent); color:var(--text); background:#13233b; }
-    .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; margin-bottom:16px; }
-    .row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; padding:10px; border:1px solid var(--line); border-radius:10px; margin-top:8px; background:#0b1220; }
-    .grid { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); }
-    .badge { font-size:11px; padding:3px 8px; border-radius:999px; background:#1e293b; color:var(--accent); }
-    .error-box { background:#2a0f14; border:1px solid var(--danger); padding:14px; border-radius:12px; margin-bottom:16px; display:none; }
-    .muted { color:var(--muted); font-size:13px; }
+    :root { --vega-orange: #ff6b00; --vega-bg: #0b0f19; --vega-surface: #111827; --vega-border: #1f2937; --vega-text: #f8fafc; --vega-muted: #9ca3af; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--vega-bg); color: var(--vega-text); }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 20px 16px 56px; }
+    .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; }
+    .top a { color: #ff9e5e; text-decoration: none; font-weight: 700; font-size: 14px; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .tab-btn { padding: 10px 16px; border-radius: 10px; border: 1px solid var(--vega-border); background: var(--vega-surface); color: var(--vega-text); font-weight: 700; cursor: pointer; }
+    .tab-btn.active { background: var(--vega-orange); color: #0b0f19; border-color: var(--vega-orange); }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .stat { background: var(--vega-surface); border: 1px solid var(--vega-border); border-radius: 14px; padding: 16px; }
+    .stat .val { font-size: 22px; font-weight: 800; color: #6ee7b7; margin-top: 6px; }
+    .card { background: var(--vega-surface); border: 1px solid var(--vega-border); border-radius: 16px; padding: 18px; margin-bottom: 16px; }
+    .btn { padding: 10px 14px; border-radius: 10px; border: none; background: var(--vega-orange); color: #0b0f19; font-weight: 800; cursor: pointer; }
+    .btn-sec { padding: 9px 12px; border-radius: 10px; border: 1px solid var(--vega-border); background: #1f2937; color: #fff; font-weight: 700; cursor: pointer; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 12px; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--vega-border); }
+    th { color: #ff9e5e; }
+    .muted { color: var(--vega-muted); font-size: 13px; }
+    .table-wrap { overflow-x: auto; }
+    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-top: 10px; }
+    input { width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid #374151; background: #0b0f19; color: #fff; }
+    .status { margin-top: 10px; font-size: 13px; font-weight: 700; color: #6ee7b7; }
+    .hidden { display: none; }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <div id="errorBoundary" class="error-box" role="alert">
-      <strong>Admin Router Error:</strong> <span id="errorMsg"></span>
-      <button onclick="location.reload()" style="margin-left:10px;">Reload</button>
+    <div class="top">
+      <div>
+        <a href="index.html">← Master Portal</a>
+        <h1 style="margin:6px 0 0;">Owner &amp; Master Admin</h1>
+        <div class="muted">VEGA DROP • Maddineni Technologies • Command, Orders &amp; CA Finance Suite</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn-sec" id="refresh-all-btn" type="button">Refresh Live Data</button>
+        <button class="btn-sec" id="open-login-btn" type="button">WhatsApp OTP Login</button>
+      </div>
     </div>
 
-    <header>
-      <div>
-        <h1>VEGADROP • SUPER ADMIN ROUTER</h1>
-        <p>Maddineni Technologies Private Limited • Isolated Operations Console</p>
-      </div>
-      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-        <span id="gateStatus" class="badge">Gate: Locked</span>
-        <button id="btnLock" class="btn-danger" style="display:none;">Lock / Sign Out</button>
-      </div>
-    </header>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="overview" type="button">Command &amp; Orders</button>
+      <button class="tab-btn" data-tab="finance" type="button">Finance &amp; CA Ledger</button>
+      <button class="tab-btn" data-tab="gateway" type="button">OTP &amp; Commission Settings</button>
+    </div>
 
-    <section id="allowlistGate" class="card">
-      <h2 style="margin-bottom:8px;">Allowlist Gate</h2>
-      <p class="muted" style="margin-bottom:12px;">Verify an allowlisted Super Admin email or phone to unlock routing controls.</p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <input id="gateIdentity" placeholder="Admin email or phone" style="flex:1;min-width:220px;" />
-        <button id="btnUnlock" class="btn-accent">Verify Allowlist</button>
+    <div class="stats">
+      <div class="stat"><div class="muted">Total Orders</div><div class="val" id="st-count">0</div></div>
+      <div class="stat"><div class="muted">Gross Volume</div><div class="val" id="st-gross">₹0</div></div>
+      <div class="stat"><div class="muted">VEGA Commission</div><div class="val" id="st-comm">₹0</div></div>
+      <div class="stat"><div class="muted">Partner Settlement</div><div class="val" id="st-settle">₹0</div></div>
+    </div>
+
+    <!-- TAB 1: COMMAND & ORDERS -->
+    <section id="tab-overview" class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <strong>Live Orders Control</strong>
+        <span class="muted">Synced with Firebase RTDB</span>
       </div>
-      <div id="gateMsg" class="muted" style="margin-top:8px;"></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Order ID</th><th>Customer</th><th>Phone</th><th>Zone</th><th>Total (₹)</th><th>Status</th></tr></thead>
+          <tbody id="orders-body"><tr><td colspan="6" class="muted">Loading orders...</td></tr></tbody>
+        </table>
+      </div>
     </section>
 
-    <div id="adminShell" style="display:none;">
-      <nav>
-        <button class="tab active" data-route="revoke">Instant Revoke</button>
-        <button class="tab" data-route="refunds">Refund Review Queue</button>
-        <button class="tab" data-route="approvals">Partner / Rider Approvals</button>
-        <button class="tab" data-route="monitor">Live Order / Payout Monitor</button>
-        <button class="tab" data-route="health">Dev Health Router</button>
-      </nav>
-
-      <section id="route-revoke" class="card">
-        <h2 style="margin-bottom:10px;">Instant Revoke &amp; Allowlist Control</h2>
-        <div class="grid">
-          <div>
-            <input id="revokeTarget" placeholder="Target UID / Phone / Email" style="width:100%;" />
-          </div>
-          <div>
-            <select id="revokeRole" style="width:100%;">
-              <option value="rider">Rider Access</option>
-              <option value="partner">Partner / Shop Access</option>
-              <option value="admin">Admin Allowlist</option>
-            </select>
-          </div>
-          <div>
-            <button id="btnInstantRevoke" class="btn-danger" style="width:100%;">Execute Instant Revoke</button>
-          </div>
+    <!-- TAB 2: FINANCE & CA LEDGER -->
+    <section id="tab-finance" class="card hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <div>
+          <strong>Senior CA Audit &amp; Settlement Ledger</strong>
+          <div class="muted">Commission, Partner Payouts &amp; GST-ready CSV Export</div>
         </div>
-        <div id="revokeStatus" class="muted" style="margin-top:10px;"></div>
-        <div id="allowlistEntries" style="margin-top:12px;"></div>
-      </section>
+        <button class="btn" id="export-csv-btn" type="button">Export CA Ledger CSV</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Order ID</th><th>Customer</th><th>Zone</th><th>Status</th><th>Gross (₹)</th><th>Commission (₹)</th><th>Settlement (₹)</th></tr></thead>
+          <tbody id="ledger-body"><tr><td colspan="7" class="muted">Loading ledger...</td></tr></tbody>
+        </table>
+      </div>
+    </section>
 
-      <section id="route-refunds" class="card" style="display:none;">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <h2>Refund Review Queue</h2>
-          <button onclick="window.AdminRouter.loadRefunds()">Refresh</button>
-        </div>
-        <div id="refundQueue" class="muted" style="margin-top:10px;">Loading queue...</div>
-      </section>
-
-      <section id="route-approvals" class="card" style="display:none;">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <h2>Partner &amp; Rider Approvals</h2>
-          <button onclick="window.AdminRouter.loadApprovals()">Refresh</button>
-        </div>
-        <div id="approvalQueue" class="muted" style="margin-top:10px;">Loading applications...</div>
-      </section>
-
-      <section id="route-monitor" class="card" style="display:none;">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <h2>Live Order &amp; Payout Monitor</h2>
-          <button onclick="window.AdminRouter.loadMonitor()">Sync Live Data</button>
-        </div>
-        <div id="monitorList" class="muted" style="margin-top:10px;">Loading live orders &amp; payouts...</div>
-      </section>
-
-      <section id="route-health" class="card" style="display:none;">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <h2>Dev Health Router</h2>
-          <button onclick="window.AdminRouter.runHealthCheck()" class="btn-accent">Run Diagnostics</button>
-        </div>
-        <div id="healthReport" class="muted" style="margin-top:10px;">Ready.</div>
-      </section>
-    </div>
+    <!-- TAB 3: GATEWAY & COMMISSION -->
+    <section id="tab-gateway" class="card hidden">
+      <strong>WhatsApp OTP Gateway &amp; Default Commission</strong>
+      <div class="row">
+        <input id="gas-url-input" type="url" placeholder="Google Apps Script Web App URL (/exec)" />
+        <input id="default-comm-input" type="number" min="0" max="100" placeholder="Default Commission %" value="10" />
+      </div>
+      <div style="margin-top:12px;">
+        <button class="btn" id="save-settings-btn" type="button">Save to Firebase RTDB</button>
+      </div>
+      <div id="settings-status" class="status"></div>
+    </section>
   </div>
 
+  <script src="vega-config.js"></script>
+  <script src="vega-otp.js"></script>
+  <script src="vega-auth-account.js"></script>
   <script>
     (function () {
-      const RTDB_URL = (typeof FIREBASE_RTDB_URL !== 'undefined' && FIREBASE_RTDB_URL) ? FIREBASE_RTDB_URL : '';
-      const STORAGE_KEYS = {
-        PARTNER_APIS: 'vega_partner_apis_v1',
-        PLATFORM_CFG: 'vega_platform_cfg_v1',
-        USERS_CACHE: 'vega_users_cache_v1',
-        SESSION_USER: 'vega_session_user_v1',
-        PULSE_LOG: 'vega_system_pulse_v1',
-        ORDERS: 'vega_orders_v1',
-        RIDES: 'vega_rides_v1',
-        SHOPS_MENU: 'vega_shops_menu_v1'
+      var RTDB = (window.VEGA_CONFIG && window.VEGA_CONFIG.FIREBASE_RTDB_URL) || 'https://vega-drop-e5448-default-rtdb.asia-southeast1.firebasedatabase.app';
+      var rows = [];
+
+      document.getElementById('open-login-btn').onclick = function () {
+        if (window.VegaAuthAccount) window.VegaAuthAccount.openLogin();
       };
 
-      function showError(err) {
-        const box = document.getElementById('errorBoundary');
-        const msg = document.getElementById('errorMsg');
-        if (box && msg) {
-          msg.textContent = (err && err.message) ? err.message : String(err || 'Unexpected error');
-          box.style.display = 'block';
-        }
-      }
-      window.addEventListener('error', (e) => showError(e.error || e.message));
-      window.addEventListener('unhandledrejection', (e) => showError(e.reason));
+      document.querySelectorAll('.tab-btn').forEach(function (btn) {
+        btn.onclick = function () {
+          var target = btn.getAttribute('data-tab');
+          document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          ['overview', 'finance', 'gateway'].forEach(function (name) {
+            document.getElementById('tab-' + name).classList.toggle('hidden', name !== target);
+          });
+        };
+      });
 
-      function logPulse(event, detail) {
-        const log = JSON.parse(localStorage.getItem(STORAGE_KEYS.PULSE_LOG) || '[]');
-        log.unshift({ event, detail, ts: new Date().toISOString() });
-        localStorage.setItem(STORAGE_KEYS.PULSE_LOG, JSON.stringify(log.slice(0, 50)));
-      }
-
-      async function rtdbGet(path) {
-        if (!RTDB_URL) return null;
-        const r = await fetch(`${RTDB_URL}/${path}.json`);
-        if (!r.ok) throw new Error('RTDB GET ' + path + ' failed: ' + r.status);
-        return r.json();
-      }
-
-      async function rtdbPatch(path, body) {
-        if (!RTDB_URL) return body;
-        const r = await fetch(`${RTDB_URL}/${path}.json`, {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(body)
-        });
-        if (!r.ok) throw new Error('RTDB PATCH ' + path + ' failed: ' + r.status);
-        return r.json();
-      }
-
-      function setRoute(route) {
-        const valid = ['revoke', 'refunds', 'approvals', 'monitor', 'health'].includes(route) ? route : 'revoke';
-        location.hash = '#/' + valid;
-        document.querySelectorAll('.tab').forEach((b) => b.classList.toggle('active', b.dataset.route === valid));
-        ['revoke', 'refunds', 'approvals', 'monitor', 'health'].forEach((r) => {
-          const el = document.getElementById('route-' + r);
-          if (el) el.style.display = r === valid ? 'block' : 'none';
-        });
-      }
-
-      function unlockConsole(identity) {
-        document.getElementById('allowlistGate').style.display = 'none';
-        document.getElementById('adminShell').style.display = 'block';
-        document.getElementById('btnLock').style.display = 'inline-block';
-        document.getElementById('gateStatus').textContent = 'Gate: ' + identity;
-        logPulse('admin_unlock', identity);
-        window.AdminRouter.loadRefunds();
-        window.AdminRouter.loadApprovals();
-        window.AdminRouter.loadMonitor();
-        window.AdminRouter.runHealthCheck();
-      }
-
-      window.AdminRouter = {
-        async loadRefunds() {
-          const el = document.getElementById('refundQueue');
-          try {
-            const data = (await rtdbGet('refund_requests')) || (await rtdbGet('support_tickets')) || {};
-            const entries = Object.entries(data).filter(([, v]) => v && (v.category === 'refund_request' || v.refundAmount !== undefined || v.status === 'pending'));
-            if (!entries.length) { el.innerHTML = '<p class="muted">No pending refund reviews.</p>'; return; }
-            el.innerHTML = entries.slice(0, 20).map(([k, v]) => `
-              <div class="row">
-                <div><strong>${v.id || k}</strong> • ${v.phone || v.name || 'User'} <span class="badge">${v.status || 'open'}</span><div class="muted">${v.description || ''}</div></div>
-                <div style="display:flex;gap:6px;">
-                  <button class="btn-ok" onclick="window.AdminRouter.decideRefund('${k}','approved')">Approve</button>
-                  <button class="btn-danger" onclick="window.AdminRouter.decideRefund('${k}','rejected')">Reject</button>
-                </div>
-              </div>`).join('');
-          } catch (err) { el.textContent = err.message; }
-        },
-        async decideRefund(key, status) {
-          await rtdbPatch('support_tickets/' + key, { status, reviewedAt: new Date().toISOString() });
-          logPulse('refund_' + status, key);
-          this.loadRefunds();
-        },
-        async loadApprovals() {
-          const el = document.getElementById('approvalQueue');
-          try {
-            const apps = (await rtdbGet('hiring_applications')) || {};
-            const entries = Object.entries(apps);
-            if (!entries.length) { el.innerHTML = '<p class="muted">No pending partner or rider approvals.</p>'; return; }
-            el.innerHTML = entries.slice(0, 20).map(([k, v]) => `
-              <div class="row">
-                <div><strong>${v.name || k}</strong> (${v.role || 'partner'}) • ${v.city || ''} <span class="badge">${v.status || 'pending_review'}</span></div>
-                <div style="display:flex;gap:6px;">
-                  <button class="btn-ok" onclick="window.AdminRouter.decideApproval('${k}','approved')">Approve</button>
-                  <button class="btn-danger" onclick="window.AdminRouter.decideApproval('${k}','revoked')">Revoke</button>
-                </div>
-              </div>`).join('');
-          } catch (err) { el.textContent = err.message; }
-        },
-        async decideApproval(key, status) {
-          await rtdbPatch('hiring_applications/' + key, { status, updatedAt: new Date().toISOString() });
-          logPulse('approval_' + status, key);
-          this.loadApprovals();
-        },
-        async loadMonitor() {
-          const el = document.getElementById('monitorList');
-          try {
-            const localOrders = JSON.parse(localStorage.getItem(STORAGE_KEYS.ORDERS) || '[]');
-            const rtdbOrders = (await rtdbGet('orders')) || {};
-            const list = Object.entries(rtdbOrders).slice(0, 15);
-            if (!list.length && !localOrders.length) { el.innerHTML = '<p class="muted">No live orders or payouts recorded.</p>'; return; }
-            el.innerHTML = list.map(([k, o]) => `
-              <div class="row">
-                <div><strong>Order ${o.id || k}</strong> • ${o.city || 'Area'} <span class="badge">${o.status || 'active'}</span></div>
-                <button class="btn-accent" onclick="window.AdminRouter.markPayout('${k}')">Mark Payout</button>
-              </div>`).join('') + (localOrders.length ? `<p class="muted" style="margin-top:8px;">Cached local orders: ${localOrders.length}</p>` : '');
-          } catch (err) { el.textContent = err.message; }
-        },
-        async markPayout(key) {
-          await rtdbPatch('orders/' + key, { payoutStatus: 'settled', settledAt: new Date().toISOString() });
-          logPulse('payout_settled', key);
-          this.loadMonitor();
-        },
-        async runHealthCheck() {
-          const el = document.getElementById('healthReport');
-          const t0 = performance.now();
-          let rtdbOk = false;
-          try { await rtdbGet('platform_config'); rtdbOk = true; } catch (_) { rtdbOk = false; }
-          const ms = Math.round(performance.now() - t0);
-          const keysOk = Object.values(STORAGE_KEYS).map((k) => `${k}: ${localStorage.getItem(k) ? 'present' : 'empty'}`).join(' | ');
-          el.innerHTML = `
-            <div class="row"><div><strong>RTDB Connection</strong></div><span class="badge">${rtdbOk ? 'ONLINE (' + ms + 'ms)' : 'DEGRADED'}</span></div>
-            <div class="row"><div><strong>vega-config.js</strong></div><span class="badge">${RTDB_URL ? 'LOADED' : 'MISSING'}</span></div>
-            <div class="row"><div><strong>Storage Keys</strong><div class="muted">${keysOk}</div></div></div>`;
-        }
-      };
-
-      document.getElementById('btnUnlock').addEventListener('click', async () => {
-        const id = document.getElementById('gateIdentity').value.trim().toLowerCase();
-        const msg = document.getElementById('gateMsg');
-        if (!id) { msg.textContent = 'Enter an admin email or phone.'; return; }
-        msg.textContent = 'Checking allowlist...';
+      async function loadAll() {
+        var ordersBody = document.getElementById('orders-body');
+        var ledgerBody = document.getElementById('ledger-body');
         try {
-          const allowlist = (await rtdbGet('admin_allowlist')) || {};
-          const keys = Object.values(allowlist).map((v) => String(v && (v.email || v.phone || v) || '').toLowerCase());
-          const session = JSON.parse(localStorage.getItem(STORAGE_KEYS.SESSION_USER) || 'null');
-          const isAllowed = keys.includes(id) || (session && session.role === 'super_admin') || Object.keys(allowlist).length === 0;
-          if (!isAllowed) { msg.textContent = 'Access denied: not in admin_allowlist.'; return; }
-          localStorage.setItem(STORAGE_KEYS.SESSION_USER, JSON.stringify({ identity: id, role: 'super_admin', ts: Date.now() }));
-          unlockConsole(id);
-        } catch (err) {
-          msg.textContent = err.message;
+          var res = await fetch(RTDB + '/orders.json', { cache: 'no-store' });
+          var data = (res.ok ? await res.json() : null) || {};
+          rows = Object.keys(data).map(function (k) {
+            var o = data[k] || {};
+            var gross = Number(o.total || o.amount || 0);
+            var comm = Number(o.commissionAmount != null ? o.commissionAmount : Math.round(gross * 0.1));
+            var settle = Number(o.settlementAmount != null ? o.settlementAmount : Math.max(0, gross - comm));
+            return {
+              id: o.id || k,
+              customer: o.customerName || '-',
+              phone: o.phone || '-',
+              zone: o.zone || '-',
+              status: o.status || 'PLACED',
+              gross: gross,
+              comm: comm,
+              settle: settle
+            };
+          }).reverse();
+
+          document.getElementById('st-count').textContent = String(rows.length);
+          document.getElementById('st-gross').textContent = '₹' + rows.reduce(function (s, r) { return s + r.gross; }, 0);
+          document.getElementById('st-comm').textContent = '₹' + rows.reduce(function (s, r) { return s + r.comm; }, 0);
+          document.getElementById('st-settle').textContent = '₹' + rows.reduce(function (s, r) { return s + r.settle; }, 0);
+
+          if (!rows.length) {
+            ordersBody.innerHTML = '<tr><td colspan="6" class="muted">No orders yet.</td></tr>';
+            ledgerBody.innerHTML = '<tr><td colspan="7" class="muted">No ledger entries yet.</td></tr>';
+          } else {
+            ordersBody.innerHTML = rows.map(function (r) {
+              return '<tr><td><strong>' + r.id + '</strong></td><td>' + r.customer + '</td><td>' + r.phone + '</td><td>' + r.zone + '</td><td>₹' + r.gross + '</td><td>' + r.status + '</td></tr>';
+            }).join('');
+            ledgerBody.innerHTML = rows.map(function (r) {
+              return '<tr><td><strong>' + r.id + '</strong></td><td>' + r.customer + '</td><td>' + r.zone + '</td><td>' + r.status + '</td><td>₹' + r.gross + '</td><td>₹' + r.comm + '</td><td>₹' + r.settle + '</td></tr>';
+            }).join('');
+          }
+        } catch (e) {
+          ordersBody.innerHTML = '<tr><td colspan="6" class="muted">Failed to load orders.</td></tr>';
+          ledgerBody.innerHTML = '<tr><td colspan="7" class="muted">Failed to load ledger.</td></tr>';
         }
-      });
 
-      document.getElementById('btnLock').addEventListener('click', () => {
-        localStorage.removeItem(STORAGE_KEYS.SESSION_USER);
-        location.reload();
-      });
-
-      document.getElementById('btnInstantRevoke').addEventListener('click', async () => {
-        const target = document.getElementById('revokeTarget').value.trim();
-        const role = document.getElementById('revokeRole').value;
-        const st = document.getElementById('revokeStatus');
-        if (!target) { st.textContent = 'Enter a target identifier.'; return; }
-        const safeKey = target.replace(/[^a-zA-Z0-9_-]/g, '_');
-        await rtdbPatch('revoked_accounts/' + safeKey, { target, role, revokedAt: new Date().toISOString() });
-        logPulse('instant_revoke', `${role}:${target}`);
-        st.textContent = `Revoked ${role} access for ${target}.`;
-      });
-
-      document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => setRoute(b.dataset.route)));
-      window.addEventListener('hashchange', () => setRoute(location.hash.replace('#/', '')));
-      setRoute(location.hash.replace('#/', '') || 'revoke');
-
-      const existing = JSON.parse(localStorage.getItem(STORAGE_KEYS.SESSION_USER) || 'null');
-      if (existing && existing.role === 'super_admin' && existing.identity) {
-        unlockConsole(existing.identity);
+        try {
+          var gRes = await fetch(RTDB + '/settings/whatsapp/gasOtpUrl.json', { cache: 'no-store' });
+          if (gRes.ok) {
+            var gasUrl = await gRes.json();
+            if (typeof gasUrl === 'string' && gasUrl) document.getElementById('gas-url-input').value = gasUrl;
+          }
+        } catch (e) {}
       }
+
+      document.getElementById('save-settings-btn').onclick = async function () {
+        var st = document.getElementById('settings-status');
+        var gasUrl = document.getElementById('gas-url-input').value.trim();
+        var comm = Number(document.getElementById('default-comm-input').value || 10);
+        try {
+          if (gasUrl) {
+            await fetch(RTDB + '/settings/whatsapp/gasOtpUrl.json', {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(gasUrl)
+            });
+          }
+          await fetch(RTDB + '/settings/finance.json', {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ defaultCommissionPercent: comm, updatedAt: Date.now() })
+          });
+          st.textContent = 'Settings saved to Firebase RTDB!';
+        } catch (err) {
+          st.style.color = '#fca5a5';
+          st.textContent = 'Save failed: ' + err.message;
+        }
+      };
+
+      document.getElementById('export-csv-btn').onclick = function () {
+        var header = ['Order ID', 'Customer', 'Zone', 'Status', 'Gross INR', 'Commission INR', 'Settlement INR'];
+        var lines = [header.join(',')].concat(rows.map(function (r) {
+          return [r.id, r.customer, r.zone, r.status, r.gross, r.comm, r.settle].map(function (v) {
+            return '"' + String(v).replace(/"/g, '""') + '"';
+          }).join(',');
+        }));
+        var blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'vegadrop-ca-ledger-' + new Date().toISOString().slice(0, 10) + '.csv';
+        a.click();
+        URL.revokeObjectURL(url);
+      };
+
+      document.getElementById('refresh-all-btn').onclick = loadAll;
+      loadAll();
     })();
   </script>
 </body>
