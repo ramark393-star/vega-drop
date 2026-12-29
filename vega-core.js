@@ -6,6 +6,13 @@
     var head = document.head || document.documentElement;
     var path = (typeof location !== 'undefined' && location.pathname) ? location.pathname.toLowerCase() : '';
 
+    if (!document.querySelector('link[href*="vega-theme.css"]')) {
+      var themeCss = document.createElement('link');
+      themeCss.rel = 'stylesheet';
+      themeCss.href = 'vega-theme.css';
+      head.appendChild(themeCss);
+    }
+
     var css = document.createElement('link');
     css.rel = 'stylesheet';
     css.href = 'vega-consumer-ui.css';
