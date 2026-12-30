@@ -8,21 +8,42 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&display=swap" rel="stylesheet" />
   <style>
-    * {
+    *, *::before, *::after {
+      box-sizing: border-box;
       margin: 0;
       padding: 0;
-      box-sizing: border-box;
     }
 
     html, body {
-      height: 100%;
       width: 100%;
+      min-height: 100%;
+      background-color: #070709;
+      background-image: radial-gradient(circle at 50% 20%, #181c2b 0%, #070709 72%);
+      color: #f4f6fb;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans Telugu', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Locked Splash Screen (2.5s) */
+    #splash-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      width: 100%;
+      height: 100%;
       overflow: hidden;
       background-color: #070709;
       background-image: radial-gradient(circle at 50% 50%, #151722 0%, #070709 70%);
       display: flex;
       align-items: center;
       justify-content: center;
+      transition: opacity 0.55s ease, visibility 0.55s ease;
+    }
+
+    #splash-screen.fade-out {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
     }
 
     .brand-title {
@@ -53,9 +74,803 @@
         transform: scale(1);
       }
     }
+
+    /* Main Auth Container */
+    .app-shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px 36px;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.55s ease, transform 0.55s ease;
+    }
+
+    .app-shell.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Top Bar with Brand & Language Toggle */
+    .top-bar {
+      width: 100%;
+      max-width: 460px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .mini-brand {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 1.2rem;
+      letter-spacing: 0.18em;
+      background: linear-gradient(135deg, #ffffff 0%, #b8c1de 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .lang-toggle {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: #a6b0cc;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .lang-btn.active {
+      background: linear-gradient(135deg, #4f7cff 0%, #6d5dfc 100%);
+      color: #ffffff;
+      box-shadow: 0 2px 10px rgba(79, 124, 255, 0.35);
+    }
+
+    /* Auth Card */
+    .auth-card {
+      width: 100%;
+      max-width: 460px;
+      background: rgba(18, 21, 32, 0.88);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 22px;
+      padding: 26px 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .card-header {
+      margin-bottom: 20px;
+    }
+
+    .card-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 6px;
+    }
+
+    .card-subtitle {
+      font-size: 0.88rem;
+      color: #9ba5c2;
+      line-height: 1.45;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 4px;
+      margin-bottom: 22px;
+      gap: 4px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: #9ba5c2;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 10px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn.active {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* Form Controls */
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: #cfd6eb;
+      margin-bottom: 7px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .phone-wrap {
+      display: flex;
+      align-items: center;
+      flex: 1;
+      background: rgba(7, 8, 13, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      overflow: hidden;
+      transition: border-color 0.2s ease;
+    }
+
+    .phone-wrap:focus-within {
+      border-color: #5b84ff;
+    }
+
+    .country-code {
+      padding: 0 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #9ba5c2;
+      border-right: 1px solid rgba(255, 255, 255, 0.1);
+      user-select: none;
+    }
+
+    .form-input, .form-select, .form-textarea {
+      width: 100%;
+      background: rgba(7, 8, 13, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 12px 14px;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.93rem;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    .phone-wrap .form-input {
+      border: none;
+      background: transparent;
+      border-radius: 0;
+    }
+
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      border-color: #5b84ff;
+    }
+
+    .form-select option {
+      background: #121520;
+      color: #ffffff;
+    }
+
+    .form-textarea {
+      min-height: 88px;
+      resize: vertical;
+    }
+
+    .btn-secondary {
+      border: 1px solid rgba(91, 132, 255, 0.45);
+      background: rgba(91, 132, 255, 0.14);
+      color: #a9c2ff;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 0 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(91, 132, 255, 0.26);
+      color: #ffffff;
+    }
+
+    .btn-primary {
+      width: 100%;
+      border: none;
+      background: linear-gradient(135deg, #4f7cff 0%, #6d5dfc 100%);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      padding: 13px 18px;
+      border-radius: 12px;
+      cursor: pointer;
+      margin-top: 6px;
+      box-shadow: 0 8px 24px rgba(79, 124, 255, 0.3);
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 28px rgba(79, 124, 255, 0.42);
+    }
+
+    .section-divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 18px 0 14px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #8b96b8;
+    }
+
+    .section-divider::before, .section-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    /* Status / Toast Message */
+    .status-box {
+      display: none;
+      margin-top: 12px;
+      padding: 11px 13px;
+      border-radius: 11px;
+      font-size: 0.84rem;
+      line-height: 1.45;
+    }
+
+    .status-box.show {
+      display: block;
+    }
+
+    .status-box.info {
+      background: rgba(79, 124, 255, 0.14);
+      border: 1px solid rgba(79, 124, 255, 0.35);
+      color: #c5d6ff;
+    }
+
+    .status-box.success {
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      color: #9ef0b8;
+    }
+
+    .status-box.error {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #ffb3b3;
+    }
+
+    .hidden-field {
+      display: none;
+    }
+
+    .hidden-field.show {
+      display: block;
+    }
+
+    /* Help & Support Bar */
+    .help-footer {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .help-text {
+      font-size: 0.82rem;
+      color: #9ba5c2;
+    }
+
+    .btn-help {
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.06);
+      color: #e6ecff;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 8px 13px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .btn-help:hover {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 10000;
+      background: rgba(4, 5, 10, 0.78);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: #141825;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .modal-close {
+      border: none;
+      background: rgba(255, 255, 255, 0.08);
+      color: #cfd6eb;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
-  <h1 class="brand-title">VEGA DROP</h1>
+  <!-- Locked Splash Screen -->
+  <div id="splash-screen">
+    <h1 class="brand-title">VEGA DROP</h1>
+  </div>
+
+  <!-- Main Login & Sign Up Page -->
+  <main id="app-shell" class="app-shell">
+    <div class="top-bar">
+      <div class="mini-brand">VEGA DROP</div>
+      <div class="lang-toggle" role="group" aria-label="Language selection">
+        <button type="button" class="lang-btn active" data-lang="en" id="lang-en">English</button>
+        <button type="button" class="lang-btn" data-lang="te" id="lang-te">తెలుగు</button>
+      </div>
+    </div>
+
+    <section class="auth-card">
+      <div class="card-header">
+        <h2 class="card-title" data-i18n="welcomeTitle">Customer Portal</h2>
+        <p class="card-subtitle" data-i18n="welcomeSub">Sign in with your mobile number or create a new account with Minimum KYC.</p>
+      </div>
+
+      <div class="tabs">
+        <button type="button" class="tab-btn active" id="tab-login" data-tab="login" data-i18n="loginTab">Login</button>
+        <button type="button" class="tab-btn" id="tab-signup" data-tab="signup" data-i18n="signupTab">Sign Up</button>
+      </div>
+
+      <!-- Login Panel -->
+      <form id="login-form" class="tab-panel active" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="login-mobile" data-i18n="mobileLabel">Mobile Number</label>
+          <div class="input-row">
+            <div class="phone-wrap">
+              <span class="country-code">+91</span>
+              <input type="tel" id="login-mobile" class="form-input" maxlength="10" inputmode="numeric" data-i18n-placeholder="mobilePlaceholder" placeholder="Enter 10-digit mobile number" />
+            </div>
+            <button type="button" id="login-send-otp" class="btn-secondary" data-i18n="sendOtp">Generate OTP</button>
+          </div>
+        </div>
+
+        <div id="login-otp-group" class="form-group hidden-field">
+          <label class="form-label" for="login-otp" data-i18n="otpLabel">Enter OTP</label>
+          <input type="text" id="login-otp" class="form-input" maxlength="6" inputmode="numeric" data-i18n-placeholder="otpPlaceholder" placeholder="Enter 6-digit OTP" />
+        </div>
+
+        <button type="submit" id="login-submit" class="btn-primary" data-i18n="verifyLoginBtn">Verify &amp; Login</button>
+        <div id="login-status" class="status-box"></div>
+      </form>
+
+      <!-- Sign Up Panel -->
+      <form id="signup-form" class="tab-panel" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="signup-mobile" data-i18n="mobileLabel">Mobile Number</label>
+          <div class="input-row">
+            <div class="phone-wrap">
+              <span class="country-code">+91</span>
+              <input type="tel" id="signup-mobile" class="form-input" maxlength="10" inputmode="numeric" data-i18n-placeholder="mobilePlaceholder" placeholder="Enter 10-digit mobile number" />
+            </div>
+            <button type="button" id="signup-send-otp" class="btn-secondary" data-i18n="sendOtp">Generate OTP</button>
+          </div>
+        </div>
+
+        <div id="signup-otp-group" class="form-group hidden-field">
+          <label class="form-label" for="signup-otp" data-i18n="otpLabel">Enter OTP</label>
+          <div class="input-row">
+            <input type="text" id="signup-otp" class="form-input" maxlength="6" inputmode="numeric" data-i18n-placeholder="otpPlaceholder" placeholder="Enter 6-digit OTP" />
+            <button type="button" id="signup-verify-otp" class="btn-secondary" data-i18n="verifyOtpBtn">Verify OTP</button>
+          </div>
+        </div>
+
+        <div class="section-divider" data-i18n="kycSection">Minimum KYC Details</div>
+
+        <div class="form-group">
+          <label class="form-label" for="signup-name" data-i18n="fullNameLabel">Full Name</label>
+          <input type="text" id="signup-name" class="form-input" data-i18n-placeholder="fullNamePlaceholder" placeholder="Enter your full name" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="signup-kyc-id" data-i18n="kycIdLabel">Aadhaar / PAN Number</label>
+          <input type="text" id="signup-kyc-id" class="form-input" maxlength="12" data-i18n-placeholder="kycIdPlaceholder" placeholder="12-digit Aadhaar or 10-char PAN" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="signup-address" data-i18n="addressLabel">Area / Address</label>
+          <input type="text" id="signup-address" class="form-input" data-i18n-placeholder="addressPlaceholder" placeholder="Enter your area or full address" />
+        </div>
+
+        <button type="submit" id="signup-submit" class="btn-primary" data-i18n="signupSubmitBtn">Complete Sign Up &amp; Verify</button>
+        <div id="signup-status" class="status-box"></div>
+      </form>
+
+      <!-- Help & Support Footer -->
+      <div class="help-footer">
+        <span class="help-text" data-i18n="helpPrompt">Facing Login or KYC issues?</span>
+        <button type="button" id="open-help-modal" class="btn-help" data-i18n="helpBtn">Help &amp; Support</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Help & Complaint Modal -->
+  <div id="help-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="help-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="help-modal-title" class="modal-title" data-i18n="helpModalTitle">Help &amp; Complaint Verification</h3>
+        <button type="button" id="close-help-modal" class="modal-close" aria-label="Close">&times;</button>
+      </div>
+      <form id="help-form" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="help-mobile" data-i18n="mobileLabel">Mobile Number</label>
+          <div class="phone-wrap">
+            <span class="country-code">+91</span>
+            <input type="tel" id="help-mobile" class="form-input" maxlength="10" inputmode="numeric" data-i18n-placeholder="mobilePlaceholder" placeholder="Enter 10-digit mobile number" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="help-issue-type" data-i18n="issueTypeLabel">Issue Type</label>
+          <select id="help-issue-type" class="form-select">
+            <option value="login" data-i18n="issueLogin">Login Issue</option>
+            <option value="kyc" data-i18n="issueKyc">KYC Verification Issue</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="help-details" data-i18n="issueDetailsLabel">Details</label>
+          <textarea id="help-details" class="form-textarea" data-i18n-placeholder="issueDetailsPlaceholder" placeholder="Describe your login or KYC verification issue..."></textarea>
+        </div>
+
+        <button type="submit" class="btn-primary" data-i18n="submitComplaintBtn">Submit &amp; Verify via Support</button>
+        <div id="help-status" class="status-box"></div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var splash = document.getElementById('splash-screen');
+      var appShell = document.getElementById('app-shell');
+
+      setTimeout(function () {
+        splash.classList.add('fade-out');
+        appShell.classList.add('visible');
+      }, 2500);
+
+      var i18n = {
+        en: {
+          welcomeTitle: 'Customer Portal',
+          welcomeSub: 'Sign in with your mobile number or create a new account with Minimum KYC.',
+          loginTab: 'Login',
+          signupTab: 'Sign Up',
+          mobileLabel: 'Mobile Number',
+          mobilePlaceholder: 'Enter 10-digit mobile number',
+          sendOtp: 'Generate OTP',
+          resendOtp: 'Resend OTP',
+          otpLabel: 'Enter OTP',
+          otpPlaceholder: 'Enter 6-digit OTP',
+          verifyOtpBtn: 'Verify OTP',
+          verifyLoginBtn: 'Verify & Login',
+          kycSection: 'Minimum KYC Details',
+          fullNameLabel: 'Full Name',
+          fullNamePlaceholder: 'Enter your full name',
+          kycIdLabel: 'Aadhaar / PAN Number',
+          kycIdPlaceholder: '12-digit Aadhaar or 10-char PAN',
+          addressLabel: 'Area / Address',
+          addressPlaceholder: 'Enter your area or full address',
+          signupSubmitBtn: 'Complete Sign Up & Verify',
+          helpPrompt: 'Facing Login or KYC issues?',
+          helpBtn: 'Help & Support',
+          helpModalTitle: 'Help & Complaint Verification',
+          issueTypeLabel: 'Issue Type',
+          issueLogin: 'Login Issue',
+          issueKyc: 'KYC Verification Issue',
+          issueDetailsLabel: 'Details',
+          issueDetailsPlaceholder: 'Describe your login or KYC verification issue...',
+          submitComplaintBtn: 'Submit & Verify via Support',
+          errMobile: 'Please enter a valid 10-digit mobile number.',
+          errOtpFirst: 'Please generate OTP first.',
+          errOtpInvalid: 'Invalid OTP. Please enter the 6-digit OTP shown.',
+          errKycFields: 'Please fill in Full Name, Aadhaar/PAN Number, and Area/Address.',
+          errVerifyOtpSignup: 'Please verify your mobile OTP before completing Sign Up.',
+          errHelpDetails: 'Please enter your issue details.',
+          otpSentMsg: 'OTP generated for +91 {mobile}: {otp} (Demo)',
+          otpVerifiedMsg: 'Mobile number verified successfully!',
+          loginSuccessMsg: 'Login successful! Welcome back to VEGA DROP.',
+          signupSuccessMsg: 'Sign Up & Minimum KYC submitted successfully! Welcome to VEGA DROP.',
+          helpSuccessMsg: 'Complaint #{ticket} submitted. Support verification initiated for +91 {mobile}.'
+        },
+        te: {
+          welcomeTitle: 'కస్టమర్ పోర్టల్',
+          welcomeSub: 'మీ మొబైల్ నంబర్‌తో లాగిన్ అవ్వండి లేదా మినిమం KYC తో కొత్త ఖాతా తెరవండి.',
+          loginTab: 'లాగిన్',
+          signupTab: 'సైన్ అప్',
+          mobileLabel: 'మొబైల్ నంబర్',
+          mobilePlaceholder: '10 అంకెల మొబైల్ నంబర్ నమోదు చేయండి',
+          sendOtp: 'OTP పంపండి',
+          resendOtp: 'మళ్లీ పంపండి',
+          otpLabel: 'OTP నమోదు చేయండి',
+          otpPlaceholder: '6 అంకెల OTP నమోదు చేయండి',
+          verifyOtpBtn: 'OTP వెరిఫై',
+          verifyLoginBtn: 'వెరిఫై చేసి లాగిన్ అవ్వండి',
+          kycSection: 'మినిమం KYC వివరాలు',
+          fullNameLabel: 'పూర్తి పేరు',
+          fullNamePlaceholder: 'మీ పూర్తి పేరు నమోదు చేయండి',
+          kycIdLabel: 'ఆధార్ / పాన్ నంబర్',
+          kycIdPlaceholder: '12 అంకెల ఆధార్ లేదా 10 అక్షరాల పాన్',
+          addressLabel: 'ఏరియా / అడ్రస్',
+          addressPlaceholder: 'మీ ఏరియా లేదా పూర్తి అడ్రస్ నమోదు చేయండి',
+          signupSubmitBtn: 'సైన్ అప్ & KYC పూర్తి చేయండి',
+          helpPrompt: 'లాగిన్ లేదా KYC లో సమస్య ఉందా?',
+          helpBtn: 'హెల్ప్ & సపోర్ట్',
+          helpModalTitle: 'హెల్ప్ & కంప్లైంట్ వెరిఫికేషన్',
+          issueTypeLabel: 'సమస్య రకం',
+          issueLogin: 'లాగిన్ సమస్య (Login Issue)',
+          issueKyc: 'KYC వెరిఫికేషన్ సమస్య (KYC Issue)',
+          issueDetailsLabel: 'వివరాలు',
+          issueDetailsPlaceholder: 'మీ లాగిన్ లేదా KYC సమస్య వివరాలను రాయండి...',
+          submitComplaintBtn: 'సబ్మిట్ & సపోర్ట్ ద్వారా వెరిఫై అవ్వండి',
+          errMobile: 'దయచేసి సరైన 10 అంకెల మొబైల్ నంబర్ నమోదు చేయండి.',
+          errOtpFirst: 'దయచేసి ముందుగా OTP జనరేట్ చేయండి.',
+          errOtpInvalid: 'తప్పు OTP. చూపిన 6 అంకెల OTP నమోదు చేయండి.',
+          errKycFields: 'దయచేసి పూర్తి పేరు, ఆధార్/పాన్ నంబర్, ఏరియా/అడ్రస్ నమోదు చేయండి.',
+          errVerifyOtpSignup: 'సైన్ అప్ పూర్తి చేయడానికి ముందుగా మీ మొబైల్ OTP వెరిఫై చేయండి.',
+          errHelpDetails: 'దయచేసి మీ సమస్య వివరాలను నమోదు చేయండి.',
+          otpSentMsg: '+91 {mobile} కోసం OTP జనరేట్ అయింది: {otp} (డెమో)',
+          otpVerifiedMsg: 'మొబైల్ నంబర్ విజయవంతంగా వెరిఫై అయింది!',
+          loginSuccessMsg: 'లాగిన్ విజయవంతమైంది! VEGA DROP కు స్వాగతం.',
+          signupSuccessMsg: 'సైన్ అప్ & మినిమం KYC విజయవంతంగా పూర్తయ్యాయి! VEGA DROP కు స్వాగతం.',
+          helpSuccessMsg: 'కంప్లైంట్ #{ticket} సబ్మిట్ అయింది. +91 {mobile} కోసం సపోర్ట్ వెరిఫికేషన్ ప్రారంభమైంది.'
+        }
+      };
+
+      var currentLang = 'en';
+      var state = {
+        loginOtp: '',
+        signupOtp: '',
+        signupVerified: false
+      };
+
+      function applyLanguage(lang) {
+        currentLang = lang;
+        document.documentElement.lang = lang;
+        document.querySelectorAll('.lang-btn').forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-lang') === lang);
+        });
+        document.querySelectorAll('[data-i18n]').forEach(function (el) {
+          var key = el.getAttribute('data-i18n');
+          if (i18n[lang][key]) {
+            el.textContent = i18n[lang][key];
+          }
+        });
+        document.querySelectorAll('[data-i18n-placeholder]').forEach(function (el) {
+          var key = el.getAttribute('data-i18n-placeholder');
+          if (i18n[lang][key]) {
+            el.setAttribute('placeholder', i18n[lang][key]);
+          }
+        });
+      }
+
+      function showStatus(el, type, msg) {
+        el.className = 'status-box show ' + type;
+        el.textContent = msg;
+      }
+
+      function isValidMobile(val) {
+        return /^[6-9]\d{9}$/.test(val.trim());
+      }
+
+      function generateOtp() {
+        return String(Math.floor(100000 + Math.random() * 900000));
+      }
+
+      document.getElementById('lang-en').addEventListener('click', function () { applyLanguage('en'); });
+      document.getElementById('lang-te').addEventListener('click', function () { applyLanguage('te'); });
+
+      document.querySelectorAll('.tab-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var tab = btn.getAttribute('data-tab');
+          document.querySelectorAll('.tab-btn').forEach(function (b) {
+            b.classList.toggle('active', b === btn);
+          });
+          document.getElementById('login-form').classList.toggle('active', tab === 'login');
+          document.getElementById('signup-form').classList.toggle('active', tab === 'signup');
+        });
+      });
+
+      document.getElementById('login-send-otp').addEventListener('click', function () {
+        var mobile = document.getElementById('login-mobile').value.trim();
+        var status = document.getElementById('login-status');
+        if (!isValidMobile(mobile)) {
+          showStatus(status, 'error', i18n[currentLang].errMobile);
+          return;
+        }
+        state.loginOtp = generateOtp();
+        document.getElementById('login-otp-group').classList.add('show');
+        this.textContent = i18n[currentLang].resendOtp;
+        showStatus(status, 'info', i18n[currentLang].otpSentMsg.replace('{mobile}', mobile).replace('{otp}', state.loginOtp));
+      });
+
+      document.getElementById('login-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var mobile = document.getElementById('login-mobile').value.trim();
+        var otp = document.getElementById('login-otp').value.trim();
+        var status = document.getElementById('login-status');
+        if (!isValidMobile(mobile)) {
+          showStatus(status, 'error', i18n[currentLang].errMobile);
+          return;
+        }
+        if (!state.loginOtp) {
+          showStatus(status, 'error', i18n[currentLang].errOtpFirst);
+          return;
+        }
+        if (otp !== state.loginOtp) {
+          showStatus(status, 'error', i18n[currentLang].errOtpInvalid);
+          return;
+        }
+        showStatus(status, 'success', i18n[currentLang].loginSuccessMsg);
+      });
+
+      document.getElementById('signup-send-otp').addEventListener('click', function () {
+        var mobile = document.getElementById('signup-mobile').value.trim();
+        var status = document.getElementById('signup-status');
+        if (!isValidMobile(mobile)) {
+          showStatus(status, 'error', i18n[currentLang].errMobile);
+          return;
+        }
+        state.signupOtp = generateOtp();
+        state.signupVerified = false;
+        document.getElementById('signup-otp-group').classList.add('show');
+        this.textContent = i18n[currentLang].resendOtp;
+        showStatus(status, 'info', i18n[currentLang].otpSentMsg.replace('{mobile}', mobile).replace('{otp}', state.signupOtp));
+      });
+
+      document.getElementById('signup-verify-otp').addEventListener('click', function () {
+        var otp = document.getElementById('signup-otp').value.trim();
+        var status = document.getElementById('signup-status');
+        if (!state.signupOtp) {
+          showStatus(status, 'error', i18n[currentLang].errOtpFirst);
+          return;
+        }
+        if (otp !== state.signupOtp) {
+          showStatus(status, 'error', i18n[currentLang].errOtpInvalid);
+          return;
+        }
+        state.signupVerified = true;
+        showStatus(status, 'success', i18n[currentLang].otpVerifiedMsg);
+      });
+
+      document.getElementById('signup-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var mobile = document.getElementById('signup-mobile').value.trim();
+        var name = document.getElementById('signup-name').value.trim();
+        var kycId = document.getElementById('signup-kyc-id').value.trim();
+        var addr = document.getElementById('signup-address').value.trim();
+        var status = document.getElementById('signup-status');
+
+        if (!isValidMobile(mobile)) {
+          showStatus(status, 'error', i18n[currentLang].errMobile);
+          return;
+        }
+        if (!state.signupVerified) {
+          showStatus(status, 'error', i18n[currentLang].errVerifyOtpSignup);
+          return;
+        }
+        if (!name || !kycId || !addr) {
+          showStatus(status, 'error', i18n[currentLang].errKycFields);
+          return;
+        }
+        showStatus(status, 'success', i18n[currentLang].signupSuccessMsg);
+      });
+
+      var helpModal = document.getElementById('help-modal');
+      document.getElementById('open-help-modal').addEventListener('click', function () {
+        helpModal.classList.add('open');
+      });
+      document.getElementById('close-help-modal').addEventListener('click', function () {
+        helpModal.classList.remove('open');
+      });
+      helpModal.addEventListener('click', function (e) {
+        if (e.target === helpModal) {
+          helpModal.classList.remove('open');
+        }
+      });
+
+      document.getElementById('help-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var mobile = document.getElementById('help-mobile').value.trim();
+        var details = document.getElementById('help-details').value.trim();
+        var status = document.getElementById('help-status');
+        if (!isValidMobile(mobile)) {
+          showStatus(status, 'error', i18n[currentLang].errMobile);
+          return;
+        }
+        if (!details) {
+          showStatus(status, 'error', i18n[currentLang].errHelpDetails);
+          return;
+        }
+        var ticket = 'VD' + Math.floor(1000 + Math.random() * 9000);
+        showStatus(status, 'success', i18n[currentLang].helpSuccessMsg.replace('{ticket}', ticket).replace('{mobile}', mobile));
+      });
+    })();
+  </script>
 </body>
 </html>
