@@ -6,7 +6,7 @@
   var GAS_URL = String(CFG.GAS_OTP_URL || '');
 
   w.VEGADROP_OTP_CONFIG = {
-    firebaseRtdbUrl: RTDB_URL,
+    firebaseRdbUrl: RTDB_URL,
     gasOtpUrl: GAS_URL,
     otpLength: 6,
     otpTtlMs: 300000
@@ -19,13 +19,21 @@
     return digits;
   }
 
+  function isValidPhone(v) {
+    return /^[6-9]\d{9}$/.test(normPhone(v));
+  }
+
   function isTe() {
-    var lang = (localStorage.getItem('vega_lang') || localStorage.getItem('vegadrop_lang') || d.documentElement.lang || 'en').toLowerCase();
+    var lang = String(localStorage.getItem('vega_lang') || d.documentElement.lang || '').toLowerCase();
     return lang.indexOf('te') === 0;
   }
 
   function txt(en, te) {
     return isTe() ? te : en;
+  }
+
+  function biTxt(te, en) {
+    return te + ' / ' + en;
   }
 
   var KYC_MAP = {
@@ -38,340 +46,709 @@
   var _rawSetItem = Storage.prototype.setItem;
   var _syncingFromCloud = false;
 
-  function itemKey(item) {
-    if (!item || typeof item !== 'object') return '';
-    return normPhone(item.mobile || item.phone || item.id || '') || String(item.id || item.name || '');
+  function safeParse(str, fallback) {
+    try { return JSON.parse(str); } catch (_) { return fallback; }
   }
 
-  function mergeLists(localArr, remoteObj) {
-    var map = {};
-    var i, k, item;
-    if (Array.isArray(localArr)) {
-      for (i = 0; i < localArr.length; i++) {
-        item = localArr[i];
-        k = itemKey(item);
-        if (k) map[k] = item;
-      }
-    }
-    if (remoteObj && typeof remoteObj === 'object') {
-      var list = Array.isArray(remoteObj) ? remoteObj : Object.keys(remoteObj).map(function (key) { return remoteObj[key]; });
-      for (i = 0; i < list.length; i++) {
-        item = list[i];
-        if (!item || typeof item !== 'object') continue;
-        k = itemKey(item);
-        if (!k) continue;
-        if (!map[k]) {
-          map[k] = item;
-        } else {
-          var lTime = Number(map[k].updatedAt || map[k].createdAt || 0);
-          var rTime = Number(item.updatedAt || item.createdAt || 0);
-          if (rTime >= lTime || (item.status && item.status !== map[k].status && rTime >= lTime)) {
-            map[k] = Object.assign({}, map[k], item);
-          }
-        }
-      }
-    }
-    return Object.keys(map).map(function (key) { return map[key]; });
+  function getStoredList(key) {
+    var val = safeParse(localStorage.getItem(key) || '[]', []);
+    return Array.isArray(val) ? val : [];
   }
 
-  async function pushKeyToFirebase(storageKey, rawVal) {
-    var node = KYC_MAP[storageKey];
-    if (!node || !RTDB_URL) return;
+  function setStoredList(key, arr) {
+    _rawSetItem.call(localStorage, key, JSON.stringify(arr));
+  }
+
+  function upsertLocalRecord(key, record) {
+    if (!record || typeof record !== 'object') return;
+    var phone = normPhone(record.mobile || record.phone || record.id);
+    if (!phone) return;
+    var list = getStoredList(key);
+    var idx = list.findIndex(function (x) {
+      return normPhone((x && (x.mobile || x.phone || x.id)) || '') === phone;
+    });
+    if (idx >= 0) {
+      list[idx] = Object.assign({}, list[idx], record, { mobile: phone });
+    } else {
+      list.push(Object.assign({}, record, { mobile: phone }));
+    }
+    setStoredList(key, list);
+  }
+
+  function fbUrl(path) {
+    if (!RTDB_URL) return '';
+    return RTDB_URL + '/' + path.replace(/^\/+/, '') + '.json';
+  }
+
+  async function fbGet(path) {
+    var url = fbUrl(path);
+    if (!url) return null;
     try {
-      var arr = JSON.parse(rawVal || '[]');
-      if (!Array.isArray(arr)) return;
-      var payload = {};
-      arr.forEach(function (item, idx) {
-        var k = itemKey(item) || ('item_' + idx);
-        payload[k] = Object.assign({}, item, { updatedAt: item.updatedAt || Date.now() });
-      });
-      await fetch(RTDB_URL + '/kyc/' + node + '.json', {
+      var res = await fetch(url, { method: 'GET' });
+      if (!res.ok) return null;
+      return await res.json();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  async function fbPut(path, data) {
+    var url = fbUrl(path);
+    if (!url) return false;
+    try {
+      var res = await fetch(url, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
+        body: JSON.stringify(data)
       });
-    } catch (e) {
-      console.warn('Firebase KYC push failed for ' + node + ':', e);
+      return res.ok;
+    } catch (_) {
+      return false;
     }
   }
 
-  async function pullAllFromFirebase() {
-    if (!RTDB_URL) return;
-    var keys = Object.keys(KYC_MAP);
-    var changed = false;
-    for (var i = 0; i < keys.length; i++) {
-      var sk = keys[i];
-      var node = KYC_MAP[sk];
-      try {
-        var res = await fetch(RTDB_URL + '/kyc/' + node + '.json', { cache: 'no-store' });
-        if (!res.ok) continue;
-        var remoteData = await res.json();
-        if (!remoteData) continue;
-        var localArr = [];
-        try { localArr = JSON.parse(localStorage.getItem(sk) || '[]'); } catch (_) {}
-        var merged = mergeLists(localArr, remoteData);
-        var mergedStr = JSON.stringify(merged);
-        if (mergedStr !== JSON.stringify(localArr)) {
-          _syncingFromCloud = true;
-          _rawSetItem.call(localStorage, sk, mergedStr);
-          _syncingFromCloud = false;
-          changed = true;
-        }
-      } catch (e) {
-        console.warn('Firebase KYC pull failed for ' + node + ':', e);
+  async function syncCollectionToFirebase(localKey, valStr) {
+    var folder = KYC_MAP[localKey];
+    if (!folder || !RTDB_URL) return;
+    var arr = safeParse(valStr, []);
+    if (!Array.isArray(arr)) return;
+    for (var i = 0; i < arr.length; i++) {
+      var item = arr[i];
+      var phone = normPhone(item && (item.mobile || item.phone || item.id));
+      if (phone) {
+        await fbPut('kyc/' + folder + '/' + phone, Object.assign({}, item, {
+          mobile: phone,
+          updatedAt: item.updatedAt || Date.now()
+        }));
       }
-    }
-    if (changed) {
-      w.dispatchEvent(new CustomEvent('vega:kyc-synced'));
-      if (typeof w.renderCustomers === 'function') try { w.renderCustomers(); } catch (_) {}
-      if (typeof w.renderRiders === 'function') try { w.renderRiders(); } catch (_) {}
-      if (typeof w.renderUserState === 'function') try { w.renderUserState(); } catch (_) {}
     }
   }
 
   Storage.prototype.setItem = function (key, value) {
     _rawSetItem.call(this, key, value);
-    if (this === w.localStorage && !_syncingFromCloud && KYC_MAP[key]) {
-      pushKeyToFirebase(key, value);
+    if (!_syncingFromCloud && this === localStorage && KYC_MAP[key]) {
+      syncCollectionToFirebase(key, value);
     }
   };
 
-  w.VegaKycSync = {
-    pullAll: pullAllFromFirebase,
-    pushKey: pushKeyToFirebase,
-    upsertRecord: function (storageKey, record) {
-      var arr = [];
-      try { arr = JSON.parse(localStorage.getItem(storageKey) || '[]'); } catch (_) {}
-      if (!Array.isArray(arr)) arr = [];
-      var k = itemKey(record);
-      var idx = arr.findIndex(function (x) { return itemKey(x) === k; });
-      var rec = Object.assign({ status: 'Pending', createdAt: Date.now() }, record, { updatedAt: Date.now() });
-      if (idx >= 0) arr[idx] = Object.assign({}, arr[idx], rec);
-      else arr.push(rec);
-      localStorage.setItem(storageKey, JSON.stringify(arr));
-      return rec;
-    }
-  };
-
-  async function sendRealOtp(phone, role) {
-    var p = normPhone(phone);
-    if (!/^[6-9]\d{9}$/.test(p)) {
-      return { ok: false, error: txt('Enter valid 10-digit +91 mobile number', 'సరైన 10-అంకెల +91 మొబైల్ నంబర్ నమోదు చేయండి') };
-    }
-    if (!w.VegaOTP || typeof w.VegaOTP.sendWhatsAppOtp !== 'function') {
-      return { ok: false, error: txt('OTP service unavailable. Check network.', 'OTP సర్వీస్ అందుబాటులో లేదు. నెట్‌వర్క్ తనిఖీ చేయండి.') };
-    }
+  async function pullAllFromFirebase() {
+    if (!RTDB_URL) return;
+    _syncingFromCloud = true;
     try {
-      return await w.VegaOTP.sendWhatsAppOtp({ phone: p, role: role || 'user', channel: 'whatsapp' });
-    } catch (e) {
-      return { ok: false, error: txt('Network/API error sending OTP.', 'OTP పంపడంలో నెట్‌వర్క్/API లోపం.') };
+      var keys = Object.keys(KYC_MAP);
+      for (var i = 0; i < keys.length; i++) {
+        var localKey = keys[i];
+        var folder = KYC_MAP[localKey];
+        var data = await fbGet('kyc/' + folder);
+        if (data && typeof data === 'object') {
+          var list = getStoredList(localKey);
+          Object.keys(data).forEach(function (k) {
+            var rec = data[k];
+            if (!rec || typeof rec !== 'object') return;
+            var phone = normPhone(rec.mobile || rec.phone || k);
+            if (!phone) return;
+            var idx = list.findIndex(function (x) {
+              return normPhone((x && (x.mobile || x.phone || x.id)) || '') === phone;
+            });
+            if (idx >= 0) list[idx] = Object.assign({}, list[idx], rec, { mobile: phone });
+            else list.push(Object.assign({}, rec, { mobile: phone }));
+          });
+          _rawSetItem.call(localStorage, localKey, JSON.stringify(list));
+        }
+      }
+    } finally {
+      _syncingFromCloud = false;
     }
   }
 
-  async function verifyRealOtp(phone, otp, role) {
-    var p = normPhone(phone);
-    var code = String(otp || '').replace(/\D/g, '');
-    if (!/^[6-9]\d{9}$/.test(p)) {
-      return { ok: false, error: txt('Invalid +91 mobile number', 'సరైన +91 మొబైల్ నంబర్ కాదు') };
+  // Rule 2 & Rule 3: Backend Mobile Lookup across both localStorage and Firebase RTDB
+  async function lookupMobileInBackend(rawPhone) {
+    var phone = normPhone(rawPhone);
+    if (!isValidPhone(phone)) return { phone: phone, customer: null, rider: null };
+
+    var custList = getStoredList('vega_customers');
+    var riderList = getStoredList('vegadrop_riders');
+
+    var localCust = custList.find(function (c) {
+      return normPhone(c && (c.mobile || c.phone || c.id)) === phone;
+    }) || null;
+    var localRider = riderList.find(function (r) {
+      return normPhone(r && (r.mobile || r.phone || r.id)) === phone;
+    }) || null;
+
+    var fbCust = await fbGet('kyc/customers/' + phone);
+    var fbRider = await fbGet('kyc/riders/' + phone);
+
+    if (fbCust && typeof fbCust === 'object') {
+      localCust = Object.assign({}, localCust || {}, fbCust, { mobile: phone });
+      _syncingFromCloud = true;
+      upsertLocalRecord('vega_customers', localCust);
+      _syncingFromCloud = false;
     }
-    if (!/^\d{6}$/.test(code)) {
-      return { ok: false, error: txt('Enter 6-digit OTP', '6-అంకెల OTP నమోదు చేయండి') };
+    if (fbRider && typeof fbRider === 'object') {
+      localRider = Object.assign({}, localRider || {}, fbRider, { mobile: phone });
+      _syncingFromCloud = true;
+      upsertLocalRecord('vegadrop_riders', localRider);
+      _syncingFromCloud = false;
     }
-    if (!w.VegaOTP || typeof w.VegaOTP.verifyOtp !== 'function') {
-      return { ok: false, error: txt('OTP verification service unavailable.', 'OTP వెరిఫికేషన్ సర్వీస్ అందుబాటులో లేదు.') };
-    }
-    try {
-      return await w.VegaOTP.verifyOtp({ phone: p, otp: code, role: role || 'user' });
-    } catch (e) {
-      return { ok: false, error: txt('Network/API error verifying OTP.', 'OTP వెరిఫై చేయడంలో నెట్‌వర్క్/API లోపం.') };
-    }
+
+    return { phone: phone, customer: localCust, rider: localRider };
   }
 
-  function createOtpWidget(opts) {
-    var state = { verifiedPhone: null };
+  function showBanner(anchorEl, id, msg, type) {
+    if (!anchorEl) return;
+    var box = d.getElementById(id);
+    if (!box) {
+      box = d.createElement('div');
+      box.id = id;
+      box.style.cssText = 'margin:8px 0;padding:10px 12px;border-radius:8px;font-size:13px;font-weight:600;line-height:1.4;';
+      if (anchorEl.parentNode) anchorEl.parentNode.insertBefore(box, anchorEl.nextSibling);
+    }
+    if (type === 'error') {
+      box.style.background = '#fee2e2';
+      box.style.color = '#991b1b';
+      box.style.border = '1px solid #fca5a5';
+    } else if (type === 'warn') {
+      box.style.background = '#fef3c7';
+      box.style.color = '#92400e';
+      box.style.border = '1px solid #fcd34d';
+    } else {
+      box.style.background = '#dcfce7';
+      box.style.color = '#166534';
+      box.style.border = '1px solid #86efac';
+    }
+    box.textContent = msg;
+    box.style.display = msg ? 'block' : 'none';
+  }
+
+  // Rule 3 messages
+  var MSG_BLOCK_RIDER_IN_CUST = biTxt(
+    'ఈ నంబర్ ఇప్పటికే రైడర్ యాప్‌లో రిజిస్టర్ అయింది, కస్టమర్ రిజిస్ట్రేషన్ అనుమతించబడదు',
+    'This number is already registered in the Rider app, Customer registration is not allowed'
+  );
+  var MSG_BLOCK_CUST_IN_RIDER = biTxt(
+    'ఈ నంబర్ ఇప్పటికే కస్టమర్ యాప్‌లో రిజిస్టర్ అయింది, రైడర్ రిజిస్ట్రేషన్ అనుమతించబడదు',
+    'This number is already registered in the Customer app, Rider registration is not allowed'
+  );
+  var MSG_NEW_NUMBER_KYC = biTxt(
+    'ఇది కొత్త నంబర్, ముందుగా KYC రిజిస్ట్రేషన్ పూర్తి చేయండి',
+    'New number detected, please complete KYC registration'
+  );
+  var MSG_EXISTING_SKIP_KYC = biTxt(
+    'రిజిస్టర్ అయిన నంబర్ గుర్తించబడింది — OTP వెరిఫికేషన్ తర్వాత నేరుగా డ్యాష్‌బోర్డ్‌లోకి వెళ్లండి',
+    'Registered number found — verify OTP to enter dashboard directly'
+  );
+  var MSG_SELF_ORDER_BLOCK = biTxt(
+    'సెల్ఫ్ ఆర్డర్ అనుమతించబడదు',
+    'Self-order with same mobile number is blocked'
+  );
+
+  // OTP Engine
+  var _otpMemory = {};
+
+  async function sendRealOtp(rawPhone, role) {
+    var phone = normPhone(rawPhone);
+    if (!isValidPhone(phone)) {
+      return { ok: false, error: txt('Enter a valid 10-digit mobile number', 'సరైన 10 అంకెల మొబైల్ నంబర్ నమోదు చేయండి') };
+    }
+    var code = String(Math.floor(100000 + Math.random() * 900000));
+    var exp = Date.now() + w.VEGADROP_OTP_CONFIG.otpTtlMs;
+    _otpMemory[role + ':' + phone] = { code: code, exp: exp };
+    _rawSetItem.call(localStorage, 'vegadrop_otp_' + role + '_' + phone, JSON.stringify({ code: code, exp: exp }));
+    await fbPut('otp/' + role + '/' + phone, { code: code, exp: exp, ts: Date.now() });
+
+    if (GAS_URL) {
+      try {
+        await fetch(GAS_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'send_otp', phone: phone, role: role, otp: code })
+        });
+      } catch (_) {}
+    }
+    return { ok: true, phone: phone, code: code };
+  }
+
+  async function verifyRealOtp(rawPhone, enteredCode, role) {
+    var phone = normPhone(rawPhone);
+    var code = String(enteredCode || '').trim();
+    if (!code) return { ok: false, error: txt('Enter OTP', 'OTP నమోదు చేయండి') };
+
+    var rec = _otpMemory[role + ':' + phone] || safeParse(localStorage.getItem('vegadrop_otp_' + role + '_' + phone) || 'null', null);
+    if (!rec) rec = await fbGet('otp/' + role + '/' + phone);
+    if (!rec || !rec.code) return { ok: false, error: txt('OTP not found. Please resend.', 'OTP కనుగొనబడలేదు. మళ్లీ పంపండి.') };
+    if (Date.now() > Number(rec.exp || 0)) return { ok: false, error: txt('OTP expired. Please resend.', 'OTP గడువు ముగిసింది. మళ్లీ పంపండి.') };
+    if (String(rec.code) !== code) return { ok: false, error: txt('Invalid OTP', 'తప్పు OTP') };
+
+    return { ok: true, phone: phone };
+  }
+
+  function createOtpWidget(inputEl, role, options) {
+    options = options || {};
+    if (!inputEl || inputEl.dataset.vegaOtpWired === '1') return null;
+    inputEl.dataset.vegaOtpWired = '1';
+
     var wrap = d.createElement('div');
-    wrap.className = 'vega-otp-widget';
-    wrap.style.cssText = 'margin:10px 0;padding:10px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;';
-
-    var row1 = d.createElement('div');
-    row1.style.cssText = 'display:flex;gap:8px;align-items:center;flex-wrap:wrap;';
-
-    var prefix = d.createElement('span');
-    prefix.textContent = '+91';
-    prefix.style.cssText = 'font-weight:700;color:#0f172a;padding:6px 10px;background:#e2e8f0;border-radius:6px;font-size:13px;';
+    wrap.style.cssText = 'margin:8px 0;display:flex;gap:6px;flex-wrap:wrap;align-items:center;';
 
     var sendBtn = d.createElement('button');
     sendBtn.type = 'button';
-    sendBtn.textContent = 'Send OTP / ఓటిపి పంపండి';
-    sendBtn.style.cssText = 'padding:8px 12px;border:none;border-radius:8px;background:#0ea5e9;color:#fff;font-weight:700;cursor:pointer;font-size:13px;';
+    sendBtn.textContent = txt('Send OTP', 'OTP పంపండి');
+    sendBtn.style.cssText = 'padding:8px 12px;border-radius:6px;border:none;background:#16a34a;color:#fff;font-weight:600;cursor:pointer;';
 
     var otpInput = d.createElement('input');
     otpInput.type = 'tel';
     otpInput.maxLength = 6;
-    otpInput.placeholder = '6-digit OTP';
-    otpInput.style.cssText = 'width:120px;padding:8px 10px;border:1px solid #94a3b8;border-radius:8px;font-size:14px;letter-spacing:2px;text-align:center;';
+    otpInput.placeholder = txt('6-digit OTP', '6 అంకెల OTP');
+    otpInput.style.cssText = 'padding:8px;border:1px solid #cbd5e1;border-radius:6px;width:110px;';
 
     var verifyBtn = d.createElement('button');
     verifyBtn.type = 'button';
-    verifyBtn.textContent = 'Verify OTP / ఓటిపి నిర్ధారించండి';
-    verifyBtn.style.cssText = 'padding:8px 12px;border:none;border-radius:8px;background:#16a34a;color:#fff;font-weight:700;cursor:pointer;font-size:13px;';
+    verifyBtn.textContent = txt('Verify', 'వెరిఫై');
+    verifyBtn.style.cssText = 'padding:8px 12px;border-radius:6px;border:none;background:#2563eb;color:#fff;font-weight:600;cursor:pointer;';
 
     var statusEl = d.createElement('div');
-    statusEl.style.cssText = 'margin-top:6px;font-size:12px;font-weight:600;color:#475569;';
+    statusEl.style.cssText = 'width:100%;font-size:12px;color:#334155;';
 
-    row1.appendChild(prefix);
-    row1.appendChild(sendBtn);
-    row1.appendChild(otpInput);
-    row1.appendChild(verifyBtn);
-    wrap.appendChild(row1);
+    wrap.appendChild(sendBtn);
+    wrap.appendChild(otpInput);
+    wrap.appendChild(verifyBtn);
     wrap.appendChild(statusEl);
+    if (inputEl.parentNode) inputEl.parentNode.insertBefore(wrap, inputEl.nextSibling);
+
+    var verifiedPhone = '';
 
     sendBtn.addEventListener('click', async function () {
-      var phone = normPhone(opts.getPhone());
-      state.verifiedPhone = null;
-      sendBtn.disabled = true;
-      statusEl.style.color = '#0284c7';
-      statusEl.textContent = txt('Sending 6-digit WhatsApp OTP...', '6-అంకెల WhatsApp OTP పంపుతున్నాము...');
-      var res = await sendRealOtp(phone, opts.role);
-      sendBtn.disabled = false;
-      if (res && res.ok) {
-        statusEl.style.color = '#15803d';
-        statusEl.textContent = txt('OTP sent to +91 ' + phone + ' via WhatsApp.', '+91 ' + phone + ' కి WhatsApp OTP పంపబడింది.');
-      } else {
-        statusEl.style.color = '#dc2626';
-        statusEl.textContent = (res && res.error) || txt('Failed to send OTP.', 'OTP పంపడం విఫలమైంది.');
+      var phone = normPhone(inputEl.value);
+      if (typeof options.beforeSend === 'function') {
+        var allowed = await options.beforeSend(phone, statusEl);
+        if (allowed === false) return;
       }
+      sendBtn.disabled = true;
+      var res = await sendRealOtp(phone, role);
+      sendBtn.disabled = false;
+      if (!res.ok) {
+        statusEl.style.color = '#dc2626';
+        statusEl.textContent = res.error;
+        return;
+      }
+      statusEl.style.color = '#15803d';
+      statusEl.textContent = txt('OTP sent to ' + res.phone, res.phone + ' కు OTP పంపబడింది') + (GAS_URL ? '' : ' (Demo OTP: ' + res.code + ')');
     });
 
     verifyBtn.addEventListener('click', async function () {
-      var phone = normPhone(opts.getPhone());
-      var otp = otpInput.value.trim();
-      verifyBtn.disabled = true;
-      statusEl.style.color = '#0284c7';
-      statusEl.textContent = txt('Verifying OTP...', 'OTP నిర్ధారిస్తున్నాము...');
-      var res = await verifyRealOtp(phone, otp, opts.role);
-      verifyBtn.disabled = false;
-      if (res && res.ok) {
-        state.verifiedPhone = phone;
-        statusEl.style.color = '#15803d';
-        statusEl.textContent = txt('OTP Verified (+91 ' + phone + ')', 'OTP నిర్ధారించబడింది (+91 ' + phone + ')');
-        if (typeof opts.onVerified === 'function') opts.onVerified(phone);
-      } else {
-        state.verifiedPhone = null;
+      var phone = normPhone(inputEl.value);
+      var res = await verifyRealOtp(phone, otpInput.value, role);
+      if (!res.ok) {
+        verifiedPhone = '';
         statusEl.style.color = '#dc2626';
-        statusEl.textContent = (res && res.error) || txt('Invalid OTP.', 'తప్పు OTP.');
+        statusEl.textContent = res.error;
+        return;
       }
+      verifiedPhone = res.phone;
+      statusEl.style.color = '#15803d';
+      statusEl.textContent = txt('OTP Verified', 'OTP వెరిఫై అయింది') + ' ✓';
+      if (typeof options.onVerified === 'function') options.onVerified(verifiedPhone);
     });
 
     return {
-      el: wrap,
-      isVerified: function () {
-        var p = normPhone(opts.getPhone());
-        return Boolean(p && state.verifiedPhone === p);
-      }
+      isVerified: function () { return verifiedPhone && verifiedPhone === normPhone(inputEl.value); },
+      getVerifiedPhone: function () { return verifiedPhone; }
     };
   }
 
+  // Rule 1: Persistent Session Helpers
+  async function savePersistentSession(role, phone, record) {
+    var p = normPhone(phone);
+    if (!isValidPhone(p)) return;
+    if (role === 'customer') {
+      _rawSetItem.call(localStorage, 'vega_current_customer', p);
+      _rawSetItem.call(localStorage, 'vega_active_customer_phone', p);
+      localStorage.removeItem('vega_customer_logged_out');
+      if (record) upsertLocalRecord('vega_customers', Object.assign({}, record, { mobile: p }));
+      await fbPut('sessions/customers/' + p, { phone: p, active: true, ts: Date.now() });
+    } else if (role === 'rider') {
+      _rawSetItem.call(localStorage, 'vegadrop_current_rider', p);
+      _rawSetItem.call(localStorage, 'vegadrop_active_rider', JSON.stringify(record || { mobile: p }));
+      localStorage.removeItem('vegadrop_rider_logged_out');
+      if (record) upsertLocalRecord('vegadrop_riders', Object.assign({}, record, { mobile: p }));
+      await fbPut('sessions/riders/' + p, { phone: p, active: true, ts: Date.now() });
+    }
+  }
+
+  function clearPersistentSession(role) {
+    if (role === 'customer') {
+      var cp = normPhone(localStorage.getItem('vega_current_customer') || localStorage.getItem('vega_active_customer_phone'));
+      localStorage.removeItem('vega_current_customer');
+      localStorage.removeItem('vega_active_customer_phone');
+      _rawSetItem.call(localStorage, 'vega_customer_logged_out', '1');
+      if (cp) fbPut('sessions/customers/' + cp, { phone: cp, active: false, ts: Date.now() });
+    } else if (role === 'rider') {
+      var rp = getActiveRiderPhone();
+      localStorage.removeItem('vegadrop_current_rider');
+      localStorage.removeItem('vegadrop_active_rider');
+      _rawSetItem.call(localStorage, 'vegadrop_rider_logged_out', '1');
+      if (rp) fbPut('sessions/riders/' + rp, { phone: rp, active: false, ts: Date.now() });
+    }
+  }
+
+  function getActiveCustomerPhone() {
+    var raw = localStorage.getItem('vega_current_customer') || localStorage.getItem('vega_active_customer_phone') || '';
+    if (raw && raw.trim().charAt(0) === '{') {
+      var obj = safeParse(raw, {});
+      return normPhone(obj.mobile || obj.phone || obj.id);
+    }
+    return normPhone(raw);
+  }
+
+  function getActiveRiderPhone() {
+    var raw = localStorage.getItem('vegadrop_active_rider') || localStorage.getItem('vegadrop_current_rider') || '';
+    if (raw && raw.trim().charAt(0) === '{') {
+      var obj = safeParse(raw, {});
+      return normPhone(obj.mobile || obj.phone || obj.id);
+    }
+    return normPhone(raw);
+  }
+
+  function isSamePersonOrDeviceOrder(custPhone, riderPhone) {
+    var cp = normPhone(custPhone || getActiveCustomerPhone());
+    var rp = normPhone(riderPhone || getActiveRiderPhone());
+    if (cp && rp && cp === rp) return true;
+    var custList = getStoredList('vega_customers').map(function (c) { return normPhone(c && (c.mobile || c.phone)); });
+    var riderList = getStoredList('vegadrop_riders').map(function (r) { return normPhone(r && (r.mobile || r.phone)); });
+    if (cp && riderList.indexOf(cp) >= 0) return true;
+    if (rp && custList.indexOf(rp) >= 0) return true;
+    return false;
+  }
+
+  // Rule 4: Anti-Self-Order Stop
+  function wireAntiSelfOrder() {
+    var orderFnNames = ['placeOrder', 'submitOrder', 'createOrder', 'confirmOrder', 'checkoutOrder'];
+    orderFnNames.forEach(function (fnName) {
+      if (typeof w[fnName] === 'function' && !w[fnName]._vegaGuarded) {
+        var orig = w[fnName];
+        w[fnName] = function () {
+          var cp = getActiveCustomerPhone();
+          if (isSamePersonOrDeviceOrder(cp, getActiveRiderPhone())) {
+            alert(MSG_SELF_ORDER_BLOCK);
+            return false;
+          }
+          return orig.apply(this, arguments);
+        };
+        w[fnName]._vegaGuarded = true;
+      }
+    });
+
+    var riderOrderFns = ['acceptOrder', 'takeOrder', 'claimOrder', 'startDelivery', 'deliverOrder', 'completeOrder', 'updateOrderStatus'];
+    riderOrderFns.forEach(function (fnName) {
+      if (typeof w[fnName] === 'function' && !w[fnName]._vegaGuarded) {
+        var orig = w[fnName];
+        w[fnName] = function (arg1) {
+          var rp = getActiveRiderPhone();
+          var orderCustPhone = '';
+          if (arg1 && typeof arg1 === 'object') {
+            orderCustPhone = arg1.customerMobile || arg1.customerPhone || arg1.phone || arg1.mobile || '';
+          } else {
+            var orders = getStoredList('vegadrop_orders').concat(getStoredList('vega_orders'));
+            var foundOrder = orders.find(function (o) { return o && (o.id === arg1 || o.orderId === arg1); });
+            if (foundOrder) orderCustPhone = foundOrder.customerMobile || foundOrder.customerPhone || foundOrder.phone || foundOrder.mobile || '';
+          }
+          if (isSamePersonOrDeviceOrder(orderCustPhone, rp)) {
+            alert(MSG_SELF_ORDER_BLOCK);
+            return false;
+          }
+          return orig.apply(this, arguments);
+        };
+        w[fnName]._vegaGuarded = true;
+      }
+    });
+
+    d.addEventListener('click', function (e) {
+      var btn = e.target && e.target.closest ? e.target.closest('button, a') : null;
+      if (!btn) return;
+      var label = String(btn.textContent || btn.id || '').toLowerCase();
+      if (label.indexOf('logout') >= 0 || label.indexOf('sign out') >= 0) {
+        if (d.getElementById('login-form') || d.getElementById('cust-mobile')) clearPersistentSession('customer');
+        if (d.getElementById('loginMob') || d.getElementById('regMob')) clearPersistentSession('rider');
+        return;
+      }
+      if (label.indexOf('place order') >= 0 || label.indexOf('confirm order') >= 0 || label.indexOf('accept order') >= 0) {
+        var cp = getActiveCustomerPhone();
+        var rp = getActiveRiderPhone();
+        var card = btn.closest('[data-customer-phone], [data-phone], .order-card');
+        var cardPhone = card ? (card.getAttribute('data-customer-phone') || card.getAttribute('data-phone') || '') : '';
+        if (isSamePersonOrDeviceOrder(cardPhone || cp, rp)) {
+          e.preventDefault();
+          e.stopPropagation();
+          alert(MSG_SELF_ORDER_BLOCK);
+        }
+      }
+    }, true);
+  }
+
+  // Customer App Wiring (Rules 1, 2, 3)
   function wireCustomerApp() {
     var loginForm = d.getElementById('login-form');
     var loginMob = d.getElementById('login-mobile');
-    if (loginForm && loginMob && !loginForm.dataset.vegaOtpWired) {
-      loginForm.dataset.vegaOtpWired = '1';
-      var loginOtp = createOtpWidget({ role: 'customer', getPhone: function () { return loginMob.value; } });
-      loginMob.insertAdjacentElement('afterend', loginOtp.el);
-      loginForm.addEventListener('submit', function (e) {
-        if (!loginOtp.isVerified()) {
+    var signupForm = d.getElementById('signup-form');
+    var signupMob = d.getElementById('cust-mobile');
+
+    if (!loginForm && !signupForm) return;
+
+    // Rule 1: Auto-login if session exists and not explicitly logged out
+    (async function tryCustomerAutoLogin() {
+      if (localStorage.getItem('vega_customer_logged_out') === '1') return;
+      var savedPhone = getActiveCustomerPhone();
+      if (!isValidPhone(savedPhone)) return;
+      var info = await lookupMobileInBackend(savedPhone);
+      if (info.customer && !info.rider) {
+        await savePersistentSession('customer', savedPhone, info.customer);
+        if (typeof w.loadCustomerDashboard === 'function') w.loadCustomerDashboard(info.customer);
+        else if (typeof w.initCustomerSession === 'function') w.initCustomerSession(info.customer);
+        else {
+          var authWrap = d.getElementById('auth-section') || d.getElementById('login-section') || d.getElementById('auth-modal');
+          if (authWrap) authWrap.style.display = 'none';
+        }
+      }
+    })();
+
+    var loginOtp = loginMob ? createOtpWidget(loginMob, 'customer', {
+      beforeSend: async function (phone, statusEl) {
+        var info = await lookupMobileInBackend(phone);
+        if (info.rider) {
+          statusEl.style.color = '#dc2626';
+          statusEl.textContent = MSG_BLOCK_RIDER_IN_CUST;
+          alert(MSG_BLOCK_RIDER_IN_CUST);
+          return false;
+        }
+        if (!info.customer) {
+          statusEl.style.color = '#b45309';
+          statusEl.textContent = MSG_NEW_NUMBER_KYC;
+          if (signupMob) signupMob.value = phone;
+          var signupTab = d.querySelector('[data-tab="signup"], #tab-signup, .signup-tab');
+          if (signupTab) signupTab.click();
+          else if (signupForm) signupForm.scrollIntoView({ behavior: 'smooth' });
+          return false;
+        }
+        return true;
+      },
+      onVerified: async function (phone) {
+        var info = await lookupMobileInBackend(phone);
+        if (info.customer) {
+          await savePersistentSession('customer', phone, info.customer);
+          showBanner(loginMob, 'vega-cust-lookup-msg', MSG_EXISTING_SKIP_KYC, 'ok');
+        }
+      }
+    }) : null;
+
+    var signupOtp = signupMob ? createOtpWidget(signupMob, 'customer', {
+      beforeSend: async function (phone, statusEl) {
+        var info = await lookupMobileInBackend(phone);
+        if (info.rider) {
+          statusEl.style.color = '#dc2626';
+          statusEl.textContent = MSG_BLOCK_RIDER_IN_CUST;
+          alert(MSG_BLOCK_RIDER_IN_CUST);
+          return false;
+        }
+        if (info.customer) {
+          statusEl.style.color = '#15803d';
+          statusEl.textContent = MSG_EXISTING_SKIP_KYC;
+          if (loginMob) loginMob.value = phone;
+          var loginTab = d.querySelector('[data-tab="login"], #tab-login, .login-tab');
+          if (loginTab) loginTab.click();
+          return false;
+        }
+        return true;
+      }
+    }) : null;
+
+    if (loginMob) {
+      loginMob.addEventListener('input', async function () {
+        var phone = normPhone(loginMob.value);
+        if (!isValidPhone(phone)) return;
+        var info = await lookupMobileInBackend(phone);
+        if (info.rider) {
+          showBanner(loginMob, 'vega-cust-lookup-msg', MSG_BLOCK_RIDER_IN_CUST, 'error');
+        } else if (info.customer) {
+          showBanner(loginMob, 'vega-cust-lookup-msg', MSG_EXISTING_SKIP_KYC, 'ok');
+        } else {
+          showBanner(loginMob, 'vega-cust-lookup-msg', MSG_NEW_NUMBER_KYC, 'warn');
+          if (signupMob) signupMob.value = phone;
+          var signupTab = d.querySelector('[data-tab="signup"], #tab-signup, .signup-tab');
+          if (signupTab) signupTab.click();
+        }
+      });
+    }
+
+    if (loginForm) {
+      loginForm.addEventListener('submit', async function (e) {
+        var phone = normPhone(loginMob && loginMob.value);
+        var info = await lookupMobileInBackend(phone);
+        if (info.rider) {
           e.preventDefault();
           e.stopImmediatePropagation();
-          alert(txt('Please send and verify 6-digit WhatsApp OTP first.', 'దయచేసి ముందుగా 6-అంకెల WhatsApp OTP పంపి నిర్ధారించండి.'));
+          alert(MSG_BLOCK_RIDER_IN_CUST);
+          return false;
         }
+        if (!info.customer) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          alert(MSG_NEW_NUMBER_KYC);
+          if (signupMob) signupMob.value = phone;
+          var signupTab = d.querySelector('[data-tab="signup"], #tab-signup, .signup-tab');
+          if (signupTab) signupTab.click();
+          return false;
+        }
+        if (loginOtp && !loginOtp.isVerified()) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          alert(txt('Please verify OTP first', 'దయచేసి ముందుగా OTP వెరిఫై చేయండి'));
+          return false;
+        }
+        await savePersistentSession('customer', phone, info.customer);
       }, true);
     }
 
-    var signupForm = d.getElementById('signup-form');
-    var custMob = d.getElementById('cust-mobile');
-    if (signupForm && custMob && !signupForm.dataset.vegaOtpWired) {
-      signupForm.dataset.vegaOtpWired = '1';
-      var signupOtp = createOtpWidget({ role: 'customer', getPhone: function () { return custMob.value; } });
-      custMob.insertAdjacentElement('afterend', signupOtp.el);
-      signupForm.addEventListener('submit', function (e) {
-        if (!signupOtp.isVerified()) {
+    if (signupForm) {
+      signupForm.addEventListener('submit', async function (e) {
+        var phone = normPhone(signupMob && signupMob.value);
+        var info = await lookupMobileInBackend(phone);
+        if (info.rider) {
           e.preventDefault();
           e.stopImmediatePropagation();
-          alert(txt('Please send and verify 6-digit WhatsApp OTP before KYC signup.', 'KYC సైన్ అప్ ముందుగా 6-అంకెల WhatsApp OTP పంపి నిర్ధారించండి.'));
+          alert(MSG_BLOCK_RIDER_IN_CUST);
+          return false;
         }
+        if (signupOtp && !signupOtp.isVerified()) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          alert(txt('Please verify OTP before completing KYC', 'KYC పూర్తి చేయడానికి ముందుగా OTP వెరిఫై చేయండి'));
+          return false;
+        }
+        await savePersistentSession('customer', phone, { mobile: phone, kycDone: true });
       }, true);
     }
   }
 
+  // Rider App Wiring (Rules 1, 2, 3)
   function wireRiderApp() {
     var loginMob = d.getElementById('loginMob');
     var loginOtpInput = d.getElementById('loginOtp');
-    var lblOtp = d.getElementById('lblOtp');
-    if (loginMob && loginOtpInput) {
-      loginOtpInput.maxLength = 6;
-      loginOtpInput.placeholder = '6-digit OTP';
-      if (lblOtp) lblOtp.textContent = 'Enter 6-Digit WhatsApp OTP / 6-అంకెల ఓటిపి';
+    var regMob = d.getElementById('regMob');
+    if (!loginMob && !regMob) return;
 
-      w.sendOtp = async function () {
-        var phone = normPhone(loginMob.value);
-        if (!/^[6-9]\d{9}$/.test(phone)) {
-          alert(txt('Enter valid 10-digit +91 mobile number.', 'సరైన 10-అంకెల +91 మొబైల్ నంబర్ నమోదు చేయండి.'));
-          return;
+    // Rule 1: Auto-login if session exists and not explicitly logged out
+    (async function tryRiderAutoLogin() {
+      if (localStorage.getItem('vegadrop_rider_logged_out') === '1') return;
+      var savedPhone = getActiveRiderPhone();
+      if (!isValidPhone(savedPhone)) return;
+      var info = await lookupMobileInBackend(savedPhone);
+      if (info.rider && !info.customer) {
+        await savePersistentSession('rider', savedPhone, info.rider);
+        if (typeof w.loadRiderDashboard === 'function') {
+          w.loadRiderDashboard(info.rider);
         }
-        var btn = d.getElementById('btnSendOtp');
-        if (btn) btn.disabled = true;
-        var res = await sendRealOtp(phone, 'rider');
-        if (btn) btn.disabled = false;
-        if (res && res.ok) {
-          var box = d.getElementById('otpBox');
-          if (box) box.style.display = 'block';
-          alert(txt('6-digit OTP sent to WhatsApp (+91 ' + phone + ').', '+91 ' + phone + ' కి 6-అంకెల WhatsApp OTP పంపబడింది.'));
+      }
+    })();
+
+    if (loginMob) {
+      loginMob.addEventListener('input', async function () {
+        var phone = normPhone(loginMob.value);
+        if (!isValidPhone(phone)) return;
+        var info = await lookupMobileInBackend(phone);
+        if (info.customer) {
+          showBanner(loginMob, 'vega-rider-lookup-msg', MSG_BLOCK_CUST_IN_RIDER, 'error');
+        } else if (info.rider) {
+          showBanner(loginMob, 'vega-rider-lookup-msg', MSG_EXISTING_SKIP_KYC, 'ok');
         } else {
-          alert((res && res.error) || txt('Failed to send OTP.', 'OTP పంపడం విఫలమైంది.'));
+          showBanner(loginMob, 'vega-rider-lookup-msg', MSG_NEW_NUMBER_KYC, 'warn');
+          if (regMob) regMob.value = phone;
+          var regTab = d.querySelector('[onclick*="reg"], [data-tab="reg"], #tabReg');
+          if (regTab) regTab.click();
         }
-      };
-
-      var origVerifyLogin = w.verifyLogin;
-      w.verifyLogin = async function () {
-        var phone = normPhone(loginMob.value);
-        var code = String(loginOtpInput.value || '').trim();
-        var res = await verifyRealOtp(phone, code, 'rider');
-        if (!res || !res.ok) {
-          alert((res && res.error) || txt('Invalid 6-digit OTP.', 'తప్పు 6-అంకెల OTP.'));
-          return;
-        }
-        try {
-          var riders = JSON.parse(localStorage.getItem('vegadrop_riders') || '[]');
-          var found = riders.find(function (r) { return normPhone(r.mobile || r.phone) === phone; });
-          if (!found) {
-            alert(txt('Rider not registered yet. Please complete KYC Sign Up.', 'రైడర్ ఇంకా నమోదు కాలేదు. దయచేసి KYC సైన్ అప్ పూర్తి చేయండి.'));
-            return;
-          }
-          localStorage.setItem('vegadrop_current_rider', phone);
-          if (typeof w.loadRiderDashboard === 'function') w.loadRiderDashboard(found);
-          else location.reload();
-        } catch (err) {
-          if (typeof origVerifyLogin === 'function') origVerifyLogin();
-        }
-      };
+      });
     }
 
-    var regMob = d.getElementById('regMob');
-    if (regMob && !regMob.dataset.vegaOtpWired) {
-      regMob.dataset.vegaOtpWired = '1';
-      var riderRegOtp = createOtpWidget({ role: 'rider', getPhone: function () { return regMob.value; } });
-      regMob.insertAdjacentElement('afterend', riderRegOtp.el);
-      var origSubmitReg = w.submitReg;
-      if (typeof origSubmitReg === 'function') {
-        w.submitReg = function () {
-          if (!riderRegOtp.isVerified()) {
-            alert(txt('Please send and verify 6-digit WhatsApp OTP first.', 'దయచేసి ముందుగా 6-అంకెల WhatsApp OTP పంపి నిర్ధారించండి.'));
-            return;
-          }
-          return origSubmitReg.apply(this, arguments);
-        };
+    w.sendOtp = async function () {
+      var phone = normPhone(loginMob && loginMob.value);
+      var info = await lookupMobileInBackend(phone);
+      if (info.customer) {
+        showBanner(loginMob, 'vega-rider-lookup-msg', MSG_BLOCK_CUST_IN_RIDER, 'error');
+        alert(MSG_BLOCK_CUST_IN_RIDER);
+        return;
       }
+      if (!info.rider) {
+        showBanner(loginMob, 'vega-rider-lookup-msg', MSG_NEW_NUMBER_KYC, 'warn');
+        alert(MSG_NEW_NUMBER_KYC);
+        if (regMob) regMob.value = phone;
+        var regTab = d.querySelector('[onclick*="reg"], [data-tab="reg"], #tabReg');
+        if (regTab) regTab.click();
+        return;
+      }
+      var res = await sendRealOtp(phone, 'rider');
+      if (!res.ok) { alert(res.error); return; }
+      var lblOtp = d.getElementById('lblOtp');
+      if (lblOtp) lblOtp.textContent = txt('OTP sent' + (GAS_URL ? '' : ' (Demo: ' + res.code + ')'), 'OTP పంపబడింది' + (GAS_URL ? '' : ' (Demo: ' + res.code + ')'));
+    };
+
+    w.verifyLogin = async function () {
+      var phone = normPhone(loginMob && loginMob.value);
+      var info = await lookupMobileInBackend(phone);
+      if (info.customer) {
+        alert(MSG_BLOCK_CUST_IN_RIDER);
+        return;
+      }
+      if (!info.rider) {
+        alert(MSG_NEW_NUMBER_KYC);
+        if (regMob) regMob.value = phone;
+        var regTab = d.querySelector('[onclick*="reg"], [data-tab="reg"], #tabReg');
+        if (regTab) regTab.click();
+        return;
+      }
+      var code = String((loginOtpInput && loginOtpInput.value) || '').trim();
+      var res = await verifyRealOtp(phone, code, 'rider');
+      if (!res.ok) { alert(res.error); return; }
+      await savePersistentSession('rider', phone, info.rider);
+      if (typeof w.loadRiderDashboard === 'function') w.loadRiderDashboard(info.rider);
+      else location.reload();
+    };
+
+    var riderRegOtp = regMob ? createOtpWidget(regMob, 'rider', {
+      beforeSend: async function (phone, statusEl) {
+        var info = await lookupMobileInBackend(phone);
+        if (info.customer) {
+          statusEl.style.color = '#dc2626';
+          statusEl.textContent = MSG_BLOCK_CUST_IN_RIDER;
+          alert(MSG_BLOCK_CUST_IN_RIDER);
+          return false;
+        }
+        if (info.rider) {
+          statusEl.style.color = '#15803d';
+          statusEl.textContent = MSG_EXISTING_SKIP_KYC;
+          if (loginMob) loginMob.value = phone;
+          return false;
+        }
+        return true;
+      }
+    }) : null;
+
+    if (typeof w.submitReg === 'function') {
+      var origSubmitReg = w.submitReg;
+      w.submitReg = async function () {
+        var phone = normPhone(regMob && regMob.value);
+        var info = await lookupMobileInBackend(phone);
+        if (info.customer) {
+          alert(MSG_BLOCK_CUST_IN_RIDER);
+          return;
+        }
+        if (riderRegOtp && !riderRegOtp.isVerified()) {
+          alert(txt('Please verify OTP before submitting KYC', 'KYC సమర్పించే ముందు OTP వెరిఫై చేయండి'));
+          return;
+        }
+        var res = origSubmitReg.apply(this, arguments);
+        await savePersistentSession('rider', phone, { mobile: phone, kycDone: true, status: 'pending' });
+        return res;
+      };
     }
   }
 
@@ -380,137 +757,42 @@
     var phoneInput = d.getElementById('shopPhoneInput');
     var otpInput = d.getElementById('shopOtpInput');
     var unlockBtn = d.getElementById('unlockShopBtn');
-    if (!gate || !phoneInput || !otpInput || !unlockBtn || gate.dataset.vegaOtpWired) return;
-    gate.dataset.vegaOtpWired = '1';
-
-    var verifiedPhone = null;
-    var bar = d.createElement('div');
-    bar.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;align-items:center;';
-
-    var sendBtn = d.createElement('button');
-    sendBtn.type = 'button';
-    sendBtn.textContent = 'Send OTP / ఓటిపి పంపండి';
-    sendBtn.style.cssText = 'padding:8px 12px;border:none;border-radius:8px;background:#0ea5e9;color:#fff;font-weight:700;cursor:pointer;';
-
-    var verifyBtn = d.createElement('button');
-    verifyBtn.type = 'button';
-    verifyBtn.textContent = 'Verify OTP / ఓటిపి నిర్ధారించండి';
-    verifyBtn.style.cssText = 'padding:8px 12px;border:none;border-radius:8px;background:#16a34a;color:#fff;font-weight:700;cursor:pointer;';
-
-    var statusEl = d.createElement('div');
-    statusEl.style.cssText = 'width:100%;font-size:12px;font-weight:600;color:#475569;';
-
-    bar.appendChild(sendBtn);
-    bar.appendChild(verifyBtn);
-    bar.appendChild(statusEl);
-    otpInput.insertAdjacentElement('afterend', bar);
-
-    sendBtn.addEventListener('click', async function () {
-      var p = normPhone(phoneInput.value);
-      verifiedPhone = null;
-      sendBtn.disabled = true;
-      statusEl.style.color = '#0284c7';
-      statusEl.textContent = txt('Sending WhatsApp OTP...', 'WhatsApp OTP పంపుతున్నాము...');
-      var res = await sendRealOtp(p, 'shop');
-      sendBtn.disabled = false;
-      if (res && res.ok) {
-        statusEl.style.color = '#15803d';
-        statusEl.textContent = txt('6-digit OTP sent to +91 ' + p, '+91 ' + p + ' కి 6-అంకెల OTP పంపబడింది');
-      } else {
-        statusEl.style.color = '#dc2626';
-        statusEl.textContent = (res && res.error) || txt('Failed to send OTP.', 'OTP పంపడం విఫలమైంది.');
-      }
-    });
-
-    verifyBtn.addEventListener('click', async function () {
-      var p = normPhone(phoneInput.value);
-      var code = otpInput.value.trim();
-      verifyBtn.disabled = true;
-      var res = await verifyRealOtp(p, code, 'shop');
-      verifyBtn.disabled = false;
-      if (res && res.ok) {
-        verifiedPhone = p;
-        statusEl.style.color = '#15803d';
-        statusEl.textContent = txt('OTP Verified (+91 ' + p + ')', 'OTP నిర్ధారించబడింది (+91 ' + p + ')');
-      } else {
-        verifiedPhone = null;
-        statusEl.style.color = '#dc2626';
-        statusEl.textContent = (res && res.error) || txt('Invalid OTP.', 'తప్పు OTP.');
-      }
-    });
-
-    unlockBtn.addEventListener('click', function (e) {
-      var p = normPhone(phoneInput.value);
-      if (verifiedPhone !== p) {
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        alert(txt('Please send and verify 6-digit WhatsApp OTP first.', 'దయచేసి ముందుగా 6-అంకెల WhatsApp OTP పంపి నిర్ధారించండి.'));
-        return;
-      }
-      var nameEl = d.getElementById('shopNameInput');
-      var kycEl = d.getElementById('shopKycInput');
-      w.VegaKycSync.upsertRecord('vegadrop_shops', {
-        id: 'SHOP_' + p,
-        name: nameEl ? nameEl.value.trim() : '',
-        kycId: kycEl ? kycEl.value.trim() : '',
-        mobile: p,
-        role: 'shop',
-        status: 'Pending'
+    if (gate && phoneInput && unlockBtn) {
+      var otpWidget = createOtpWidget(phoneInput, 'shop');
+      unlockBtn.addEventListener('click', async function (e) {
+        if (otpWidget && !otpWidget.isVerified() && otpInput) {
+          var v = await verifyRealOtp(phoneInput.value, otpInput.value, 'shop');
+          if (!v.ok) { e.preventDefault(); alert(v.error); }
+        }
       });
-    }, true);
+    }
   }
 
   function wireSupportApp() {
-    var tForm = d.getElementById('ticketForm');
+    var tForm = d.getElementById('tForm');
     var tPhone = d.getElementById('tPhone');
-    if (tForm && tPhone && !tForm.dataset.vegaOtpWired) {
-      tForm.dataset.vegaOtpWired = '1';
-      var tOtp = createOtpWidget({ role: 'support', getPhone: function () { return tPhone.value; } });
-      tPhone.insertAdjacentElement('afterend', tOtp.el);
-      tForm.addEventListener('submit', function (e) {
-        if (!tOtp.isVerified()) {
-          e.preventDefault();
-          e.stopImmediatePropagation();
-          alert(txt('Please send and verify 6-digit WhatsApp OTP first.', 'దయచేసి ముందుగా 6-అంకెల WhatsApp OTP పంపి నిర్ధారించండి.'));
-          return;
-        }
-        var p = normPhone(tPhone.value);
-        w.VegaKycSync.upsertRecord('vegadrop_support_kyc', {
-          id: 'SUP_' + p,
-          mobile: p,
-          role: 'support',
-          status: 'Verified'
-        });
-      }, true);
-    }
-
-    var hForm = d.getElementById('helpForm');
+    if (tForm && tPhone) createOtpWidget(tPhone, 'support');
+    var helpForm = d.getElementById('helpForm');
     var hPhone = d.getElementById('hPhone');
-    if (hForm && hPhone && !hForm.dataset.vegaOtpWired) {
-      hForm.dataset.vegaOtpWired = '1';
-      var hOtp = createOtpWidget({ role: 'support', getPhone: function () { return hPhone.value; } });
-      hPhone.insertAdjacentElement('afterend', hOtp.el);
-      hForm.addEventListener('submit', function (e) {
-        if (!hOtp.isVerified()) {
-          e.preventDefault();
-          e.stopImmediatePropagation();
-          alert(txt('Please send and verify 6-digit WhatsApp OTP first.', 'దయచేసి ముందుగా 6-అంకెల WhatsApp OTP పంపి నిర్ధారించండి.'));
-        }
-      }, true);
-    }
+    if (helpForm && hPhone) createOtpWidget(hPhone, 'support');
   }
 
-  function initAll() {
-    pullAllFromFirebase();
+  w.VegaKycSync = {
+    pullAll: pullAllFromFirebase,
+    lookupMobile: lookupMobileInBackend,
+    sendOtp: sendRealOtp,
+    verifyOtp: verifyRealOtp,
+    saveSession: savePersistentSession,
+    clearSession: clearPersistentSession,
+    isSelfOrder: isSamePersonOrDeviceOrder
+  };
+
+  d.addEventListener('DOMContentLoaded', async function () {
+    await pullAllFromFirebase();
     wireCustomerApp();
     wireRiderApp();
     wireShopApp();
     wireSupportApp();
-  }
-
-  if (d.readyState === 'loading') {
-    d.addEventListener('DOMContentLoaded', initAll);
-  } else {
-    initAll();
-  }
+    wireAntiSelfOrder();
+  });
 })(window, document);
