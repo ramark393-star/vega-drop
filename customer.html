@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>VEGA DROP — Maddineni Technologies Private Limited</title>
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="vega-ui.css" />
+  <title>VEGA DROP — Customer Portal | Maddineni Technologies Private Limited</title>
   <script src="https://checkout.razorpay.com/v1/checkout.js" defer></script>
   <script src="vega-config.js" defer></script>
   <script src="vega-otp.js" defer></script>
@@ -15,657 +15,464 @@
   <script src="routers/vega-market-intel-router.js" defer></script>
   <style>
     :root {
-      --bg: #F8FAFC;
-      --surface: #FFFFFF;
-      --ink: #0F172A;
-      --muted: #475569;
-      --line: #E2E8F0;
-      --primary: #16A34A;
-      --primary-ink: #FFFFFF;
-      --chip-bg: #F1F5F9;
-      --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+      --bg-page: #F8FAFC;
+      --bg-card: #FFFFFF;
+      --border-subtle: #E2E8F0;
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --accent: #2563EB;
+      --accent-soft: #EFF6FF;
+      --success: #16A34A;
+      --success-soft: #F0FDF4;
+      --warn: #D97706;
+      --warn-soft: #FFFBEB;
+      --danger: #DC2626;
+      --danger-soft: #FEF2F2;
+      --radius-card: 16px;
+      --radius-ctrl: 12px;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html, body {
-      margin: 0; padding: 0;
-      background: var(--bg) !important;
-      color: var(--ink) !important;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Telugu", sans-serif;
+      background: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.45;
     }
-    .app-shell { max-width: 760px; margin: 0 auto; padding: 12px 14px 92px; display: grid; gap: 14px; }
-    .top-bar {
-      position: sticky; top: 0; z-index: 30;
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(8px);
-      border-bottom: 1px solid var(--line);
-      padding: 10px 14px;
+    .vd-shell { max-width: 540px; margin: 0 auto; min-height: 100vh; padding-bottom: 88px; background: var(--bg-page); }
+    .vd-topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(255,255,255,0.96); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
-    .top-inner { max-width: 760px; margin: 0 auto; display: grid; gap: 10px; }
-    .top-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .brand-box { display: flex; flex-direction: column; }
-    .brand-name { font-size: 16px; font-weight: 800; color: var(--ink); letter-spacing: -0.2px; }
-    .brand-co { font-size: 11px; color: var(--muted); }
-    .top-actions { display: flex; align-items: center; gap: 6px; }
-    .area-select, .icon-btn {
-      min-height: 48px; border-radius: 12px; border: 1px solid var(--line);
-      background: var(--surface); color: var(--ink); font-size: 13px; font-weight: 700;
-      padding: 0 12px; cursor: pointer;
+    .vd-brand { font-weight: 800; font-size: 16px; letter-spacing: -0.02em; color: var(--text-primary); }
+    .vd-brand-sub { font-size: 11px; color: var(--text-secondary); font-weight: 500; display: block; }
+    .vd-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .vd-btn, .vd-chip, .vd-input, .vd-select {
+      min-height: 48px; border-radius: var(--radius-ctrl); font-size: 14px; font-weight: 600;
+      border: 1px solid var(--border-subtle); background: var(--bg-card); color: var(--text-primary);
+      padding: 0 14px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer;
     }
-    .search-box {
-      display: flex; align-items: center; gap: 8px;
-      min-height: 48px; padding: 0 14px;
-      background: var(--surface); border: 1px solid var(--line);
-      border-radius: 14px; box-shadow: var(--shadow);
+    .vd-input, .vd-select { width: 100%; justify-content: flex-start; font-weight: 500; cursor: text; }
+    .vd-select { cursor: pointer; }
+    .vd-btn-primary { background: var(--accent); color: #FFFFFF; border-color: var(--accent); }
+    .vd-btn-success { background: var(--success); color: #FFFFFF; border-color: var(--success); }
+    .vd-btn-danger { background: var(--danger); color: #FFFFFF; border-color: var(--danger); }
+    .vd-btn-ghost { background: var(--bg-page); color: var(--text-primary); }
+    .vd-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .vd-card {
+      background: var(--bg-card); border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-card); padding: 14px; margin: 12px 14px;
+      box-shadow: 0 1px 2px rgba(15,23,42,0.04);
     }
-    .search-box input {
-      width: 100%; border: 0; outline: none; background: transparent;
-      color: var(--ink); font-size: 14px; min-height: 44px;
+    .vd-card-title { font-size: 16px; font-weight: 700; margin: 0 0 4px; color: var(--text-primary); }
+    .vd-card-sub { font-size: 13px; color: var(--text-secondary); margin: 0; }
+    .vd-badge {
+      display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px;
+      border-radius: 999px; font-size: 12px; font-weight: 600;
+      background: var(--accent-soft); color: var(--accent);
     }
-    .chips-row { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px 0; }
-    .chips-row::-webkit-scrollbar { display: none; }
-    .svc-chip {
-      flex: 0 0 auto; min-height: 48px; padding: 0 16px;
-      border-radius: 14px; border: 1px solid var(--line);
-      background: var(--surface); color: var(--ink);
-      font-size: 13px; font-weight: 700; white-space: nowrap; cursor: pointer;
+    .vd-badge-warn { background: var(--warn-soft); color: var(--warn); }
+    .vd-badge-danger { background: var(--danger-soft); color: var(--danger); }
+    .vd-badge-success { background: var(--success-soft); color: var(--success); }
+    .vd-chips-scroll { display: flex; gap: 8px; overflow-x: auto; padding: 4px 14px 8px; scrollbar-width: none; }
+    .vd-chips-scroll::-webkit-scrollbar { display: none; }
+    .vd-chip { flex: 0 0 auto; border-radius: 999px; padding: 0 16px; }
+    .vd-chip.active { background: var(--text-primary); color: #FFFFFF; border-color: var(--text-primary); }
+    .vd-grid { display: grid; grid-template-columns: 1fr; gap: 12px; padding: 0 14px; }
+    .vd-item-card {
+      background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-card);
+      overflow: hidden; display: flex; flex-direction: column;
     }
-    .svc-chip.active { background: var(--primary); color: var(--primary-ink); border-color: var(--primary); }
-    .card {
-      background: var(--surface); border: 1px solid var(--line);
-      border-radius: 16px; padding: 16px; box-shadow: var(--shadow);
-    }
-    .card-title { margin: 0 0 4px; font-size: 16px; font-weight: 800; color: var(--ink); }
-    .card-sub { margin: 0; font-size: 13px; color: var(--muted); }
-    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-    @media (max-width: 560px) { .grid-2 { grid-template-columns: 1fr; } }
-    .field-label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin: 10px 0 4px; }
-    .inp {
-      width: 100%; min-height: 48px; padding: 0 12px;
-      border-radius: 12px; border: 1px solid var(--line);
-      background: var(--surface); color: var(--ink); font-size: 14px;
-    }
-    .dist-row { display: flex; align-items: center; gap: 8px; }
-    .km-badge {
-      min-height: 48px; padding: 0 14px; border-radius: 12px;
-      border: 1px solid var(--line); background: var(--chip-bg);
-      display: inline-flex; align-items: center; font-weight: 800; font-size: 13px;
-    }
-    .cta-primary {
-      width: 100%; min-height: 50px; margin-top: 14px;
-      border: 0; border-radius: 14px;
-      background: var(--primary); color: var(--primary-ink);
-      font-size: 15px; font-weight: 800; cursor: pointer;
-    }
-    .cta-secondary {
-      min-height: 48px; padding: 0 14px; border-radius: 12px;
-      border: 1px solid var(--line); background: var(--surface);
-      color: var(--ink); font-size: 13px; font-weight: 700; cursor: pointer;
-    }
-    .catalog-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
-    @media (max-width: 560px) { .catalog-grid { grid-template-columns: 1fr; } }
-    .prod-card {
-      background: var(--surface); border: 1px solid var(--line);
-      border-radius: 16px; overflow: hidden; box-shadow: var(--shadow);
-      display: flex; flex-direction: column;
-    }
-    .prod-img { width: 100%; height: 148px; object-fit: cover; background: #F1F5F9; display: block; }
-    .prod-body { padding: 12px; display: grid; gap: 4px; }
-    .one-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .skel {
-      height: 180px; border-radius: 16px; border: 1px solid var(--line);
+    .vd-item-img { width: 100%; height: 156px; object-fit: cover; background: #E2E8F0; }
+    .vd-item-body { padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; }
+    .vd-1line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .vd-skeleton {
       background: linear-gradient(90deg, #F1F5F9 25%, #E2E8F0 50%, #F1F5F9 75%);
-      background-size: 200% 100%; animation: shimmer 1.2s infinite;
+      background-size: 200% 100%; animation: vdShimmer 1.3s infinite; border-radius: var(--radius-card); height: 120px;
     }
-    @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
-    .bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
-      background: var(--surface); border-top: 1px solid var(--line);
-      display: grid; grid-template-columns: repeat(4, 1fr);
-      padding: 6px 8px;
+    @keyframes vdShimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+    .vd-bottom-nav {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 540px;
+      background: #FFFFFF; border-top: 1px solid var(--border-subtle); display: grid; grid-template-columns: repeat(4, 1fr);
+      z-index: 45; padding: 4px 6px;
     }
-    .nav-item {
-      min-height: 48px; border: 0; background: transparent;
-      color: var(--muted); font-size: 12px; font-weight: 700;
+    .vd-nav-btn {
+      min-height: 52px; border: none; background: transparent; color: var(--text-secondary);
+      font-size: 12px; font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
       border-radius: 12px; cursor: pointer;
     }
-    .nav-item.active { background: #DCFCE7; color: #15803D; }
-    .hidden { display: none !important; }
-    .toast {
-      position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
-      background: #0F172A; color: #FFFFFF; padding: 10px 16px;
-      border-radius: 999px; font-size: 13px; font-weight: 700; z-index: 9999; display: none;
+    .vd-nav-btn.active { color: var(--accent); background: var(--accent-soft); }
+    .vd-sheet-backdrop {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.45); z-index: 60;
+      display: none; align-items: flex-end; justify-content: center;
     }
+    .vd-sheet-backdrop.open { display: flex; }
+    .vd-sheet {
+      width: 100%; max-width: 540px; max-height: 92vh; overflow-y: auto;
+      background: #FFFFFF; border-radius: 16px 16px 0 0; padding: 16px 14px 24px;
+    }
+    .vd-stepper { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 12px 0; }
+    .vd-step {
+      background: var(--bg-page); border: 1px solid var(--border-subtle); border-radius: 12px;
+      padding: 8px 6px; text-align: center; font-size: 11px; font-weight: 600; color: var(--text-secondary);
+    }
+    .vd-step.done { background: var(--success-soft); border-color: var(--success); color: var(--success); }
+    .vd-hidden { display: none !important; }
+    .vd-empty { text-align: center; padding: 28px 16px; color: var(--text-secondary); font-size: 14px; }
+    .vd-divider { height: 1px; background: var(--border-subtle); margin: 12px 0; }
   </style>
 </head>
 <body>
-  <div class="toast" id="toast"></div>
-
-  <header class="top-bar">
-    <div class="top-inner">
-      <div class="top-row">
-        <div class="brand-box">
-          <span class="brand-name">VEGA DROP</span>
-          <span class="brand-co">Maddineni Technologies Private Limited</span>
-        </div>
-        <div class="top-actions">
-          <select id="areaSelector" class="area-select" aria-label="Local Area">
-            <option value="విజయవాడ">విజయవాడ</option>
-            <option value="పొరంకి">పొరంకి</option>
-            <option value="కానూరు">కానూరు</option>
-          </select>
-          <button type="button" class="icon-btn" id="btnLang">తెలుగు / EN</button>
-          <button type="button" class="icon-btn" id="btnProfile" aria-label="Account">👤</button>
-        </div>
-      </div>
-      <div class="search-box">
-        <span>🔍</span>
-        <input id="globalSearch" type="search" placeholder="షాపులు, ఫుడ్, రైడ్ లేదా పార్సెల్ వెతకండి" />
-      </div>
+<div class="vd-shell">
+  <header class="vd-topbar">
+    <div>
+      <span class="vd-brand">VEGA DROP</span>
+      <span class="vd-brand-sub" data-te="మద్దినేని టెక్నాలజీస్ ప్రై.లి." data-en="Maddineni Technologies Pvt. Ltd.">మద్దినేని టెక్నాలజీస్ ప్రై.లి.</span>
+    </div>
+    <div class="vd-row">
+      <select id="areaSelect" class="vd-select" style="width:auto;min-width:118px;" aria-label="Local Area">
+        <option value="విజయవాడ">విజయవాడ / Vijayawada</option>
+        <option value="పొరంకి">పొరంకి / Poranki</option>
+        <option value="కానూరు">కానూరు / Kanuru</option>
+      </select>
+      <button id="langSwitch" class="vd-btn" type="button" style="min-width:74px;">తెలుగు / EN</button>
+      <button id="accountBtn" class="vd-btn" type="button" aria-label="Profile">👤</button>
     </div>
   </header>
 
-  <main class="app-shell">
-    <section class="card hidden" id="sec-auth">
-      <div class="top-row">
-        <div>
-          <h2 class="card-title" id="authTitle">WhatsApp OTP లాగిన్</h2>
-          <p class="card-sub" id="authSub">కస్టమర్ KYC అవసరం లేదు • 6-డిజిట్ OTP</p>
-        </div>
-        <button type="button" class="cta-secondary" id="btnCloseAuth">✕</button>
+  <section id="screenHome">
+    <div style="padding:12px 14px 6px;">
+      <input id="searchInput" class="vd-input" type="search"
+        data-te-ph="షాపులు, ఫుడ్, రైడ్ లేదా పార్సెల్ వెతకండి"
+        data-en-ph="Search shops, food, ride or parcel"
+        placeholder="షాపులు, ఫుడ్, రైడ్ లేదా పార్సెల్ వెతకండి" />
+    </div>
+
+    <div class="vd-chips-scroll" id="serviceChips">
+      <button class="vd-chip active" data-cat="All" data-te="అన్నీ" data-en="All">అన్నీ</button>
+      <button class="vd-chip" data-cat="Food" data-te="ఫుడ్" data-en="Food">ఫుడ్</button>
+      <button class="vd-chip" data-cat="Local Shops" data-te="లోకల్ షాపులు" data-en="Local Shops">లోకల్ షాపులు</button>
+      <button class="vd-chip" data-cat="Parcel" data-te="పార్సెల్" data-en="Parcel">పార్సెల్</button>
+      <button class="vd-chip" data-cat="Bike" data-te="బైక్" data-en="Bike">బైక్</button>
+      <button class="vd-chip" data-cat="Auto" data-te="ఆటో" data-en="Auto">ఆటో</button>
+      <button class="vd-chip" data-cat="Cab" data-te="క్యాబ్" data-en="Cab">క్యాబ్</button>
+    </div>
+
+    <div id="catalogContainer" class="vd-grid">
+      <div class="vd-skeleton"></div>
+      <div class="vd-skeleton"></div>
+    </div>
+  </section>
+
+  <section id="screenOrders" class="vd-hidden">
+    <div class="vd-card">
+      <div class="vd-row" style="justify-content:space-between;">
+        <h2 class="vd-card-title" data-te="ఆర్డర్ ట్రాకింగ్" data-en="Order Tracking">ఆర్డర్ ట్రాకింగ్</h2>
+        <button id="retryGpsBtn" class="vd-btn" type="button" data-te="GPS మళ్ళీ ప్రయత్నించండి" data-en="Retry GPS">GPS మళ్ళీ ప్రయత్నించండి</button>
       </div>
-      <div id="externalOtpMount"></div>
-      <div id="builtinOtpBox" class="grid-2" style="margin-top:10px;">
-        <input id="inpMobile" class="inp" type="tel" maxlength="10" placeholder="10-Digit WhatsApp Mobile" />
-        <input id="inpOtp" class="inp" type="tel" maxlength="6" placeholder="6-Digit OTP" />
-        <button type="button" class="cta-secondary" id="btnSendOtp">Send OTP</button>
-        <button type="button" class="cta-primary" style="margin-top:0;" id="btnVerifyOtp">Verify OTP</button>
+      <p id="gpsStatusText" class="vd-card-sub" data-te="Status updating..." data-en="Status updating...">Status updating...</p>
+      <div class="vd-stepper" id="orderStepper">
+        <div class="vd-step" id="stepConfirmed">✓ <span data-te="నిర్ధారించబడింది" data-en="Confirmed">Confirmed</span><div class="vd-card-sub" id="tsConfirmed">--</div></div>
+        <div class="vd-step" id="stepPreparing">⚙ <span data-te="సిద్ధం/కేటాయింపు" data-en="Preparing/Assigned">Preparing/Assigned</span><div class="vd-card-sub" id="tsPreparing">--</div></div>
+        <div class="vd-step" id="stepOnWay">🛵 <span data-te="దారిలో ఉంది" data-en="On the Way">On the Way</span><div class="vd-card-sub" id="tsOnWay">--</div></div>
+        <div class="vd-step" id="stepDelivered">📦 <span data-te="డెలివరీ అయింది" data-en="Delivered">Delivered</span><div class="vd-card-sub" id="tsDelivered">--</div></div>
       </div>
-    </section>
+    </div>
 
-    <section id="view-home" class="view-pane" style="display:grid;gap:14px;">
-      <div class="chips-row" id="serviceChips" role="tablist">
-        <button type="button" class="svc-chip active" data-cat="All">All</button>
-        <button type="button" class="svc-chip" data-cat="Food">Food</button>
-        <button type="button" class="svc-chip" data-cat="Local Shops">Local Shops</button>
-        <button type="button" class="svc-chip" data-cat="Parcel">Parcel</button>
-        <button type="button" class="svc-chip" data-cat="Bike">Bike</button>
-        <button type="button" class="svc-chip" data-cat="Auto">Auto</button>
-        <button type="button" class="svc-chip" data-cat="Cab">Cab</button>
+    <div id="liveRouteCard" class="vd-card vd-hidden">
+      <h3 class="vd-card-title" data-te="లైవ్ రూట్ & GPS" data-en="Live Map / Route">లైవ్ రూట్ & GPS</h3>
+      <p id="liveRouteText" class="vd-card-sub"></p>
+    </div>
+
+    <div id="ordersList" class="vd-grid"></div>
+  </section>
+
+  <section id="screenRides" class="vd-hidden">
+    <div class="vd-card">
+      <h2 class="vd-card-title" data-te="రైడ్ బుకింగ్ (బైక్ / ఆటో / క్యాబ్)" data-en="Book a Ride (Bike / Auto / Cab)">రైడ్ బుకింగ్ (బైక్ / ఆటో / క్యాబ్)</h2>
+      <p class="vd-card-sub" data-te="కానూరు / పొరంకి / విజయవాడ స్థానిక సేవలు" data-en="Kanuru / Poranki / Vijayawada local rides">కానూరు / పొరంకి / విజయవాడ స్థానిక సేవలు</p>
+      <div class="vd-row" style="margin-top:12px;">
+        <button class="vd-btn vd-btn-primary" type="button" onclick="openCheckoutForService('Bike')" data-te="బైక్ బుక్ చేయండి" data-en="Book Bike">బైక్ బుక్ చేయండి</button>
+        <button class="vd-btn vd-btn-primary" type="button" onclick="openCheckoutForService('Auto')" data-te="ఆటో బుక్ చేయండి" data-en="Book Auto">ఆటో బుక్ చేయండి</button>
+        <button class="vd-btn vd-btn-primary" type="button" onclick="openCheckoutForService('Cab')" data-te="క్యాబ్ బుక్ చేయండి" data-en="Book Cab">క్యాబ్ బుక్ చేయండి</button>
       </div>
+    </div>
+  </section>
 
-      <div class="card" id="rideCard">
-        <div class="top-row">
-          <div>
-            <h2 class="card-title" id="bookingHeading">రైడ్ &amp; పార్సెల్ బుకింగ్</h2>
-            <p class="card-sub" id="gpsStatus">GPS: లొకేషన్ గుర్తిస్తోంది...</p>
-          </div>
-          <button type="button" class="cta-secondary hidden" id="btnRetryGps">Retry GPS</button>
-        </div>
+  <section id="screenSupport" class="vd-hidden">
+    <div class="vd-card">
+      <h2 class="vd-card-title" data-te="సహాయం & రద్దు నియమాలు" data-en="Support & Cancellation Rules">సహాయం & రద్దు నియమాలు</h2>
+      <p class="vd-card-sub" data-te="రద్దు చేయబడిన ఆర్డర్లపై zero-payout cancellation lock మరియు manual refund review వర్తిస్తాయి." data-en="Cancelled orders are subject to zero-payout cancellation lock and manual refund review.">రద్దు చేయబడిన ఆర్డర్లపై zero-payout cancellation lock మరియు manual refund review వర్తిస్తాయి.</p>
+      <div class="vd-divider"></div>
+      <button id="supportCallBtn" class="vd-btn vd-btn-ghost" type="button" style="width:100%;" data-te="సపోర్ట్‌కు కాల్ చేయండి" data-en="Contact Support">సపోర్ట్‌కు కాల్ చేయండి</button>
+    </div>
+  </section>
 
-        <div class="grid-2">
-          <div>
-            <label class="field-label" for="inpPickup">పికప్ లొకేషన్</label>
-            <input id="inpPickup" class="inp" type="text" placeholder="Current GPS / Landmark" />
-          </div>
-          <div>
-            <label class="field-label" for="inpDrop">డ్రాప్ లొకేషన్</label>
-            <input id="inpDrop" class="inp" type="text" placeholder="Destination" />
-          </div>
-        </div>
-
-        <div class="grid-2">
-          <div>
-            <label class="field-label" for="distKm">దూరం</label>
-            <div class="dist-row">
-              <input id="distKm" class="inp" type="number" min="0.5" max="80" step="0.5" value="3.0" />
-              <span class="km-badge">km</span>
-            </div>
-          </div>
-          <div>
-            <label class="field-label" for="inpPayMode">పేమెంట్ విధానం</label>
-            <select id="inpPayMode" class="inp">
-              <option value="RAZORPAY">Razorpay Online</option>
-              <option value="UPI">UPI App</option>
-              <option value="COD">Cash on Delivery</option>
-            </select>
-          </div>
-        </div>
-
-        <button type="button" class="cta-primary" id="btnBookNow">ఇప్పుడే బుక్ చేయండి</button>
-      </div>
-
-      <div>
-        <div class="top-row">
-          <h2 class="card-title" id="catalogHeading">అడ్మిన్ అప్రూవ్ చేసిన షాపులు &amp; ఫుడ్</h2>
-          <button type="button" class="cta-secondary" id="btnReloadCatalog">Refresh</button>
-        </div>
-        <div class="catalog-grid" id="catalogGrid">
-          <div class="skel"></div>
-          <div class="skel"></div>
-        </div>
-      </div>
-    </section>
-
-    <section id="view-orders" class="view-pane hidden">
-      <div class="card">
-        <div class="top-row">
-          <h2 class="card-title">నా ఆర్డర్లు (Orders)</h2>
-          <button type="button" class="cta-secondary" id="btnSyncOrders">Sync</button>
-        </div>
-        <div id="ordersContainer" style="margin-top:10px;display:grid;gap:10px;"></div>
-      </div>
-    </section>
-
-    <section id="view-rides" class="view-pane hidden">
-      <div class="card">
-        <h2 class="card-title">నా రైడ్స్ (Rides)</h2>
-        <div id="ridesContainer" style="margin-top:10px;display:grid;gap:10px;"></div>
-      </div>
-    </section>
-
-    <section id="view-support" class="view-pane hidden">
-      <div class="card">
-        <h2 class="card-title">VEGA DROP కస్టమర్ సపోర్ట్</h2>
-        <p class="card-sub">Maddineni Technologies Private Limited • విజయవాడ</p>
-        <p class="card-sub" style="margin-top:10px;">క్యాన్సిల్ చేసిన ప్రీపెయిడ్ ఆర్డర్లు ఆటోమేటిక్‌గా Manual Refund Review Queue లోకి వెళ్తాయి.</p>
-        <a href="support.html" style="text-decoration:none;display:block;">
-          <button type="button" class="cta-primary">సపోర్ట్ పోర్టల్ తెరవండి</button>
-        </a>
-      </div>
-    </section>
-  </main>
-
-  <nav class="bottom-nav" aria-label="Bottom Navigation">
-    <button type="button" class="nav-item active" data-nav="home">Home</button>
-    <button type="button" class="nav-item" data-nav="orders">Orders</button>
-    <button type="button" class="nav-item" data-nav="rides">Rides</button>
-    <button type="button" class="nav-item" data-nav="support">Support</button>
+  <nav class="vd-bottom-nav" aria-label="Bottom Navigation">
+    <button class="vd-nav-btn active" data-tab="Home" type="button">🏠<span data-te="హోమ్" data-en="Home">హోమ్</span></button>
+    <button class="vd-nav-btn" data-tab="Orders" type="button">📦<span data-te="ఆర్డర్లు" data-en="Orders">ఆర్డర్లు</span></button>
+    <button class="vd-nav-btn" data-tab="Rides" type="button">🛵<span data-te="రైడ్స్" data-en="Rides">రైడ్స్</span></button>
+    <button class="vd-nav-btn" data-tab="Support" type="button">💬<span data-te="సహాయం" data-en="Support">సహాయం</span></button>
   </nav>
+</div>
+
+<div id="checkoutSheet" class="vd-sheet-backdrop" role="dialog" aria-modal="true">
+  <div class="vd-sheet">
+    <div class="vd-row" style="justify-content:space-between;">
+      <h2 class="vd-card-title" data-te="చెక్‌అవుట్" data-en="Checkout">చెక్‌అవుట్</h2>
+      <button class="vd-btn" type="button" onclick="closeCheckout()">✕</button>
+    </div>
+
+    <div class="vd-card" style="margin:10px 0;">
+      <div class="vd-row" style="justify-content:space-between;">
+        <strong data-te="పికప్ / డెలివరీ చిరునామా" data-en="Pickup / Delivery Address">పికప్ / డెలివరీ చిరునామా</strong>
+        <button id="editAddressBtn" class="vd-btn" type="button" data-te="మార్చు" data-en="Edit">మార్చు</button>
+      </div>
+      <p id="checkoutAddressText" class="vd-card-sub" style="margin-top:6px;">కానూరు / పొరంకి / విజయవాడ</p>
+      <input id="checkoutAddressInput" class="vd-input vd-hidden" type="text" placeholder="Enter Kanuru / Poranki / Vijayawada address" style="margin-top:8px;" />
+    </div>
+
+    <div class="vd-card" style="margin:10px 0;">
+      <strong data-te="ఆర్డర్ / రైడ్ వివరాలు" data-en="Order / Ride Summary">ఆర్డర్ / రైడ్ వివరాలు</strong>
+      <p id="checkoutSummaryText" class="vd-card-sub" style="margin-top:6px;"></p>
+    </div>
+
+    <div class="vd-card" style="margin:10px 0;">
+      <strong data-te="చెల్లింపు విధానం" data-en="Payment Options">చెల్లింపు విధానం</strong>
+      <div class="vd-row" style="margin-top:8px;" id="paymentOptionsRow">
+        <button class="vd-chip active" data-pay="UPI" type="button">UPI</button>
+        <button class="vd-chip" data-pay="Razorpay" type="button">Razorpay</button>
+        <button id="codOptionBtn" class="vd-chip" data-pay="COD" type="button">COD</button>
+      </div>
+    </div>
+
+    <p class="vd-card-sub" style="margin:8px 0;">
+      <a href="#rules" onclick="showRulesAlert();return false;" data-te="రద్దు & రీఫండ్ నియమాలు (zero-payout cancellation lock & manual refund review)" data-en="Cancellation & Refund rules (zero-payout cancellation lock & manual refund review)">రద్దు & రీఫండ్ నియమాలు (zero-payout cancellation lock & manual refund review)</a>
+    </p>
+
+    <button id="confirmOrderBtn" class="vd-btn vd-btn-primary" type="button" style="width:100%;" data-te="ఆర్డర్ నిర్ధారించండి / బుక్ చేయండి" data-en="Confirm Order / Book Now">ఆర్డర్ నిర్ధారించండి / బుక్ చేయండి</button>
+  </div>
+</div>
+
+<div id="otpModal" class="vd-sheet-backdrop" role="dialog" aria-modal="true">
+  <div class="vd-sheet">
+    <div class="vd-row" style="justify-content:space-between;">
+      <h2 class="vd-card-title" data-te="WhatsApp OTP లాగిన్" data-en="WhatsApp OTP Login">WhatsApp OTP లాగిన్</h2>
+      <button class="vd-btn" type="button" onclick="document.getElementById('otpModal').classList.remove('open')">✕</button>
+    </div>
+    <p class="vd-card-sub" data-te="కస్టమర్లకు KYC అవసరం లేదు. ఒకే WhatsApp OTP ద్వారా లాగిన్ అవ్వండి." data-en="No KYC needed for customers. Sign in via single WhatsApp OTP.">కస్టమర్లకు KYC అవసరం లేదు. ఒకే WhatsApp OTP ద్వారా లాగిన్ అవ్వండి.</p>
+    <div style="margin-top:10px;display:flex;flex-direction:column;gap:8px;">
+      <input id="custPhoneInput" class="vd-input" type="tel" placeholder="+91 9XXXXXXXXX" />
+      <button id="custSendOtpBtn" class="vd-btn vd-btn-primary" type="button" data-te="OTP పంపండి" data-en="Send WhatsApp OTP">OTP పంపండి</button>
+    </div>
+  </div>
+</div>
 
   <script>
-    window.addEventListener('DOMContentLoaded', function () {
-      const ORDERS_CACHE = 'vegadrop_orders_cache_v2';
-      const COD_FLAG = 'vegadrop_cod_state_v2';
-      const REFUND_QUEUE = 'vegadrop_manual_refunds_v2';
-      const catalogMap = new Map();
-      const ordersMap = new Map();
-
-      const state = {
-        lang: 'te',
-        category: 'All',
-        service: 'Bike',
-        query: '',
-        mobile: '',
-        gps: null,
-        codRevokedSilent: false
-      };
-
-      const rtdbUrl = () => {
-        const c = window.VEGA_CONFIG || {};
-        return String(c.FIREBASE_RTDB_URL || c.rtdbUrl || '').replace(/\/+$/, '');
-      };
-
-      const toast = (m) => {
-        const t = document.getElementById('toast');
-        t.textContent = m;
-        t.style.display = 'block';
-        clearTimeout(t._id);
-        t._id = setTimeout(() => { t.style.display = 'none'; }, 2800);
-      };
-
-      function initAuth() {
-        try {
-          const s = JSON.parse(localStorage.getItem('vega_auth_session') || 'null');
-          if (s && s.mobile) state.mobile = s.mobile;
-        } catch (e) {}
-
-        const extBanner = document.querySelector('[data-vega-auth-banner], #vega-auth-banner, .vega-auth-bar, .vega-account-banner');
-        if (extBanner) {
-          document.getElementById('sec-auth').classList.add('hidden');
-          return;
-        }
-        const mount = document.getElementById('externalOtpMount');
-        if (window.VegaOTP && typeof window.VegaOTP.mount === 'function' && mount) {
-          window.VegaOTP.mount(mount, {
-            role: 'customer',
-            onVerified: (mob) => {
-              state.mobile = mob;
-              document.getElementById('sec-auth').classList.add('hidden');
-              evaluateSilentCod();
-            }
-          });
-          if (mount.children.length > 0) document.getElementById('builtinOtpBox').classList.add('hidden');
-        }
-      }
-
-      function initGps() {
-        const status = document.getElementById('gpsStatus');
-        const retry = document.getElementById('btnRetryGps');
-        const pickup = document.getElementById('inpPickup');
-        retry.classList.add('hidden');
-
-        const ok = (pos) => {
-          const lat = Number(pos.coords.latitude.toFixed(6));
-          const lng = Number(pos.coords.longitude.toFixed(6));
-          state.gps = { lat, lng, at: Date.now() };
-          status.textContent = `GPS Active: ${lat}, ${lng}`;
-          if (!pickup.value.trim() || pickup.dataset.auto === '1') {
-            pickup.value = `${lat}, ${lng}`;
-            pickup.dataset.auto = '1';
-          }
-        };
-        const err = () => {
-          status.textContent = 'GPS Denied — Tap Retry GPS';
-          retry.classList.remove('hidden');
-        };
-
-        if (window.VegaCoreEngine && window.VegaCoreEngine.gps && window.VegaCoreEngine.gps.watchLocation) {
-          window.VegaCoreEngine.gps.watchLocation(ok, err, { enableHighAccuracy: true, timeout: 8000 });
-        } else if (navigator.geolocation) {
-          navigator.geolocation.getCurrentPosition(ok, err, { enableHighAccuracy: true, timeout: 8000 });
-        } else {
-          err();
-        }
-      }
-
-      function evaluateSilentCod() {
-        const sel = document.getElementById('inpPayMode');
-        const opt = sel.querySelector('option[value="COD"]');
-        let cancels = 0;
-        ordersMap.forEach((o) => { if (o.status === 'CANCELLED') cancels++; });
-        try {
-          const f = JSON.parse(localStorage.getItem(COD_FLAG) || 'null');
-          if (f && f.revoked) cancels = Math.max(cancels, 2);
-        } catch (e) {}
-        if (cancels >= 2) {
-          state.codRevokedSilent = true;
-          try { localStorage.setItem(COD_FLAG, JSON.stringify({ revoked: true, at: Date.now() })); } catch (e) {}
-          if (opt) opt.remove();
-          if (sel.value === 'COD') sel.value = 'RAZORPAY';
-        }
-      }
-
-      function computeFare() {
-        const km = Math.max(0.5, Number(document.getElementById('distKm').value) || 1);
-        const base = { Bike: 25, Auto: 40, Cab: 75, Parcel: 35 }[state.service] || 25;
-        const rate = { Bike: 7, Auto: 11, Cab: 16, Parcel: 9 }[state.service] || 8;
-        if (window.VegaCoreEngine && window.VegaCoreEngine.matrix && window.VegaCoreEngine.matrix.evaluatePricing) {
-          const r = window.VegaCoreEngine.matrix.evaluatePricing({
-            zone: document.getElementById('areaSelector').value,
-            categoryName: state.service,
-            distanceKm: km,
-            isRaining: false,
-            adminCommissionPct: 10
-          });
-          if (r && Number(r.finalFare || r.totalFare) > 0) return Math.round(Number(r.finalFare || r.totalFare));
-        }
-        return Math.round(base + km * rate);
-      }
-
-      async function pay(amount, desc, id) {
-        const mode = document.getElementById('inpPayMode').value;
-        if (mode === 'COD' && !state.codRevokedSilent) return { ok: true, status: 'COD_PENDING', method: 'COD' };
-        if (mode === 'UPI') {
-          const cfg = window.VEGA_CONFIG || {};
-          const link = (window.VegaCoreEngine && window.VegaCoreEngine.payments && window.VegaCoreEngine.payments.generateUpiDeepLink)
-            ? window.VegaCoreEngine.payments.generateUpiDeepLink({ pa: cfg.UPI_ID || cfg.upiId || 'vegadrop@upi', pn: 'Maddineni Technologies Private Limited', am: String(amount), cu: 'INR', tn: desc, tr: id })
-            : `upi://pay?pa=${encodeURIComponent(cfg.upiId || 'vegadrop@upi')}&am=${amount}&cu=INR&tr=${encodeURIComponent(id)}`;
-          window.location.href = link;
-          return { ok: true, status: 'PAID', method: 'UPI' };
-        }
-        if (window.VegaCoreEngine && window.VegaCoreEngine.payments && window.VegaCoreEngine.payments.launchRazorpayCheckout) {
-          const res = await window.VegaCoreEngine.payments.launchRazorpayCheckout({
-            amountInr: amount, currency: 'INR',
-            businessName: 'VEGA DROP — Maddineni Technologies Private Limited',
-            description: desc, prefill: { contact: state.mobile || '' }, notes: { orderId: id }
-          });
-          if (!res || !res.ok) return { ok: false };
-          return { ok: true, status: 'PAID', method: 'RAZORPAY' };
-        }
-        return { ok: true, status: 'PAID', method: 'RAZORPAY' };
-      }
-
-      async function saveOrder(raw) {
-        const order = (window.VegaCoreEngine && window.VegaCoreEngine.gps && window.VegaCoreEngine.gps.geoTagPayload)
-          ? window.VegaCoreEngine.gps.geoTagPayload(raw) : raw;
-        ordersMap.set(order.id, order);
-        try { localStorage.setItem(ORDERS_CACHE, JSON.stringify(Array.from(ordersMap.values()).slice(0, 50))); } catch (e) {}
-        renderLists();
-        const base = rtdbUrl();
-        if (base) {
-          await fetch(`${base}/orders/${encodeURIComponent(order.id)}.json`, {
-            method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(order)
-          }).catch(() => {});
-        }
-      }
-
-      async function loadCatalog() {
-        const grid = document.getElementById('catalogGrid');
-        grid.innerHTML = '<div class="skel"></div><div class="skel"></div>';
-        catalogMap.clear();
-        const base = rtdbUrl();
-        if (base) {
-          try {
-            const res = await fetch(`${base}/admin_published_catalog.json`, { cache: 'no-store' });
-            if (res.ok) {
-              const data = (await res.json()) || {};
-              Object.keys(data).forEach((k) => {
-                const it = data[k];
-                if (it && it.approved === true && it.published === true && !it.isDummy) {
-                  const id = it.id || k;
-                  catalogMap.set(id, Object.assign({ id }, it));
-                }
-              });
-            }
-          } catch (e) {}
-        }
-        renderCatalog();
-      }
-
-      function renderCatalog() {
-        const grid = document.getElementById('catalogGrid');
-        const q = state.query.toLowerCase();
-        const filtered = Array.from(catalogMap.values()).filter((it) => {
-          const catOk = state.category === 'All' ||
-            (state.category === 'Food' && /food|restaurant|bakery|tiffin/i.test(it.category || '')) ||
-            (state.category === 'Local Shops' && !/food|restaurant/i.test(it.category || ''));
-          const qOk = !q || `${it.name || ''} ${it.shopName || ''} ${it.category || ''}`.toLowerCase().includes(q);
-          return catOk && qOk;
+    window.VegaUIHelper = {
+      getLang: function() { return localStorage.getItem("vega_lang") || "te"; },
+      setLang: function(lang) {
+        localStorage.setItem("vega_lang", lang);
+        document.documentElement.lang = lang;
+        document.querySelectorAll("[data-te][data-en]").forEach(function(el) {
+          el.textContent = lang === "te" ? el.getAttribute("data-te") : el.getAttribute("data-en");
         });
-
-        if (!filtered.length) {
-          grid.innerHTML = '<div class="card" style="grid-column:1/-1;text-align:center;"><p class="card-title">ప్రస్తుతం అడ్మిన్ అప్రూవ్ చేసిన ఐటమ్స్ లేవు</p><p class="card-sub">No verified shops or items available in this selection right now.</p></div>';
-          return;
-        }
-
-        grid.innerHTML = '';
-        filtered.forEach((it) => {
-          const card = document.createElement('article');
-          card.className = 'prod-card';
-          card.innerHTML = `
-            <img class="prod-img" src="${String(it.photoUrl || 'icon.svg').replace(/"/g, '&quot;')}" alt="" />
-            <div class="prod-body">
-              <div class="card-title one-line">${it.name || 'Approved Item'}</div>
-              <div class="card-sub one-line">${it.shopName || 'Verified Local Store'}</div>
-              <button type="button" class="cta-primary" style="margin-top:8px;" data-item-id="${it.id}">Order Now</button>
-            </div>
-          `;
-          grid.appendChild(card);
+        document.querySelectorAll("[data-te-ph][data-en-ph]").forEach(function(el) {
+          el.placeholder = lang === "te" ? el.getAttribute("data-te-ph") : el.getAttribute("data-en-ph");
         });
+      },
+      toggleLang: function() {
+        var next = this.getLang() === "te" ? "en" : "te";
+        this.setLang(next);
+        return next;
+      },
+      getRtdbBase: function() {
+        var c = window.VEGA_CONFIG || {};
+        var u = c.rtdbUrl || c.firebaseRtdbUrl || c.databaseURL || (c.firebase && c.firebase.databaseURL) || "";
+        return String(u).replace(/\/+$/, "");
+      },
+      maskPhone: function(p) {
+        var s = String(p || "").replace(/\D/g, "");
+        if (s.length < 4) return "******";
+        return "******" + s.slice(-4);
       }
-
-      function renderLists() {
-        const all = Array.from(ordersMap.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-        const shopOrders = all.filter((o) => o.serviceType === 'SHOP_ORDER');
-        const rideOrders = all.filter((o) => o.serviceType !== 'SHOP_ORDER');
-
-        const draw = (el, list, emptyMsg) => {
-          if (!list.length) { el.innerHTML = `<p class="card-sub">${emptyMsg}</p>`; return; }
-          el.innerHTML = '';
-          list.forEach((o) => {
-            const canCancel = o.status === 'PLACED' || o.status === 'SEARCHING';
-            const div = document.createElement('div');
-            div.className = 'card';
-            div.innerHTML = `
-              <div class="top-row">
-                <strong class="one-line">#${o.id} • ${o.serviceType}</strong>
-                <span>${o.status}</span>
-              </div>
-              <p class="card-sub one-line">${o.pickup || o.zone} → ${o.address || '-'}</p>
-              <p class="card-sub">Delivery OTP: ${o.deliveryOtp || '------'}</p>
-              ${canCancel ? `<button type="button" class="cta-secondary" style="margin-top:8px;width:100%;" data-cancel-id="${o.id}">Cancel</button>` : ''}
-            `;
-            el.appendChild(div);
-          });
-        };
-        draw(document.getElementById('ordersContainer'), shopOrders, 'No shop orders yet.');
-        draw(document.getElementById('ridesContainer'), rideOrders, 'No rides or parcels yet.');
-      }
-
-      async function cancelOrder(id) {
-        const o = ordersMap.get(id);
-        if (!o || (o.status !== 'PLACED' && o.status !== 'SEARCHING')) return;
-        o.status = 'CANCELLED';
-        o.riderPayoutLocked = true;
-        o.riderPayoutAmount = 0;
-        o.cancelledAt = Date.now();
-        if (o.paymentStatus === 'PAID') {
-          o.refundStatus = 'MANUAL_REVIEW_PENDING';
-          try {
-            const q = JSON.parse(localStorage.getItem(REFUND_QUEUE) || '[]');
-            q.unshift({ orderId: o.id, amount: o.total, status: 'MANUAL_REVIEW_PENDING', at: Date.now() });
-            localStorage.setItem(REFUND_QUEUE, JSON.stringify(q.slice(0, 50)));
-          } catch (e) {}
-        }
-        await saveOrder(o);
-        evaluateSilentCod();
-        toast('Cancelled');
-      }
-
-      document.getElementById('serviceChips').addEventListener('click', (e) => {
-        const btn = e.target.closest('.svc-chip');
-        if (!btn) return;
-        document.querySelectorAll('.svc-chip').forEach((c) => c.classList.remove('active'));
-        btn.classList.add('active');
-        state.category = btn.dataset.cat;
-        if (['Bike', 'Auto', 'Cab', 'Parcel'].includes(state.category)) state.service = state.category;
-        renderCatalog();
-      });
-
-      document.getElementById('globalSearch').addEventListener('input', (e) => {
-        state.query = e.target.value || '';
-        renderCatalog();
-      });
-
-      document.getElementById('btnLang').addEventListener('click', () => {
-        state.lang = state.lang === 'te' ? 'en' : 'te';
-        const te = state.lang === 'te';
-        document.getElementById('bookingHeading').textContent = te ? 'రైడ్ & పార్సెల్ బుకింగ్' : 'Ride & Parcel Booking';
-        document.getElementById('catalogHeading').textContent = te ? 'అడ్మిన్ అప్రూవ్ చేసిన షాపులు & ఫుడ్' : 'Admin-Approved Shops & Food';
-        document.getElementById('btnBookNow').textContent = te ? 'ఇప్పుడే బుక్ చేయండి' : 'Book Now';
-      });
-
-      document.getElementById('btnProfile').addEventListener('click', () => {
-        document.getElementById('sec-auth').classList.toggle('hidden');
-      });
-      document.getElementById('btnCloseAuth').addEventListener('click', () => {
-        document.getElementById('sec-auth').classList.add('hidden');
-      });
-
-      document.getElementById('btnSendOtp').addEventListener('click', async () => {
-        const mob = (document.getElementById('inpMobile').value || '').replace(/\D/g, '');
-        if (!/^[6-9]\d{9}$/.test(mob)) return toast('Enter valid 10-digit mobile');
-        state.mobile = mob;
-        if (window.VegaOTP && window.VegaOTP.send) await window.VegaOTP.send(mob, 'customer').catch(() => {});
-        toast('OTP Sent');
-      });
-
-      document.getElementById('btnVerifyOtp').addEventListener('click', async () => {
-        const mob = (document.getElementById('inpMobile').value || '').replace(/\D/g, '');
-        const otp = (document.getElementById('inpOtp').value || '').trim();
-        if (!/^[6-9]\d{9}$/.test(mob) || !/^\d{6}$/.test(otp)) return toast('Enter mobile & 6-digit OTP');
-        if (window.VegaOTP && window.VegaOTP.verify) {
-          const r = await window.VegaOTP.verify(mob, otp).catch(() => null);
-          if (!r || !r.ok) return toast('Invalid OTP');
-        }
-        state.mobile = mob;
-        localStorage.setItem('vega_auth_session', JSON.stringify({ mobile: mob, role: 'customer', at: Date.now() }));
-        document.getElementById('sec-auth').classList.add('hidden');
-        evaluateSilentCod();
-        toast('Logged in');
-      });
-
-      document.getElementById('btnBookNow').addEventListener('click', async () => {
-        const pickup = (document.getElementById('inpPickup').value || '').trim();
-        const drop = (document.getElementById('inpDrop').value || '').trim();
-        if (!pickup || !drop) return toast('Enter pickup & drop');
-        const id = state.service.toUpperCase() + '_' + Date.now().toString(36).toUpperCase();
-        const total = computeFare();
-        const p = await pay(total, `VEGA DROP ${state.service}`, id);
-        if (!p.ok) return toast('Payment incomplete');
-        await saveOrder({
-          id, serviceType: state.service.toUpperCase(),
-          zone: document.getElementById('areaSelector').value,
-          pickup, address: drop, distanceKm: Number(document.getElementById('distKm').value) || 1,
-          customerPhone: state.mobile, gps: state.gps, total,
-          paymentMethod: p.method, paymentStatus: p.status,
-          riderPayoutLocked: false,
-          deliveryOtp: String(Math.floor(100000 + Math.random() * 900000)),
-          status: 'PLACED', createdAt: Date.now()
-        });
-        toast(`Booked #${id}`);
-      });
-
-      document.getElementById('catalogGrid').addEventListener('click', async (e) => {
-        const btn = e.target.closest('[data-item-id]');
-        if (!btn) return;
-        const it = catalogMap.get(btn.dataset.itemId);
-        if (!it) return;
-        const id = 'SHOP_' + Date.now().toString(36).toUpperCase();
-        const total = Math.round(Number(it.customerPrice || it.price || 0));
-        const p = await pay(total, `VEGA DROP: ${it.name}`, id);
-        if (!p.ok) return toast('Payment incomplete');
-        await saveOrder({
-          id, serviceType: 'SHOP_ORDER', itemId: it.id, itemName: it.name,
-          shopName: it.shopName || '', zone: document.getElementById('areaSelector').value,
-          pickup: it.shopName || document.getElementById('areaSelector').value,
-          address: (document.getElementById('inpPickup').value || '').trim() || document.getElementById('areaSelector').value,
-          customerPhone: state.mobile, gps: state.gps, total,
-          paymentMethod: p.method, paymentStatus: p.status,
-          riderPayoutLocked: false,
-          deliveryOtp: String(Math.floor(100000 + Math.random() * 900000)),
-          status: 'PLACED', createdAt: Date.now()
-        });
-        toast(`Ordered #${id}`);
-      });
-
-      document.body.addEventListener('click', (e) => {
-        const c = e.target.closest('[data-cancel-id]');
-        if (c) cancelOrder(c.dataset.cancelId);
-      });
-
-      document.querySelector('.bottom-nav').addEventListener('click', (e) => {
-        const b = e.target.closest('.nav-item');
-        if (!b) return;
-        document.querySelectorAll('.nav-item').forEach((n) => n.classList.remove('active'));
-        document.querySelectorAll('.view-pane').forEach((v) => v.classList.add('hidden'));
-        b.classList.add('active');
-        document.getElementById('view-' + b.dataset.nav)?.classList.remove('hidden');
-      });
-
-      document.getElementById('btnRetryGps').addEventListener('click', initGps);
-      document.getElementById('btnReloadCatalog').addEventListener('click', loadCatalog);
-      document.getElementById('btnSyncOrders').addEventListener('click', renderLists);
-
-      try {
-        JSON.parse(localStorage.getItem(ORDERS_CACHE) || '[]').forEach((o) => { if (o && o.id) ordersMap.set(o.id, o); });
-      } catch (e) {}
-      initAuth();
-      initGps();
-      evaluateSilentCod();
-      renderLists();
-      loadCatalog();
-    });
+    };
   </script>
+<script>
+  var selectedCategory = "All";
+  var selectedPayment = "UPI";
+  var selectedItem = null;
+  var catalogItems = [];
+
+  function applyCodSafety(revoked) {
+    var codBtn = document.getElementById("codOptionBtn");
+    if (!codBtn) return;
+    if (revoked) {
+      codBtn.classList.add("vd-hidden");
+      codBtn.disabled = true;
+      if (selectedPayment === "COD") selectedPayment = "UPI";
+    } else {
+      codBtn.classList.remove("vd-hidden");
+      codBtn.disabled = false;
+    }
+  }
+
+  function renderCatalog() {
+    var box = document.getElementById("catalogContainer");
+    var q = (document.getElementById("searchInput").value || "").toLowerCase();
+    var filtered = catalogItems.filter(function(item) {
+      if (item.approved === false) return false;
+      var catOk = selectedCategory === "All" || (item.category || "").toLowerCase() === selectedCategory.toLowerCase();
+      var qOk = !q || (item.title || "").toLowerCase().includes(q) || (item.subtitle || "").toLowerCase().includes(q);
+      return catOk && qOk;
+    });
+    if (!filtered.length) {
+      box.innerHTML = '<div class="vd-card vd-empty" data-te="ప్రస్తుతం ప్రచురించిన ఐటమ్స్ లేవు." data-en="No published items available right now.">ప్రస్తుతం ప్రచురించిన ఐటమ్స్ లేవు.</div>';
+      VegaUIHelper.setLang(VegaUIHelper.getLang());
+      return;
+    }
+    box.innerHTML = filtered.map(function(it, idx) {
+      var imgHtml = it.imageUrl ? '<img class="vd-item-img" src="' + it.imageUrl + '" alt="" loading="lazy" />' : '';
+      return '<div class="vd-item-card">' + imgHtml +
+        '<div class="vd-item-body">' +
+        '<div class="vd-card-title vd-1line">' + (it.title || "") + '</div>' +
+        '<div class="vd-card-sub vd-1line">' + (it.subtitle || it.area || "") + '</div>' +
+        '<button class="vd-btn vd-btn-primary" type="button" onclick="openCheckoutForItem(' + idx + ')">' +
+        (VegaUIHelper.getLang() === "te" ? "ఆర్డర్ చేయండి" : "Order Now") + '</button>' +
+        '</div></div>';
+    }).join("");
+  }
+
+  async function loadCatalog() {
+    var base = VegaUIHelper.getRtdbBase();
+    if (!base) { catalogItems = []; renderCatalog(); return; }
+    try {
+      var res = await fetch(base + "/admin_published_catalog.json");
+      var data = await res.json();
+      catalogItems = data ? Object.keys(data).map(function(k) { return Object.assign({ id: k }, data[k]); }) : [];
+    } catch (e) { catalogItems = []; }
+    renderCatalog();
+  }
+
+  async function loadOrders() {
+    var list = document.getElementById("ordersList");
+    var base = VegaUIHelper.getRtdbBase();
+    if (!base) {
+      list.innerHTML = '<div class="vd-card vd-empty">Status updating...</div>';
+      return;
+    }
+    try {
+      var res = await fetch(base + "/orders.json");
+      var data = await res.json();
+      var orders = data ? Object.keys(data).map(function(k) { return Object.assign({ id: k }, data[k]); }) : [];
+      if (!orders.length) {
+        list.innerHTML = '<div class="vd-card vd-empty">Status updating...</div>';
+        return;
+      }
+      var latest = orders[orders.length - 1];
+      applyCodSafety(Boolean(latest.codRevoked));
+      if (latest.gpsLat && latest.gpsLng) {
+        document.getElementById("liveRouteCard").classList.remove("vd-hidden");
+        document.getElementById("liveRouteText").textContent = "GPS: " + latest.gpsLat + ", " + latest.gpsLng + (latest.distanceText ? " (" + latest.distanceText + ")" : "");
+      }
+      list.innerHTML = orders.slice().reverse().map(function(o) {
+        var lockBadge = o.riderPayoutLocked ? '<span class="vd-badge vd-badge-danger">zero-payout cancellation lock</span>' : '';
+        var refundBadge = o.manualRefundReview ? '<span class="vd-badge vd-badge-warn">manual refund review</span>' : '';
+        return '<div class="vd-card">' +
+          '<div class="vd-row" style="justify-content:space-between;"><strong>#' + o.id + '</strong><span class="vd-badge">' + (o.status || "Pending") + '</span></div>' +
+          '<p class="vd-card-sub" style="margin-top:6px;">' + (o.serviceType || o.title || "") + ' • ' + (o.area || document.getElementById("areaSelect").value) + '</p>' +
+          '<p class="vd-card-sub">' + (o.shopName || "") + (o.riderName ? " • " + o.riderName + " (" + VegaUIHelper.maskPhone(o.riderPhone) + ")" : "") + '</p>' +
+          '<div class="vd-row" style="margin-top:8px;">' + lockBadge + refundBadge + '</div>' +
+          '</div>';
+      }).join("");
+    } catch (e) {
+      list.innerHTML = '<div class="vd-card vd-empty">Status updating...</div>';
+    }
+  }
+
+  function openCheckoutForItem(idx) {
+    selectedItem = catalogItems[idx] || null;
+    document.getElementById("checkoutSummaryText").textContent = selectedItem ? (selectedItem.title + (selectedItem.price ? " — ₹" + selectedItem.price : "")) : "";
+    document.getElementById("checkoutAddressText").textContent = document.getElementById("areaSelect").value + " — విజయవాడ / పొరంకి / కానూరు";
+    document.getElementById("checkoutSheet").classList.add("open");
+  }
+  function openCheckoutForService(svc) {
+    selectedItem = { title: svc + " Service", serviceType: svc };
+    document.getElementById("checkoutSummaryText").textContent = svc + " — " + document.getElementById("areaSelect").value;
+    document.getElementById("checkoutAddressText").textContent = document.getElementById("areaSelect").value;
+    document.getElementById("checkoutSheet").classList.add("open");
+  }
+  function closeCheckout() { document.getElementById("checkoutSheet").classList.remove("open"); }
+  function showRulesAlert() {
+    alert("Cancellation & Refund Policy: Cancelled orders trigger zero-payout cancellation lock (riderPayoutLocked: true, riderPayoutAmount: 0) and enter manual refund review.");
+  }
+
+  document.addEventListener("DOMContentLoaded", function() {
+    VegaUIHelper.setLang(VegaUIHelper.getLang());
+    document.getElementById("langSwitch").addEventListener("click", function() { VegaUIHelper.toggleLang(); renderCatalog(); });
+    document.getElementById("accountBtn").addEventListener("click", function() { document.getElementById("otpModal").classList.add("open"); });
+    document.getElementById("searchInput").addEventListener("input", renderCatalog);
+    document.querySelectorAll("#serviceChips .vd-chip").forEach(function(btn) {
+      btn.addEventListener("click", function() {
+        document.querySelectorAll("#serviceChips .vd-chip").forEach(function(b) { b.classList.remove("active"); });
+        btn.classList.add("active");
+        selectedCategory = btn.getAttribute("data-cat");
+        renderCatalog();
+      });
+    });
+    document.querySelectorAll("#paymentOptionsRow .vd-chip").forEach(function(btn) {
+      btn.addEventListener("click", function() {
+        document.querySelectorAll("#paymentOptionsRow .vd-chip").forEach(function(b) { b.classList.remove("active"); });
+        btn.classList.add("active");
+        selectedPayment = btn.getAttribute("data-pay");
+      });
+    });
+    document.querySelectorAll(".vd-nav-btn").forEach(function(btn) {
+      btn.addEventListener("click", function() {
+        var tab = btn.getAttribute("data-tab");
+        document.querySelectorAll(".vd-nav-btn").forEach(function(b) { b.classList.remove("active"); });
+        btn.classList.add("active");
+        ["Home", "Orders", "Rides", "Support"].forEach(function(s) {
+          document.getElementById("screen" + s).classList.toggle("vd-hidden", s !== tab);
+        });
+        if (tab === "Orders") loadOrders();
+      });
+    });
+    document.getElementById("editAddressBtn").addEventListener("click", function() {
+      document.getElementById("checkoutAddressInput").classList.toggle("vd-hidden");
+    });
+    document.getElementById("retryGpsBtn").addEventListener("click", function() {
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(function(pos) {
+          document.getElementById("gpsStatusText").textContent = "GPS: " + pos.coords.latitude.toFixed(4) + ", " + pos.coords.longitude.toFixed(4);
+        }, function() {
+          document.getElementById("gpsStatusText").textContent = "Status updating...";
+        });
+      }
+    });
+    document.getElementById("confirmOrderBtn").addEventListener("click", async function() {
+      var base = VegaUIHelper.getRtdbBase();
+      var addr = document.getElementById("checkoutAddressInput").value.trim() || document.getElementById("areaSelect").value;
+      var payload = {
+        title: selectedItem ? selectedItem.title : "Order",
+        serviceType: selectedItem ? (selectedItem.serviceType || selectedItem.category || "Local Shops") : "Local Shops",
+        area: addr,
+        paymentMethod: selectedPayment,
+        status: "Confirmed",
+        riderPayoutLocked: false,
+        riderPayoutAmount: 0,
+        createdAt: new Date().toISOString()
+      };
+      if (base) {
+        try { await fetch(base + "/orders.json", { method: "POST", body: JSON.stringify(payload) }); } catch (e) {}
+      }
+      closeCheckout();
+      document.querySelector('[data-tab="Orders"]').click();
+    });
+    loadCatalog();
+  });
+</script>
 </body>
 </html>
