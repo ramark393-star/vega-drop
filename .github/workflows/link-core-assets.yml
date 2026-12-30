@@ -18,55 +18,23 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Inject core assets and senior router across all portals
+      - name: Link core assets across all portals
         run: |
-          python3 - << 'EOF'
-          import os
+          for f in admin.html customer.html hiring.html index.html rider.html shop.html support.html vendor.html; do
+            if [ -f "$f" ]; then
+              grep -q 'vega-ui.css' "$f" || sed -i 's|</head>|  <link rel="stylesheet" href="vega-ui.css">\n</head>|i' "$f"
+              grep -q 'vega-core-engine.js' "$f" || sed -i 's|</head>|  <script src="vega-core-engine.js" defer></script>\n</head>|i' "$f"
+              grep -q 'routers/vega-senior-router.js' "$f" || sed -i 's|</head>|  <script src="routers/vega-senior-router.js" defer></script>\n</head>|i' "$f"
+              grep -q 'routers/vega-market-intel-router.js' "$f" || sed -i 's|</head>|  <script src="routers/vega-market-intel-router.js" defer></script>\n</head>|i' "$f"
+            fi
+          done
 
-          files = [
-              "admin.html", "customer.html", "hiring.html", "index.html",
-              "rider.html", "shop.html", "support.html", "vendor.html"
-          ]
-          css_tag = '<link rel="stylesheet" href="vega-ui.css">'
-          js_tag = '<script src="vega-core-engine.js" defer></script>'
-          router_tag = '<script src="routers/vega-senior-router.js" defer></script>'
-
-          for fname in files:
-              if not os.path.exists(fname):
-                  print(f"Skipping missing {fname}")
-                  continue
-              with open(fname, "r", encoding="utf-8") as f:
-                  content = f.read()
-
-              inject = []
-              if "vega-ui.css" not in content:
-                  inject.append(css_tag)
-              if "vega-core-engine.js" not in content:
-                  inject.append(js_tag)
-              if "routers/vega-senior-router.js" not in content:
-                  inject.append(router_tag)
-
-              if inject:
-                  block = "\n  ".join(inject) + "\n</head>"
-                  if "</head>" in content:
-                      content = content.replace("</head>", block, 1)
-                  elif "</HEAD>" in content:
-                      content = content.replace("</HEAD>", block, 1)
-                  with open(fname, "w", encoding="utf-8") as f:
-                      f.write(content)
-                  print(f"Updated {fname}")
-              else:
-                  print(f"Already linked: {fname}")
-          EOF
-
-      - name: Commit and push linked assets
+      - name: Commit and push changes
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add admin.html customer.html hiring.html index.html rider.html shop.html support.html vendor.html
-          if git diff --staged --quiet; then
-            echo "No changes to commit"
-          else
-            git commit -m "Link routers/vega-senior-router.js across all VEGA DROP portals"
-            git push
+          if ! git diff --cached --quiet; then
+            git commit -m "Auto-link core assets and routers across all VEGA DROP portals"
+            git push origin main
           fi
