@@ -82,3 +82,12 @@ if (typeof document !== 'undefined' && !document.querySelector('script[src*="veg
     (document.head || document.documentElement).appendChild(s);
   })();
 }
+
+if (typeof document !== 'undefined' && !document.querySelector('script[src*="vega-gps.js"]')) {
+  (function () {
+    var g = document.createElement('script');
+    g.src = 'vega-gps.js?v=2';
+    g.defer = true;
+    (document.head || document.documentElement).appendChild(g);
+  })();
+}
