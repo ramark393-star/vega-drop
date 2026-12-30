@@ -1,7 +1,8 @@
 /**
  * VEGA DROP — Maddineni Technologies Private Limited
- * Senior Developer App Design, Settings & Cross-Portal Router (window.VegaSeniorRouter)
- * Zero-dummy, zero-hardcoded-secrets, multi-portal governance.
+ * Senior Developer App Design, Settings, Self-Healing & AI Auto-Correction Router
+ * (window.VegaSeniorRouter)
+ * Zero-dummy, zero-hardcoded-secrets, multi-portal governance across all 8 portals.
  */
 (function (window, document) {
   'use strict';
@@ -27,6 +28,10 @@
     density: 'comfortable',
     voiceReadout: false
   };
+
+  var healedScripts = {};
+  var healthLogCount = 0;
+  var MAX_HEALTH_LOGS = 25;
 
   function safeParse(str, fallback) {
     try { return str ? JSON.parse(str) : fallback; } catch (e) { return fallback; }
@@ -67,23 +72,15 @@
       light: 'Daylight',
       dark: 'Dark',
       lang: 'Language',
-      density: 'UI Density',
+      density: 'Layout Density',
       comfortable: 'Comfortable',
       compact: 'Compact',
       voice: 'Voice Readout',
-      on: 'On',
-      off: 'Off',
-      portals: 'Portal Switcher & Policy',
-      diagnostics: 'Senior Dev Diagnostics',
-      pingRtdb: 'Ping RTDB',
-      checkGps: 'Check GPS',
-      checkOtp: 'OTP Session',
-      resetSw: 'Reset SW & Cache',
-      close: 'Close',
-      kycReq: 'Mandatory KYC',
-      noKyc: 'No KYC (6-digit WhatsApp OTP)',
-      adminOtp: 'Admin WhatsApp OTP',
-      publicHub: 'Public Hub'
+      on: 'Enabled',
+      off: 'Disabled',
+      diagnostics: 'Self-Healing & Diagnostics',
+      healNow: 'Run Auto-Heal',
+      close: 'Close'
     },
     te: {
       title: 'VEGA DROP సెట్టింగ్‌లు',
@@ -92,23 +89,15 @@
       light: 'డేలైట్',
       dark: 'డార్క్',
       lang: 'భాష',
-      density: 'UI డెన్సిటీ',
+      density: 'లేఅవుట్ సాంద్రత',
       comfortable: 'సౌకర్యవంతం',
       compact: 'కాంపాక్ట్',
       voice: 'వాయిస్ రీడౌట్',
       on: 'ఆన్',
       off: 'ఆఫ్',
-      portals: 'పోర్టల్ స్విచ్చర్ & నియమాలు',
-      diagnostics: 'సీనియర్ డెవ్ డయాగ్నోస్టిక్స్',
-      pingRtdb: 'RTDB పింగ్',
-      checkGps: 'GPS స్థితి',
-      checkOtp: 'OTP సెషన్',
-      resetSw: 'SW & క్యాష్ రీసెట్',
-      close: 'మూసివేయండి',
-      kycReq: 'KYC తప్పనిసరి',
-      noKyc: 'KYC లేదు (6-అంకెల WhatsApp OTP)',
-      adminOtp: 'అడ్మిన్ WhatsApp OTP',
-      publicHub: 'పబ్లిక్ హబ్'
+      diagnostics: 'సెల్ఫ్-హీలింగ్ & డయాగ్నోస్టిక్స్',
+      healNow: 'ఆటో-హీల్ రన్ చేయండి',
+      close: 'మూసివేయండి'
     }
   };
 
@@ -118,26 +107,25 @@
   }
 
   function applySettingsToDom() {
-    var s = state.settings;
     var root = document.documentElement;
-    root.setAttribute('data-theme', s.theme);
-    root.setAttribute('data-density', s.density);
-    root.setAttribute('data-lang', s.lang);
-    root.lang = s.lang;
-    if (document.body) {
-      document.body.setAttribute('data-theme', s.theme);
-      document.body.setAttribute('data-density', s.density);
+    if (!root) return;
+    root.setAttribute('data-vega-theme', state.settings.theme);
+    root.setAttribute('data-vega-lang', state.settings.lang);
+    root.setAttribute('data-vega-density', state.settings.density);
+    if (state.settings.theme === 'dark') {
+      root.classList.add('vega-dark');
+    } else {
+      root.classList.remove('vega-dark');
     }
-    window.dispatchEvent(new CustomEvent('vega:settings-changed', { detail: Object.assign({}, s) }));
   }
 
   function speak(text) {
-    if (!state.settings.voiceReadout || !window.speechSynthesis || !text) return;
+    if (!state.settings.voiceReadout || !text || !window.speechSynthesis) return;
     try {
       window.speechSynthesis.cancel();
-      var u = new SpeechSynthesisUtterance(String(text));
-      u.lang = state.settings.lang === 'te' ? 'te-IN' : 'en-IN';
-      window.speechSynthesis.speak(u);
+      var utter = new window.SpeechSynthesisUtterance(String(text));
+      utter.lang = state.settings.lang === 'te' ? 'te-IN' : 'en-IN';
+      window.speechSynthesis.speak(utter);
     } catch (e) {}
   }
 
@@ -167,314 +155,507 @@
     setVoiceReadout: function (enabled) {
       state.settings.voiceReadout = Boolean(enabled);
       saveSettings(state.settings);
-      applySettingsToDom();
       renderDrawer();
-      if (state.settings.voiceReadout) speak(t('title'));
-    },
-    speak: speak
+    }
   };
 
-  var guard = {
-    getConfig: function () {
-      var cfg = window.VEGA_CONFIG || {};
-      var rtdbUrl = cfg.rtdbUrl || cfg.FIREBASE_RTDB_URL || '';
-      return {
-        rtdbUrl: rtdbUrl ? String(rtdbUrl).replace(/\/+$/, '') : '',
-        razorpayKeyId: cfg.razorpayKeyId || '',
-        upiId: cfg.upiId || '',
-        configured: Boolean(rtdbUrl)
-      };
-    },
-    isCoreEngineReady: function () {
-      return Boolean(window.VegaCoreEngine);
-    },
-    verifyConfig: function () {
-      var cfg = guard.getConfig();
-      return {
-        ok: cfg.configured && guard.isCoreEngineReady(),
-        hasRtdbUrl: Boolean(cfg.rtdbUrl),
-        hasRazorpay: Boolean(cfg.razorpayKeyId),
-        hasUpi: Boolean(cfg.upiId),
-        coreEngineReady: guard.isCoreEngineReady()
-      };
-    },
-    filterPublishedCatalog: function (items) {
-      if (!items) return [];
-      var list = Array.isArray(items) ? items : Object.keys(items).map(function (k) {
-        return Object.assign({ id: k }, items[k]);
-      });
-      return list.filter(function (item) {
-        if (!item || typeof item !== 'object') return false;
-        if (item.isDummy || item.dummy) return false;
-        return Boolean(item.adminApproved && item.commissionPublished);
-      });
-    },
-    fetchPublishedCatalog: function () {
-      var cfg = guard.getConfig();
-      if (!cfg.rtdbUrl) {
-        return Promise.reject(new Error('VEGA_CONFIG.rtdbUrl / FIREBASE_RTDB_URL is not configured'));
+  function normalizeRtdbUrl(url) {
+    if (!url || typeof url !== 'string') return '';
+    return url.trim().replace(/\/+$/, '');
+  }
+
+  function getConfig() {
+    var cfg = window.VEGA_CONFIG || {};
+    var rawUrl = cfg.rtdbUrl || window.FIREBASE_RTDB_URL || '';
+    var cleanUrl = normalizeRtdbUrl(rawUrl);
+    if (cleanUrl) {
+      if (window.VEGA_CONFIG && window.VEGA_CONFIG.rtdbUrl !== cleanUrl) {
+        window.VEGA_CONFIG.rtdbUrl = cleanUrl;
       }
-      return window.fetch(cfg.rtdbUrl + '/admin_published_catalog.json')
-        .then(function (res) {
-          if (!res.ok) throw new Error('HTTP ' + res.status);
-          return res.json();
-        })
-        .then(function (data) {
-          return guard.filterPublishedCatalog(data);
+      if (window.FIREBASE_RTDB_URL && window.FIREBASE_RTDB_URL !== cleanUrl) {
+        window.FIREBASE_RTDB_URL = cleanUrl;
+      }
+    }
+    return {
+      rtdbUrl: cleanUrl,
+      raw: cfg
+    };
+  }
+
+  function isCoreEngineReady() {
+    return Boolean(window.VegaCoreEngine);
+  }
+
+  function verifyConfig() {
+    var cfg = getConfig();
+    return {
+      brand: BRAND_NAME,
+      hasConfig: Boolean(window.VEGA_CONFIG),
+      hasRtdbUrl: Boolean(cfg.rtdbUrl),
+      rtdbUrlNormalized: cfg.rtdbUrl,
+      hasCoreEngine: isCoreEngineReady(),
+      hasOtp: Boolean(window.VegaOTP)
+    };
+  }
+
+  function filterPublishedCatalog(items) {
+    if (!Array.isArray(items)) return [];
+    return items.filter(function (item) {
+      return Boolean(item && item.approved === true && item.published === true);
+    });
+  }
+
+  function fetchPublishedCatalog() {
+    var cfg = getConfig();
+    if (!cfg.rtdbUrl || typeof window.fetch !== 'function') {
+      return Promise.resolve([]);
+    }
+    return window.fetch(cfg.rtdbUrl + '/shops.json')
+      .then(function (res) { return res.ok ? res.json() : {}; })
+      .then(function (data) {
+        if (!data || typeof data !== 'object') return [];
+        var list = Object.keys(data).map(function (k) {
+          var row = data[k] || {};
+          row.id = row.id || k;
+          return row;
         });
+        return filterPublishedCatalog(list);
+      })
+      .catch(function () { return []; });
+  }
+
+  function getCurrentPortal() {
+    var path = (window.location && window.location.pathname) ? window.location.pathname : '';
+    var file = path.split('/').pop() || 'index.html';
+    if (!PORTAL_POLICIES[file]) file = 'index.html';
+    return file;
+  }
+
+  function getPolicy(portalName) {
+    return PORTAL_POLICIES[portalName || getCurrentPortal()] || PORTAL_POLICIES['index.html'];
+  }
+
+  function setOtpVerified(role, verified) {
+    var sess = loadSession();
+    sess.otp = sess.otp || {};
+    sess.otp[role] = Boolean(verified);
+    saveSession(sess);
+  }
+
+  function setKycCompleted(role, completed) {
+    var sess = loadSession();
+    sess.kyc = sess.kyc || {};
+    sess.kyc[role] = Boolean(completed);
+    saveSession(sess);
+  }
+
+  function checkAccess(portalName) {
+    var target = portalName || getCurrentPortal();
+    var policy = getPolicy(target);
+    var sess = loadSession();
+    var otpOk = !policy.otpRequired || Boolean(sess.otp && sess.otp[policy.role]);
+    var kycOk = !policy.kycRequired || Boolean(sess.kyc && sess.kyc[policy.role]);
+    return {
+      portal: target,
+      policy: policy,
+      otpOk: otpOk,
+      kycOk: kycOk,
+      allowed: otpOk && kycOk
+    };
+  }
+
+  function lockPortalAccess(reason) {
+    if (!document.body) return;
+    document.documentElement.setAttribute('data-vega-access-locked', reason || 'unauthorized');
+    var gate = document.getElementById('vega-portal-lock-overlay');
+    if (gate) return;
+    var policy = getPolicy();
+    var overlay = document.createElement('div');
+    overlay.id = 'vega-portal-lock-overlay';
+    overlay.setAttribute('role', 'dialog');
+    overlay.style.cssText = 'position:fixed;inset:0;z-index:99998;background:rgba(10,14,23,0.92);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;font-family:system-ui,sans-serif;';
+    overlay.innerHTML =
+      '<div style="max-width:420px;background:#161b22;border:1px solid #30363d;border-radius:14px;padding:24px;">' +
+      '<h2 style="margin:0 0 8px;font-size:18px;">' + BRAND_NAME + '</h2>' +
+      '<p style="margin:0 0 16px;font-size:14px;color:#c9d1d9;">' +
+      (policy.role === 'admin'
+        ? 'Admin OTP verification is required to access ' + policy.labelEn + '.'
+        : (policy.kycRequired
+            ? 'Mandatory KYC & OTP verification required for ' + policy.labelEn + '.'
+            : 'OTP verification required for ' + policy.labelEn + '.')) +
+      '</p>' +
+      '<a href="index.html" style="display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:10px 18px;border-radius:8px;background:#2ea043;color:#fff;text-decoration:none;font-weight:600;">Return to Hub</a>' +
+      '</div>';
+    document.body.appendChild(overlay);
+  }
+
+  var guard = {
+    setOtpVerified: setOtpVerified,
+    setKycCompleted: setKycCompleted,
+    checkAccess: checkAccess,
+    enforce: function () {
+      var status = checkAccess();
+      var portal = status.portal;
+      if (portal === 'customer.html' && status.policy.kycRequired) {
+        status.policy.kycRequired = false;
+      }
+      if (!status.allowed && portal !== 'index.html') {
+        var authEl = document.getElementById('sec-auth') || document.querySelector('[data-vega-auth], .vega-otp-banner');
+        if (!authEl) {
+          lockPortalAccess(!status.otpOk ? 'otp_required' : 'kyc_required');
+        }
+      }
+      return status;
     }
   };
 
   var router = {
-    getCurrentPortal: function () {
-      var path = (window.location.pathname || '').split('/').pop() || 'index.html';
-      return PORTAL_POLICIES[path] ? path : 'index.html';
-    },
-    getPolicy: function (portal) {
-      var key = portal || router.getCurrentPortal();
-      return PORTAL_POLICIES[key] || PORTAL_POLICIES['index.html'];
-    },
-    setOtpVerified: function (role, verified) {
-      var sess = loadSession();
-      sess.otp = sess.otp || {};
-      sess.otp[role] = { verified: Boolean(verified), ts: Date.now() };
-      saveSession(sess);
-    },
-    setKycCompleted: function (role, completed) {
-      var sess = loadSession();
-      sess.kyc = sess.kyc || {};
-      sess.kyc[role] = { completed: Boolean(completed), ts: Date.now() };
-      saveSession(sess);
-    },
-    checkAccess: function (portal) {
-      var target = portal || router.getCurrentPortal();
-      var policy = router.getPolicy(target);
-      var sess = loadSession();
-      var otpOk = !policy.otpRequired || Boolean(sess.otp && sess.otp[policy.role] && sess.otp[policy.role].verified);
-      var kycOk = !policy.kycRequired || Boolean(sess.kyc && sess.kyc[policy.role] && sess.kyc[policy.role].completed);
-      return {
-        portal: target,
-        role: policy.role,
-        allowed: otpOk && kycOk,
-        otpRequired: policy.otpRequired,
-        otpType: policy.otpType || null,
-        otpVerified: otpOk,
-        kycRequired: policy.kycRequired,
-        kycCompleted: kycOk
-      };
-    },
-    enforce: function () {
-      var status = router.checkAccess();
-      document.documentElement.setAttribute('data-vega-portal', status.portal);
-      document.documentElement.setAttribute('data-vega-kyc-required', String(status.kycRequired));
-      window.dispatchEvent(new CustomEvent('vega:access-checked', { detail: status }));
-      return status;
-    },
-    navigate: function (portal) {
-      if (!PORTAL_POLICIES[portal]) return false;
-      window.location.href = portal;
-      return true;
+    policies: PORTAL_POLICIES,
+    getCurrentPortal: getCurrentPortal,
+    getPolicy: getPolicy,
+    navigate: function (portalName) {
+      var target = PORTAL_POLICIES[portalName] ? portalName : 'index.html';
+      window.location.href = target;
     }
   };
 
-  var diagnostics = {
-    pingRtdb: function () {
-      var cfg = guard.getConfig();
-      if (!cfg.rtdbUrl) return Promise.resolve({ ok: false, error: 'Missing rtdbUrl in VEGA_CONFIG' });
-      var start = Date.now();
-      return window.fetch(cfg.rtdbUrl + '/admin_published_catalog.json?shallow=true')
-        .then(function (r) {
-          return { ok: r.ok, status: r.status, latencyMs: Date.now() - start };
+  function logHealthTelemetry(eventType, details) {
+    if (healthLogCount >= MAX_HEALTH_LOGS) return;
+    var cfg = getConfig();
+    if (!cfg.rtdbUrl || typeof window.fetch !== 'function') return;
+    healthLogCount += 1;
+    try {
+      window.fetch(cfg.rtdbUrl + '/system_health_logs.json', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          brand: BRAND_NAME,
+          portal: getCurrentPortal(),
+          type: eventType,
+          details: String(details || '').slice(0, 500),
+          ts: Date.now()
         })
-        .catch(function (err) {
-          return { ok: false, error: err && err.message ? err.message : 'Network error' };
-        });
-    },
-    checkGps: function () {
-      if (!navigator.geolocation) return Promise.resolve({ ok: false, status: 'unsupported' });
-      if (navigator.permissions && navigator.permissions.query) {
-        return navigator.permissions.query({ name: 'geolocation' })
-          .then(function (p) { return { ok: p.state !== 'denied', state: p.state }; })
-          .catch(function () { return { ok: true, state: 'available' }; });
+      }).catch(function () {});
+    } catch (e) {}
+  }
+
+  function injectFallbackScriptOnce(key, src) {
+    if (healedScripts[key] || !document.head) return false;
+    healedScripts[key] = true;
+    var existing = document.querySelector('script[data-vega-heal="' + key + '"], script[src*="' + src + '"]');
+    if (existing) return false;
+    var s = document.createElement('script');
+    s.src = src;
+    s.async = true;
+    s.setAttribute('data-vega-heal', key);
+    s.onerror = function () {
+      logHealthTelemetry('script_heal_failed', src);
+    };
+    document.head.appendChild(s);
+    logHealthTelemetry('script_healed', src);
+    return true;
+  }
+
+  function healScriptsAndConfig() {
+    var actions = [];
+    getConfig();
+    if (!window.VEGA_CONFIG) {
+      if (injectFallbackScriptOnce('config', 'config.js')) actions.push('reinjected:config.js');
+    }
+    if (!window.VegaCoreEngine) {
+      if (injectFallbackScriptOnce('core', 'core/vega-core-engine.js')) actions.push('reinjected:core/vega-core-engine.js');
+    }
+    if (!window.VegaOTP) {
+      if (injectFallbackScriptOnce('otp', 'core/vega-otp.js')) actions.push('reinjected:core/vega-otp.js');
+    }
+    return actions;
+  }
+
+  function deduplicateAuthBanners() {
+    var secAuth = document.getElementById('sec-auth');
+    var extBanners = document.querySelectorAll('#vega-otp-banner, .vega-otp-banner, [data-vega-otp-banner]');
+    if (!secAuth || !extBanners.length) return 0;
+    var hidden = 0;
+    for (var i = 0; i < extBanners.length; i++) {
+      var el = extBanners[i];
+      if (el && el !== secAuth && !secAuth.contains(el)) {
+        el.style.display = 'none';
+        el.setAttribute('data-vega-merged', 'true');
+        hidden += 1;
       }
-      return Promise.resolve({ ok: true, state: 'available' });
+    }
+    return hidden;
+  }
+
+  function stripDummyAndUnapprovedShops() {
+    var portal = getCurrentPortal();
+    if (portal !== 'customer.html' && portal !== 'index.html') return 0;
+    var cards = document.querySelectorAll('[data-shop-card], .shop-card, .vega-shop-card');
+    var removed = 0;
+    for (var i = 0; i < cards.length; i++) {
+      var card = cards[i];
+      var approvedAttr = card.getAttribute('data-approved');
+      var publishedAttr = card.getAttribute('data-published');
+      var isDummy = card.getAttribute('data-dummy') === 'true' || /\b(dummy|sample\s+shop|test\s+shop)\b/i.test(card.textContent || '');
+      var explicitlyUnapproved = (approvedAttr !== null && approvedAttr !== 'true') || (publishedAttr !== null && publishedAttr !== 'true');
+      if (isDummy || explicitlyUnapproved) {
+        card.style.display = 'none';
+        card.setAttribute('data-vega-stripped', 'true');
+        removed += 1;
+      }
+    }
+    return removed;
+  }
+
+  var FALLBACK_IMG_SVG = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="120" viewBox="0 0 160 120"><rect width="160" height="120" fill="#1f2937"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#9ca3af" font-family="sans-serif" font-size="12">VEGA DROP</text></svg>'
+  );
+
+  function fixBrokenImages() {
+    var imgs = document.querySelectorAll('img');
+    var fixed = 0;
+    for (var i = 0; i < imgs.length; i++) {
+      (function (img) {
+        if (!img.getAttribute('data-vega-img-bound')) {
+          img.setAttribute('data-vega-img-bound', 'true');
+          img.addEventListener('error', function () {
+            if (img.src !== FALLBACK_IMG_SVG) {
+              img.src = FALLBACK_IMG_SVG;
+            }
+          });
+        }
+        if (img.complete && img.naturalWidth === 0 && img.src !== FALLBACK_IMG_SVG) {
+          img.src = FALLBACK_IMG_SVG;
+          fixed += 1;
+        }
+      })(imgs[i]);
+    }
+    return fixed;
+  }
+
+  var ZONE_CORRECTIONS = [
+    { pattern: /\b(benz\s*circl?e?|benj\s*circle|benze?\s*circle|బెంజ్\s*సర్కిల్)\b/gi, value: 'Benz Circle' },
+    { pattern: /\b(patamata|patamatta|pathamata|పటమట)\b/gi, value: 'Patamata' },
+    { pattern: /\b(poranki|porankee|poranky|పోరంకి)\b/gi, value: 'Poranki' },
+    { pattern: /\b(kanuru|kanooru|kanoor|కానూరు)\b/gi, value: 'Kanuru' },
+    { pattern: /\b(auto\s*nagar|autonagar|atto\s*nagar|ఆటో\s*నగర్)\b/gi, value: 'Auto Nagar' },
+    { pattern: /\b(gunadala|gunadalla|gunadola|గుణదల)\b/gi, value: 'Gunadala' }
+  ];
+
+  var SERVICE_CORRECTIONS = [
+    { pattern: /\b(byke|bik|baik|బైక్)\b/gi, value: 'Bike' },
+    { pattern: /\b(aato|otto|awto|ఆటో)\b/gi, value: 'Auto' },
+    { pattern: /\b(kabb?|caab|క్యాబ్)\b/gi, value: 'Cab' },
+    { pattern: /\b(parsal|parsel|parcal|పార్సెల్)\b/gi, value: 'Parcel' },
+    { pattern: /\b(shaap|shoop|sop|షాప్)\b/gi, value: 'Shop' }
+  ];
+
+  function aiCorrectQuery(input) {
+    if (input === null || input === undefined) return '';
+    var text = String(input).trim().replace(/\s+/g, ' ');
+    if (!text) return '';
+    var i;
+    for (i = 0; i < ZONE_CORRECTIONS.length; i++) {
+      text = text.replace(ZONE_CORRECTIONS[i].pattern, ZONE_CORRECTIONS[i].value);
+    }
+    for (i = 0; i < SERVICE_CORRECTIONS.length; i++) {
+      text = text.replace(SERVICE_CORRECTIONS[i].pattern, SERVICE_CORRECTIONS[i].value);
+    }
+    return text;
+  }
+
+  function hookCoreEngineQueries() {
+    if (!window.VegaCoreEngine || window.VegaCoreEngine.__vegaAiHooked) return;
+    window.VegaCoreEngine.__vegaAiHooked = true;
+    ['search', 'handleQuery', 'processVoiceQuery'].forEach(function (fnName) {
+      if (typeof window.VegaCoreEngine[fnName] === 'function') {
+        var orig = window.VegaCoreEngine[fnName];
+        window.VegaCoreEngine[fnName] = function (query) {
+          var corrected = typeof query === 'string' ? aiCorrectQuery(query) : query;
+          var args = Array.prototype.slice.call(arguments);
+          args[0] = corrected;
+          return orig.apply(window.VegaCoreEngine, args);
+        };
+      }
+    });
+  }
+
+  function attachGlobalErrorGuards() {
+    if (window.__vegaErrorGuardsBound) return;
+    window.__vegaErrorGuardsBound = true;
+    window.addEventListener('error', function (ev) {
+      var msg = (ev && ev.message) || 'Unknown runtime error';
+      logHealthTelemetry('window_onerror', msg);
+    });
+    window.addEventListener('unhandledrejection', function (ev) {
+      var reason = ev && ev.reason ? (ev.reason.message || String(ev.reason)) : 'Unhandled promise rejection';
+      logHealthTelemetry('unhandled_rejection', reason);
+      if (ev && typeof ev.preventDefault === 'function') ev.preventDefault();
+    });
+  }
+
+  function runAutoHeal() {
+    var scriptActions = healScriptsAndConfig();
+    var mergedBanners = deduplicateAuthBanners();
+    var strippedShops = stripDummyAndUnapprovedShops();
+    var fixedImgs = fixBrokenImages();
+    hookCoreEngineQueries();
+    var access = guard.enforce();
+    return {
+      brand: BRAND_NAME,
+      portal: getCurrentPortal(),
+      scriptActions: scriptActions,
+      mergedBanners: mergedBanners,
+      strippedShops: strippedShops,
+      fixedImages: fixedImgs,
+      accessAllowed: access.allowed,
+      config: verifyConfig()
+    };
+  }
+
+  var autoHeal = {
+    run: runAutoHeal,
+    healScriptsAndConfig: healScriptsAndConfig,
+    deduplicateAuthBanners: deduplicateAuthBanners,
+    stripDummyAndUnapprovedShops: stripDummyAndUnapprovedShops,
+    fixBrokenImages: fixBrokenImages,
+    aiCorrectQuery: aiCorrectQuery,
+    normalizeRtdbUrl: normalizeRtdbUrl
+  };
+
+  var diagnostics = {
+    verifyConfig: verifyConfig,
+    filterPublishedCatalog: filterPublishedCatalog,
+    fetchPublishedCatalog: fetchPublishedCatalog,
+    pingRtdb: function () {
+      var cfg = getConfig();
+      if (!cfg.rtdbUrl || typeof window.fetch !== 'function') {
+        return Promise.resolve({ ok: false, reason: 'rtdb_not_configured' });
+      }
+      return window.fetch(cfg.rtdbUrl + '/.json?shallow=true')
+        .then(function (r) { return { ok: r.ok, status: r.status }; })
+        .catch(function (e) { return { ok: false, reason: String(e) }; });
     },
     checkOtpSession: function () {
-      var access = router.checkAccess();
-      return {
-        portal: access.portal,
-        role: access.role,
-        otpRequired: access.otpRequired,
-        otpType: access.otpType,
-        otpVerified: access.otpVerified,
-        kycRequired: access.kycRequired,
-        kycCompleted: access.kycCompleted
-      };
+      return loadSession();
     },
     resetSwAndCache: function () {
-      var tasks = [];
-      if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
-        tasks.push(navigator.serviceWorker.getRegistrations().then(function (regs) {
+      if (window.navigator && window.navigator.serviceWorker && window.navigator.serviceWorker.getRegistrations) {
+        return window.navigator.serviceWorker.getRegistrations().then(function (regs) {
           return Promise.all(regs.map(function (r) { return r.unregister(); }));
-        }));
+        });
       }
-      if (window.caches && window.caches.keys) {
-        tasks.push(window.caches.keys().then(function (keys) {
-          return Promise.all(keys.map(function (k) { return window.caches.delete(k); }));
-        }));
-      }
-      return Promise.all(tasks).then(function () {
-        return { ok: true, message: 'SW & caches cleared' };
-      });
+      return Promise.resolve([]);
     }
   };
 
   function injectStyles() {
-    if (document.getElementById('vega-senior-router-styles')) return;
+    if (document.getElementById('vega-senior-router-styles') || !document.head) return;
     var style = document.createElement('style');
     style.id = 'vega-senior-router-styles';
-    style.textContent = [
-      ':root[data-theme="dark"] { color-scheme: dark; --vega-bg: #0f172a; --vega-surface: #1e293b; --vega-text: #f8fafc; --vega-border: #334155; }',
-      ':root[data-theme="light"] { color-scheme: light; --vega-bg: #f8fafc; --vega-surface: #ffffff; --vega-text: #0f172a; --vega-border: #cbd5e1; }',
-      ':root[data-density="compact"] body { font-size: 13px; line-height: 1.35; }',
-      ':root[data-density="comfortable"] body { font-size: 15px; line-height: 1.5; }',
-      '#vega-senior-fab { position: fixed; right: 16px; bottom: 16px; z-index: 99990; width: 44px; height: 44px; border-radius: 999px; border: 1px solid var(--vega-border, #cbd5e1); background: var(--vega-surface, #fff); color: var(--vega-text, #0f172a); box-shadow: 0 4px 14px rgba(0,0,0,0.18); cursor: pointer; font-size: 18px; display: flex; align-items: center; justify-content: center; }',
-      '#vega-senior-drawer { position: fixed; right: 16px; bottom: 70px; z-index: 99991; width: 320px; max-width: calc(100vw - 32px); max-height: 80vh; overflow-y: auto; border-radius: 12px; border: 1px solid var(--vega-border, #cbd5e1); background: var(--vega-surface, #fff); color: var(--vega-text, #0f172a); box-shadow: 0 12px 32px rgba(0,0,0,0.24); padding: 14px; font-family: system-ui, -apple-system, sans-serif; display: none; }',
-      '#vega-senior-drawer.open { display: block; }',
-      '.vsr-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 8px 0; }',
-      '.vsr-btn { padding: 5px 10px; border-radius: 6px; border: 1px solid var(--vega-border, #cbd5e1); background: transparent; color: inherit; cursor: pointer; font-size: 12px; }',
-      '.vsr-btn.active { background: #2563eb; color: #fff; border-color: #2563eb; }',
-      '.vsr-sec { border-top: 1px solid var(--vega-border, #cbd5e1); margin-top: 10px; padding-top: 8px; font-size: 12px; }',
-      '.vsr-diag-out { margin-top: 6px; padding: 6px; border-radius: 6px; background: rgba(100,116,139,0.12); font-family: monospace; font-size: 11px; white-space: pre-wrap; word-break: break-word; }'
-    ].join('\n');
+    style.textContent =
+      'button, a[role="button"], .vega-tab, [role="tab"] { min-height: 44px; min-width: 44px; }' +
+      '@media (max-width: 768px) {' +
+      '  .vega-tabs, [role="tablist"], nav .tabs { display: flex; flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; -webkit-overflow-scrolling: touch; }' +
+      '  .vega-tabs > *, [role="tablist"] > * { flex: 0 0 auto; white-space: nowrap; min-height: 44px; }' +
+      '}' +
+      '#vega-senior-drawer { position: fixed; top: 0; right: 0; width: 320px; max-width: 92vw; height: 100vh; z-index: 99999; background: #111827; color: #f9fafb; box-shadow: -4px 0 24px rgba(0,0,0,0.45); padding: 20px; font-family: system-ui, sans-serif; display: none; overflow-y: auto; }' +
+      '#vega-senior-drawer.open { display: block; }' +
+      '#vega-senior-drawer button { min-height: 44px; min-width: 44px; border-radius: 8px; border: 1px solid #374151; background: #1f2937; color: #f9fafb; padding: 8px 12px; cursor: pointer; margin: 4px 4px 4px 0; }';
     document.head.appendChild(style);
   }
 
-  function renderDrawer() {
-    var drawer = document.getElementById('vega-senior-drawer');
-    if (!drawer) return;
-    var s = state.settings;
-    var portalsHtml = Object.keys(PORTAL_POLICIES).map(function (p) {
-      var pol = PORTAL_POLICIES[p];
-      var lbl = s.lang === 'te' ? pol.labelTe : pol.labelEn;
-      var rule = pol.kycRequired ? t('kycReq') : (pol.otpType === 'admin_whatsapp_otp' ? t('adminOtp') : (pol.otpRequired ? t('noKyc') : t('publicHub')));
-      return '<div class="vsr-row"><a href="' + p + '" style="color:inherit;text-decoration:none;font-weight:600;">' + lbl + '</a><span style="opacity:.75;font-size:11px;">' + rule + '</span></div>';
-    }).join('');
-
-    drawer.innerHTML = ''
-      + '<div class="vsr-row"><div><strong>' + t('title') + '</strong><div style="font-size:10px;opacity:.75;">' + t('subtitle') + '</div></div>'
-      + '<button type="button" class="vsr-btn" data-vsr-act="close">' + t('close') + '</button></div>'
-      + '<div class="vsr-row"><span>' + t('theme') + '</span><div>'
-      + '<button type="button" class="vsr-btn ' + (s.theme === 'light' ? 'active' : '') + '" data-vsr-act="theme-light">' + t('light') + '</button> '
-      + '<button type="button" class="vsr-btn ' + (s.theme === 'dark' ? 'active' : '') + '" data-vsr-act="theme-dark">' + t('dark') + '</button>'
-      + '</div></div>'
-      + '<div class="vsr-row"><span>' + t('lang') + '</span><div>'
-      + '<button type="button" class="vsr-btn ' + (s.lang === 'en' ? 'active' : '') + '" data-vsr-act="lang-en">EN</button> '
-      + '<button type="button" class="vsr-btn ' + (s.lang === 'te' ? 'active' : '') + '" data-vsr-act="lang-te">తెలుగు</button>'
-      + '</div></div>'
-      + '<div class="vsr-row"><span>' + t('density') + '</span><div>'
-      + '<button type="button" class="vsr-btn ' + (s.density === 'comfortable' ? 'active' : '') + '" data-vsr-act="den-comf">' + t('comfortable') + '</button> '
-      + '<button type="button" class="vsr-btn ' + (s.density === 'compact' ? 'active' : '') + '" data-vsr-act="den-comp">' + t('compact') + '</button>'
-      + '</div></div>'
-      + '<div class="vsr-row"><span>' + t('voice') + '</span><div>'
-      + '<button type="button" class="vsr-btn ' + (s.voiceReadout ? 'active' : '') + '" data-vsr-act="voice-on">' + t('on') + '</button> '
-      + '<button type="button" class="vsr-btn ' + (!s.voiceReadout ? 'active' : '') + '" data-vsr-act="voice-off">' + t('off') + '</button>'
-      + '</div></div>'
-      + '<div class="vsr-sec"><strong>' + t('portals') + '</strong>' + portalsHtml + '</div>'
-      + '<div class="vsr-sec"><strong>' + t('diagnostics') + '</strong>'
-      + '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">'
-      + '<button type="button" class="vsr-btn" data-vsr-act="diag-rtdb">' + t('pingRtdb') + '</button>'
-      + '<button type="button" class="vsr-btn" data-vsr-act="diag-gps">' + t('checkGps') + '</button>'
-      + '<button type="button" class="vsr-btn" data-vsr-act="diag-otp">' + t('checkOtp') + '</button>'
-      + '<button type="button" class="vsr-btn" data-vsr-act="diag-sw">' + t('resetSw') + '</button>'
-      + '</div><div id="vsr-diag-out" class="vsr-diag-out">Ready</div></div>';
+  function ensureDrawerDom() {
+    var el = document.getElementById('vega-senior-drawer');
+    if (el || !document.body) return el;
+    el = document.createElement('aside');
+    el.id = 'vega-senior-drawer';
+    el.setAttribute('aria-label', 'VEGA DROP Settings');
+    document.body.appendChild(el);
+    return el;
   }
 
-  function ensureDrawerDom() {
-    if (!document.body) return;
-    injectStyles();
-    if (!document.getElementById('vega-senior-fab')) {
-      var fab = document.createElement('button');
-      fab.id = 'vega-senior-fab';
-      fab.type = 'button';
-      fab.title = 'VEGA DROP Settings';
-      fab.setAttribute('aria-label', 'VEGA DROP Settings');
-      fab.textContent = '⚙';
-      fab.addEventListener('click', function () {
-        if (state.drawerOpen) closeSettingsDrawer(); else openSettingsDrawer();
-      });
-      document.body.appendChild(fab);
-    }
-    if (!document.getElementById('vega-senior-drawer')) {
-      var drawer = document.createElement('aside');
-      drawer.id = 'vega-senior-drawer';
-      drawer.setAttribute('aria-label', 'VEGA DROP Quick Settings');
-      drawer.addEventListener('click', function (ev) {
-        var btn = ev.target && ev.target.closest ? ev.target.closest('[data-vsr-act]') : null;
-        if (!btn) return;
-        var act = btn.getAttribute('data-vsr-act');
-        var out = document.getElementById('vsr-diag-out');
-        if (act === 'close') closeSettingsDrawer();
-        else if (act === 'theme-light') settings.setTheme('light');
-        else if (act === 'theme-dark') settings.setTheme('dark');
-        else if (act === 'lang-en') settings.setLang('en');
-        else if (act === 'lang-te') settings.setLang('te');
-        else if (act === 'den-comf') settings.setDensity('comfortable');
-        else if (act === 'den-comp') settings.setDensity('compact');
-        else if (act === 'voice-on') settings.setVoiceReadout(true);
-        else if (act === 'voice-off') settings.setVoiceReadout(false);
-        else if (act === 'diag-rtdb' && out) {
-          out.textContent = 'Pinging RTDB...';
-          diagnostics.pingRtdb().then(function (r) { out.textContent = JSON.stringify(r); });
-        } else if (act === 'diag-gps' && out) {
-          diagnostics.checkGps().then(function (r) { out.textContent = JSON.stringify(r); });
-        } else if (act === 'diag-otp' && out) {
-          out.textContent = JSON.stringify(diagnostics.checkOtpSession());
-        } else if (act === 'diag-sw' && out) {
-          diagnostics.resetSwAndCache().then(function (r) { out.textContent = JSON.stringify(r); });
-        }
-      });
-      document.body.appendChild(drawer);
-      renderDrawer();
-    }
+  function renderDrawer() {
+    var el = ensureDrawerDom();
+    if (!el) return;
+    el.className = state.drawerOpen ? 'open' : '';
+    if (!state.drawerOpen) return;
+    el.innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">' +
+      '  <div><strong style="font-size:16px;">' + t('title') + '</strong><div style="font-size:11px;color:#9ca3af;">' + t('subtitle') + '</div></div>' +
+      '  <button type="button" id="vega-drawer-close">' + t('close') + '</button>' +
+      '</div>' +
+      '<div style="margin-bottom:12px;"><div>' + t('theme') + '</div>' +
+      '  <button type="button" id="vega-btn-light">' + t('light') + '</button>' +
+      '  <button type="button" id="vega-btn-dark">' + t('dark') + '</button>' +
+      '</div>' +
+      '<div style="margin-bottom:12px;"><div>' + t('lang') + '</div>' +
+      '  <button type="button" id="vega-btn-en">English</button>' +
+      '  <button type="button" id="vega-btn-te">తెలుగు</button>' +
+      '</div>' +
+      '<div style="margin-bottom:12px;"><div>' + t('density') + '</div>' +
+      '  <button type="button" id="vega-btn-comf">' + t('comfortable') + '</button>' +
+      '  <button type="button" id="vega-btn-comp">' + t('compact') + '</button>' +
+      '</div>' +
+      '<div style="margin-bottom:12px;"><div>' + t('voice') + '</div>' +
+      '  <button type="button" id="vega-btn-voice">' + (state.settings.voiceReadout ? t('on') : t('off')) + '</button>' +
+      '</div>' +
+      '<div style="margin-bottom:12px;"><div>' + t('diagnostics') + '</div>' +
+      '  <button type="button" id="vega-btn-heal">' + t('healNow') + '</button>' +
+      '</div>';
+
+    var bind = function (id, fn) {
+      var b = document.getElementById(id);
+      if (b) b.onclick = fn;
+    };
+    bind('vega-drawer-close', closeSettingsDrawer);
+    bind('vega-btn-light', function () { settings.setTheme('light'); });
+    bind('vega-btn-dark', function () { settings.setTheme('dark'); });
+    bind('vega-btn-en', function () { settings.setLang('en'); });
+    bind('vega-btn-te', function () { settings.setLang('te'); });
+    bind('vega-btn-comf', function () { settings.setDensity('comfortable'); });
+    bind('vega-btn-comp', function () { settings.setDensity('compact'); });
+    bind('vega-btn-voice', function () { settings.setVoiceReadout(!state.settings.voiceReadout); });
+    bind('vega-btn-heal', function () { runAutoHeal(); });
   }
 
   function openSettingsDrawer() {
-    ensureDrawerDom();
     state.drawerOpen = true;
-    var d = document.getElementById('vega-senior-drawer');
-    if (d) d.classList.add('open');
+    renderDrawer();
+    speak(t('title'));
   }
 
   function closeSettingsDrawer() {
     state.drawerOpen = false;
-    var d = document.getElementById('vega-senior-drawer');
-    if (d) d.classList.remove('open');
+    renderDrawer();
   }
 
   function init() {
     applySettingsToDom();
-    ensureDrawerDom();
-    router.enforce();
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init);
-  } else {
-    init();
+    injectStyles();
+    attachGlobalErrorGuards();
+    runAutoHeal();
   }
 
   window.VegaSeniorRouter = {
     brand: BRAND_NAME,
-    version: '1.0.0',
+    version: '2.0.0',
     settings: settings,
     router: router,
     guard: guard,
     diagnostics: diagnostics,
+    autoHeal: autoHeal,
+    aiCorrectQuery: aiCorrectQuery,
     openSettingsDrawer: openSettingsDrawer,
     closeSettingsDrawer: closeSettingsDrawer,
     toggleSettingsDrawer: function () {
       if (state.drawerOpen) closeSettingsDrawer(); else openSettingsDrawer();
     }
   };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
 })(window, document);
