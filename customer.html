@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no" />
+  <title>VEGA DROP Customer — Maddineni Technologies Private Limited</title>
+  <script src="https://checkout.razorpay.com/v1/checkout.js" defer></script>
+  <script src="vega-config.js" defer></script>
+  <script src="vega-otp.js" defer></script>
+  <script src="vega-auth-account.js" defer></script>
+  <script src="vega-core-engine.js" defer></script>
+  <style>
+    :root{--bg:#0b0f17;--card:#121926;--card2:#192336;--text:#f1f5f9;--muted:#94a3b8;--accent:#3b82f6;--green:#22c55e;--amber:#f59e0b;--red:#ef4444;--border:#25324a}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);padding-bottom:72px}
+    header{position:sticky;top:0;z-index:20;background:rgba(11,15,23,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--border);padding:10px 12px}
+    .brand{display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .brand h1{margin:0;font-size:15px;font-weight:800;letter-spacing:.3px}
+    .brand small{display:block;color:var(--muted);font-size:10px}
+    .tabs{display:flex;flex-wrap:nowrap;gap:4px;margin-top:8px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+    .tab{flex:1 0 auto;background:#161e30;border:1px solid var(--border);color:#cbd5e1;padding:8px 8px;min-height:44px;border-radius:10px;font-weight:700;font-size:11.5px;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+    .tab.active{background:linear-gradient(135deg,var(--accent),#2563eb);color:#fff;border-color:transparent}
+    @media(max-width:480px){.tab{padding:6px 6px;font-size:11px}}
+    main{max-width:720px;margin:0 auto;padding:12px}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:12px}
+    .card h2{margin:0 0 10px;font-size:15px}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .svc-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:10px}
+    @media(max-width:520px){.svc-grid{grid-template-columns:repeat(3,1fr)}.grid2{grid-template-columns:1fr}}
+    .svc{background:var(--card2);border:1px solid var(--border);color:var(--text);padding:10px 6px;min-height:44px;border-radius:10px;font-weight:700;font-size:12px;cursor:pointer;text-align:center}
+    .svc.active{border-color:var(--accent);background:rgba(59,130,246,.2);box-shadow:0 0 0 1px var(--accent)}
+    label{display:block;font-size:12px;color:var(--muted);margin:8px 0 4px}
+    input,select,textarea{width:100%;background:#0e1523;border:1px solid var(--border);color:var(--text);border-radius:10px;padding:10px;font-size:14px}
+    button.pri{width:100%;background:linear-gradient(135deg,var(--accent),#2563eb);color:#fff;border:0;border-radius:12px;padding:12px;min-height:44px;font-weight:800;font-size:14px;cursor:pointer;margin-top:10px}
+    button.sec{background:#1e293b;color:#e2e8f0;border:1px solid var(--border);border-radius:10px;padding:9px 12px;min-height:44px;font-weight:700;font-size:12px;cursor:pointer}
+    button.warn{background:rgba(239,68,68,.15);color:#fca5a5;border:1px solid rgba(239,68,68,.4);border-radius:10px;padding:8px 10px;min-height:44px;font-weight:700;font-size:12px;cursor:pointer}
+    .row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .pill{display:inline-block;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:700;background:#1e293b;color:#cbd5e1}
+    .pill.ok{background:rgba(34,197,94,.18);color:#86efac}
+    .pill.warn{background:rgba(245,158,11,.18);color:#fcd34d}
+    .pill.bad{background:rgba(239,68,68,.18);color:#fca5a5}
+    .muted{color:var(--muted);font-size:12px}
+    .hide{display:none!important}
+    .item{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:10px;margin-bottom:8px}
+    .dist-wrap{display:flex;align-items:center;gap:6px}
+    .dist-unit{color:var(--muted);font-size:13px;font-weight:700;white-space:nowrap}
+    .gps-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+  </style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div>
+      <h1>VEGA DROP — CUSTOMER</h1>
+      <small>Maddineni Technologies Private Limited</small>
+    </div>
+    <button class="sec" id="langBtn" type="button" onclick="toggleLang()">EN / తెలుగు</button>
+  </div>
+  <nav class="tabs" aria-label="Main Navigation">
+    <button class="tab active" id="tab-book" type="button" onclick="showTab('book')" data-te="బుకింగ్" data-en="Booking">బుకింగ్</button>
+    <button class="tab" id="tab-catalog" type="button" onclick="showTab('catalog')" data-te="కేటలాగ్" data-en="Catalog">కేటలాగ్</button>
+    <button class="tab" id="tab-orders" type="button" onclick="showTab('orders')" data-te="ఆర్డర్లు" data-en="Orders">ఆర్డర్లు</button>
+    <button class="tab" id="tab-flags" type="button" onclick="showTab('flags')" data-te="ఫ్లాగ్స్ &amp; రూల్స్" data-en="Flags &amp; Rules">ఫ్లాగ్స్ &amp; రూల్స్</button>
+  </nav>
+</header>
+
+<main>
+  <!-- Single WhatsApp OTP Login Card (hidden automatically if external auth banner is injected) -->
+  <section class="card" id="sec-auth">
+    <div class="row">
+      <h2 id="lblAuth">వాట్సాప్ OTP లాగిన్</h2>
+      <span class="pill" id="authBadge">Guest</span>
+    </div>
+    <div class="grid2">
+      <div>
+        <label for="phoneInput" id="lblPhone">మొబైల్ నంబర్ (+91)</label>
+        <input id="phoneInput" type="tel" placeholder="9876543210" maxlength="13" />
+      </div>
+      <div>
+        <label for="otpInput" id="lblOtp">OTP కోడ్</label>
+        <input id="otpInput" type="text" placeholder="6-digit OTP" maxlength="6" />
+      </div>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <button class="sec" id="btnSendOtp" type="button" onclick="sendOtp()" style="flex:1">Send WhatsApp OTP</button>
+      <button class="sec" id="btnVerifyOtp" type="button" onclick="verifyOtp()" style="flex:1">Verify OTP</button>
+    </div>
+    <div class="gps-row">
+      <div id="gpsStatus" class="muted">GPS: Initializing...</div>
+      <button class="sec hide" id="btnRetryGps" type="button" onclick="startGps()">Retry GPS</button>
+    </div>
+  </section>
+
+  <!-- Tab 1: Booking -->
+  <section id="view-book">
+    <div class="card">
+      <h2 id="lblSvc">సేవను ఎంచుకోండి</h2>
+      <div class="svc-grid">
+        <button class="svc active" data-svc="bike" type="button" onclick="pickSvc('bike')">Bike</button>
+        <button class="svc" data-svc="auto" type="button" onclick="pickSvc('auto')">Auto</button>
+        <button class="svc" data-svc="cab" type="button" onclick="pickSvc('cab')">Cab</button>
+        <button class="svc" data-svc="parcel" type="button" onclick="pickSvc('parcel')">Parcel</button>
+        <button class="svc" data-svc="shop" type="button" onclick="pickSvc('shop')">Shop</button>
+      </div>
+
+      <div class="grid2">
+        <div>
+          <label for="pickup" id="lblPickup">పికప్ లొకేషన్</label>
+          <input id="pickup" type="text" placeholder="Auto-filled GPS or address" oninput="pickupEdited=true" />
+        </div>
+        <div>
+          <label for="drop" id="lblDrop">డ్రాప్ లొకేషన్</label>
+          <input id="drop" type="text" placeholder="Destination address" />
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div>
+          <label for="distKm" id="lblDist">దూరం (Estimated Distance)</label>
+          <div class="dist-wrap">
+            <input id="distKm" type="number" min="0.5" max="100" step="0.5" value="3.5" oninput="updateFare()" />
+            <span class="dist-unit">km</span>
+          </div>
+        </div>
+        <div>
+          <label for="payMethod" id="lblPay">చెల్లింపు విధానం</label>
+          <select id="payMethod">
+            <option value="razorpay">Razorpay (UPI / Card)</option>
+            <option value="upi">UPI Deep Link</option>
+            <option value="cod">Cash on Delivery (COD)</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="shopExtra" class="hide">
+        <label for="shopItemName">Shop Order Item</label>
+        <input id="shopItemName" type="text" placeholder="Pick from Catalog tab or enter item" />
+        <label for="shopItemAmt">Item Amount (₹)</label>
+        <input id="shopItemAmt" type="number" min="0" value="0" oninput="updateFare()" />
+      </div>
+
+      <div id="parcelExtra" class="hide">
+        <label for="parcelWeight">Parcel Weight / Note</label>
+        <input id="parcelWeight" type="text" placeholder="e.g. 2kg documents / box" />
+      </div>
+
+      <div class="item" style="margin-top:10px">
+        <div class="row">
+          <span class="muted" id="lblFare">అంచనా ధర (Fare + Surge)</span>
+          <strong id="fareTotal">₹0</strong>
+        </div>
+        <div class="muted" id="surgeInfo" style="margin-top:4px">Surge — Customer: 1.0x | Shop: 1.0x | Rider: 1.0x</div>
+      </div>
+
+      <button class="pri" id="btnBook" type="button" onclick="placeBooking()">బుక్ చేయండి / Confirm Booking</button>
+    </div>
+  </section>
+
+  <!-- Tab 2: Admin-Published Catalog -->
+  <section id="view-catalog" class="hide">
+    <div class="card">
+      <div class="row">
+        <h2 id="lblCatalog">అడ్మిన్ ప్రచురించిన కేటలాగ్</h2>
+        <button class="sec" type="button" onclick="loadCatalog()">Refresh</button>
+      </div>
+      <div id="catalogList" class="muted">Loading catalog...</div>
+    </div>
+  </section>
+
+  <!-- Tab 3: Orders & Refunds -->
+  <section id="view-orders" class="hide">
+    <div class="card">
+      <div class="row">
+        <h2 id="lblOrders">నా ఆర్డర్లు</h2>
+        <button class="sec" type="button" onclick="syncOrdersFromRtdb()">Sync</button>
+      </div>
+      <div id="ordersList" class="muted">No orders yet.</div>
+    </div>
+  </section>
+
+  <!-- Tab 4: Flags & Rules -->
+  <section id="view-flags" class="hide">
+    <div class="card">
+      <h2>Service &amp; Guardrail Rules</h2>
+      <ul class="muted" style="padding-left:18px;line-height:1.6">
+        <li>Single WhatsApp OTP login flow (no customer KYC required).</li>
+        <li>Dynamic RTDB &amp; Razorpay configuration via <code>window.VEGA_CONFIG</code>.</li>
+        <li>Bike, Auto, Cab, Parcel &amp; Admin-Published Shop orders with Customer/Shop/Rider surge multipliers.</li>
+        <li>Zero-payout cancellation lock (<code>riderPayoutLocked: true</code>, <code>riderPayoutAmount: 0</code>) &amp; manual refund review queue.</li>
+        <li>Offline-resilient <code>localStorage</code> order cache fallback.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<script>
+  let lang = 'te';
+  let currentSvc = 'bike';
+  let pickupEdited = false;
+  let gpsCoords = null;
+  let authUser = { phone: '', verified: false };
+  const catalogMap = new Map();
+
+  const ORDERS_KEY = 'vega_customer_orders_v1';
+  const REFUND_QUEUE_KEY = 'vega_manual_refund_queue_v1';
+  const BASE_RATES = {
+    bike: { base: 20, perKm: 8 },
+    auto: { base: 30, perKm: 12 },
+    cab: { base: 50, perKm: 16 },
+    parcel: { base: 25, perKm: 10 },
+    shop: { base: 20, perKm: 9 }
+  };
+
+  function cfg() { return window.VEGA_CONFIG || {}; }
+  function rtdbBase() {
+    const c = cfg();
+    return String(c.rtdbUrl || c.FIREBASE_RTDB_URL || '').replace(/\/+$/, '');
+  }
+  function getSurge() {
+    const s = (cfg().surge && typeof cfg().surge === 'object') ? cfg().surge : {};
+    return {
+      customer: Number(s.customer || 1.0) || 1.0,
+      shop: Number(s.shop || 1.0) || 1.0,
+      rider: Number(s.rider || 1.0) || 1.0
+    };
+  }
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+  }
+
+  function detectExternalAuthBanner() {
+    const sec = document.getElementById('sec-auth');
+    if (!sec) return;
+    const banner = document.querySelector('[data-vega-auth-banner], #vega-auth-banner, .vega-auth-bar, .vega-account-banner');
+    const isVisible = !!(banner && (banner.offsetParent !== null || banner.getBoundingClientRect().height > 0));
+    if (isVisible) {
+      sec.classList.add('hide');
+      if (window.VegaOTP && typeof window.VegaOTP.getSession === 'function') {
+        const sess = window.VegaOTP.getSession();
+        if (sess && sess.phone) authUser = { phone: sess.phone, verified: !!sess.verified };
+      }
+    } else {
+      sec.classList.remove('hide');
+    }
+  }
+
+  function initAuthObserver() {
+    detectExternalAuthBanner();
+    [150, 600, 1500].forEach(ms => setTimeout(detectExternalAuthBanner, ms));
+    if (typeof MutationObserver !== 'undefined' && document.body) {
+      const obs = new MutationObserver(() => detectExternalAuthBanner());
+      obs.observe(document.body, { childList: true, subtree: true });
+    }
+  }
+
+  function toggleLang() {
+    lang = lang === 'te' ? 'en' : 'te';
+    document.querySelectorAll('.tab').forEach(b => {
+      const txt = b.getAttribute('data-' + lang);
+      if (txt) b.textContent = txt;
+    });
+    const map = {
+      lblAuth: ['వాట్సాప్ OTP లాగిన్', 'WhatsApp OTP Login'],
+      lblPhone: ['మొబైల్ నంబర్ (+91)', 'Mobile Number (+91)'],
+      lblOtp: ['OTP కోడ్', 'OTP Code'],
+      lblSvc: ['సేవను ఎంచుకోండి', 'Select Service'],
+      lblPickup: ['పికప్ లొకేషన్', 'Pickup Location'],
+      lblDrop: ['డ్రాప్ లొకేషన్', 'Drop Location'],
+      lblDist: ['దూరం (Estimated Distance)', 'Distance (Estimated)'],
+      lblPay: ['చెల్లింపు విధానం', 'Payment Method'],
+      lblFare: ['అంచనా ధర (Fare + Surge)', 'Estimated Fare (+ Surge)'],
+      btnBook: ['బుక్ చేయండి / Confirm Booking', 'Confirm Booking'],
+      lblCatalog: ['అడ్మిన్ ప్రచురించిన కేటలాగ్', 'Admin-Published Catalog'],
+      lblOrders: ['నా ఆర్డర్లు', 'My Orders']
+    };
+    const idx = lang === 'te' ? 0 : 1;
+    Object.keys(map).forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = map[id][idx];
+    });
+  }
+
+  function showTab(name) {
+    ['book', 'catalog', 'orders', 'flags'].forEach(t => {
+      document.getElementById('view-' + t).classList.toggle('hide', t !== name);
+      document.getElementById('tab-' + t).classList.toggle('active', t === name);
+    });
+    if (name === 'catalog') loadCatalog();
+    if (name === 'orders') renderOrders();
+  }
+
+  function pickSvc(svc) {
+    currentSvc = svc;
+    document.querySelectorAll('.svc').forEach(b => b.classList.toggle('active', b.getAttribute('data-svc') === svc));
+    document.getElementById('shopExtra').classList.toggle('hide', svc !== 'shop');
+    document.getElementById('parcelExtra').classList.toggle('hide', svc !== 'parcel');
+    updateFare();
+  }
+
+  function updateFare() {
+    const dist = Math.max(0.5, Number(document.getElementById('distKm').value || 1));
+    const rate = BASE_RATES[currentSvc] || BASE_RATES.bike;
+    const surge = getSurge();
+    const itemAmt = currentSvc === 'shop' ? Math.max(0, Number(document.getElementById('shopItemAmt').value || 0)) : 0;
+    const deliveryFare = Math.round((rate.base + dist * rate.perKm) * surge.customer);
+    const shopTotal = Math.round(itemAmt * surge.shop);
+    const total = deliveryFare + shopTotal;
+    document.getElementById('fareTotal').textContent = '₹' + total;
+    document.getElementById('surgeInfo').textContent =
+      `Surge — Customer: ${surge.customer.toFixed(1)}x | Shop: ${surge.shop.toFixed(1)}x | Rider: ${surge.rider.toFixed(1)}x`;
+    return { deliveryFare, shopTotal, total, surge };
+  }
+
+  function startGps() {
+    const st = document.getElementById('gpsStatus');
+    const retry = document.getElementById('btnRetryGps');
+    if (retry) retry.classList.add('hide');
+    if (!navigator.geolocation) {
+      st.textContent = 'GPS: Not supported on this browser.';
+      if (retry) retry.classList.remove('hide');
+      return;
+    }
+    st.textContent = 'GPS: Locating...';
+    navigator.geolocation.getCurrentPosition(
+      pos => {
+        const lat = pos.coords.latitude;
+        const lng = pos.coords.longitude;
+        gpsCoords = { lat, lng };
+        const coordStr = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+        st.textContent = `GPS: Locked (${coordStr})`;
+        if (retry) retry.classList.add('hide');
+        const pEl = document.getElementById('pickup');
+        if (pEl && (!pEl.value.trim() || !pickupEdited)) {
+          pEl.value = coordStr;
+        }
+      },
+      err => {
+        st.textContent = 'GPS: Denied or unavailable.';
+        if (retry) retry.classList.remove('hide');
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 }
+    );
+  }
+
+  async function sendOtp() {
+    const phone = (document.getElementById('phoneInput').value || '').trim();
+    if (!phone) return alert('Enter mobile number');
+    if (window.VegaOTP && typeof window.VegaOTP.send === 'function') {
+      await window.VegaOTP.send(phone);
+    }
+    document.getElementById('authBadge').textContent = 'OTP Sent';
+  }
+
+  async function verifyOtp() {
+    const phone = (document.getElementById('phoneInput').value || '').trim();
+    const code = (document.getElementById('otpInput').value || '').trim();
+    if (!phone || !code) return alert('Enter mobile number and OTP');
+    let ok = true;
+    if (window.VegaOTP && typeof window.VegaOTP.verify === 'function') {
+      ok = await window.VegaOTP.verify(phone, code);
+    }
+    if (ok) {
+      authUser = { phone, verified: true };
+      const badge = document.getElementById('authBadge');
+      badge.textContent = 'Verified: ' + phone;
+      badge.className = 'pill ok';
+    }
+  }
+
+  function isSilentCodRevoked() {
+    try {
+      const orders = JSON.parse(localStorage.getItem(ORDERS_KEY) || '[]');
+      const cancels = orders.filter(o => o.status === 'cancelled' || o.status === 'refund_review').length;
+      return cancels >= 2 || !!(cfg().codDisabled);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  async function loadCatalog() {
+    const box = document.getElementById('catalogList');
+    const base = rtdbBase();
+    if (!base) {
+      box.textContent = 'Catalog unavailable (RTDB not configured).';
+      return;
+    }
+    box.textContent = 'Loading catalog...';
+    try {
+      const res = await fetch(`${base}/admin_published_catalog.json`);
+      const data = await res.json();
+      catalogMap.clear();
+      if (!data || typeof data !== 'object') {
+        box.textContent = 'No published catalog items found.';
+        return;
+      }
+      const entries = Array.isArray(data)
+        ? data.map((v, i) => [String(v && v.id ? v.id : i), v])
+        : Object.entries(data);
+      const html = [];
+      for (const [id, item] of entries) {
+        if (!item || typeof item !== 'object') continue;
+        const cid = String(item.id || id);
+        catalogMap.set(cid, item);
+        const name = esc(item.name || item.title || 'Item');
+        const price = Number(item.price || item.amount || 0);
+        const shop = esc(item.shopName || item.merchant || 'Admin Shop');
+        html.push(
+          `<div class="item row" data-catalog-id="${esc(cid)}" style="cursor:pointer">` +
+            `<div><strong>${name}</strong><div class="muted">${shop}</div></div>` +
+            `<div class="pill ok">₹${price}</div>` +
+          `</div>`
+        );
+      }
+      box.innerHTML = html.length ? html.join('') : 'No published catalog items found.';
+    } catch (e) {
+      box.textContent = 'Failed to load catalog.';
+    }
+  }
+
+  document.getElementById('catalogList').addEventListener('click', ev => {
+    const row = ev.target.closest('[data-catalog-id]');
+    if (!row) return;
+    const item = catalogMap.get(row.getAttribute('data-catalog-id'));
+    if (!item) return;
+    pickSvc('shop');
+    document.getElementById('shopItemName').value = item.name || item.title || '';
+    document.getElementById('shopItemAmt').value = Number(item.price || item.amount || 0);
+    updateFare();
+    showTab('book');
+  });
+
+  function readLocalOrders() {
+    try { return JSON.parse(localStorage.getItem(ORDERS_KEY) || '[]'); } catch (_) { return []; }
+  }
+  function saveLocalOrders(list) {
+    try { localStorage.setItem(ORDERS_KEY, JSON.stringify(list.slice(0, 50))); } catch (_) {}
+  }
+
+  async function placeBooking() {
+    const pickup = (document.getElementById('pickup').value || '').trim();
+    const drop = (document.getElementById('drop').value || '').trim();
+    if (!pickup || !drop) return alert('Enter pickup and drop locations');
+
+    let method = document.getElementById('payMethod').value;
+    if (method === 'cod' && isSilentCodRevoked()) {
+      method = 'upi';
+    }
+
+    const fare = updateFare();
+    const orderId = 'VD' + Date.now();
+    const order = {
+      id: orderId,
+      service: currentSvc,
+      pickup,
+      drop,
+      gpsCoords,
+      distanceKm: Number(document.getElementById('distKm').value || 1),
+      itemName: currentSvc === 'shop' ? (document.getElementById('shopItemName').value || '').trim() : '',
+      parcelNote: currentSvc === 'parcel' ? (document.getElementById('parcelWeight').value || '').trim() : '',
+      amount: fare.total,
+      deliveryFare: fare.deliveryFare,
+      customerSurge: fare.surge.customer,
+      shopSurge: fare.surge.shop,
+      riderSurge: fare.surge.rider,
+      paymentMethod: method,
+      phone: authUser.phone || (document.getElementById('phoneInput').value || '').trim(),
+      status: 'pending',
+      riderPayoutLocked: false,
+      riderPayoutAmount: Math.round(fare.deliveryFare * 0.8 * fare.surge.rider),
+      createdAt: new Date().toISOString()
+    };
+
+    const orders = readLocalOrders();
+    orders.unshift(order);
+    saveLocalOrders(orders);
+
+    const base = rtdbBase();
+    if (base) {
+      try {
+        await fetch(`${base}/orders.json`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(order)
+        });
+      } catch (_) {}
+    }
+
+    if (method === 'razorpay' && window.Razorpay && cfg().razorpayKey) {
+      const rzp = new window.Razorpay({
+        key: cfg().razorpayKey,
+        amount: order.amount * 100,
+        currency: 'INR',
+        name: 'VEGA DROP',
+        description: `Order ${order.id}`,
+        handler: () => { order.status = 'paid'; saveLocalOrders(orders); renderOrders(); }
+      });
+      rzp.open();
+    } else if (method === 'upi' && cfg().upiId) {
+      window.location.href = `upi://pay?pa=${encodeURIComponent(cfg().upiId)}&pn=VEGA%20DROP&am=${order.amount}&cu=INR&tn=${encodeURIComponent(order.id)}`;
+    }
+
+    showTab('orders');
+    renderOrders();
+  }
+
+  function requestManualRefund(orderId) {
+    const orders = readLocalOrders();
+    const idx = orders.findIndex(o => o.id === orderId);
+    if (idx === -1) return;
+    orders[idx].status = 'cancelled';
+    orders[idx].riderPayoutLocked = true;
+    orders[idx].riderPayoutAmount = 0;
+    orders[idx].merchantPayoutLocked = true;
+    orders[idx].merchantPayout = 0;
+    saveLocalOrders(orders);
+
+    try {
+      const q = JSON.parse(localStorage.getItem(REFUND_QUEUE_KEY) || '[]');
+      q.unshift({
+        orderId,
+        amount: orders[idx].amount,
+        phone: orders[idx].phone || '',
+        riderPayoutLocked: true,
+        riderPayoutAmount: 0,
+        requestedAt: new Date().toISOString(),
+        reviewStatus: 'manual_review_pending'
+      });
+      localStorage.setItem(REFUND_QUEUE_KEY, JSON.stringify(q.slice(0, 50)));
+    } catch (_) {}
+
+    renderOrders();
+  }
+
+  async function syncOrdersFromRtdb() {
+    const base = rtdbBase();
+    if (!base) return renderOrders();
+    try {
+      const res = await fetch(`${base}/orders.json`);
+      const data = await res.json();
+      if (data && typeof data === 'object') {
+        const remote = Object.values(data).filter(Boolean);
+        const myPhone = authUser.phone || (document.getElementById('phoneInput').value || '').trim();
+        const filtered = myPhone ? remote.filter(o => o.phone === myPhone) : remote;
+        if (filtered.length) saveLocalOrders(filtered.reverse());
+      }
+    } catch (_) {}
+    renderOrders();
+  }
+
+  function renderOrders() {
+    const box = document.getElementById('ordersList');
+    const orders = readLocalOrders();
+    if (!orders.length) {
+      box.textContent = 'No orders yet.';
+      return;
+    }
+    box.innerHTML = orders.map(o => {
+      const canCancel = o.status !== 'cancelled' && o.status !== 'completed';
+      return (
+        `<div class="item">` +
+          `<div class="row"><strong>${esc(o.id)} (${esc(o.service)})</strong><span class="pill ${o.status === 'cancelled' ? 'bad' : 'ok'}">${esc(o.status)}</span></div>` +
+          `<div class="muted" style="margin-top:4px">${esc(o.pickup)} → ${esc(o.drop)} | ₹${Number(o.amount || 0)} (${esc(o.paymentMethod)})</div>` +
+          (canCancel ? `<button class="warn" style="margin-top:8px" type="button" onclick="requestManualRefund('${esc(o.id)}')">Cancel &amp; Manual Refund Review</button>` : '') +
+        `</div>`
+      );
+    }).join('');
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    initAuthObserver();
+    startGps();
+    updateFare();
+    renderOrders();
+  });
+</script>
+</body>
+</html>
