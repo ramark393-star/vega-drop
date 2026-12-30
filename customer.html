@@ -7,421 +7,294 @@
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
-      --bg: #0b1120; --card: #131c31; --card2: #1a2540; --border: #263554;
-      --text: #f1f5f9; --muted: #94a3b8; --primary: #22c55e; --primary-dark: #16a34a;
+      --bg: #0b1120; --card: #131c31; --card2: #1a2540;
+      --text: #f1f5f9; --muted: #94a3b8; --primary: #22c55e;
       --accent: #38bdf8; --warn: #f59e0b; --danger: #ef4444;
     }
-    body { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
     .hidden { display: none !important; }
     #splash-screen {
-      position: fixed; inset: 0; z-index: 9999; background: radial-gradient(circle at top, #172554, #090d16 70%);
-      display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px;
+      position: fixed; inset: 0; z-index: 9999; background: linear-gradient(135deg, #0b1120, #131c31);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
       transition: opacity 0.4s ease;
     }
     .splash-logo {
-      width: 84px; height: 84px; border-radius: 22px; background: linear-gradient(135deg, #22c55e, #0ea5e9);
-      display: flex; align-items: center; justify-content: center; font-size: 38px; font-weight: 800; color: #fff;
-      box-shadow: 0 12px 32px rgba(34, 197, 94, 0.35); margin-bottom: 16px;
+      width: 76px; height: 76px; border-radius: 20px; background: linear-gradient(135deg, #22c55e, #38bdf8);
+      display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 800; color: #0b1120;
+      margin-bottom: 14px; box-shadow: 0 12px 30px rgba(34, 197, 94, 0.3);
     }
-    .splash-title { font-size: 28px; font-weight: 800; letter-spacing: 1px; }
-    .splash-sub { color: var(--muted); margin-top: 8px; font-size: 14px; }
     .topbar {
-      position: sticky; top: 0; z-index: 50; background: rgba(11, 17, 32, 0.92); backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border); padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      display: flex; align-items: center; justify-content: space-between; padding: 14px 18px;
+      background: var(--card); border-bottom: 1px solid rgba(255,255,255,0.08); position: sticky; top: 0; z-index: 100;
     }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; }
-    .brand-badge { width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(135deg, #22c55e, #0ea5e9); display: grid; place-items: center; font-size: 16px; }
+    .brand { font-size: 18px; font-weight: 800; letter-spacing: 0.5px; color: var(--primary); }
     .topbar-actions { display: flex; align-items: center; gap: 8px; }
-    .lang-toggle { display: flex; background: var(--card); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
-    .lang-btn { border: none; background: transparent; color: var(--muted); padding: 6px 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
-    .lang-btn.active { background: var(--primary); color: #052e16; }
-    .btn {
-      border: none; border-radius: 10px; padding: 10px 14px; font-weight: 600; font-size: 14px; cursor: pointer;
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: 0.2s;
+    .lang-btn, .help-btn {
+      padding: 6px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.15);
+      background: var(--card2); color: var(--text); font-size: 12px; font-weight: 600; cursor: pointer;
     }
-    .btn-primary { background: var(--primary); color: #052e16; }
-    .btn-primary:hover { background: var(--primary-dark); color: #fff; }
-    .btn-secondary { background: var(--card2); color: var(--text); border: 1px solid var(--border); }
-    .btn-danger { background: rgba(239,68,68,0.16); color: #fca5a5; border: 1px solid rgba(239,68,68,0.35); }
-    .btn-sm { padding: 7px 11px; font-size: 12px; }
+    .lang-btn.active { background: var(--primary); color: #0b1120; border-color: var(--primary); }
     .container { max-width: 520px; margin: 20px auto; padding: 0 16px 40px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; margin-bottom: 16px; }
-    .card h2 { font-size: 20px; margin-bottom: 6px; }
-    .muted { color: var(--muted); font-size: 13px; }
-    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 0; }
-    .tab-btn { padding: 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--card2); color: var(--muted); font-weight: 600; cursor: pointer; }
-    .tab-btn.active { background: rgba(34,197,94,0.15); border-color: var(--primary); color: var(--primary); }
+    .card {
+      background: var(--card); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px;
+      padding: 20px; margin-bottom: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+    }
+    .tabs { display: flex; gap: 8px; margin-bottom: 18px; }
+    .tab-btn {
+      flex: 1; padding: 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1);
+      background: var(--card2); color: var(--muted); font-weight: 700; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--primary); color: #0b1120; border-color: var(--primary); }
     .form-group { margin-bottom: 14px; }
-    .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: #cbd5e1; }
+    .form-group label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
     .form-control {
-      width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text);
-      border-radius: 10px; padding: 11px 12px; font-size: 14px; outline: none;
+      width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.14);
+      background: var(--card2); color: var(--text); font-size: 14px; outline: none;
     }
-    .form-control:focus { border-color: var(--primary); }
+    .form-control:focus { border-color: var(--accent); }
+    .upload-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .upload-box {
-      border: 1.5px dashed var(--border); border-radius: 12px; padding: 12px; background: rgba(15, 23, 42, 0.5); text-align: center;
+      border: 1.5px dashed rgba(56,189,248,0.45); border-radius: 12px; padding: 10px;
+      background: rgba(56,189,248,0.05); text-align: center;
     }
-    .preview-img { max-width: 100%; max-height: 160px; border-radius: 10px; margin-top: 10px; border: 1px solid var(--border); }
+    .upload-box label { font-size: 12px; color: var(--accent); font-weight: 700; margin-bottom: 6px; display: block; }
+    .preview-img {
+      width: 100%; max-height: 110px; object-fit: cover; border-radius: 8px; margin-top: 8px;
+      border: 1px solid rgba(255,255,255,0.15);
+    }
+    .ocr-status {
+      padding: 10px 12px; border-radius: 10px; font-size: 12px; font-weight: 600; margin-bottom: 14px;
+      background: rgba(56,189,248,0.14); border: 1px solid rgba(56,189,248,0.4); color: var(--accent);
+    }
+    .ocr-status.done {
+      background: rgba(34,197,94,0.14); border-color: rgba(34,197,94,0.4); color: var(--primary);
+    }
+    .btn {
+      width: 100%; padding: 12px; border-radius: 10px; border: none; font-size: 15px; font-weight: 700; cursor: pointer;
+    }
+    .btn-primary { background: var(--primary); color: #0b1120; }
+    .btn-secondary { background: var(--card2); color: var(--text); border: 1px solid rgba(255,255,255,0.15); margin-top: 8px; }
     .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
-    .badge-pending { background: rgba(245,158,11,0.18); color: #fbbf24; }
-    .badge-approved { background: rgba(34,197,94,0.18); color: #4ade80; }
-    .badge-rejected { background: rgba(239,68,68,0.18); color: #f87171; }
-    .info-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; gap: 10px; }
-    .info-row:last-child { border-bottom: none; }
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.72); z-index: 200; display: grid; place-items: center; padding: 16px; }
-    .modal { background: var(--card); border: 1px solid var(--border); border-radius: 16px; width: 100%; max-width: 460px; padding: 20px; }
-    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-    .alert { padding: 10px 12px; border-radius: 10px; font-size: 13px; margin-bottom: 12px; }
-    .alert-info { background: rgba(56,189,248,0.14); border: 1px solid rgba(56,189,248,0.35); color: #7dd3fc; }
+    .badge-pending { background: rgba(245,158,11,0.15); color: var(--warn); }
+    .badge-approved { background: rgba(34,197,94,0.15); color: var(--primary); }
+    .badge-rejected { background: rgba(239,68,68,0.15); color: var(--danger); }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: flex; align-items: center; justify-content: center;
+      z-index: 500; padding: 16px;
+    }
   </style>
 </head>
 <body>
   <div id="splash-screen">
     <div class="splash-logo">VD</div>
-    <div class="splash-title">VEGA DROP</div>
-    <div class="splash-sub" id="splash-sub">Fast &amp; Trusted Local Delivery</div>
+    <h1 style="font-size:24px;letter-spacing:1px;">VEGA DROP</h1>
+    <p id="splash-sub" style="color:#94a3b8;margin-top:6px;font-size:14px;">Fast & Trusted Local Delivery</p>
   </div>
 
   <header class="topbar">
-    <div class="brand">
-      <div class="brand-badge">VD</div>
-      <span>VEGA DROP</span>
-    </div>
+    <div class="brand">VEGA DROP <span style="font-size:12px;color:#94a3b8;font-weight:600;">Customer</span></div>
     <div class="topbar-actions">
-      <div class="lang-toggle">
-        <button type="button" class="lang-btn active" id="lang-en">EN</button>
-        <button type="button" class="lang-btn" id="lang-te">తెలుగు</button>
-      </div>
-      <button type="button" class="btn btn-secondary btn-sm" id="open-help-btn">Help</button>
+      <button type="button" class="lang-btn active" id="lang-en">EN</button>
+      <button type="button" class="lang-btn" id="lang-te">తెలుగు</button>
+      <button type="button" class="help-btn" id="open-help-btn">Help</button>
     </div>
   </header>
 
   <main class="container">
-    <section id="auth-section" class="card">
-      <h2 id="auth-title">Customer Sign Up / Login</h2>
-      <p class="muted" id="auth-sub">Complete minimum KYC to get started (No selfie required).</p>
+    <div id="help-status-banner" class="card hidden" style="border-color:rgba(56,189,248,0.35);"></div>
 
+    <section id="auth-section" class="card">
       <div class="tabs">
-        <button type="button" class="tab-btn active" id="tab-signup">Sign Up (KYC)</button>
+        <button type="button" class="tab-btn active" id="tab-signup">Sign Up / KYC</button>
         <button type="button" class="tab-btn" id="tab-login">Login</button>
       </div>
 
       <form id="signup-form">
         <div class="form-group">
+          <label id="lbl-kyc-photo">Aadhaar / PAN Document (Front & Back - No Selfie)</label>
+          <div class="upload-grid">
+            <div class="upload-box">
+              <label for="cust-kyc-front" id="lbl-kyc-front">Front Image *</label>
+              <input type="file" id="cust-kyc-front" accept="image/*" required class="form-control" />
+              <img id="preview-kyc-front" class="preview-img hidden" alt="Front Preview" />
+            </div>
+            <div class="upload-box">
+              <label for="cust-kyc-back" id="lbl-kyc-back">Back Image *</label>
+              <input type="file" id="cust-kyc-back" accept="image/*" required class="form-control" />
+              <img id="preview-kyc-back" class="preview-img hidden" alt="Back Preview" />
+            </div>
+          </div>
+        </div>
+
+        <div id="ocr-status" class="ocr-status hidden"></div>
+
+        <div class="form-group">
           <label for="cust-name" id="lbl-name">Full Name</label>
-          <input type="text" id="cust-name" class="form-control" required placeholder="Enter your full name" />
+          <input type="text" id="cust-name" class="form-control" required placeholder="Enter full name" />
         </div>
         <div class="form-group">
           <label for="cust-mobile" id="lbl-mobile">Mobile Number</label>
-          <input type="tel" id="cust-mobile" class="form-control" required pattern="[0-9]{10}" maxlength="10" placeholder="10-digit mobile number" />
+          <input type="tel" id="cust-mobile" class="form-control" required pattern="[0-9]{10}" placeholder="10-digit mobile number" />
         </div>
         <div class="form-group">
           <label for="cust-kyc-id" id="lbl-kyc-id">Aadhaar / PAN Number</label>
           <input type="text" id="cust-kyc-id" class="form-control" required placeholder="Aadhaar (12 digits) or PAN" />
         </div>
         <div class="form-group">
-          <label for="cust-kyc-photo" id="lbl-kyc-photo">Aadhaar / PAN Document Photo (No Selfie)</label>
-          <div class="upload-box">
-            <input type="file" id="cust-kyc-photo" accept="image/*" required class="form-control" />
-            <div class="muted" style="margin-top:6px" id="lbl-kyc-photo-hint">Upload clear photo of Aadhaar or PAN card</div>
-            <img id="cust-kyc-preview" class="preview-img hidden" alt="KYC Preview" />
-          </div>
+          <label for="cust-address" id="lbl-address">Delivery Address & Pincode</label>
+          <textarea id="cust-address" class="form-control" rows="2" required placeholder="House no, street, city, pincode"></textarea>
         </div>
-        <div class="form-group">
-          <label for="cust-address" id="lbl-address">Area / Delivery Address</label>
-          <textarea id="cust-address" class="form-control" rows="2" required placeholder="House No, Street, Area, City"></textarea>
-        </div>
-        <button type="submit" class="btn btn-primary" style="width:100%" id="btn-signup">Submit Minimum KYC</button>
+        <button type="submit" class="btn btn-primary" id="btn-signup">Submit Customer KYC</button>
       </form>
 
       <form id="login-form" class="hidden">
         <div class="form-group">
           <label for="login-mobile" id="lbl-login-mobile">Registered Mobile Number</label>
-          <input type="tel" id="login-mobile" class="form-control" required pattern="[0-9]{10}" maxlength="10" placeholder="10-digit mobile number" />
+          <input type="tel" id="login-mobile" class="form-control" required pattern="[0-9]{10}" placeholder="10-digit mobile number" />
         </div>
-        <button type="submit" class="btn btn-primary" style="width:100%" id="btn-login">Login</button>
+        <button type="submit" class="btn btn-primary" id="btn-login">Login</button>
       </form>
     </section>
 
     <section id="pending-section" class="card hidden">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-        <h2 id="pending-title">Verification Status</h2>
-        <span id="status-badge" class="badge badge-pending">Pending</span>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h2 style="font-size:18px;" id="pending-title">Account Status</h2>
+        <span id="pending-badge" class="badge badge-pending">Pending</span>
       </div>
-      <p class="muted" id="pending-desc" style="margin-bottom:14px">Your minimum KYC is submitted and awaiting Admin approval.</p>
-      <div id="pending-details"></div>
-      <div style="display:flex;gap:10px;margin-top:16px">
-        <button type="button" class="btn btn-secondary" style="flex:1" id="btn-refresh-status">Refresh Status</button>
-        <button type="button" class="btn btn-danger" id="btn-logout-pending">Logout</button>
-      </div>
+      <p id="pending-msg" style="color:#94a3b8;font-size:14px;line-height:1.5;margin-bottom:14px;"></p>
+      <button type="button" class="btn btn-primary" id="btn-refresh-status">Refresh Status</button>
+      <button type="button" class="btn btn-secondary" id="btn-logout-pending">Logout</button>
     </section>
 
     <section id="dashboard-section" class="card hidden">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-        <h2 id="dash-welcome">Welcome!</h2>
-        <span class="badge badge-approved" id="dash-verified-badge">KYC Approved</span>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h2 style="font-size:18px;" id="dash-welcome">Welcome!</h2>
+        <span class="badge badge-approved" id="dash-badge">Approved</span>
       </div>
-      <p class="muted" id="dash-sub" style="margin-bottom:14px">Your account is verified. You can now place orders and use VEGA DROP services.</p>
-      <div id="dash-details"></div>
-      <button type="button" class="btn btn-danger" style="width:100%;margin-top:16px" id="btn-logout-dash">Logout</button>
+      <div style="font-size:14px;line-height:1.7;color:#cbd5e1;margin-bottom:14px;">
+        <div><strong>Name:</strong> <span id="dash-name"></span></div>
+        <div><strong>Mobile:</strong> <span id="dash-mobile"></span></div>
+        <div><strong>KYC ID:</strong> <span id="dash-kyc"></span></div>
+        <div><strong>Address:</strong> <span id="dash-address"></span></div>
+      </div>
+      <button type="button" class="btn btn-secondary" id="btn-logout-dash">Logout</button>
     </section>
-
-    <div id="help-status-banner" class="alert alert-info hidden"></div>
   </main>
 
   <div id="help-modal" class="modal-backdrop hidden">
-    <div class="modal">
-      <div class="modal-header">
-        <h3 id="help-modal-title">Help &amp; Complaint Verification</h3>
-        <button type="button" class="btn btn-secondary btn-sm" id="close-help-modal">✕</button>
-      </div>
+    <div class="card" style="width:100%;max-width:420px;margin:0;">
+      <h3 style="margin-bottom:10px;" id="help-modal-title">Customer Support</h3>
       <form id="help-form">
         <div class="form-group">
-          <label for="help-name" id="lbl-help-name">Your Name</label>
-          <input type="text" id="help-name" class="form-control" required />
+          <label for="help-issue" id="lbl-help-issue">Describe your issue</label>
+          <textarea id="help-issue" class="form-control" rows="3" required></textarea>
         </div>
-        <div class="form-group">
-          <label for="help-mobile" id="lbl-help-mobile">Mobile Number</label>
-          <input type="tel" id="help-mobile" class="form-control" required pattern="[0-9]{10}" maxlength="10" />
-        </div>
-        <div class="form-group">
-          <label for="help-subject" id="lbl-help-subject">Issue / Request Type</label>
-          <input type="text" id="help-subject" class="form-control" required placeholder="e.g. KYC verification, Order issue" />
-        </div>
-        <div class="form-group">
-          <label for="help-message" id="lbl-help-message">Details</label>
-          <textarea id="help-message" class="form-control" rows="3" required></textarea>
-        </div>
-        <button type="submit" class="btn btn-primary" style="width:100%" id="btn-help-submit">Send Request</button>
+        <button type="submit" class="btn btn-primary" id="btn-send-help">Send Request</button>
+        <button type="button" class="btn btn-secondary" id="btn-close-help">Close</button>
       </form>
     </div>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <script>
-    const STORAGE_CUSTOMERS = 'vegadrop_customers_v1';
-    const STORAGE_CURRENT_CUST = 'vegadrop_current_customer_v1';
-    const STORAGE_COMPLAINTS = 'vegadrop_complaints_v1';
-    const STORAGE_LAST_COMP = 'vegadrop_last_complaint_v1';
-    const STORAGE_LANG = 'vegadrop_lang';
-
-    const T = {
+    const LANG_STRINGS = {
       en: {
         splashSub: 'Fast & Trusted Local Delivery',
-        helpBtn: 'Help',
-        authTitle: 'Customer Sign Up / Login',
-        authSub: 'Complete minimum KYC to get started (No selfie required).',
-        tabSignup: 'Sign Up (KYC)',
+        tabSignup: 'Sign Up / KYC',
         tabLogin: 'Login',
+        lblKycPhoto: 'Aadhaar / PAN Document (Front & Back - No Selfie)',
+        lblKycFront: 'Front Image *',
+        lblKycBack: 'Back Image *',
         lblName: 'Full Name',
         lblMobile: 'Mobile Number',
         lblKycId: 'Aadhaar / PAN Number',
-        lblKycPhoto: 'Aadhaar / PAN Document Photo (No Selfie)',
-        lblKycPhotoHint: 'Upload clear photo of Aadhaar or PAN card',
-        lblAddress: 'Area / Delivery Address',
-        btnSignup: 'Submit Minimum KYC',
+        lblAddress: 'Delivery Address & Pincode',
+        btnSignup: 'Submit Customer KYC',
         lblLoginMobile: 'Registered Mobile Number',
         btnLogin: 'Login',
-        pendingTitle: 'Verification Status',
-        pendingDesc: 'Your minimum KYC is submitted and awaiting Admin approval.',
-        rejectedDesc: 'Your KYC was rejected. Please contact support or re-register with valid details.',
+        pendingTitle: 'Account Status',
         btnRefresh: 'Refresh Status',
-        logout: 'Logout',
-        dashWelcome: 'Welcome',
-        dashVerified: 'KYC Approved',
-        dashSub: 'Your account is verified. You can now place orders and use VEGA DROP services.',
-        helpTitle: 'Help & Complaint Verification',
-        lblHelpName: 'Your Name',
-        lblHelpMobile: 'Mobile Number',
-        lblHelpSubject: 'Issue / Request Type',
-        lblHelpMsg: 'Details',
-        btnHelpSubmit: 'Send Request',
-        pending: 'Pending',
-        approved: 'Approved',
-        rejected: 'Rejected',
-        notFound: 'Mobile number not found. Please Sign Up first.',
-        photoRequired: 'Please upload your Aadhaar / PAN document photo.',
-        helpSent: 'Your request was sent to the Support Team!'
+        btnLogout: 'Logout',
+        dashWelcome: 'Customer Dashboard',
+        helpBtn: 'Help',
+        helpTitle: 'Customer Support',
+        lblHelpIssue: 'Describe your issue',
+        btnSendHelp: 'Send Request',
+        btnClose: 'Close',
+        ocrScanning: 'Scanning document & auto-filling details...',
+        ocrDone: 'Document scanned! Details auto-filled (you can edit if needed).'
       },
       te: {
         splashSub: 'వేగవంతమైన & నమ్మకమైన లోకల్ డెలివరీ',
-        helpBtn: 'సహాయం',
-        authTitle: 'కస్టమర్ సైన్ అప్ / లాగిన్',
-        authSub: 'ప్రారంభించడానికి మినిమం KYC పూర్తి చేయండి (సెల్ఫీ అవసరం లేదు).',
-        tabSignup: 'సైన్ అప్ (KYC)',
+        tabSignup: 'సైన్ అప్ / KYC',
         tabLogin: 'లాగిన్',
+        lblKycPhoto: 'ఆధార్ / పాన్ డాక్యుమెంట్ (ముందు & వెనుక ఫోటోలు - సెల్ఫీ లేదు)',
+        lblKycFront: 'ముందు ఫోటో (Front) *',
+        lblKycBack: 'వెనుక ఫోటో (Back) *',
         lblName: 'పూర్తి పేరు',
         lblMobile: 'మొబైల్ నంబర్',
         lblKycId: 'ఆధార్ / పాన్ నంబర్',
-        lblKycPhoto: 'ఆధార్ / పాన్ డాక్యుమెంట్ ఫోటో (సెల్ఫీ లేదు)',
-        lblKycPhotoHint: 'ఆధార్ లేదా పాన్ కార్డు స్పష్టమైన ఫోటో అప్‌లోడ్ చేయండి',
-        lblAddress: 'ఏరియా / డెలివరీ అడ్రస్',
-        btnSignup: 'మినిమం KYC సబ్మిట్ చేయండి',
+        lblAddress: 'డెలివరీ చిరునామా & పిన్‌కోడ్',
+        btnSignup: 'కస్టమర్ KYC సబ్మిట్ చేయండి',
         lblLoginMobile: 'రిజిస్టర్డ్ మొబైల్ నంబర్',
         btnLogin: 'లాగిన్',
-        pendingTitle: 'వెరిఫికేషన్ స్థితి',
-        pendingDesc: 'మీ మినిమం KYC సబ్మిట్ చేయబడింది. అడ్మిన్ అప్రూవల్ కోసం వేచి ఉంది.',
-        rejectedDesc: 'మీ KYC తిరస్కరించబడింది. దయచేసి సపోర్ట్ టీమ్‌ను సంప్రదించండి లేదా సరైన వివరాలతో మళ్ళీ ప్రయత్నించండి.',
-        btnRefresh: 'స్థితి రిఫ్రెష్ చేయండి',
-        logout: 'లాగౌట్',
-        dashWelcome: 'స్వాగతం',
-        dashVerified: 'KYC అప్రూవ్ అయింది',
-        dashSub: 'మీ ఖాతా వెరిఫై చేయబడింది. మీరు ఇప్పుడు VEGA DROP సేవలను ఉపయోగించవచ్చు.',
-        helpTitle: 'సహాయం & కంప్లైంట్ వెరిఫికేషన్',
-        lblHelpName: 'మీ పేరు',
-        lblHelpMobile: 'మొబైల్ నంబర్',
-        lblHelpSubject: 'సమస్య / రిక్వెస్ట్ రకం',
-        lblHelpMsg: 'వివరాలు',
-        btnHelpSubmit: 'రిక్వెస్ట్ పంపండి',
-        pending: 'పెండింగ్',
-        approved: 'అప్రూవ్డ్',
-        rejected: 'రిజెక్ట్ అయింది',
-        notFound: 'మొబైల్ నంబర్ కనుగొనబడలేదు. దయచేసి ముందుగా సైన్ అప్ చేయండి.',
-        photoRequired: 'దయచేసి మీ ఆధార్ / పాన్ డాక్యుమెంట్ ఫోటోను అప్‌లోడ్ చేయండి.',
-        helpSent: 'మీ రిక్వెస్ట్ సపోర్ట్ టీమ్‌కు పంపబడింది!'
+        pendingTitle: 'ఖాతా స్థితి',
+        btnRefresh: 'స్టేటస్ రిఫ్రెష్ చేయండి',
+        btnLogout: 'లాగౌట్',
+        dashWelcome: 'కస్టమర్ డ్యాష్‌బోర్డ్',
+        helpBtn: 'సహాయం',
+        helpTitle: 'కస్టమర్ సపోర్ట్',
+        lblHelpIssue: 'మీ సమస్యను వివరించండి',
+        btnSendHelp: 'రిక్వెస్ట్ పంపండి',
+        btnClose: 'మూసివేయండి',
+        ocrScanning: 'డాక్యుమెంట్ స్కాన్ చేసి వివరాలు నింపుతున్నాము...',
+        ocrDone: 'డాక్యుమెంట్ స్కాన్ పూర్తయింది! వివరాలు నింపబడ్డాయి (అవసరమైతే మార్చుకోవచ్చు).'
       }
     };
 
-    let currentLang = localStorage.getItem(STORAGE_LANG) || 'en';
-    let uploadedKycPhoto = '';
+    let currentLang = localStorage.getItem('vega_lang') || 'en';
+    let uploadedKycFront = '';
+    let uploadedKycBack = '';
 
-    function applyLanguage(lang) {
+    function applyLang(lang) {
       currentLang = lang;
-      localStorage.setItem(STORAGE_LANG, lang);
+      localStorage.setItem('vega_lang', lang);
+      const s = LANG_STRINGS[lang] || LANG_STRINGS.en;
       document.getElementById('lang-en').classList.toggle('active', lang === 'en');
       document.getElementById('lang-te').classList.toggle('active', lang === 'te');
-      const t = T[lang];
-      document.getElementById('splash-sub').textContent = t.splashSub;
-      document.getElementById('open-help-btn').textContent = t.helpBtn;
-      document.getElementById('auth-title').textContent = t.authTitle;
-      document.getElementById('auth-sub').textContent = t.authSub;
-      document.getElementById('tab-signup').textContent = t.tabSignup;
-      document.getElementById('tab-login').textContent = t.tabLogin;
-      document.getElementById('lbl-name').textContent = t.lblName;
-      document.getElementById('lbl-mobile').textContent = t.lblMobile;
-      document.getElementById('lbl-kyc-id').textContent = t.lblKycId;
-      document.getElementById('lbl-kyc-photo').textContent = t.lblKycPhoto;
-      document.getElementById('lbl-kyc-photo-hint').textContent = t.lblKycPhotoHint;
-      document.getElementById('lbl-address').textContent = t.lblAddress;
-      document.getElementById('btn-signup').textContent = t.btnSignup;
-      document.getElementById('lbl-login-mobile').textContent = t.lblLoginMobile;
-      document.getElementById('btn-login').textContent = t.btnLogin;
-      document.getElementById('pending-title').textContent = t.pendingTitle;
-      document.getElementById('btn-refresh-status').textContent = t.btnRefresh;
-      document.getElementById('btn-logout-pending').textContent = t.logout;
-      document.getElementById('btn-logout-dash').textContent = t.logout;
-      document.getElementById('dash-verified-badge').textContent = t.dashVerified;
-      document.getElementById('dash-sub').textContent = t.dashSub;
-      document.getElementById('help-modal-title').textContent = t.helpTitle;
-      document.getElementById('lbl-help-name').textContent = t.lblHelpName;
-      document.getElementById('lbl-help-mobile').textContent = t.lblHelpMobile;
-      document.getElementById('lbl-help-subject').textContent = t.lblHelpSubject;
-      document.getElementById('lbl-help-message').textContent = t.lblHelpMsg;
-      document.getElementById('btn-help-submit').textContent = t.btnHelpSubmit;
-      syncApprovalStatus();
-      syncComplaintStatus();
+      document.getElementById('splash-sub').textContent = s.splashSub;
+      document.getElementById('tab-signup').textContent = s.tabSignup;
+      document.getElementById('tab-login').textContent = s.tabLogin;
+      document.getElementById('lbl-kyc-photo').textContent = s.lblKycPhoto;
+      document.getElementById('lbl-kyc-front').textContent = s.lblKycFront;
+      document.getElementById('lbl-kyc-back').textContent = s.lblKycBack;
+      document.getElementById('lbl-name').textContent = s.lblName;
+      document.getElementById('lbl-mobile').textContent = s.lblMobile;
+      document.getElementById('lbl-kyc-id').textContent = s.lblKycId;
+      document.getElementById('lbl-address').textContent = s.lblAddress;
+      document.getElementById('btn-signup').textContent = s.btnSignup;
+      document.getElementById('lbl-login-mobile').textContent = s.lblLoginMobile;
+      document.getElementById('btn-login').textContent = s.btnLogin;
+      document.getElementById('pending-title').textContent = s.pendingTitle;
+      document.getElementById('btn-refresh-status').textContent = s.btnRefresh;
+      document.getElementById('btn-logout-pending').textContent = s.btnLogout;
+      document.getElementById('btn-logout-dash').textContent = s.btnLogout;
+      document.getElementById('dash-welcome').textContent = s.dashWelcome;
+      document.getElementById('open-help-btn').textContent = s.helpBtn;
+      document.getElementById('help-modal-title').textContent = s.helpTitle;
+      document.getElementById('lbl-help-issue').textContent = s.lblHelpIssue;
+      document.getElementById('btn-send-help').textContent = s.btnSendHelp;
+      document.getElementById('btn-close-help').textContent = s.btnClose;
     }
 
-    function compressImage(file, maxDim = 480, quality = 0.65) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          const img = new Image();
-          img.onload = () => {
-            let w = img.width, h = img.height;
-            if (w > h && w > maxDim) { h = Math.round(h * maxDim / w); w = maxDim; }
-            else if (h >= w && h > maxDim) { w = Math.round(w * maxDim / h); h = maxDim; }
-            const canvas = document.createElement('canvas');
-            canvas.width = w; canvas.height = h;
-            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-            resolve(canvas.toDataURL('image/jpeg', quality));
-          };
-          img.onerror = reject;
-          img.src = e.target.result;
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
+    document.getElementById('lang-en').addEventListener('click', () => applyLang('en'));
+    document.getElementById('lang-te').addEventListener('click', () => applyLang('te'));
 
-    document.getElementById('cust-kyc-photo').addEventListener('change', async (e) => {
-      const file = e.target.files[0];
-      if (!file) { uploadedKycPhoto = ''; return; }
-      uploadedKycPhoto = await compressImage(file);
-      const prev = document.getElementById('cust-kyc-preview');
-      prev.src = uploadedKycPhoto;
-      prev.classList.remove('hidden');
-    });
-
-    function getCustomers() {
-      try { return JSON.parse(localStorage.getItem(STORAGE_CUSTOMERS) || '[]'); } catch { return []; }
-    }
-    function saveCustomers(list) {
-      localStorage.setItem(STORAGE_CUSTOMERS, JSON.stringify(list));
-    }
-
-    function renderDetailsHtml(c) {
-      const t = T[currentLang];
-      return `
-        <div class="info-row"><span>${t.lblName}</span><strong>${c.name}</strong></div>
-        <div class="info-row"><span>${t.lblMobile}</span><strong>${c.mobile}</strong></div>
-        <div class="info-row"><span>${t.lblKycId}</span><strong>${c.kycId}</strong></div>
-        <div class="info-row"><span>${t.lblAddress}</span><strong>${c.address}</strong></div>
-        ${c.kycDocPhoto ? `<div style="margin-top:10px"><div class="muted" style="margin-bottom:4px">${t.lblKycPhoto}</div><img src="${c.kycDocPhoto}" class="preview-img" alt="KYC Doc"/></div>` : ''}
-      `;
-    }
-
-    function syncApprovalStatus() {
-      const raw = localStorage.getItem(STORAGE_CURRENT_CUST);
-      const authSec = document.getElementById('auth-section');
-      const pendSec = document.getElementById('pending-section');
-      const dashSec = document.getElementById('dashboard-section');
-      if (!raw) {
-        authSec.classList.remove('hidden');
-        pendSec.classList.add('hidden');
-        dashSec.classList.add('hidden');
-        return;
-      }
-      let curr = JSON.parse(raw);
-      const all = getCustomers();
-      const fresh = all.find(x => x.id === curr.id || x.mobile === curr.mobile);
-      if (!fresh) {
-        localStorage.removeItem(STORAGE_CURRENT_CUST);
-        authSec.classList.remove('hidden');
-        pendSec.classList.add('hidden');
-        dashSec.classList.add('hidden');
-        return;
-      }
-      curr = fresh;
-      localStorage.setItem(STORAGE_CURRENT_CUST, JSON.stringify(curr));
-      const t = T[currentLang];
-      authSec.classList.add('hidden');
-
-      if (curr.status === 'approved') {
-        pendSec.classList.add('hidden');
-        dashSec.classList.remove('hidden');
-        document.getElementById('dash-welcome').textContent = `${t.dashWelcome}, ${curr.name}!`;
-        document.getElementById('dash-details').innerHTML = renderDetailsHtml(curr);
-      } else {
-        dashSec.classList.add('hidden');
-        pendSec.classList.remove('hidden');
-        const badge = document.getElementById('status-badge');
-        badge.className = 'badge ' + (curr.status === 'rejected' ? 'badge-rejected' : 'badge-pending');
-        badge.textContent = curr.status === 'rejected' ? t.rejected : t.pending;
-        document.getElementById('pending-desc').textContent = curr.status === 'rejected' ? t.rejectedDesc : t.pendingDesc;
-        document.getElementById('pending-details').innerHTML = renderDetailsHtml(curr);
-      }
-    }
-
-    function syncComplaintStatus() {
-      const lastId = localStorage.getItem(STORAGE_LAST_COMP);
-      const banner = document.getElementById('help-status-banner');
-      if (!lastId) { banner.classList.add('hidden'); return; }
-      let comps = [];
-      try { comps = JSON.parse(localStorage.getItem(STORAGE_COMPLAINTS) || '[]'); } catch {}
-      const found = comps.find(c => c.id === lastId);
-      if (!found) { banner.classList.add('hidden'); return; }
-      banner.classList.remove('hidden');
-      banner.textContent = `Support Ticket (${found.subject}): ${found.status.toUpperCase()}`;
+    function hideSplash() {
+      const splash = document.getElementById('splash-screen');
+      if (!splash) return;
+      splash.style.opacity = '0';
+      setTimeout(() => splash.classList.add('hidden'), 400);
     }
 
     document.getElementById('tab-signup').addEventListener('click', () => {
@@ -438,88 +311,240 @@
       document.getElementById('signup-form').classList.add('hidden');
     });
 
+    function compressImage(file, maxW = 720, quality = 0.72) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxW / img.width);
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function parseOcrText(text, side) {
+      const clean = text.replace(/\r/g, '\n');
+      const lines = clean.split('\n').map(l => l.trim()).filter(Boolean);
+
+      const aadhaarMatch = clean.match(/\b(\d{4}\s?\d{4}\s?\d{4})\b/);
+      if (aadhaarMatch) {
+        const digits = aadhaarMatch[1].replace(/\s+/g, '');
+        const formatted = digits.replace(/(\d{4})(\d{4})(\d{4})/, '$1 $2 $3');
+        const idEl = document.getElementById('cust-kyc-id');
+        if (!idEl.value.trim()) idEl.value = formatted;
+      }
+
+      const panMatch = clean.match(/\b([A-Z]{5}[0-9]{4}[A-Z])\b/);
+      if (panMatch) {
+        const idEl = document.getElementById('cust-kyc-id');
+        if (!idEl.value.trim()) idEl.value = panMatch[1];
+      }
+
+      const nameEl = document.getElementById('cust-name');
+      if (!nameEl.value.trim() && side === 'front') {
+        const ignore = /(government|india|unique|identification|authority|income|tax|department|permanent|account|number|male|female|dob|birth|year|father|address)/i;
+        for (let i = 0; i < lines.length; i++) {
+          const line = lines[i].replace(/[^a-zA-Z\s.]/g, '').trim();
+          if (line.length >= 4 && line.length <= 40 && !ignore.test(line) && /[a-zA-Z]{3,}/.test(line)) {
+            nameEl.value = line;
+            break;
+          }
+        }
+      }
+
+      const addrEl = document.getElementById('cust-address');
+      const pinMatch = clean.match(/\b([1-9][0-9]{5})\b/);
+      if (side === 'back' || (!addrEl.value.trim() && pinMatch)) {
+        let extractedAddr = '';
+        const addrIdx = lines.findIndex(l => /(address|s\/o|d\/o|w\/o|c\/o)/i.test(l));
+        if (addrIdx !== -1) {
+          extractedAddr = lines.slice(addrIdx, addrIdx + 4).join(', ').replace(/address[:\s]*/i, '').trim();
+        } else if (pinMatch) {
+          extractedAddr = lines.slice(Math.max(0, lines.length - 4)).join(', ').trim();
+        }
+        if (extractedAddr && !addrEl.value.trim()) {
+          addrEl.value = extractedAddr;
+        } else if (pinMatch && !addrEl.value.includes(pinMatch[1])) {
+          addrEl.value = (addrEl.value.trim() ? addrEl.value.trim() + ', ' : '') + pinMatch[1];
+        }
+      }
+    }
+
+    async function runOcrAndAutoFill(file, side) {
+      const statusEl = document.getElementById('ocr-status');
+      const s = LANG_STRINGS[currentLang] || LANG_STRINGS.en;
+      statusEl.className = 'ocr-status';
+      statusEl.textContent = s.ocrScanning + ' (' + LANG_STRINGS.en.ocrScanning + ' / ' + LANG_STRINGS.te.ocrScanning + ')';
+      statusEl.classList.remove('hidden');
+      try {
+        if (window.Tesseract) {
+          const result = await window.Tesseract.recognize(file, 'eng');
+          if (result && result.data && result.data.text) {
+            parseOcrText(result.data.text, side);
+          }
+        }
+        statusEl.classList.add('done');
+        statusEl.textContent = s.ocrDone;
+      } catch (err) {
+        statusEl.textContent = 'OCR ready - please verify or edit fields manually.';
+      }
+    }
+
+    document.getElementById('cust-kyc-front').addEventListener('change', async (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      uploadedKycFront = await compressImage(f);
+      const prev = document.getElementById('preview-kyc-front');
+      prev.src = uploadedKycFront;
+      prev.classList.remove('hidden');
+      runOcrAndAutoFill(f, 'front');
+    });
+
+    document.getElementById('cust-kyc-back').addEventListener('change', async (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      uploadedKycBack = await compressImage(f);
+      const prev = document.getElementById('preview-kyc-back');
+      prev.src = uploadedKycBack;
+      prev.classList.remove('hidden');
+      runOcrAndAutoFill(f, 'back');
+    });
+
     document.getElementById('signup-form').addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (!uploadedKycPhoto) {
-        const f = document.getElementById('cust-kyc-photo').files[0];
-        if (f) uploadedKycPhoto = await compressImage(f);
-        else { alert(T[currentLang].photoRequired); return; }
+      if (!uploadedKycFront) {
+        const f = document.getElementById('cust-kyc-front').files[0];
+        if (f) uploadedKycFront = await compressImage(f);
       }
+      if (!uploadedKycBack) {
+        const b = document.getElementById('cust-kyc-back').files[0];
+        if (b) uploadedKycBack = await compressImage(b);
+      }
+      if (!uploadedKycFront || !uploadedKycBack) {
+        alert(currentLang === 'te' ? 'దయచేసి Front మరియు Back ఫోటోలు అప్‌లోడ్ చేయండి.' : 'Please upload both Front and Back document images.');
+        return;
+      }
+
+      const customers = JSON.parse(localStorage.getItem('vega_customers') || '[]');
+      const mobile = document.getElementById('cust-mobile').value.trim();
+      const existingIdx = customers.findIndex(c => c.mobile === mobile);
       const newCustomer = {
         id: 'cust_' + Date.now(),
         name: document.getElementById('cust-name').value.trim(),
-        mobile: document.getElementById('cust-mobile').value.trim(),
+        mobile,
         kycId: document.getElementById('cust-kyc-id').value.trim(),
-        kycDocPhoto: uploadedKycPhoto,
+        kycDocPhoto: uploadedKycFront,
+        kycDocFront: uploadedKycFront,
+        kycDocBack: uploadedKycBack,
         address: document.getElementById('cust-address').value.trim(),
         status: 'pending',
         isDemo: false,
         submittedAt: new Date().toLocaleString()
       };
-      const all = getCustomers().filter(c => c.mobile !== newCustomer.mobile);
-      all.unshift(newCustomer);
-      saveCustomers(all);
-      localStorage.setItem(STORAGE_CURRENT_CUST, JSON.stringify(newCustomer));
-      syncApprovalStatus();
+      if (existingIdx >= 0) customers[existingIdx] = newCustomer;
+      else customers.push(newCustomer);
+
+      localStorage.setItem('vega_customers', JSON.stringify(customers));
+      localStorage.setItem('vega_current_customer', mobile);
+      renderUserState();
     });
 
     document.getElementById('login-form').addEventListener('submit', (e) => {
       e.preventDefault();
-      const mob = document.getElementById('login-mobile').value.trim();
-      const found = getCustomers().find(c => c.mobile === mob);
-      if (!found) { alert(T[currentLang].notFound); return; }
-      localStorage.setItem(STORAGE_CURRENT_CUST, JSON.stringify(found));
-      syncApprovalStatus();
+      const mobile = document.getElementById('login-mobile').value.trim();
+      const customers = JSON.parse(localStorage.getItem('vega_customers') || '[]');
+      const found = customers.find(c => c.mobile === mobile);
+      if (!found) {
+        alert(currentLang === 'te' ? 'ఈ మొబైల్ నంబర్ రిజిస్టర్ కాలేదు.' : 'Mobile number not found. Please Sign Up.');
+        return;
+      }
+      localStorage.setItem('vega_current_customer', mobile);
+      renderUserState();
     });
 
-    function logout() {
-      localStorage.removeItem(STORAGE_CURRENT_CUST);
-      syncApprovalStatus();
+    function renderUserState() {
+      const mobile = localStorage.getItem('vega_current_customer');
+      const authSec = document.getElementById('auth-section');
+      const pendingSec = document.getElementById('pending-section');
+      const dashSec = document.getElementById('dashboard-section');
+      if (!mobile) {
+        authSec.classList.remove('hidden');
+        pendingSec.classList.add('hidden');
+        dashSec.classList.add('hidden');
+        return;
+      }
+      const customers = JSON.parse(localStorage.getItem('vega_customers') || '[]');
+      const user = customers.find(c => c.mobile === mobile);
+      if (!user) {
+        localStorage.removeItem('vega_current_customer');
+        authSec.classList.remove('hidden');
+        pendingSec.classList.add('hidden');
+        dashSec.classList.add('hidden');
+        return;
+      }
+      authSec.classList.add('hidden');
+      if (user.status === 'approved') {
+        pendingSec.classList.add('hidden');
+        dashSec.classList.remove('hidden');
+        document.getElementById('dash-name').textContent = user.name;
+        document.getElementById('dash-mobile').textContent = user.mobile;
+        document.getElementById('dash-kyc').textContent = user.kycId;
+        document.getElementById('dash-address').textContent = user.address;
+      } else {
+        dashSec.classList.add('hidden');
+        pendingSec.classList.remove('hidden');
+        const badge = document.getElementById('pending-badge');
+        badge.textContent = user.status.toUpperCase();
+        badge.className = 'badge ' + (user.status === 'rejected' ? 'badge-rejected' : 'badge-pending');
+        document.getElementById('pending-msg').textContent = user.status === 'rejected'
+          ? (currentLang === 'te' ? 'మీ KYC తిరస్కరించబడింది. దయచేసి సపోర్ట్‌ను సంప్రదించండి.' : 'Your KYC was rejected. Please contact support.')
+          : (currentLang === 'te' ? 'మీ కస్టమర్ KYC అడ్మిన్ అప్రూవల్ కోసం పెండింగ్‌లో ఉంది.' : 'Your Customer KYC is pending admin approval.');
+      }
     }
-    document.getElementById('btn-logout-pending').addEventListener('click', logout);
-    document.getElementById('btn-logout-dash').addEventListener('click', logout);
-    document.getElementById('btn-refresh-status').addEventListener('click', syncApprovalStatus);
+
+    document.getElementById('btn-refresh-status').addEventListener('click', renderUserState);
+    document.getElementById('btn-logout-pending').addEventListener('click', () => {
+      localStorage.removeItem('vega_current_customer');
+      renderUserState();
+    });
+    document.getElementById('btn-logout-dash').addEventListener('click', () => {
+      localStorage.removeItem('vega_current_customer');
+      renderUserState();
+    });
 
     document.getElementById('open-help-btn').addEventListener('click', () => {
       document.getElementById('help-modal').classList.remove('hidden');
     });
-    document.getElementById('close-help-modal').addEventListener('click', () => {
+    document.getElementById('btn-close-help').addEventListener('click', () => {
       document.getElementById('help-modal').classList.add('hidden');
     });
     document.getElementById('help-form').addEventListener('submit', (e) => {
       e.preventDefault();
-      let comps = [];
-      try { comps = JSON.parse(localStorage.getItem(STORAGE_COMPLAINTS) || '[]'); } catch {}
-      const item = {
-        id: 'comp_' + Date.now(),
-        customerName: document.getElementById('help-name').value.trim(),
-        mobile: document.getElementById('help-mobile').value.trim(),
-        subject: document.getElementById('help-subject').value.trim(),
-        message: document.getElementById('help-message').value.trim(),
-        status: 'open',
-        isDemo: false,
-        submittedAt: new Date().toLocaleString()
-      };
-      comps.unshift(item);
-      localStorage.setItem(STORAGE_COMPLAINTS, JSON.stringify(comps));
-      localStorage.setItem(STORAGE_LAST_COMP, item.id);
-      document.getElementById('help-form').reset();
+      const issue = document.getElementById('help-issue').value.trim();
+      if (!issue) return;
+      const reqs = JSON.parse(localStorage.getItem('vega_help_requests') || '[]');
+      reqs.push({ id: 'help_' + Date.now(), role: 'customer', mobile: localStorage.getItem('vega_current_customer') || 'Guest', issue, createdAt: new Date().toLocaleString() });
+      localStorage.setItem('vega_help_requests', JSON.stringify(reqs));
+      document.getElementById('help-issue').value = '';
       document.getElementById('help-modal').classList.add('hidden');
-      alert(T[currentLang].helpSent);
-      syncComplaintStatus();
+      const banner = document.getElementById('help-status-banner');
+      banner.textContent = currentLang === 'te' ? 'మీ సహాయ అభ్యర్థన పంపబడింది.' : 'Your support request has been submitted.';
+      banner.classList.remove('hidden');
     });
 
-    document.getElementById('lang-en').addEventListener('click', () => applyLanguage('en'));
-    document.getElementById('lang-te').addEventListener('click', () => applyLanguage('te'));
-    window.addEventListener('storage', () => { syncApprovalStatus(); syncComplaintStatus(); });
-
-    applyLanguage(currentLang);
-    setInterval(() => { syncApprovalStatus(); syncComplaintStatus(); }, 3000);
-    setTimeout(() => {
-      const sp = document.getElementById('splash-screen');
-      sp.style.opacity = '0';
-      setTimeout(() => sp.classList.add('hidden'), 400);
-    }, 1500);
+    window.addEventListener('DOMContentLoaded', () => {
+      applyLang(currentLang);
+      renderUserState();
+      setTimeout(hideSplash, 700);
+    });
   </script>
 </body>
 </html>
