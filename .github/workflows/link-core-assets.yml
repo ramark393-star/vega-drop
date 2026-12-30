@@ -17,73 +17,56 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-        with:
-          ref: main
 
-      - name: Inject vega-ui.css and vega-core-engine.js into portal HTML files
+      - name: Inject core assets and senior router across all portals
         run: |
-          python3 - <<'EOF'
-          import re
-          from pathlib import Path
+          python3 - << 'EOF'
+          import os
 
           files = [
-              "customer.html",
-              "shop.html",
-              "admin.html",
-              "rider.html",
-              "hiring.html",
-              "support.html",
-              "vendor.html",
-              "index.html",
+              "admin.html", "customer.html", "hiring.html", "index.html",
+              "rider.html", "shop.html", "support.html", "vendor.html"
           ]
-          css_tag = '<link rel="stylesheet" href="vega-ui.css" />'
+          css_tag = '<link rel="stylesheet" href="vega-ui.css">'
           js_tag = '<script src="vega-core-engine.js" defer></script>'
+          router_tag = '<script src="routers/vega-senior-router.js" defer></script>'
 
           for fname in files:
-              p = Path(fname)
-              if not p.exists():
+              if not os.path.exists(fname):
                   print(f"Skipping missing {fname}")
                   continue
-              text = p.read_text(encoding="utf-8")
-              additions = []
-              if "vega-ui.css" not in text:
-                  additions.append(css_tag)
-              if "vega-core-engine.js" not in text:
-                  additions.append(js_tag)
-              if not additions:
-                  print(f"{fname}: already linked")
-                  continue
-              inject = "\n  ".join(additions)
-              if re.search(r"</head>", text, re.IGNORECASE):
-                  new_text = re.sub(
-                      r"</head>",
-                      f"  {inject}\n</head>",
-                      text,
-                      count=1,
-                      flags=re.IGNORECASE,
-                  )
-              elif re.search(r"</body>", text, re.IGNORECASE):
-                  new_text = re.sub(
-                      r"</body>",
-                      f"  {inject}\n</body>",
-                      text,
-                      count=1,
-                      flags=re.IGNORECASE,
-                  )
+              with open(fname, "r", encoding="utf-8") as f:
+                  content = f.read()
+
+              inject = []
+              if "vega-ui.css" not in content:
+                  inject.append(css_tag)
+              if "vega-core-engine.js" not in content:
+                  inject.append(js_tag)
+              if "routers/vega-senior-router.js" not in content:
+                  inject.append(router_tag)
+
+              if inject:
+                  block = "\n  ".join(inject) + "\n</head>"
+                  if "</head>" in content:
+                      content = content.replace("</head>", block, 1)
+                  elif "</HEAD>" in content:
+                      content = content.replace("</HEAD>", block, 1)
+                  with open(fname, "w", encoding="utf-8") as f:
+                      f.write(content)
+                  print(f"Updated {fname}")
               else:
-                  new_text = text + f"\n{inject}\n"
-              p.write_text(new_text, encoding="utf-8")
-              print(f"{fname}: updated")
+                  print(f"Already linked: {fname}")
           EOF
 
-      - name: Commit and push changes
+      - name: Commit and push linked assets
         run: |
           git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add customer.html shop.html admin.html rider.html hiring.html support.html vendor.html index.html
-          if ! git diff --cached --quiet; then
-            git commit -m "Link vega-ui.css and vega-core-engine.js across all VEGA DROP portals"
-            git push origin main
-          else
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add admin.html customer.html hiring.html index.html rider.html shop.html support.html vendor.html
+          if git diff --staged --quiet; then
             echo "No changes to commit"
+          else
+            git commit -m "Link routers/vega-senior-router.js across all VEGA DROP portals"
+            git push
           fi
