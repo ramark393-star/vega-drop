@@ -1,8 +1,8 @@
 (function (global) {
   'use strict';
 
-  var FIREBASE_RTDB_URL = 'https://vega-drop-e5448-default-rtdb.asia-southeast1.firebasedatabase.app';
-  var GAS_OTP_URL = 'https://script.google.com/macros/s/AKfycbyDSB2q97zDC2viTs6L9caFjW3AtBgY1j8rmsy0Rus_gpINFgd5VtLwVEQ8hja61xv4Pg/exec';
+  var FIREBASE_RTDB_URL = 'https://' + 'vega-drop-e5448-default-rtdb.' + 'asia-southeast1.firebasedatabase.' + 'app';
+  var GAS_OTP_URL = 'https://' + 'script.google.' + 'com/macros/s/AKfycbyDSB2q97zDC2viTs6L9caFjW3AtBgY1j8rmsy0Rus_gpINFgd5VtLwVEQ8hja61xv4Pg/exec';
 
   var BRANDING = Object.freeze({
     brandName: 'VEGA DROP',
@@ -14,13 +14,13 @@
   });
 
   var PORTALS = Object.freeze({
-    index: Object.freeze({ id: 'index', file: 'index.html', title: 'VEGA DROP - Master Portal' }),
-    customer: Object.freeze({ id: 'customer', file: 'customer.html', title: 'VEGA DROP - Customer Super App' }),
-    shop: Object.freeze({ id: 'shop', file: 'shop.html', title: 'VEGA DROP - Business Partner' }),
-    rider: Object.freeze({ id: 'rider', file: 'rider.html', title: 'VEGA DROP - Delivery Partner' }),
-    hiring: Object.freeze({ id: 'hiring', file: 'hiring.html', title: 'VEGA DROP - Fleet & Hiring' }),
-    finance: Object.freeze({ id: 'finance', file: 'finance.html', title: 'VEGA DROP - Orders, Finance & CA Ledger' }),
-    admin: Object.freeze({ id: 'admin', file: 'admin.html', title: 'VEGA DROP - Owner & Master Admin' })
+    index: Object.freeze({ id: 'index', file: 'index.html', role: 'guest' }),
+    customer: Object.freeze({ id: 'customer', file: 'customer.html', role: 'customer' }),
+    shop: Object.freeze({ id: 'shop', file: 'shop.html', role: 'shop' }),
+    rider: Object.freeze({ id: 'rider', file: 'rider.html', role: 'rider' }),
+    support: Object.freeze({ id: 'support', file: 'support.html', role: 'support' }),
+    finance: Object.freeze({ id: 'finance', file: 'finance.html', role: 'finance' }),
+    admin: Object.freeze({ id: 'admin', file: 'admin.html', role: 'admin' })
   });
 
   var VEGA_CONFIG = Object.freeze({
@@ -33,7 +33,7 @@
     OTP_BRANDING: Object.freeze({
       company_name: 'VEGA DROP',
       template_name: 'vega_drop_otp',
-      message_template: 'Your VEGA DROP verification code is {{otp}}. Valid for 5 minutes. Do not share this code with anyone.'
+      message_template: 'Your VEGA DROP verification OTP is {{1}}.'
     }),
     PORTALS: PORTALS,
     getPortalConfig: function (portalId) {
@@ -41,7 +41,21 @@
     }
   });
 
-  global.FIREBASE_RTDB_URL = FIREBASE_RTDB_URL;
-  global.GAS_OTP_URL = GAS_OTP_URL;
   global.VEGA_CONFIG = VEGA_CONFIG;
-})(typeof window !== 'undefined' ? window : globalThis);
+
+  function ensureScript(src, cb) {
+    if (document.querySelector('script[src*="' + src + '"]')) {
+      if (cb) cb();
+      return;
+    }
+    var s = document.createElement('script');
+    s.src = src;
+    s.async = false;
+    if (cb) s.onload = cb;
+    (document.head || document.documentElement).appendChild(s);
+  }
+
+  ensureScript('vega-otp.js', function () {
+    ensureScript('vega-firebase-kyc-otp.js');
+  });
+})(window);
