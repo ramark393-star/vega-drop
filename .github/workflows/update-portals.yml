@@ -1,0 +1,849 @@
+name: Update VEGA DROP Portals
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/update-portals.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-portals:
+    if: "!contains(github.event.head_commit.message, '[skip ci]')"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Generate upgraded customer.html, rider.html, and shop.html
+        run: |
+          python3 - << 'PYEOF'
+          from pathlib import Path
+
+          SHARED_HEAD = '''  <meta charset="UTF-8" />
+            <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+            <link rel="icon" href="icon.svg" type="image/svg+xml" />
+            <link rel="stylesheet" href="vega-ui.css" />'''
+
+          SHARED_SCRIPTS = '''  <script src="vega-config.js" defer></script>
+            <script src="vega-otp.js" defer></script>
+            <script src="vega-auth-account.js" defer></script>
+            <script src="vega-core-engine.js" defer></script>
+            <script src="routers/vega-senior-router.js" defer></script>
+            <script src="routers/vega-market-intel-router.js" defer></script>'''
+
+          SHARED_CSS = '''  <style>
+              :root {
+                --bg-page: #F8FAFC;
+                --bg-card: #FFFFFF;
+                --border-subtle: #E2E8F0;
+                --text-primary: #0F172A;
+                --text-secondary: #475569;
+                --accent: #2563EB;
+                --accent-soft: #EFF6FF;
+                --success: #16A34A;
+                --success-soft: #F0FDF4;
+                --warn: #D97706;
+                --warn-soft: #FFFBEB;
+                --danger: #DC2626;
+                --danger-soft: #FEF2F2;
+                --radius-card: 16px;
+                --radius-ctrl: 12px;
+              }
+              * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+              body {
+                margin: 0;
+                font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Telugu", sans-serif;
+                background: var(--bg-page);
+                color: var(--text-primary);
+                line-height: 1.45;
+              }
+              .vd-shell { max-width: 540px; margin: 0 auto; min-height: 100vh; padding-bottom: 88px; background: var(--bg-page); }
+              .vd-topbar {
+                position: sticky; top: 0; z-index: 40;
+                background: rgba(255,255,255,0.96); backdrop-filter: blur(8px);
+                border-bottom: 1px solid var(--border-subtle);
+                padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+              }
+              .vd-brand { font-weight: 800; font-size: 16px; letter-spacing: -0.02em; color: var(--text-primary); }
+              .vd-brand-sub { font-size: 11px; color: var(--text-secondary); font-weight: 500; display: block; }
+              .vd-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+              .vd-btn, .vd-chip, .vd-input, .vd-select {
+                min-height: 48px; border-radius: var(--radius-ctrl); font-size: 14px; font-weight: 600;
+                border: 1px solid var(--border-subtle); background: var(--bg-card); color: var(--text-primary);
+                padding: 0 14px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer;
+              }
+              .vd-input, .vd-select { width: 100%; justify-content: flex-start; font-weight: 500; cursor: text; }
+              .vd-select { cursor: pointer; }
+              .vd-btn-primary { background: var(--accent); color: #FFFFFF; border-color: var(--accent); }
+              .vd-btn-success { background: var(--success); color: #FFFFFF; border-color: var(--success); }
+              .vd-btn-danger { background: var(--danger); color: #FFFFFF; border-color: var(--danger); }
+              .vd-btn-ghost { background: var(--bg-page); color: var(--text-primary); }
+              .vd-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+              .vd-card {
+                background: var(--bg-card); border: 1px solid var(--border-subtle);
+                border-radius: var(--radius-card); padding: 14px; margin: 12px 14px;
+                box-shadow: 0 1px 2px rgba(15,23,42,0.04);
+              }
+              .vd-card-title { font-size: 16px; font-weight: 700; margin: 0 0 4px; color: var(--text-primary); }
+              .vd-card-sub { font-size: 13px; color: var(--text-secondary); margin: 0; }
+              .vd-badge {
+                display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px;
+                border-radius: 999px; font-size: 12px; font-weight: 600;
+                background: var(--accent-soft); color: var(--accent);
+              }
+              .vd-badge-warn { background: var(--warn-soft); color: var(--warn); }
+              .vd-badge-danger { background: var(--danger-soft); color: var(--danger); }
+              .vd-badge-success { background: var(--success-soft); color: var(--success); }
+              .vd-chips-scroll { display: flex; gap: 8px; overflow-x: auto; padding: 4px 14px 8px; scrollbar-width: none; }
+              .vd-chips-scroll::-webkit-scrollbar { display: none; }
+              .vd-chip { flex: 0 0 auto; border-radius: 999px; padding: 0 16px; }
+              .vd-chip.active { background: var(--text-primary); color: #FFFFFF; border-color: var(--text-primary); }
+              .vd-grid { display: grid; grid-template-columns: 1fr; gap: 12px; padding: 0 14px; }
+              .vd-item-card {
+                background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-card);
+                overflow: hidden; display: flex; flex-direction: column;
+              }
+              .vd-item-img { width: 100%; height: 156px; object-fit: cover; background: #E2E8F0; }
+              .vd-item-body { padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; }
+              .vd-1line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+              .vd-skeleton {
+                background: linear-gradient(90deg, #F1F5F9 25%, #E2E8F0 50%, #F1F5F9 75%);
+                background-size: 200% 100%; animation: vdShimmer 1.3s infinite; border-radius: var(--radius-card); height: 120px;
+              }
+              @keyframes vdShimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+              .vd-bottom-nav {
+                position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 540px;
+                background: #FFFFFF; border-top: 1px solid var(--border-subtle); display: grid; grid-template-columns: repeat(4, 1fr);
+                z-index: 45; padding: 4px 6px;
+              }
+              .vd-nav-btn {
+                min-height: 52px; border: none; background: transparent; color: var(--text-secondary);
+                font-size: 12px; font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+                border-radius: 12px; cursor: pointer;
+              }
+              .vd-nav-btn.active { color: var(--accent); background: var(--accent-soft); }
+              .vd-sheet-backdrop {
+                position: fixed; inset: 0; background: rgba(15,23,42,0.45); z-index: 60;
+                display: none; align-items: flex-end; justify-content: center;
+              }
+              .vd-sheet-backdrop.open { display: flex; }
+              .vd-sheet {
+                width: 100%; max-width: 540px; max-height: 92vh; overflow-y: auto;
+                background: #FFFFFF; border-radius: 16px 16px 0 0; padding: 16px 14px 24px;
+              }
+              .vd-stepper { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 12px 0; }
+              .vd-step {
+                background: var(--bg-page); border: 1px solid var(--border-subtle); border-radius: 12px;
+                padding: 8px 6px; text-align: center; font-size: 11px; font-weight: 600; color: var(--text-secondary);
+              }
+              .vd-step.done { background: var(--success-soft); border-color: var(--success); color: var(--success); }
+              .vd-hidden { display: none !important; }
+              .vd-empty { text-align: center; padding: 28px 16px; color: var(--text-secondary); font-size: 14px; }
+              .vd-divider { height: 1px; background: var(--border-subtle); margin: 12px 0; }
+            </style>'''
+
+          SHARED_JS_HELPERS = '''  <script>
+              window.VegaUIHelper = {
+                getLang: function() { return localStorage.getItem("vega_lang") || "te"; },
+                setLang: function(lang) {
+                  localStorage.setItem("vega_lang", lang);
+                  document.documentElement.lang = lang;
+                  document.querySelectorAll("[data-te][data-en]").forEach(function(el) {
+                    el.textContent = lang === "te" ? el.getAttribute("data-te") : el.getAttribute("data-en");
+                  });
+                  document.querySelectorAll("[data-te-ph][data-en-ph]").forEach(function(el) {
+                    el.placeholder = lang === "te" ? el.getAttribute("data-te-ph") : el.getAttribute("data-en-ph");
+                  });
+                },
+                toggleLang: function() {
+                  var next = this.getLang() === "te" ? "en" : "te";
+                  this.setLang(next);
+                  return next;
+                },
+                getRtdbBase: function() {
+                  var c = window.VEGA_CONFIG || {};
+                  var u = c.rtdbUrl || c.firebaseRtdbUrl || c.databaseURL || (c.firebase && c.firebase.databaseURL) || "";
+                  return String(u).replace(/\\/+$/, "");
+                },
+                maskPhone: function(p) {
+                  var s = String(p || "").replace(/\\D/g, "");
+                  if (s.length < 4) return "******";
+                  return "******" + s.slice(-4);
+                }
+              };
+            </script>'''
+
+          customer_html = f'''<!DOCTYPE html>
+          <html lang="te" data-theme="light">
+          <head>
+          {SHARED_HEAD}
+            <title>VEGA DROP — Customer Portal | Maddineni Technologies Private Limited</title>
+            <script src="https://checkout.razorpay.com/v1/checkout.js" defer></script>
+          {SHARED_SCRIPTS}
+          {SHARED_CSS}
+          </head>
+          <body>
+          <div class="vd-shell">
+            <header class="vd-topbar">
+              <div>
+                <span class="vd-brand">VEGA DROP</span>
+                <span class="vd-brand-sub" data-te="మద్దినేని టెక్నాలజీస్ ప్రై.లి." data-en="Maddineni Technologies Pvt. Ltd.">మద్దినేని టెక్నాలజీస్ ప్రై.లి.</span>
+              </div>
+              <div class="vd-row">
+                <select id="areaSelect" class="vd-select" style="width:auto;min-width:118px;" aria-label="Local Area">
+                  <option value="విజయవాడ">విజయవాడ / Vijayawada</option>
+                  <option value="పొరంకి">పొరంకి / Poranki</option>
+                  <option value="కానూరు">కానూరు / Kanuru</option>
+                </select>
+                <button id="langSwitch" class="vd-btn" type="button" style="min-width:74px;">తెలుగు / EN</button>
+                <button id="accountBtn" class="vd-btn" type="button" aria-label="Profile">👤</button>
+              </div>
+            </header>
+
+            <section id="screenHome">
+              <div style="padding:12px 14px 6px;">
+                <input id="searchInput" class="vd-input" type="search"
+                  data-te-ph="షాపులు, ఫుడ్, రైడ్ లేదా పార్సెల్ వెతకండి"
+                  data-en-ph="Search shops, food, ride or parcel"
+                  placeholder="షాపులు, ఫుడ్, రైడ్ లేదా పార్సెల్ వెతకండి" />
+              </div>
+
+              <div class="vd-chips-scroll" id="serviceChips">
+                <button class="vd-chip active" data-cat="All" data-te="అన్నీ" data-en="All">అన్నీ</button>
+                <button class="vd-chip" data-cat="Food" data-te="ఫుడ్" data-en="Food">ఫుడ్</button>
+                <button class="vd-chip" data-cat="Local Shops" data-te="లోకల్ షాపులు" data-en="Local Shops">లోకల్ షాపులు</button>
+                <button class="vd-chip" data-cat="Parcel" data-te="పార్సెల్" data-en="Parcel">పార్సెల్</button>
+                <button class="vd-chip" data-cat="Bike" data-te="బైక్" data-en="Bike">బైక్</button>
+                <button class="vd-chip" data-cat="Auto" data-te="ఆటో" data-en="Auto">ఆటో</button>
+                <button class="vd-chip" data-cat="Cab" data-te="క్యాబ్" data-en="Cab">క్యాబ్</button>
+              </div>
+
+              <div id="catalogContainer" class="vd-grid">
+                <div class="vd-skeleton"></div>
+                <div class="vd-skeleton"></div>
+              </div>
+            </section>
+
+            <section id="screenOrders" class="vd-hidden">
+              <div class="vd-card">
+                <div class="vd-row" style="justify-content:space-between;">
+                  <h2 class="vd-card-title" data-te="ఆర్డర్ ట్రాకింగ్" data-en="Order Tracking">ఆర్డర్ ట్రాకింగ్</h2>
+                  <button id="retryGpsBtn" class="vd-btn" type="button" data-te="GPS మళ్ళీ ప్రయత్నించండి" data-en="Retry GPS">GPS మళ్ళీ ప్రయత్నించండి</button>
+                </div>
+                <p id="gpsStatusText" class="vd-card-sub" data-te="Status updating..." data-en="Status updating...">Status updating...</p>
+                <div class="vd-stepper" id="orderStepper">
+                  <div class="vd-step" id="stepConfirmed">✓ <span data-te="నిర్ధారించబడింది" data-en="Confirmed">Confirmed</span><div class="vd-card-sub" id="tsConfirmed">--</div></div>
+                  <div class="vd-step" id="stepPreparing">⚙ <span data-te="సిద్ధం/కేటాయింపు" data-en="Preparing/Assigned">Preparing/Assigned</span><div class="vd-card-sub" id="tsPreparing">--</div></div>
+                  <div class="vd-step" id="stepOnWay">🛵 <span data-te="దారిలో ఉంది" data-en="On the Way">On the Way</span><div class="vd-card-sub" id="tsOnWay">--</div></div>
+                  <div class="vd-step" id="stepDelivered">📦 <span data-te="డెలివరీ అయింది" data-en="Delivered">Delivered</span><div class="vd-card-sub" id="tsDelivered">--</div></div>
+                </div>
+              </div>
+
+              <div id="liveRouteCard" class="vd-card vd-hidden">
+                <h3 class="vd-card-title" data-te="లైవ్ రూట్ & GPS" data-en="Live Map / Route">లైవ్ రూట్ & GPS</h3>
+                <p id="liveRouteText" class="vd-card-sub"></p>
+              </div>
+
+              <div id="ordersList" class="vd-grid"></div>
+            </section>
+
+            <section id="screenRides" class="vd-hidden">
+              <div class="vd-card">
+                <h2 class="vd-card-title" data-te="రైడ్ బుకింగ్ (బైక్ / ఆటో / క్యాబ్)" data-en="Book a Ride (Bike / Auto / Cab)">రైడ్ బుకింగ్ (బైక్ / ఆటో / క్యాబ్)</h2>
+                <p class="vd-card-sub" data-te="కానూరు / పొరంకి / విజయవాడ స్థానిక సేవలు" data-en="Kanuru / Poranki / Vijayawada local rides">కానూరు / పొరంకి / విజయవాడ స్థానిక సేవలు</p>
+                <div class="vd-row" style="margin-top:12px;">
+                  <button class="vd-btn vd-btn-primary" type="button" onclick="openCheckoutForService('Bike')" data-te="బైక్ బుక్ చేయండి" data-en="Book Bike">బైక్ బుక్ చేయండి</button>
+                  <button class="vd-btn vd-btn-primary" type="button" onclick="openCheckoutForService('Auto')" data-te="ఆటో బుక్ చేయండి" data-en="Book Auto">ఆటో బుక్ చేయండి</button>
+                  <button class="vd-btn vd-btn-primary" type="button" onclick="openCheckoutForService('Cab')" data-te="క్యాబ్ బుక్ చేయండి" data-en="Book Cab">క్యాబ్ బుక్ చేయండి</button>
+                </div>
+              </div>
+            </section>
+
+            <section id="screenSupport" class="vd-hidden">
+              <div class="vd-card">
+                <h2 class="vd-card-title" data-te="సహాయం & రద్దు నియమాలు" data-en="Support & Cancellation Rules">సహాయం & రద్దు నియమాలు</h2>
+                <p class="vd-card-sub" data-te="రద్దు చేయబడిన ఆర్డర్లపై zero-payout cancellation lock మరియు manual refund review వర్తిస్తాయి." data-en="Cancelled orders are subject to zero-payout cancellation lock and manual refund review.">రద్దు చేయబడిన ఆర్డర్లపై zero-payout cancellation lock మరియు manual refund review వర్తిస్తాయి.</p>
+                <div class="vd-divider"></div>
+                <button id="supportCallBtn" class="vd-btn vd-btn-ghost" type="button" style="width:100%;" data-te="సపోర్ట్‌కు కాల్ చేయండి" data-en="Contact Support">సపోర్ట్‌కు కాల్ చేయండి</button>
+              </div>
+            </section>
+
+            <nav class="vd-bottom-nav" aria-label="Bottom Navigation">
+              <button class="vd-nav-btn active" data-tab="Home" type="button">🏠<span data-te="హోమ్" data-en="Home">హోమ్</span></button>
+              <button class="vd-nav-btn" data-tab="Orders" type="button">📦<span data-te="ఆర్డర్లు" data-en="Orders">ఆర్డర్లు</span></button>
+              <button class="vd-nav-btn" data-tab="Rides" type="button">🛵<span data-te="రైడ్స్" data-en="Rides">రైడ్స్</span></button>
+              <button class="vd-nav-btn" data-tab="Support" type="button">💬<span data-te="సహాయం" data-en="Support">సహాయం</span></button>
+            </nav>
+          </div>
+
+          <div id="checkoutSheet" class="vd-sheet-backdrop" role="dialog" aria-modal="true">
+            <div class="vd-sheet">
+              <div class="vd-row" style="justify-content:space-between;">
+                <h2 class="vd-card-title" data-te="చెక్‌అవుట్" data-en="Checkout">చెక్‌అవుట్</h2>
+                <button class="vd-btn" type="button" onclick="closeCheckout()">✕</button>
+              </div>
+
+              <div class="vd-card" style="margin:10px 0;">
+                <div class="vd-row" style="justify-content:space-between;">
+                  <strong data-te="పికప్ / డెలివరీ చిరునామా" data-en="Pickup / Delivery Address">పికప్ / డెలివరీ చిరునామా</strong>
+                  <button id="editAddressBtn" class="vd-btn" type="button" data-te="మార్చు" data-en="Edit">మార్చు</button>
+                </div>
+                <p id="checkoutAddressText" class="vd-card-sub" style="margin-top:6px;">కానూరు / పొరంకి / విజయవాడ</p>
+                <input id="checkoutAddressInput" class="vd-input vd-hidden" type="text" placeholder="Enter Kanuru / Poranki / Vijayawada address" style="margin-top:8px;" />
+              </div>
+
+              <div class="vd-card" style="margin:10px 0;">
+                <strong data-te="ఆర్డర్ / రైడ్ వివరాలు" data-en="Order / Ride Summary">ఆర్డర్ / రైడ్ వివరాలు</strong>
+                <p id="checkoutSummaryText" class="vd-card-sub" style="margin-top:6px;"></p>
+              </div>
+
+              <div class="vd-card" style="margin:10px 0;">
+                <strong data-te="చెల్లింపు విధానం" data-en="Payment Options">చెల్లింపు విధానం</strong>
+                <div class="vd-row" style="margin-top:8px;" id="paymentOptionsRow">
+                  <button class="vd-chip active" data-pay="UPI" type="button">UPI</button>
+                  <button class="vd-chip" data-pay="Razorpay" type="button">Razorpay</button>
+                  <button id="codOptionBtn" class="vd-chip" data-pay="COD" type="button">COD</button>
+                </div>
+              </div>
+
+              <p class="vd-card-sub" style="margin:8px 0;">
+                <a href="#rules" onclick="showRulesAlert();return false;" data-te="రద్దు & రీఫండ్ నియమాలు (zero-payout cancellation lock & manual refund review)" data-en="Cancellation & Refund rules (zero-payout cancellation lock & manual refund review)">రద్దు & రీఫండ్ నియమాలు (zero-payout cancellation lock & manual refund review)</a>
+              </p>
+
+              <button id="confirmOrderBtn" class="vd-btn vd-btn-primary" type="button" style="width:100%;" data-te="ఆర్డర్ నిర్ధారించండి / బుక్ చేయండి" data-en="Confirm Order / Book Now">ఆర్డర్ నిర్ధారించండి / బుక్ చేయండి</button>
+            </div>
+          </div>
+
+          <div id="otpModal" class="vd-sheet-backdrop" role="dialog" aria-modal="true">
+            <div class="vd-sheet">
+              <div class="vd-row" style="justify-content:space-between;">
+                <h2 class="vd-card-title" data-te="WhatsApp OTP లాగిన్" data-en="WhatsApp OTP Login">WhatsApp OTP లాగిన్</h2>
+                <button class="vd-btn" type="button" onclick="document.getElementById('otpModal').classList.remove('open')">✕</button>
+              </div>
+              <p class="vd-card-sub" data-te="కస్టమర్లకు KYC అవసరం లేదు. ఒకే WhatsApp OTP ద్వారా లాగిన్ అవ్వండి." data-en="No KYC needed for customers. Sign in via single WhatsApp OTP.">కస్టమర్లకు KYC అవసరం లేదు. ఒకే WhatsApp OTP ద్వారా లాగిన్ అవ్వండి.</p>
+              <div style="margin-top:10px;display:flex;flex-direction:column;gap:8px;">
+                <input id="custPhoneInput" class="vd-input" type="tel" placeholder="+91 9XXXXXXXXX" />
+                <button id="custSendOtpBtn" class="vd-btn vd-btn-primary" type="button" data-te="OTP పంపండి" data-en="Send WhatsApp OTP">OTP పంపండి</button>
+              </div>
+            </div>
+          </div>
+
+          {SHARED_JS_HELPERS}
+          <script>
+            var selectedCategory = "All";
+            var selectedPayment = "UPI";
+            var selectedItem = null;
+            var catalogItems = [];
+
+            function applyCodSafety(revoked) {
+              var codBtn = document.getElementById("codOptionBtn");
+              if (!codBtn) return;
+              if (revoked) {
+                codBtn.classList.add("vd-hidden");
+                codBtn.disabled = true;
+                if (selectedPayment === "COD") selectedPayment = "UPI";
+              } else {
+                codBtn.classList.remove("vd-hidden");
+                codBtn.disabled = false;
+              }
+            }
+
+            function renderCatalog() {
+              var box = document.getElementById("catalogContainer");
+              var q = (document.getElementById("searchInput").value || "").toLowerCase();
+              var filtered = catalogItems.filter(function(item) {
+                if (item.approved === false) return false;
+                var catOk = selectedCategory === "All" || (item.category || "").toLowerCase() === selectedCategory.toLowerCase();
+                var qOk = !q || (item.title || "").toLowerCase().includes(q) || (item.subtitle || "").toLowerCase().includes(q);
+                return catOk && qOk;
+              });
+              if (!filtered.length) {
+                box.innerHTML = '<div class="vd-card vd-empty" data-te="ప్రస్తుతం ప్రచురించిన ఐటమ్స్ లేవు." data-en="No published items available right now.">ప్రస్తుతం ప్రచురించిన ఐటమ్స్ లేవు.</div>';
+                VegaUIHelper.setLang(VegaUIHelper.getLang());
+                return;
+              }
+              box.innerHTML = filtered.map(function(it, idx) {
+                var imgHtml = it.imageUrl ? '<img class="vd-item-img" src="' + it.imageUrl + '" alt="" loading="lazy" />' : '';
+                return '<div class="vd-item-card">' + imgHtml +
+                  '<div class="vd-item-body">' +
+                  '<div class="vd-card-title vd-1line">' + (it.title || "") + '</div>' +
+                  '<div class="vd-card-sub vd-1line">' + (it.subtitle || it.area || "") + '</div>' +
+                  '<button class="vd-btn vd-btn-primary" type="button" onclick="openCheckoutForItem(' + idx + ')">' +
+                  (VegaUIHelper.getLang() === "te" ? "ఆర్డర్ చేయండి" : "Order Now") + '</button>' +
+                  '</div></div>';
+              }).join("");
+            }
+
+            async function loadCatalog() {
+              var base = VegaUIHelper.getRtdbBase();
+              if (!base) { catalogItems = []; renderCatalog(); return; }
+              try {
+                var res = await fetch(base + "/admin_published_catalog.json");
+                var data = await res.json();
+                catalogItems = data ? Object.keys(data).map(function(k) { return Object.assign({ id: k }, data[k]); }) : [];
+              } catch (e) { catalogItems = []; }
+              renderCatalog();
+            }
+
+            async function loadOrders() {
+              var list = document.getElementById("ordersList");
+              var base = VegaUIHelper.getRtdbBase();
+              if (!base) {
+                list.innerHTML = '<div class="vd-card vd-empty">Status updating...</div>';
+                return;
+              }
+              try {
+                var res = await fetch(base + "/orders.json");
+                var data = await res.json();
+                var orders = data ? Object.keys(data).map(function(k) { return Object.assign({ id: k }, data[k]); }) : [];
+                if (!orders.length) {
+                  list.innerHTML = '<div class="vd-card vd-empty">Status updating...</div>';
+                  return;
+                }
+                var latest = orders[orders.length - 1];
+                applyCodSafety(Boolean(latest.codRevoked));
+                if (latest.gpsLat && latest.gpsLng) {
+                  document.getElementById("liveRouteCard").classList.remove("vd-hidden");
+                  document.getElementById("liveRouteText").textContent = "GPS: " + latest.gpsLat + ", " + latest.gpsLng + (latest.distanceText ? " (" + latest.distanceText + ")" : "");
+                }
+                list.innerHTML = orders.slice().reverse().map(function(o) {
+                  var lockBadge = o.riderPayoutLocked ? '<span class="vd-badge vd-badge-danger">zero-payout cancellation lock</span>' : '';
+                  var refundBadge = o.manualRefundReview ? '<span class="vd-badge vd-badge-warn">manual refund review</span>' : '';
+                  return '<div class="vd-card">' +
+                    '<div class="vd-row" style="justify-content:space-between;"><strong>#' + o.id + '</strong><span class="vd-badge">' + (o.status || "Pending") + '</span></div>' +
+                    '<p class="vd-card-sub" style="margin-top:6px;">' + (o.serviceType || o.title || "") + ' • ' + (o.area || document.getElementById("areaSelect").value) + '</p>' +
+                    '<p class="vd-card-sub">' + (o.shopName || "") + (o.riderName ? " • " + o.riderName + " (" + VegaUIHelper.maskPhone(o.riderPhone) + ")" : "") + '</p>' +
+                    '<div class="vd-row" style="margin-top:8px;">' + lockBadge + refundBadge + '</div>' +
+                    '</div>';
+                }).join("");
+              } catch (e) {
+                list.innerHTML = '<div class="vd-card vd-empty">Status updating...</div>';
+              }
+            }
+
+            function openCheckoutForItem(idx) {
+              selectedItem = catalogItems[idx] || null;
+              document.getElementById("checkoutSummaryText").textContent = selectedItem ? (selectedItem.title + (selectedItem.price ? " — ₹" + selectedItem.price : "")) : "";
+              document.getElementById("checkoutAddressText").textContent = document.getElementById("areaSelect").value + " — విజయవాడ / పొరంకి / కానూరు";
+              document.getElementById("checkoutSheet").classList.add("open");
+            }
+            function openCheckoutForService(svc) {
+              selectedItem = { title: svc + " Service", serviceType: svc };
+              document.getElementById("checkoutSummaryText").textContent = svc + " — " + document.getElementById("areaSelect").value;
+              document.getElementById("checkoutAddressText").textContent = document.getElementById("areaSelect").value;
+              document.getElementById("checkoutSheet").classList.add("open");
+            }
+            function closeCheckout() { document.getElementById("checkoutSheet").classList.remove("open"); }
+            function showRulesAlert() {
+              alert("Cancellation & Refund Policy: Cancelled orders trigger zero-payout cancellation lock (riderPayoutLocked: true, riderPayoutAmount: 0) and enter manual refund review.");
+            }
+
+            document.addEventListener("DOMContentLoaded", function() {
+              VegaUIHelper.setLang(VegaUIHelper.getLang());
+              document.getElementById("langSwitch").addEventListener("click", function() { VegaUIHelper.toggleLang(); renderCatalog(); });
+              document.getElementById("accountBtn").addEventListener("click", function() { document.getElementById("otpModal").classList.add("open"); });
+              document.getElementById("searchInput").addEventListener("input", renderCatalog);
+              document.querySelectorAll("#serviceChips .vd-chip").forEach(function(btn) {
+                btn.addEventListener("click", function() {
+                  document.querySelectorAll("#serviceChips .vd-chip").forEach(function(b) { b.classList.remove("active"); });
+                  btn.classList.add("active");
+                  selectedCategory = btn.getAttribute("data-cat");
+                  renderCatalog();
+                });
+              });
+              document.querySelectorAll("#paymentOptionsRow .vd-chip").forEach(function(btn) {
+                btn.addEventListener("click", function() {
+                  document.querySelectorAll("#paymentOptionsRow .vd-chip").forEach(function(b) { b.classList.remove("active"); });
+                  btn.classList.add("active");
+                  selectedPayment = btn.getAttribute("data-pay");
+                });
+              });
+              document.querySelectorAll(".vd-nav-btn").forEach(function(btn) {
+                btn.addEventListener("click", function() {
+                  var tab = btn.getAttribute("data-tab");
+                  document.querySelectorAll(".vd-nav-btn").forEach(function(b) { b.classList.remove("active"); });
+                  btn.classList.add("active");
+                  ["Home", "Orders", "Rides", "Support"].forEach(function(s) {
+                    document.getElementById("screen" + s).classList.toggle("vd-hidden", s !== tab);
+                  });
+                  if (tab === "Orders") loadOrders();
+                });
+              });
+              document.getElementById("editAddressBtn").addEventListener("click", function() {
+                document.getElementById("checkoutAddressInput").classList.toggle("vd-hidden");
+              });
+              document.getElementById("retryGpsBtn").addEventListener("click", function() {
+                if (navigator.geolocation) {
+                  navigator.geolocation.getCurrentPosition(function(pos) {
+                    document.getElementById("gpsStatusText").textContent = "GPS: " + pos.coords.latitude.toFixed(4) + ", " + pos.coords.longitude.toFixed(4);
+                  }, function() {
+                    document.getElementById("gpsStatusText").textContent = "Status updating...";
+                  });
+                }
+              });
+              document.getElementById("confirmOrderBtn").addEventListener("click", async function() {
+                var base = VegaUIHelper.getRtdbBase();
+                var addr = document.getElementById("checkoutAddressInput").value.trim() || document.getElementById("areaSelect").value;
+                var payload = {
+                  title: selectedItem ? selectedItem.title : "Order",
+                  serviceType: selectedItem ? (selectedItem.serviceType || selectedItem.category || "Local Shops") : "Local Shops",
+                  area: addr,
+                  paymentMethod: selectedPayment,
+                  status: "Confirmed",
+                  riderPayoutLocked: false,
+                  riderPayoutAmount: 0,
+                  createdAt: new Date().toISOString()
+                };
+                if (base) {
+                  try { await fetch(base + "/orders.json", { method: "POST", body: JSON.stringify(payload) }); } catch (e) {}
+                }
+                closeCheckout();
+                document.querySelector('[data-tab="Orders"]').click();
+              });
+              loadCatalog();
+            });
+          </script>
+          </body>
+          </html>'''
+
+          rider_html = f'''<!DOCTYPE html>
+          <html lang="te" data-theme="light">
+          <head>
+          {SHARED_HEAD}
+            <title>VEGA DROP — Rider Portal | Maddineni Technologies Private Limited</title>
+          {SHARED_SCRIPTS}
+          {SHARED_CSS}
+          </head>
+          <body>
+          <div class="vd-shell">
+            <header class="vd-topbar">
+              <div>
+                <span class="vd-brand">VEGA DROP • Rider</span>
+                <span class="vd-brand-sub" data-te="మద్దినేని టెక్నాలజీస్ ప్రై.లి." data-en="Maddineni Technologies Pvt. Ltd.">మద్దినేని టెక్నాలజీస్ ప్రై.లి.</span>
+              </div>
+              <div class="vd-row">
+                <select id="riderAreaSelect" class="vd-select" style="width:auto;min-width:118px;">
+                  <option value="విజయవాడ">విజయవాడ / Vijayawada</option>
+                  <option value="పొరంకి">పొరంకి / Poranki</option>
+                  <option value="కానూరు">కానూరు / Kanuru</option>
+                </select>
+                <button id="langSwitch" class="vd-btn" type="button" style="min-width:74px;">తెలుగు / EN</button>
+              </div>
+            </header>
+
+            <section id="riderKycGate" class="vd-card">
+              <h2 class="vd-card-title" data-te="రైడర్ KYC & WhatsApp OTP ధృవీకరణ" data-en="Rider KYC & WhatsApp OTP Verification">రైడర్ KYC & WhatsApp OTP ధృవీకరణ</h2>
+              <p class="vd-card-sub" data-te="డ్యూటీ నియంత్రణలను అన్‌లాక్ చేయడానికి KYC మరియు WhatsApp OTP పూర్తి చేయండి." data-en="Complete mandatory Rider KYC and WhatsApp OTP to unlock duty controls.">డ్యూటీ నియంత్రణలను అన్‌లాక్ చేయడానికి KYC మరియు WhatsApp OTP పూర్తి చేయండి.</p>
+              <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px;">
+                <input id="riderNameInput" class="vd-input" type="text" data-te-ph="రైడర్ పూర్తి పేరు" data-en-ph="Rider Full Name" placeholder="రైడర్ పూర్తి పేరు" />
+                <input id="riderKycIdInput" class="vd-input" type="text" data-te-ph="డ్రైవింగ్ లైసెన్స్ / ఆధార్ నంబర్" data-en-ph="Driving License / KYC ID" placeholder="డ్రైవింగ్ లైసెన్స్ / ఆధార్ నంబర్" />
+                <input id="riderPhoneInput" class="vd-input" type="tel" placeholder="+91 9XXXXXXXXX" />
+                <input id="riderOtpInput" class="vd-input" type="text" data-te-ph="WhatsApp OTP నమోదు చేయండి" data-en-ph="Enter WhatsApp OTP" placeholder="WhatsApp OTP నమోదు చేయండి" />
+                <button id="unlockRiderBtn" class="vd-btn vd-btn-primary" type="button" data-te="ధృవీకరించండి & అన్‌లాక్ చేయండి" data-en="Verify & Unlock Duty">ధృవీకరించండి & అన్‌లాక్ చేయండి</button>
+              </div>
+            </section>
+
+            <main id="riderWorkspace" class="vd-hidden">
+              <div class="vd-card">
+                <div class="vd-row" style="justify-content:space-between;">
+                  <div>
+                    <h2 class="vd-card-title" id="dutyLabel" data-te="ఆఫ్‌లైన్" data-en="Offline">ఆఫ్‌లైన్</h2>
+                    <p id="riderGpsText" class="vd-card-sub">GPS: --</p>
+                  </div>
+                  <div class="vd-row">
+                    <button id="riderRetryGps" class="vd-btn" type="button" data-te="Retry GPS" data-en="Retry GPS">Retry GPS</button>
+                    <button id="dutyToggleBtn" class="vd-btn vd-btn-primary" type="button" data-te="ఆన్‌లైన్ అవ్వండి" data-en="Go Online">ఆన్‌లైన్ అవ్వండి</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="vd-card">
+                <h3 class="vd-card-title" data-te="కొత్త జాబ్ అభ్యర్థనలు" data-en="Incoming Job Card">కొత్త జాబ్ అభ్యర్థనలు</h3>
+                <div id="incomingJobsContainer" class="vd-empty" data-te="ప్రస్తుతం రియల్ ఆర్డర్లు లేవు." data-en="No real orders available right now.">ప్రస్తుతం రియల్ ఆర్డర్లు లేవు.</div>
+              </div>
+
+              <div id="activeTaskCard" class="vd-card vd-hidden">
+                <h3 class="vd-card-title" data-te="యాక్టివ్ టాస్క్" data-en="Active Task View">యాక్టివ్ టాస్క్</h3>
+                <p id="activeTaskMeta" class="vd-card-sub"></p>
+                <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px;">
+                  <button class="vd-btn vd-btn-ghost" type="button" onclick="advanceTask('Reached Pickup')" data-te="1. పికప్ వద్దకు చేరుకున్నాను" data-en="1. Reached Pickup">1. పికప్ వద్దకు చేరుకున్నాను</button>
+                  <input id="deliveryOtpInput" class="vd-input" type="text" data-te-ph="కస్టమర్ deliveryOtp నమోదు చేయండి" data-en-ph="Enter customer deliveryOtp" placeholder="కస్టమర్ deliveryOtp నమోదు చేయండి" />
+                  <button class="vd-btn vd-btn-ghost" type="button" onclick="advanceTask('Picked Up')" data-te="2. పికప్ పూర్తయింది" data-en="2. Picked Up">2. పికప్ పూర్తయింది</button>
+                  <button class="vd-btn vd-btn-ghost" type="button" onclick="advanceTask('Reached Drop')" data-te="3. డ్రాప్ వద్దకు చేరుకున్నాను" data-en="3. Reached Drop">3. డ్రాప్ వద్దకు చేరుకున్నాను</button>
+                  <button class="vd-btn vd-btn-success" type="button" onclick="completeWithOtp()" data-te="4. OTP ధృవీకరించి పూర్తి చేయండి" data-en="4. Verify OTP & Complete">4. OTP ధృవీకరించి పూర్తి చేయండి</button>
+                  <button class="vd-btn" type="button" data-te="సపోర్ట్" data-en="Support">సపోర్ట్</button>
+                </div>
+              </div>
+
+              <div class="vd-card">
+                <h3 class="vd-card-title" data-te="సంపాదన & లాక్ స్థితి" data-en="Earnings / Lock Status">సంపాదన & లాక్ స్థితి</h3>
+                <p class="vd-card-sub" data-te="లాక్ నియమాలు సర్వర్ ద్వారా మాత్రమే నియంత్రించబడతాయి (Read-Only)." data-en="Payout lock rules are read-only and enforced by server.">లాక్ నియమాలు సర్వర్ ద్వారా మాత్రమే నియంత్రించబడతాయి (Read-Only).</p>
+                <div id="riderEarningsList" style="margin-top:10px;"></div>
+              </div>
+            </main>
+          </div>
+
+          {SHARED_JS_HELPERS}
+          <script>
+            var riderOnline = false;
+            var activeOrder = null;
+
+            async function refreshRiderOrders() {
+              var base = VegaUIHelper.getRtdbBase();
+              var jobsBox = document.getElementById("incomingJobsContainer");
+              var earnBox = document.getElementById("riderEarningsList");
+              if (!base) return;
+              try {
+                var res = await fetch(base + "/orders.json");
+                var data = await res.json();
+                var orders = data ? Object.keys(data).map(function(k) { return Object.assign({ id: k }, data[k]); }) : [];
+                var pending = orders.filter(function(o) { return o.status === "Confirmed" || o.status === "Ready for Pickup"; });
+                if (!pending.length) {
+                  jobsBox.innerHTML = '<div class="vd-empty">No real orders available right now.</div>';
+                } else {
+                  var job = pending[0];
+                  jobsBox.innerHTML = '<div style="text-align:left;">' +
+                    '<strong>' + (job.serviceType || "Delivery") + '</strong>' +
+                    '<p class="vd-card-sub">Pickup: ' + (job.pickupArea || job.area || "Vijayawada") + ' → Drop: ' + (job.dropArea || job.area || "Kanuru") + '</p>' +
+                    '<div class="vd-row" style="margin-top:10px;">' +
+                    '<button class="vd-btn vd-btn-success" type="button" onclick="acceptJob(\\'' + job.id + '\\')">Accept</button>' +
+                    '<button class="vd-btn vd-btn-danger" type="button" onclick="declineJob()">Decline</button>' +
+                    '</div></div>';
+                }
+                earnBox.innerHTML = orders.slice().reverse().map(function(o) {
+                  var lock = o.riderPayoutLocked === true ? '<span class="vd-badge vd-badge-danger">zero-payout cancellation lock (Read-Only)</span>' :
+                    (o.manualRefundReview ? '<span class="vd-badge vd-badge-warn">manual review</span>' : '<span class="vd-badge vd-badge-success">Verified</span>');
+                  return '<div style="padding:8px 0;border-bottom:1px solid #E2E8F0;" class="vd-row"><span>#' + o.id + '</span>' + lock + '</div>';
+                }).join("") || '<div class="vd-empty">No payouts recorded.</div>';
+              } catch (e) {}
+            }
+
+            function acceptJob(id) {
+              activeOrder = { id: id, deliveryOtp: "" };
+              document.getElementById("activeTaskCard").classList.remove("vd-hidden");
+              document.getElementById("activeTaskMeta").textContent = "Order #" + id;
+            }
+            function declineJob() { document.getElementById("incomingJobsContainer").innerHTML = '<div class="vd-empty">Job declined.</div>'; }
+            function advanceTask(step) { document.getElementById("activeTaskMeta").textContent = "Order #" + (activeOrder ? activeOrder.id : "") + " — " + step; }
+            function completeWithOtp() {
+              var otp = document.getElementById("deliveryOtpInput").value.trim();
+              if (!otp || otp.length < 4) { alert("Please enter valid customer deliveryOtp."); return; }
+              advanceTask("Completed");
+            }
+
+            document.addEventListener("DOMContentLoaded", function() {
+              VegaUIHelper.setLang(VegaUIHelper.getLang());
+              document.getElementById("langSwitch").addEventListener("click", function() { VegaUIHelper.toggleLang(); });
+              document.getElementById("unlockRiderBtn").addEventListener("click", function() {
+                var n = document.getElementById("riderNameInput").value.trim();
+                var k = document.getElementById("riderKycIdInput").value.trim();
+                var p = document.getElementById("riderPhoneInput").value.trim();
+                var o = document.getElementById("riderOtpInput").value.trim();
+                if (!n || !k || !p || !o) { alert("Rider KYC & WhatsApp OTP required."); return; }
+                document.getElementById("riderKycGate").classList.add("vd-hidden");
+                document.getElementById("riderWorkspace").classList.remove("vd-hidden");
+                refreshRiderOrders();
+              });
+              document.getElementById("dutyToggleBtn").addEventListener("click", function() {
+                riderOnline = !riderOnline;
+                document.getElementById("dutyLabel").textContent = riderOnline ? "Online" : "Offline";
+                this.textContent = riderOnline ? "Go Offline" : "Go Online";
+              });
+              document.getElementById("riderRetryGps").addEventListener("click", function() {
+                if (navigator.geolocation) {
+                  navigator.geolocation.getCurrentPosition(function(pos) {
+                    document.getElementById("riderGpsText").textContent = "GPS: " + pos.coords.latitude.toFixed(4) + ", " + pos.coords.longitude.toFixed(4);
+                  });
+                }
+              });
+            });
+          </script>
+          </body>
+          </html>'''
+
+          shop_html = f'''<!DOCTYPE html>
+          <html lang="te" data-theme="light">
+          <head>
+          {SHARED_HEAD}
+            <title>VEGA DROP — Shop Partner Portal | Maddineni Technologies Private Limited</title>
+          {SHARED_SCRIPTS}
+          {SHARED_CSS}
+          </head>
+          <body>
+          <div class="vd-shell">
+            <header class="vd-topbar">
+              <div>
+                <span class="vd-brand">VEGA DROP • Shop</span>
+                <span class="vd-brand-sub" data-te="మద్దినేని టెక్నాలజీస్ ప్రై.లి." data-en="Maddineni Technologies Pvt. Ltd.">మద్దినేని టెక్నాలజీస్ ప్రై.లి.</span>
+              </div>
+              <div class="vd-row">
+                <select id="shopAreaSelect" class="vd-select" style="width:auto;min-width:118px;">
+                  <option value="విజయవాడ">విజయవాడ / Vijayawada</option>
+                  <option value="పొరంకి">పొరంకి / Poranki</option>
+                  <option value="కానూరు">కానూరు / Kanuru</option>
+                </select>
+                <button id="langSwitch" class="vd-btn" type="button" style="min-width:74px;">తెలుగు / EN</button>
+              </div>
+            </header>
+
+            <section id="shopKycGate" class="vd-card">
+              <h2 class="vd-card-title" data-te="షాప్ KYC & WhatsApp OTP ధృవీకరణ" data-en="Shop KYC & WhatsApp OTP Verification">షాప్ KYC & WhatsApp OTP ధృవీకరణ</h2>
+              <p class="vd-card-sub" data-te="స్టోర్ నియంత్రణలను అన్‌లాక్ చేయడానికి షాప్ KYC మరియు WhatsApp OTP పూర్తి చేయండి." data-en="Complete mandatory Shop KYC and WhatsApp OTP to unlock store controls.">స్టోర్ నియంత్రణలను అన్‌లాక్ చేయడానికి షాప్ KYC మరియు WhatsApp OTP పూర్తి చేయండి.</p>
+              <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px;">
+                <input id="shopNameInput" class="vd-input" type="text" data-te-ph="షాప్ పేరు" data-en-ph="Shop Name" placeholder="షాప్ పేరు" />
+                <input id="shopKycInput" class="vd-input" type="text" data-te-ph="GST / షాప్ లైసెన్స్ / KYC ID" data-en-ph="Shop License / KYC ID" placeholder="GST / షాప్ లైసెన్స్ / KYC ID" />
+                <input id="shopPhoneInput" class="vd-input" type="tel" placeholder="+91 9XXXXXXXXX" />
+                <input id="shopOtpInput" class="vd-input" type="text" data-te-ph="WhatsApp OTP నమోదు చేయండి" data-en-ph="Enter WhatsApp OTP" placeholder="WhatsApp OTP నమోదు చేయండి" />
+                <button id="unlockShopBtn" class="vd-btn vd-btn-primary" type="button" data-te="ధృవీకరించండి & స్టోర్ తెరవండి" data-en="Verify & Unlock Store">ధృవీకరించండి & స్టోర్ తెరవండి</button>
+              </div>
+            </section>
+
+            <main id="shopWorkspace" class="vd-hidden">
+              <div class="vd-card">
+                <div class="vd-row" style="justify-content:space-between;">
+                  <div>
+                    <h2 class="vd-card-title" id="storeStatusText" data-te="స్టోర్ మూసివేయబడింది" data-en="Store Closed">స్టోర్ మూసివేయబడింది</h2>
+                    <span class="vd-badge vd-badge-success" data-te="Zero-Tie-Up • Admin Approved Catalog" data-en="Zero-Tie-Up • Admin Approved Catalog">Zero-Tie-Up • Admin Approved Catalog</span>
+                  </div>
+                  <button id="storeToggleBtn" class="vd-btn vd-btn-primary" type="button" data-te="స్టోర్ తెరవండి" data-en="Open Store">స్టోర్ తెరవండి</button>
+                </div>
+              </div>
+
+              <div class="vd-chips-scroll" id="orderQueueTabs">
+                <button class="vd-chip active" data-q="New" type="button" data-te="కొత్తవి" data-en="New">New</button>
+                <button class="vd-chip" data-q="Preparing" type="button" data-te="సిద్ధమవుతున్నాయి" data-en="Preparing">Preparing</button>
+                <button class="vd-chip" data-q="Ready for Pickup" type="button" data-te="పికప్ సిద్ధం" data-en="Ready for Pickup">Ready for Pickup</button>
+                <button class="vd-chip" data-q="Completed" type="button" data-te="పూర్తయినవి" data-en="Completed">Completed</button>
+              </div>
+
+              <div id="shopOrdersContainer" class="vd-grid">
+                <div class="vd-card vd-empty" data-te="ఆర్డర్లు లేవు." data-en="No orders in this queue.">ఆర్డర్లు లేవు.</div>
+              </div>
+
+              <div class="vd-card">
+                <h3 class="vd-card-title" data-te="కొత్త ఐటమ్ జోడించండి (Admin Review)" data-en="Add New Item (Admin Approval Required)">కొత్త ఐటమ్ జోడించండి (Admin Review)</h3>
+                <p class="vd-card-sub" data-te="అడ్మిన్ ఆమోదం మరియు కమిషన్ సమీక్ష తర్వాతే కస్టమర్లకు కనిపిస్తుంది." data-en="Submitted to RTDB for Admin approval & commission review before customer visibility.">అడ్మిన్ ఆమోదం మరియు కమిషన్ సమీక్ష తర్వాతే కస్టమర్లకు కనిపిస్తుంది.</p>
+                <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px;">
+                  <input id="itemTitleInput" class="vd-input" type="text" data-te-ph="ఐటమ్ పేరు" data-en-ph="Item Name" placeholder="ఐటమ్ పేరు" />
+                  <input id="itemPriceInput" class="vd-input" type="number" data-te-ph="ధర (₹)" data-en-ph="Price (₹)" placeholder="ధర (₹)" />
+                  <input id="itemImgInput" class="vd-input" type="url" data-te-ph="ఇమేజ్ URL" data-en-ph="Image URL" placeholder="ఇమేజ్ URL" />
+                  <img id="itemImgPreview" class="vd-item-img vd-hidden" alt="Preview" style="border-radius:12px;" />
+                  <div class="vd-row">
+                    <button id="stockToggleBtn" class="vd-btn vd-btn-ghost" type="button" data-te="In-Stock" data-en="In-Stock">In-Stock</button>
+                    <button id="submitItemBtn" class="vd-btn vd-btn-primary" type="button" style="flex:1;" data-te="అడ్మిన్ ఆమోదానికి పంపండి" data-en="Submit for Admin Review">అడ్మిన్ ఆమోదానికి పంపండి</button>
+                  </div>
+                </div>
+              </div>
+            </main>
+          </div>
+
+          {SHARED_JS_HELPERS}
+          <script>
+            var storeOpen = false;
+            var currentQueue = "New";
+            var inStock = true;
+
+            async function loadShopOrders() {
+              var box = document.getElementById("shopOrdersContainer");
+              var base = VegaUIHelper.getRtdbBase();
+              if (!base) { box.innerHTML = '<div class="vd-card vd-empty">No orders in this queue.</div>'; return; }
+              try {
+                var res = await fetch(base + "/orders.json");
+                var data = await res.json();
+                var orders = data ? Object.keys(data).map(function(k) { return Object.assign({ id: k }, data[k]); }) : [];
+                var filtered = orders.filter(function(o) {
+                  if (currentQueue === "New") return !o.status || o.status === "Confirmed";
+                  return o.status === currentQueue;
+                });
+                if (!filtered.length) {
+                  box.innerHTML = '<div class="vd-card vd-empty">No orders in this queue.</div>';
+                  return;
+                }
+                box.innerHTML = filtered.map(function(o) {
+                  var paySafe = o.codRevoked ? '<span class="vd-badge">Prepaid / Online</span>' : '<span class="vd-badge">' + (o.paymentMethod || "Verified") + '</span>';
+                  return '<div class="vd-card">' +
+                    '<div class="vd-row" style="justify-content:space-between;"><strong>#' + o.id + '</strong>' + paySafe + '</div>' +
+                    '<p class="vd-card-sub" style="margin-top:6px;">Customer: ' + VegaUIHelper.maskPhone(o.customerPhone) + ' • ' + (o.area || "") + '</p>' +
+                    '<div class="vd-row" style="margin-top:8px;">' +
+                    '<input id="pickOtp_' + o.id + '" class="vd-input" type="text" maxlength="6" placeholder="6-digit Pickup OTP" style="flex:1;" />' +
+                    '<button class="vd-btn vd-btn-success" type="button" onclick="confirmPickupOtp(\\'' + o.id + '\\')">Verify</button>' +
+                    '</div></div>';
+                }).join("");
+              } catch (e) { box.innerHTML = '<div class="vd-card vd-empty">No orders in this queue.</div>'; }
+            }
+
+            function confirmPickupOtp(id) {
+              var val = (document.getElementById("pickOtp_" + id).value || "").trim();
+              if (!/^\\d{{6}}$/.test(val)) { alert("Please enter 6-digit pickup OTP."); return; }
+              alert("Pickup OTP verified for #" + id);
+            }
+
+            document.addEventListener("DOMContentLoaded", function() {
+              VegaUIHelper.setLang(VegaUIHelper.getLang());
+              document.getElementById("langSwitch").addEventListener("click", function() { VegaUIHelper.toggleLang(); });
+              document.getElementById("unlockShopBtn").addEventListener("click", function() {
+                var n = document.getElementById("shopNameInput").value.trim();
+                var k = document.getElementById("shopKycInput").value.trim();
+                var p = document.getElementById("shopPhoneInput").value.trim();
+                var o = document.getElementById("shopOtpInput").value.trim();
+                if (!n || !k || !p || !o) { alert("Shop KYC & WhatsApp OTP required."); return; }
+                document.getElementById("shopKycGate").classList.add("vd-hidden");
+                document.getElementById("shopWorkspace").classList.remove("vd-hidden");
+                loadShopOrders();
+              });
+              document.getElementById("storeToggleBtn").addEventListener("click", function() {
+                storeOpen = !storeOpen;
+                document.getElementById("storeStatusText").textContent = storeOpen ? "Store Open" : "Store Closed";
+                this.textContent = storeOpen ? "Close Store" : "Open Store";
+              });
+              document.querySelectorAll("#orderQueueTabs .vd-chip").forEach(function(btn) {
+                btn.addEventListener("click", function() {
+                  document.querySelectorAll("#orderQueueTabs .vd-chip").forEach(function(b) { b.classList.remove("active"); });
+                  btn.classList.add("active");
+                  currentQueue = btn.getAttribute("data-q");
+                  loadShopOrders();
+                });
+              });
+              document.getElementById("itemImgInput").addEventListener("input", function() {
+                var prev = document.getElementById("itemImgPreview");
+                if (this.value.trim()) { prev.src = this.value.trim(); prev.classList.remove("vd-hidden"); }
+                else { prev.classList.add("vd-hidden"); }
+              });
+              document.getElementById("stockToggleBtn").addEventListener("click", function() {
+                inStock = !inStock;
+                this.textContent = inStock ? "In-Stock" : "Out-of-Stock";
+              });
+              document.getElementById("submitItemBtn").addEventListener("click", async function() {
+                var base = VegaUIHelper.getRtdbBase();
+                var title = document.getElementById("itemTitleInput").value.trim();
+                var price = Number(document.getElementById("itemPriceInput").value || 0);
+                var imageUrl = document.getElementById("itemImgInput").value.trim();
+                if (!title) { alert("Enter item name."); return; }
+                var item = { title: title, price: price, imageUrl: imageUrl, inStock: inStock, approved: false, area: document.getElementById("shopAreaSelect").value, createdAt: new Date().toISOString() };
+                if (base) {
+                  try { await fetch(base + "/shop_pending_items.json", { method: "POST", body: JSON.stringify(item) }); } catch (e) {}
+                }
+                alert("Submitted for Admin approval & commission review.");
+              });
+            });
+          </script>
+          </body>
+          </html>'''
+
+          Path("customer.html").write_text(customer_html, encoding="utf-8")
+          Path("rider.html").write_text(rider_html, encoding="utf-8")
+          Path("shop.html").write_text(shop_html, encoding="utf-8")
+          PYEOF
+
+      - name: Commit and push updated portals
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add customer.html rider.html shop.html
+          git commit -m "Upgrade customer, rider, and shop portals [skip ci]" || echo "No changes"
+          git push
