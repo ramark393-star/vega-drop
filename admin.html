@@ -1,1 +1,922 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VEGA DROP - Admin Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      min-height: 100%;
+      width: 100%;
+      background-color: #070709;
+      background-image: radial-gradient(circle at 50% 20%, #181c2b 0%, #070709 72%);
+      color: #f4f6fb;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans Telugu', sans-serif;
+    }
 
+    /* Splash Screen - Exact match with customer.html */
+    #splash-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      width: 100%;
+      height: 100%;
+      background-color: #070709;
+      background-image: radial-gradient(circle at 50% 50%, #151722 0%, #070709 70%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.55s ease, visibility 0.55s ease;
+    }
+    #splash-screen.fade-out {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .brand-title {
+      font-family: 'Syne', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: clamp(2.1rem, 8vw, 3.6rem);
+      font-weight: 800;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      text-align: center;
+      padding-left: 0.22em;
+      user-select: none;
+      background: linear-gradient(135deg, #ffffff 0%, #d4d8e8 50%, #8a94b8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 28px rgba(255, 255, 255, 0.12));
+      animation: reveal 1.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes reveal {
+      0% { opacity: 0; letter-spacing: 0.45em; transform: scale(0.95); }
+      100% { opacity: 1; letter-spacing: 0.22em; transform: scale(1); }
+    }
+
+    /* App Shell */
+    .app-shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 20px 16px 40px;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.55s ease, transform 0.55s ease;
+    }
+    .app-shell.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .topbar {
+      width: 100%;
+      max-width: 960px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+    .brand-mini {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-mini-title {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 1.2rem;
+      letter-spacing: 0.16em;
+      background: linear-gradient(135deg, #ffffff 0%, #b8c2e0 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .admin-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(99, 102, 241, 0.18);
+      border: 1px solid rgba(99, 102, 241, 0.45);
+      color: #a5b4fc;
+      text-transform: uppercase;
+    }
+
+    .lang-toggle {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 4px;
+    }
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: #9ca3af;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .lang-btn.active {
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      color: #ffffff;
+      box-shadow: 0 2px 10px rgba(99, 102, 241, 0.35);
+    }
+
+    /* Card */
+    .card {
+      width: 100%;
+      max-width: 440px;
+      background: rgba(18, 21, 32, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      padding: 28px 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(14px);
+    }
+    .login-wrap {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      margin-top: 24px;
+    }
+    .card-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: #ffffff;
+    }
+    .card-sub {
+      font-size: 0.88rem;
+      color: #9ca3af;
+      margin-bottom: 22px;
+      line-height: 1.45;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+    label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 7px;
+    }
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    input[type="text"],
+    input[type="password"] {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(7, 8, 14, 0.75);
+      color: #ffffff;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    input:focus {
+      border-color: #6366f1;
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+    }
+    .toggle-pass {
+      position: absolute;
+      right: 12px;
+      background: none;
+      border: none;
+      color: #9ca3af;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 13px 16px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      color: #ffffff;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+      margin-top: 6px;
+    }
+    .btn-primary:hover {
+      box-shadow: 0 8px 24px rgba(99, 102, 241, 0.35);
+      transform: translateY(-1px);
+    }
+    .status-msg {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      line-height: 1.4;
+      display: none;
+    }
+    .status-msg.error {
+      display: block;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+    }
+    .status-msg.success {
+      display: block;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #6ee7b7;
+    }
+
+    /* Dashboard */
+    .dashboard {
+      width: 100%;
+      max-width: 960px;
+      display: none;
+    }
+    .dashboard.active {
+      display: block;
+    }
+    .dash-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      padding: 18px 20px;
+      background: rgba(18, 21, 32, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 18px;
+    }
+    .dash-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .btn-outline {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.05);
+      color: #e2e8f0;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-danger-outline {
+      border-color: rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .stat-card {
+      background: rgba(18, 21, 32, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .stat-label {
+      font-size: 0.78rem;
+      color: #9ca3af;
+      margin-bottom: 6px;
+    }
+    .stat-value {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      padding: 10px 18px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.04);
+      color: #9ca3af;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      color: #ffffff;
+      border-color: transparent;
+    }
+
+    .list-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    .req-card {
+      background: rgba(18, 21, 32, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .req-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .req-name {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+    .req-meta {
+      font-size: 0.84rem;
+      color: #9ca3af;
+      line-height: 1.5;
+    }
+    .badge {
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .badge-pending {
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fcd34d;
+    }
+    .badge-approved, .badge-resolved {
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+    }
+    .badge-rejected {
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
+    .req-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 6px;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .btn-approve {
+      padding: 9px 16px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #059669, #10b981);
+      color: #ffffff;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-reject {
+      padding: 9px 16px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #dc2626, #ef4444);
+      color: #ffffff;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-resolve {
+      padding: 9px 16px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      color: #ffffff;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 36px 20px;
+      color: #9ca3af;
+      background: rgba(18, 21, 32, 0.6);
+      border: 1px dashed rgba(255, 255, 255, 0.14);
+      border-radius: 16px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Splash Screen -->
+  <div id="splash-screen">
+    <h1 class="brand-title">VEGA DROP</h1>
+  </div>
+
+  <!-- Main App Shell -->
+  <div id="app-shell" class="app-shell">
+    <header class="topbar">
+      <div class="brand-mini">
+        <span class="brand-mini-title">VEGA DROP</span>
+        <span class="admin-badge" data-i18n="adminBadge">ADMIN PORTAL</span>
+      </div>
+      <div class="lang-toggle" role="group" aria-label="Language">
+        <button type="button" class="lang-btn active" id="btn-lang-en">English</button>
+        <button type="button" class="lang-btn" id="btn-lang-te">తెలుగు</button>
+      </div>
+    </header>
+
+    <!-- Admin Login View -->
+    <section id="login-view" class="login-wrap">
+      <div class="card">
+        <h2 class="card-title" data-i18n="loginTitle">Admin Login</h2>
+        <p class="card-sub" data-i18n="loginSub">Enter authorized administrator credentials to manage customer KYC approvals and support requests.</p>
+        <form id="admin-login-form" autocomplete="off">
+          <div class="form-group">
+            <label for="admin-username" data-i18n="usernameLabel">Admin Username</label>
+            <input type="text" id="admin-username" data-i18n-placeholder="usernamePh" placeholder="Enter username" required />
+          </div>
+          <div class="form-group">
+            <label for="admin-password" data-i18n="passwordLabel">Password</label>
+            <div class="input-wrap">
+              <input type="password" id="admin-password" data-i18n-placeholder="passwordPh" placeholder="Enter password" required />
+              <button type="button" class="toggle-pass" id="toggle-pass-btn" data-i18n="showBtn">Show</button>
+            </div>
+          </div>
+          <button type="submit" class="btn-primary" data-i18n="loginBtn">Login to Dashboard</button>
+          <div id="login-status" class="status-msg"></div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Admin Dashboard View -->
+    <main id="dashboard-view" class="dashboard">
+      <div class="dash-header">
+        <div>
+          <h2 class="card-title" data-i18n="dashTitle">Admin Approval Dashboard</h2>
+          <p class="card-sub" style="margin-bottom:0;" data-i18n="dashSub">Logged in as ABHIRAM • Live localStorage sync with Customer App</p>
+        </div>
+        <div class="dash-actions">
+          <button type="button" class="btn-outline" id="refresh-btn" data-i18n="refreshBtn">Refresh</button>
+          <button type="button" class="btn-outline btn-danger-outline" id="logout-btn" data-i18n="logoutBtn">Logout</button>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label" data-i18n="statTotal">Total Applications</div>
+          <div class="stat-value" id="stat-total">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label" data-i18n="statPending">Pending KYC</div>
+          <div class="stat-value" id="stat-pending">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label" data-i18n="statApproved">Approved</div>
+          <div class="stat-value" id="stat-approved">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label" data-i18n="statComplaints">Help Requests</div>
+          <div class="stat-value" id="stat-complaints">0</div>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button type="button" class="tab-btn active" id="tab-kyc" data-i18n="tabKyc">Customer Sign Up / Min KYC</button>
+        <button type="button" class="tab-btn" id="tab-help" data-i18n="tabHelp">Help &amp; Complaint Verification</button>
+      </div>
+
+      <section id="panel-kyc" class="list-grid"></section>
+      <section id="panel-help" class="list-grid" style="display:none;"></section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_CUSTOMERS = 'vegadrop_customers';
+      const STORAGE_COMPLAINTS = 'vegadrop_complaints';
+      const STORAGE_LANG = 'vegadrop_admin_lang';
+
+      let currentLang = localStorage.getItem(STORAGE_LANG) || 'en';
+      let activeTab = 'kyc';
+
+      const i18n = {
+        en: {
+          adminBadge: 'ADMIN PORTAL',
+          loginTitle: 'Admin Login',
+          loginSub: 'Enter authorized administrator credentials to manage customer KYC approvals and support requests.',
+          usernameLabel: 'Admin Username',
+          usernamePh: 'Enter username (CAPITAL LETTERS)',
+          passwordLabel: 'Password',
+          passwordPh: 'Enter password',
+          showBtn: 'Show',
+          hideBtn: 'Hide',
+          loginBtn: 'Login to Dashboard',
+          loginErrUser: 'Invalid username! Only exact uppercase "ABHIRAM" is accepted.',
+          loginErrPass: 'Invalid password! Please enter the exact admin password.',
+          dashTitle: 'Admin Approval Dashboard',
+          dashSub: 'Logged in as ABHIRAM • Live sync with Customer App',
+          refreshBtn: 'Refresh',
+          logoutBtn: 'Logout',
+          statTotal: 'Total Applications',
+          statPending: 'Pending KYC',
+          statApproved: 'Approved',
+          statComplaints: 'Help Requests',
+          tabKyc: 'Customer Sign Up / Min KYC',
+          tabHelp: 'Help & Complaint Verification',
+          kycIdLabel: 'KYC ID',
+          addressLabel: 'Address',
+          mobileLabel: 'Mobile',
+          submittedLabel: 'Submitted',
+          demoTag: 'DEMO SAMPLE',
+          statusPending: 'Pending Approval',
+          statusApproved: 'Approved',
+          statusRejected: 'Rejected',
+          statusHelpPending: 'Pending Verification',
+          statusHelpResolved: 'Verified & Resolved',
+          approveBtn: 'Approve / Grant Access',
+          rejectBtn: 'Reject',
+          resolveBtn: 'Verify & Resolve',
+          emptyKyc: 'No customer Sign Up / KYC applications found.',
+          emptyHelp: 'No help or complaint verification requests found.',
+          issueLabel: 'Issue Details'
+        },
+        te: {
+          adminBadge: 'అడ్మిన్ పోర్టల్',
+          loginTitle: 'అడ్మిన్ లాగిన్',
+          loginSub: 'కస్టమర్ KYC అప్రూవల్స్ మరియు సహాయ అభ్యర్థనలను నిర్వహించడానికి అడ్మిన్ వివరాలను నమోదు చేయండి.',
+          usernameLabel: 'అడ్మిన్ యూజర్ నేమ్',
+          usernamePh: 'యూజర్ నేమ్ (క్యాపిటల్ అక్షరాలలో)',
+          passwordLabel: 'పాస్‌వర్డ్',
+          passwordPh: 'పాస్‌వర్డ్ నమోదు చేయండి',
+          showBtn: 'చూపించు',
+          hideBtn: 'దాచు',
+          loginBtn: 'డ్యాష్‌బోర్డ్‌లోకి లాగిన్ అవ్వండి',
+          loginErrUser: 'చెల్లని యూజర్ నేమ్! కచ్చితంగా పెద్ద అక్షరాలలో "ABHIRAM" మాత్రమే అంగీకరించబడుతుంది.',
+          loginErrPass: 'తప్పు పాస్‌వర్డ్! దయచేసి సరైన అడ్మిన్ పాస్‌వర్డ్ నమోదు చేయండి.',
+          dashTitle: 'అడ్మిన్ యాక్సెస్ & అప్రూవల్ డ్యాష్‌బోర్డ్',
+          dashSub: 'ABHIRAM గా లాగిన్ అయ్యారు • కస్టమర్ యాప్‌తో లైవ్ సింక్',
+          refreshBtn: 'రీఫ్రెష్',
+          logoutBtn: 'లాగ్ అవుట్',
+          statTotal: 'మొత్తం అప్లికేషన్లు',
+          statPending: 'పెండింగ్ KYC',
+          statApproved: 'అప్రూవ్ అయినవి',
+          statComplaints: 'హెల్ప్ రిక్వెస్ట్‌లు',
+          tabKyc: 'కస్టమర్ సైన్ అప్ / మినిమం KYC',
+          tabHelp: 'హెల్ప్ & కంప్లైంట్ వెరిఫికేషన్',
+          kycIdLabel: 'KYC ఐడి',
+          addressLabel: 'చిరునామా',
+          mobileLabel: 'మొబైల్',
+          submittedLabel: 'సమర్పించిన సమయం',
+          demoTag: 'డెమో సాంపిల్',
+          statusPending: 'అప్రూవల్ పెండింగ్',
+          statusApproved: 'అప్రూవ్ చేయబడింది',
+          statusRejected: 'తిరస్కరించబడింది',
+          statusHelpPending: 'వెరిఫికేషన్ పెండింగ్',
+          statusHelpResolved: 'వెరిఫై & పరిష్కరించబడింది',
+          approveBtn: 'Approve / యాక్సెస్ ఇవ్వండి',
+          rejectBtn: 'Reject / తిరస్కరించండి',
+          resolveBtn: 'Verify & Resolve / పరిష్కరించండి',
+          emptyKyc: 'కస్టమర్ సైన్ అప్ / KYC అప్లికేషన్లు లేవు.',
+          emptyHelp: 'హెల్ప్ లేదా కంప్లైంట్ రిక్వెస్ట్‌లు లేవు.',
+          issueLabel: 'సమస్య వివరాలు'
+        }
+      };
+
+      function seedDemoData() {
+        let customers = [];
+        try {
+          customers = JSON.parse(localStorage.getItem(STORAGE_CUSTOMERS) || '[]');
+        } catch (e) { customers = []; }
+        if (!Array.isArray(customers) || customers.length === 0) {
+          customers = [
+            {
+              id: 'demo_cust_1',
+              name: 'Ravi Kumar',
+              kycId: 'AADHAAR-4829-1102',
+              address: 'Benz Circle, Vijayawada, AP',
+              mobile: '9848012345',
+              status: 'pending',
+              isDemo: true,
+              submittedAt: '2025-05-10 10:15 AM'
+            },
+            {
+              id: 'demo_cust_2',
+              name: 'Lakshmi Devi',
+              kycId: 'PAN-BKLP9281Q',
+              address: 'Patamata, Vijayawada, AP',
+              mobile: '9989054321',
+              status: 'pending',
+              isDemo: true,
+              submittedAt: '2025-05-10 11:05 AM'
+            },
+            {
+              id: 'demo_cust_3',
+              name: 'Suresh Babu',
+              kycId: 'AADHAAR-7741-9034',
+              address: 'Gollapudi, Vijayawada, AP',
+              mobile: '9121067890',
+              status: 'approved',
+              isDemo: true,
+              submittedAt: '2025-05-09 04:40 PM'
+            }
+          ];
+          localStorage.setItem(STORAGE_CUSTOMERS, JSON.stringify(customers));
+        }
+
+        let complaints = [];
+        try {
+          complaints = JSON.parse(localStorage.getItem(STORAGE_COMPLAINTS) || '[]');
+        } catch (e) { complaints = []; }
+        if (!Array.isArray(complaints) || complaints.length === 0) {
+          complaints = [
+            {
+              id: 'demo_comp_1',
+              mobile: '9848012345',
+              details: 'KYC verification taking longer than expected. Please approve access.',
+              status: 'pending',
+              isDemo: true,
+              submittedAt: '2025-05-10 11:30 AM'
+            },
+            {
+              id: 'demo_comp_2',
+              mobile: '9989054321',
+              details: 'Need address update confirmation for delivery drop point.',
+              status: 'resolved',
+              isDemo: true,
+              submittedAt: '2025-05-09 03:20 PM'
+            }
+          ];
+          localStorage.setItem(STORAGE_COMPLAINTS, JSON.stringify(complaints));
+        }
+      }
+
+      function applyLanguage() {
+        const t = i18n[currentLang];
+        document.getElementById('btn-lang-en').classList.toggle('active', currentLang === 'en');
+        document.getElementById('btn-lang-te').classList.toggle('active', currentLang === 'te');
+
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+          const key = el.getAttribute('data-i18n');
+          if (t[key]) el.textContent = t[key];
+        });
+        document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+          const key = el.getAttribute('data-i18n-placeholder');
+          if (t[key]) el.setAttribute('placeholder', t[key]);
+        });
+        const passInput = document.getElementById('admin-password');
+        const toggleBtn = document.getElementById('toggle-pass-btn');
+        if (passInput && toggleBtn) {
+          toggleBtn.textContent = passInput.type === 'password' ? t.showBtn : t.hideBtn;
+        }
+        renderDashboard();
+      }
+
+      function getCustomers() {
+        try {
+          return JSON.parse(localStorage.getItem(STORAGE_CUSTOMERS) || '[]');
+        } catch (e) { return []; }
+      }
+
+      function getComplaints() {
+        try {
+          return JSON.parse(localStorage.getItem(STORAGE_COMPLAINTS) || '[]');
+        } catch (e) { return []; }
+      }
+
+      function updateCustomerStatus(id, newStatus) {
+        const customers = getCustomers().map(c => {
+          if (c.id === id) {
+            return Object.assign({}, c, { status: newStatus, updatedAt: new Date().toISOString() });
+          }
+          return c;
+        });
+        localStorage.setItem(STORAGE_CUSTOMERS, JSON.stringify(customers));
+        renderDashboard();
+      }
+
+      function resolveComplaint(id) {
+        const complaints = getComplaints().map(c => {
+          if (c.id === id) {
+            return Object.assign({}, c, { status: 'resolved', resolvedAt: new Date().toISOString() });
+          }
+          return c;
+        });
+        localStorage.setItem(STORAGE_COMPLAINTS, JSON.stringify(complaints));
+        renderDashboard();
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function renderDashboard() {
+        const t = i18n[currentLang];
+        const customers = getCustomers();
+        const complaints = getComplaints();
+
+        document.getElementById('stat-total').textContent = customers.length;
+        document.getElementById('stat-pending').textContent = customers.filter(c => c.status === 'pending').length;
+        document.getElementById('stat-approved').textContent = customers.filter(c => c.status === 'approved').length;
+        document.getElementById('stat-complaints').textContent = complaints.length;
+
+        const kycPanel = document.getElementById('panel-kyc');
+        if (customers.length === 0) {
+          kycPanel.innerHTML = '<div class="empty-state">' + escapeHtml(t.emptyKyc) + '</div>';
+        } else {
+          kycPanel.innerHTML = customers.map(c => {
+            const badgeClass = c.status === 'approved' ? 'badge-approved' : (c.status === 'rejected' ? 'badge-rejected' : 'badge-pending');
+            const statusText = c.status === 'approved' ? t.statusApproved : (c.status === 'rejected' ? t.statusRejected : t.statusPending);
+            const demoBadge = c.isDemo ? ' <span class="admin-badge" style="margin-left:6px;">' + escapeHtml(t.demoTag) + '</span>' : '';
+            return `
+              <div class="req-card">
+                <div class="req-top">
+                  <div>
+                    <div class="req-name">${escapeHtml(c.name)}${demoBadge}</div>
+                    <div class="req-meta">
+                      <div><strong>${escapeHtml(t.kycIdLabel)}:</strong> ${escapeHtml(c.kycId)}</div>
+                      <div><strong>${escapeHtml(t.addressLabel)}:</strong> ${escapeHtml(c.address)}</div>
+                      ${c.mobile ? `<div><strong>${escapeHtml(t.mobileLabel)}:</strong> ${escapeHtml(c.mobile)}</div>` : ''}
+                      <div><strong>${escapeHtml(t.submittedLabel)}:</strong> ${escapeHtml(c.submittedAt || '')}</div>
+                    </div>
+                  </div>
+                  <span class="badge ${badgeClass}">${escapeHtml(statusText)}</span>
+                </div>
+                <div class="req-actions">
+                  <button type="button" class="btn-approve" data-action="approve" data-id="${escapeHtml(c.id)}">${escapeHtml(t.approveBtn)}</button>
+                  <button type="button" class="btn-reject" data-action="reject" data-id="${escapeHtml(c.id)}">${escapeHtml(t.rejectBtn)}</button>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        const helpPanel = document.getElementById('panel-help');
+        if (complaints.length === 0) {
+          helpPanel.innerHTML = '<div class="empty-state">' + escapeHtml(t.emptyHelp) + '</div>';
+        } else {
+          helpPanel.innerHTML = complaints.map(c => {
+            const isResolved = c.status === 'resolved';
+            const badgeClass = isResolved ? 'badge-resolved' : 'badge-pending';
+            const statusText = isResolved ? t.statusHelpResolved : t.statusHelpPending;
+            const demoBadge = c.isDemo ? ' <span class="admin-badge" style="margin-left:6px;">' + escapeHtml(t.demoTag) + '</span>' : '';
+            return `
+              <div class="req-card">
+                <div class="req-top">
+                  <div>
+                    <div class="req-name">${escapeHtml(t.mobileLabel)}: ${escapeHtml(c.mobile)}${demoBadge}</div>
+                    <div class="req-meta">
+                      <div><strong>${escapeHtml(t.issueLabel)}:</strong> ${escapeHtml(c.details)}</div>
+                      <div><strong>${escapeHtml(t.submittedLabel)}:</strong> ${escapeHtml(c.submittedAt || '')}</div>
+                    </div>
+                  </div>
+                  <span class="badge ${badgeClass}">${escapeHtml(statusText)}</span>
+                </div>
+                ${!isResolved ? `
+                <div class="req-actions">
+                  <button type="button" class="btn-resolve" data-action="resolve" data-id="${escapeHtml(c.id)}">${escapeHtml(t.resolveBtn)}</button>
+                </div>` : ''}
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      document.addEventListener('DOMContentLoaded', () => {
+        seedDemoData();
+
+        // Splash screen 2.5s exact animation
+        setTimeout(() => {
+          document.getElementById('splash-screen').classList.add('fade-out');
+          document.getElementById('app-shell').classList.add('visible');
+        }, 2500);
+
+        document.getElementById('btn-lang-en').addEventListener('click', () => {
+          currentLang = 'en';
+          localStorage.setItem(STORAGE_LANG, currentLang);
+          applyLanguage();
+        });
+        document.getElementById('btn-lang-te').addEventListener('click', () => {
+          currentLang = 'te';
+          localStorage.setItem(STORAGE_LANG, currentLang);
+          applyLanguage();
+        });
+
+        document.getElementById('toggle-pass-btn').addEventListener('click', () => {
+          const passInput = document.getElementById('admin-password');
+          const t = i18n[currentLang];
+          if (passInput.type === 'password') {
+            passInput.type = 'text';
+            document.getElementById('toggle-pass-btn').textContent = t.hideBtn;
+          } else {
+            passInput.type = 'password';
+            document.getElementById('toggle-pass-btn').textContent = t.showBtn;
+          }
+        });
+
+        document.getElementById('admin-login-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const t = i18n[currentLang];
+          const username = document.getElementById('admin-username').value.trim();
+          const password = document.getElementById('admin-password').value;
+          const statusEl = document.getElementById('login-status');
+
+          if (username !== 'ABHIRAM') {
+            statusEl.className = 'status-msg error';
+            statusEl.textContent = t.loginErrUser;
+            return;
+          }
+          if (password !== 'Ramadevi@1991') {
+            statusEl.className = 'status-msg error';
+            statusEl.textContent = t.loginErrPass;
+            return;
+          }
+
+          statusEl.className = 'status-msg';
+          statusEl.style.display = 'none';
+          document.getElementById('login-view').style.display = 'none';
+          document.getElementById('dashboard-view').classList.add('active');
+          renderDashboard();
+        });
+
+        document.getElementById('logout-btn').addEventListener('click', () => {
+          document.getElementById('dashboard-view').classList.remove('active');
+          document.getElementById('login-view').style.display = 'flex';
+          document.getElementById('admin-password').value = '';
+        });
+
+        document.getElementById('refresh-btn').addEventListener('click', () => {
+          renderDashboard();
+        });
+
+        document.getElementById('tab-kyc').addEventListener('click', () => {
+          activeTab = 'kyc';
+          document.getElementById('tab-kyc').classList.add('active');
+          document.getElementById('tab-help').classList.remove('active');
+          document.getElementById('panel-kyc').style.display = 'grid';
+          document.getElementById('panel-help').style.display = 'none';
+        });
+
+        document.getElementById('tab-help').addEventListener('click', () => {
+          activeTab = 'help';
+          document.getElementById('tab-help').classList.add('active');
+          document.getElementById('tab-kyc').classList.remove('active');
+          document.getElementById('panel-help').style.display = 'grid';
+          document.getElementById('panel-kyc').style.display = 'none';
+        });
+
+        document.getElementById('panel-kyc').addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-action]');
+          if (!btn) return;
+          const id = btn.getAttribute('data-id');
+          const action = btn.getAttribute('data-action');
+          if (action === 'approve') updateCustomerStatus(id, 'approved');
+          if (action === 'reject') updateCustomerStatus(id, 'rejected');
+        });
+
+        document.getElementById('panel-help').addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-action="resolve"]');
+          if (!btn) return;
+          resolveComplaint(btn.getAttribute('data-id'));
+        });
+
+        window.addEventListener('storage', (e) => {
+          if (e.key === STORAGE_CUSTOMERS || e.key === STORAGE_COMPLAINTS) {
+            renderDashboard();
+          }
+        });
+
+        applyLanguage();
+      });
+    })();
+  </script>
+</body>
+</html>
