@@ -11,767 +11,616 @@
       --text: #f1f5f9; --muted: #94a3b8; --primary: #22c55e; --accent: #38bdf8;
       --warn: #f59e0b; --danger: #ef4444;
     }
-    body { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
     .hidden { display: none !important; }
     #splash-screen {
-      position: fixed; inset: 0; z-index: 9999; background: radial-gradient(circle at top, #1e1b4b, #070913 70%);
-      display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px;
+      position: fixed; inset: 0; z-index: 9999; background: linear-gradient(135deg, #070913, #0f172a);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
       transition: opacity 0.4s ease;
     }
     .splash-logo {
-      width: 80px; height: 80px; border-radius: 20px; background: linear-gradient(135deg, #22c55e, #0ea5e9);
-      display: grid; place-items: center; font-size: 34px; font-weight: 800; color: #fff; margin-bottom: 14px;
-      box-shadow: 0 12px 30px rgba(14,165,233,0.35);
+      width: 74px; height: 74px; border-radius: 20px; background: linear-gradient(135deg, #22c55e, #38bdf8);
+      display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 800; color: #070913;
+      margin-bottom: 12px;
     }
     .topbar {
-      position: sticky; top: 0; z-index: 50; background: rgba(7,9,19,0.94); backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border); padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      display: flex; align-items: center; justify-content: space-between; padding: 14px 18px;
+      background: var(--panel); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100;
     }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 17px; }
-    .brand-badge { width: 32px; height: 32px; border-radius: 9px; background: linear-gradient(135deg, #22c55e, #0ea5e9); display: grid; place-items: center; font-size: 14px; }
-    .lang-toggle { display: flex; background: var(--panel); border: 1px solid var(--border); border-radius: 9px; overflow: hidden; }
-    .lang-btn { border: none; background: transparent; color: var(--muted); padding: 6px 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
-    .lang-btn.active { background: var(--primary); color: #052e16; }
-    .btn {
-      border: none; border-radius: 9px; padding: 9px 13px; font-weight: 600; font-size: 13px; cursor: pointer;
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: 0.15s;
+    .brand { font-size: 18px; font-weight: 800; color: var(--primary); }
+    .topbar-actions { display: flex; gap: 8px; align-items: center; }
+    .lang-btn, .btn-sm {
+      padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--card); color: var(--text); font-size: 12px; font-weight: 700; cursor: pointer;
     }
-    .btn-primary { background: var(--primary); color: #052e16; }
-    .btn-accent { background: var(--accent); color: #082f49; }
-    .btn-secondary { background: var(--card); color: var(--text); border: 1px solid var(--border); }
-    .btn-warn { background: rgba(245,158,11,0.18); color: #fbbf24; border: 1px solid rgba(245,158,11,0.35); }
-    .btn-danger { background: rgba(239,68,68,0.18); color: #fca5a5; border: 1px solid rgba(239,68,68,0.35); }
-    .btn-sm { padding: 6px 10px; font-size: 12px; }
-    .login-wrap { max-width: 420px; margin: 40px auto; padding: 0 16px; }
-    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-bottom: 14px; }
+    .lang-btn.active { background: var(--primary); color: #070913; border-color: var(--primary); }
+    .container { max-width: 960px; margin: 18px auto; padding: 0 14px 50px; }
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+      padding: 18px; margin-bottom: 16px;
+    }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .tab-btn {
+      padding: 9px 14px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--card); color: var(--muted); font-weight: 700; cursor: pointer; font-size: 13px;
+    }
+    .tab-btn.active { background: var(--primary); color: #070913; border-color: var(--primary); }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
     .form-group { margin-bottom: 12px; }
-    .form-group label { display: block; font-size: 12px; font-weight: 600; color: #cbd5e1; margin-bottom: 5px; }
+    .form-group label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
     .form-control {
-      width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text);
-      border-radius: 9px; padding: 9px 11px; font-size: 13px; outline: none;
+      width: 100%; padding: 9px 11px; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--card); color: var(--text); font-size: 13px; outline: none;
     }
-    .form-control:focus { border-color: var(--accent); }
-    .layout { display: grid; grid-template-columns: 240px 1fr; gap: 16px; max-width: 1280px; margin: 16px auto; padding: 0 16px 40px; }
-    @media (max-width: 820px) { .layout { grid-template-columns: 1fr; } }
-    .menu-col { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 12px; height: fit-content; }
-    .menu-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); margin: 4px 6px 10px; font-weight: 700; }
-    .menu-btn {
-      width: 100%; text-align: left; background: transparent; border: 1px solid transparent; color: var(--muted);
-      padding: 10px 12px; border-radius: 10px; font-weight: 600; font-size: 13px; cursor: pointer;
-      display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;
+    .upload-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .upload-box {
+      border: 1px dashed rgba(56,189,248,0.45); border-radius: 9px; padding: 8px;
+      background: rgba(56,189,248,0.05); text-align: center;
     }
-    .menu-btn.active { background: rgba(56,189,248,0.14); border-color: rgba(56,189,248,0.4); color: #7dd3fc; }
-    .count-pill { background: var(--card); border: 1px solid var(--border); padding: 2px 8px; border-radius: 999px; font-size: 11px; }
-    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
-    .filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
-    .pill { padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer; }
-    .pill.active { background: var(--accent); color: #082f49; border-color: var(--accent); }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
-    .kyc-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
-    .kyc-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
-    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; text-transform: uppercase; }
-    .badge-pending, .badge-open { background: rgba(245,158,11,0.18); color: #fbbf24; }
-    .badge-approved, .badge-resolved { background: rgba(34,197,94,0.18); color: #4ade80; }
-    .badge-rejected { background: rgba(239,68,68,0.18); color: #f87171; }
-    .kv-list { font-size: 12.5px; color: #cbd5e1; display: grid; gap: 4px; margin-bottom: 10px; }
-    .thumbs { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
-    .thumb-item { border: 1px solid var(--border); border-radius: 8px; padding: 4px; background: var(--bg); text-align: center; cursor: pointer; }
-    .thumb-item img { width: 78px; height: 58px; object-fit: cover; border-radius: 6px; display: block; }
-    .thumb-item span { font-size: 10px; color: var(--muted); display: block; margin-top: 3px; }
-    .card-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-    .selfie-box { border: 1px dashed var(--accent); border-radius: 10px; padding: 10px; background: rgba(14,165,233,0.06); }
-    .selfie-video { width: 100%; max-width: 260px; border-radius: 8px; border: 1px solid var(--border); margin-top: 8px; display: block; }
-    .muted { color: var(--muted); font-size: 12px; }
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.82); z-index: 300; display: grid; place-items: center; padding: 16px; }
-    .modal-img { max-width: 95vw; max-height: 85vh; border-radius: 12px; border: 1px solid var(--border); }
-    details.add-box { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 14px; }
-    details.add-box summary { cursor: pointer; font-weight: 700; font-size: 14px; color: var(--accent); }
+    .upload-box span { display: block; font-size: 11px; color: var(--accent); font-weight: 700; margin-bottom: 4px; }
+    .ocr-status {
+      padding: 9px 12px; border-radius: 9px; font-size: 12px; font-weight: 700; margin-bottom: 12px;
+      background: rgba(56,189,248,0.14); border: 1px solid rgba(56,189,248,0.4); color: var(--accent);
+    }
+    .ocr-status.done {
+      background: rgba(34,197,94,0.14); border-color: rgba(34,197,94,0.4); color: var(--primary);
+    }
+    .btn { padding: 10px 14px; border-radius: 9px; border: none; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .btn-primary { background: var(--primary); color: #070913; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-warn { background: var(--warn); color: #070913; }
+    .item-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 14px; margin-bottom: 12px;
+    }
+    .thumbs-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+    .thumb-box {
+      width: 112px; background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
+      padding: 5px; text-align: center; cursor: pointer;
+    }
+    .thumb-box img { width: 100%; height: 72px; object-fit: cover; border-radius: 6px; display: block; }
+    .thumb-box span { display: block; font-size: 10px; color: var(--accent); margin-top: 4px; font-weight: 700; }
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .badge-pending { background: rgba(245,158,11,0.18); color: var(--warn); }
+    .badge-approved { background: rgba(34,197,94,0.18); color: var(--primary); }
+    .badge-rejected { background: rgba(239,68,68,0.18); color: var(--danger); }
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.82); display: flex; align-items: center;
+      justify-content: center; z-index: 900; padding: 16px;
+    }
   </style>
 </head>
 <body>
   <div id="splash-screen">
     <div class="splash-logo">VD</div>
-    <h1 style="font-size:24px;font-weight:800">VEGA DROP ADMIN</h1>
-    <p class="muted" id="splash-sub" style="margin-top:6px">Regulatory KYC &amp; Operations Control</p>
+    <h2>VEGA DROP ADMIN</h2>
+    <p id="splash-sub" style="color:#94a3b8;font-size:13px;margin-top:6px;">KYC & Operations Control</p>
   </div>
 
   <header class="topbar">
-    <div class="brand">
-      <div class="brand-badge">VD</div>
-      <span id="hdr-title">VEGA DROP Admin</span>
-    </div>
-    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-      <div class="lang-toggle">
-        <button type="button" class="lang-btn active" id="lang-en">EN</button>
-        <button type="button" class="lang-btn" id="lang-te">తెలుగు</button>
-      </div>
-      <button type="button" class="btn btn-warn btn-sm hidden" id="btn-clear-demo">Clear All Demo Data</button>
-      <button type="button" class="btn btn-danger btn-sm hidden" id="btn-logout">Logout</button>
+    <div class="brand">VEGA DROP <span style="font-size:12px;color:#94a3b8;">Admin</span></div>
+    <div class="topbar-actions">
+      <button type="button" class="lang-btn active" id="lang-en" onclick="applyLang('en')">EN</button>
+      <button type="button" class="lang-btn" id="lang-te" onclick="applyLang('te')">తెలుగు</button>
+      <button type="button" class="btn-sm hidden" id="btn-admin-logout" onclick="adminLogout()">Logout</button>
     </div>
   </header>
 
-  <section id="login-section" class="login-wrap">
-    <div class="card">
-      <h2 id="login-title" style="margin-bottom:6px">Admin Login</h2>
-      <p class="muted" id="login-sub" style="margin-bottom:14px">Sign in with Admin credentials (No selfie required).</p>
+  <main class="container">
+    <section id="admin-login-card" class="card" style="max-width:420px;margin:30px auto;">
+      <h2 style="font-size:18px;margin-bottom:14px;" id="lbl-login-title">Admin Portal Login</h2>
       <form id="admin-login-form">
         <div class="form-group">
-          <label for="adm-user" id="lbl-adm-user">Username</label>
-          <input type="text" id="adm-user" class="form-control" required placeholder="ABHIRAM" />
+          <label id="lbl-admin-name">Admin Name</label>
+          <input type="text" id="admin-name" class="form-control" required placeholder="ABHIRAM" value="ABHIRAM" />
         </div>
         <div class="form-group">
-          <label for="adm-pass" id="lbl-adm-pass">Password</label>
-          <div style="display:flex;gap:6px">
-            <input type="password" id="adm-pass" class="form-control" required placeholder="••••••••" />
-            <button type="button" class="btn btn-secondary btn-sm" id="toggle-pass">👁</button>
-          </div>
+          <label id="lbl-admin-pin">Admin PIN</label>
+          <input type="password" id="admin-pin" class="form-control" required placeholder="Enter PIN (default: 1234)" value="1234" />
         </div>
-        <button type="submit" class="btn btn-primary" style="width:100%" id="btn-login">Login</button>
+        <button type="submit" class="btn btn-primary" style="width:100%;" id="btn-admin-login">Login to Admin</button>
       </form>
-    </div>
-  </section>
+    </section>
 
-  <main id="dashboard-section" class="layout hidden">
-    <aside class="menu-col">
-      <div class="menu-title" id="menu-title">KYC &amp; Operations</div>
-      <button type="button" class="menu-btn active" data-tab="customers" id="nav-customers">
-        <span id="txt-nav-customers">Customers</span>
-        <span class="count-pill" id="cnt-customers">0</span>
-      </button>
-      <button type="button" class="menu-btn" data-tab="riders" id="nav-riders">
-        <span id="txt-nav-riders">Riders</span>
-        <span class="count-pill" id="cnt-riders">0</span>
-      </button>
-      <button type="button" class="menu-btn" data-tab="shops" id="nav-shops">
-        <span id="txt-nav-shops">Shops &amp; Restaurants</span>
-        <span class="count-pill" id="cnt-shops">0</span>
-      </button>
-      <button type="button" class="menu-btn" data-tab="support" id="nav-support">
-        <span id="txt-nav-support">Support Team</span>
-        <span class="count-pill" id="cnt-support">0</span>
-      </button>
-    </aside>
-
-    <section>
-      <!-- 1. CUSTOMERS TAB -->
-      <div id="tab-customers" class="tab-panel">
-        <div class="toolbar">
-          <h2 id="title-customers">Customer Minimum KYC (No Selfie)</h2>
-          <div class="filter-pills">
-            <button type="button" class="pill active" data-filter="all" id="flt-all">All</button>
-            <button type="button" class="pill" data-filter="pending" id="flt-pending">Pending</button>
-            <button type="button" class="pill" data-filter="approved" id="flt-approved">Approved</button>
-            <button type="button" class="pill" data-filter="rejected" id="flt-rejected">Rejected</button>
-          </div>
-        </div>
-        <div id="customers-list"></div>
+    <section id="admin-dashboard" class="hidden">
+      <div class="tabs">
+        <button type="button" class="tab-btn active" onclick="switchAdminTab('customers', this)" id="tab-btn-customers">Customers</button>
+        <button type="button" class="tab-btn" onclick="switchAdminTab('riders', this)" id="tab-btn-riders">Riders</button>
+        <button type="button" class="tab-btn" onclick="switchAdminTab('shops', this)" id="tab-btn-shops">Shops & Restaurants</button>
+        <button type="button" class="tab-btn" onclick="switchAdminTab('support', this)" id="tab-btn-support">Support Team</button>
       </div>
 
-      <!-- 2. RIDERS TAB -->
-      <div id="tab-riders" class="tab-panel hidden">
-        <div class="toolbar">
-          <h2 id="title-riders">Delivery Riders KYC (Live Selfie Mandatory)</h2>
+      <div id="tab-customers" class="tab-pane">
+        <div class="card">
+          <h3 style="margin-bottom:10px;" id="lbl-cust-list">Customer KYC Requests</h3>
+          <div id="customers-list"></div>
         </div>
-        <details class="add-box" open>
-          <summary id="sum-add-rider">+ Add / Submit New Rider KYC</summary>
-          <form id="rider-form" style="margin-top:12px">
-            <div class="grid-2">
-              <div class="form-group"><label id="lbl-r-name">Rider Name *</label><input type="text" id="r-name" class="form-control" required /></div>
-              <div class="form-group"><label id="lbl-r-mobile">Mobile Number *</label><input type="tel" id="r-mobile" class="form-control" required pattern="[0-9]{10}" maxlength="10" /></div>
-              <div class="form-group"><label id="lbl-r-aadhaar-no">Aadhaar Number *</label><input type="text" id="r-aadhaar-no" class="form-control" required /></div>
-              <div class="form-group"><label id="lbl-r-aadhaar-photo">Aadhaar Photo *</label><input type="file" id="r-aadhaar-photo" accept="image/*" class="form-control" required /></div>
-              <div class="form-group"><label id="lbl-r-pan-no">PAN Number *</label><input type="text" id="r-pan-no" class="form-control" required /></div>
-              <div class="form-group"><label id="lbl-r-pan-photo">PAN Photo *</label><input type="file" id="r-pan-photo" accept="image/*" class="form-control" required /></div>
-              <div class="form-group"><label id="lbl-r-dl-no">Driving License No *</label><input type="text" id="r-dl-no" class="form-control" required /></div>
-              <div class="form-group"><label id="lbl-r-dl-photo">Driving License Photo *</label><input type="file" id="r-dl-photo" accept="image/*" class="form-control" required /></div>
-              <div class="form-group"><label id="lbl-r-rc-no">Vehicle RC Number *</label><input type="text" id="r-rc-no" class="form-control" required /></div>
-              <div class="form-group"><label id="lbl-r-rc-photo">Vehicle RC Photo *</label><input type="file" id="r-rc-photo" accept="image/*" class="form-control" required /></div>
-              <div class="form-group"><label id="lbl-r-bank">Bank Account &amp; IFSC *</label><input type="text" id="r-bank" class="form-control" required placeholder="Acct No / IFSC" /></div>
-            </div>
-            <div class="form-group selfie-box">
-              <label id="lbl-r-selfie">Rider Live Selfie Photo (Mandatory) *</label>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
-                <button type="button" class="btn btn-accent btn-sm" id="r-cam-start">Start Camera</button>
-                <button type="button" class="btn btn-primary btn-sm hidden" id="r-cam-snap">Capture Selfie</button>
-                <input type="file" id="r-selfie-file" accept="image/*" capture="user" class="form-control" style="max-width:230px" />
+        <div class="card">
+          <h3 style="margin-bottom:10px;" id="lbl-add-cust">Add New Customer (Minimum KYC - No Selfie)</h3>
+          <div id="ocr-status-cust" class="ocr-status hidden"></div>
+          <form id="add-customer-form">
+            <div class="form-group">
+              <label>Aadhaar / PAN Document (Front & Back)</label>
+              <div class="upload-grid">
+                <div class="upload-box"><span>Front Image *</span><input type="file" id="ac-kyc-front" accept="image/*" required class="form-control" /></div>
+                <div class="upload-box"><span>Back Image *</span><input type="file" id="ac-kyc-back" accept="image/*" required class="form-control" /></div>
               </div>
-              <video id="r-video" class="selfie-video hidden" autoplay playsinline></video>
-              <img id="r-selfie-preview" class="selfie-video hidden" alt="Rider Selfie" />
             </div>
-            <button type="submit" class="btn btn-primary" id="btn-submit-rider">Submit Rider KYC</button>
+            <div class="grid-2">
+              <div class="form-group"><label>Full Name *</label><input type="text" id="ac-name" class="form-control" required /></div>
+              <div class="form-group"><label>Mobile *</label><input type="tel" id="ac-mobile" class="form-control" required pattern="[0-9]{10}" /></div>
+              <div class="form-group"><label>Aadhaar / PAN Number *</label><input type="text" id="ac-kyc-id" class="form-control" required /></div>
+              <div class="form-group"><label>Address & Pincode *</label><input type="text" id="ac-address" class="form-control" required /></div>
+            </div>
+            <button type="submit" class="btn btn-primary">Add & Approve Customer</button>
           </form>
-        </details>
-        <div id="riders-list"></div>
+        </div>
       </div>
 
-      <!-- 3. SHOPS & RESTAURANTS TAB -->
-      <div id="tab-shops" class="tab-panel hidden">
-        <div class="toolbar">
-          <h2 id="title-shops">Shops &amp; Restaurants KYC (No Selfie)</h2>
+      <div id="tab-riders" class="tab-pane hidden">
+        <div class="card">
+          <h3 style="margin-bottom:10px;" id="lbl-rider-list">Rider Full KYC Requests</h3>
+          <div id="riders-list"></div>
         </div>
-        <details class="add-box" open>
-          <summary id="sum-add-shop">+ Add / Submit Shop or Restaurant KYC</summary>
-          <form id="shop-form" style="margin-top:12px">
+        <div class="card">
+          <h3 style="margin-bottom:10px;" id="lbl-add-rider">Add New Rider (Full KYC + Selfie)</h3>
+          <div id="ocr-status-rider" class="ocr-status hidden"></div>
+          <form id="rider-form">
             <div class="grid-2">
-              <div class="form-group"><label id="lbl-s-shop">Shop / Restaurant Name *</label><input type="text" id="s-shop-name" class="form-control" required /></div>
-              <div class="form-group"><label id="lbl-s-owner">Owner Name *</label><input type="text" id="s-owner-name" class="form-control" required /></div>
-              <div class="form-group"><label id="lbl-s-mobile">Mobile Number *</label><input type="tel" id="s-mobile" class="form-control" required pattern="[0-9]{10}" maxlength="10" /></div>
-              <div class="form-group">
-                <label id="lbl-s-type">Business Type *</label>
-                <select id="s-type" class="form-control" required>
-                  <option value="Restaurant">Restaurant</option>
-                  <option value="Grocery & Retail Shop">Grocery &amp; Retail Shop</option>
-                </select>
-              </div>
-              <div class="form-group"><label id="lbl-s-fssai-no">FSSAI License No (Mandatory for Restaurant)</label><input type="text" id="s-fssai-no" class="form-control" required /></div>
-              <div class="form-group"><label id="lbl-s-fssai-photo">FSSAI Certificate Photo (Mandatory for Restaurant)</label><input type="file" id="s-fssai-photo" accept="image/*" class="form-control" required /></div>
-              <div class="form-group"><label id="lbl-s-gst-no">GSTIN / Udyam Reg No *</label><input type="text" id="s-gst-no" class="form-control" required /></div>
-              <div class="form-group"><label id="lbl-s-gst-photo">GSTIN / Udyam Certificate Photo *</label><input type="file" id="s-gst-photo" accept="image/*" class="form-control" required /></div>
-              <div class="form-group"><label id="lbl-s-owner-id">Owner PAN / Aadhaar Photo *</label><input type="file" id="s-owner-id-photo" accept="image/*" class="form-control" required /></div>
-              <div class="form-group"><label id="lbl-s-front">Shop Front Photo *</label><input type="file" id="s-front-photo" accept="image/*" class="form-control" required /></div>
-              <div class="form-group"><label id="lbl-s-bank">Bank Account &amp; IFSC *</label><input type="text" id="s-bank" class="form-control" required placeholder="Acct No / IFSC" /></div>
+              <div class="form-group"><label>Full Name *</label><input type="text" id="ar-name" class="form-control" required /></div>
+              <div class="form-group"><label>Mobile *</label><input type="tel" id="ar-mobile" class="form-control" required pattern="[0-9]{10}" /></div>
+              <div class="form-group"><label>Date of Birth</label><input type="date" id="ar-dob" class="form-control" /></div>
+              <div class="form-group"><label>Address & Pincode</label><input type="text" id="ar-address" class="form-control" /></div>
+              <div class="form-group"><label>Aadhaar Number *</label><input type="text" id="ar-aadhaar" class="form-control" required /></div>
+              <div class="form-group"><label>PAN Number *</label><input type="text" id="ar-pan" class="form-control" required /></div>
+              <div class="form-group"><label>Driving Licence No *</label><input type="text" id="ar-dl" class="form-control" required /></div>
+              <div class="form-group"><label>Vehicle RC No *</label><input type="text" id="ar-rc" class="form-control" required /></div>
             </div>
-            <button type="submit" class="btn btn-primary" id="btn-submit-shop">Submit Shop / Restaurant KYC</button>
+            <div class="form-group">
+              <label>Aadhaar (Front & Back)</label>
+              <div class="upload-grid">
+                <div class="upload-box"><span>Aadhaar Front *</span><input type="file" id="ar-aadhaar-front" accept="image/*" required class="form-control" /></div>
+                <div class="upload-box"><span>Aadhaar Back *</span><input type="file" id="ar-aadhaar-back" accept="image/*" required class="form-control" /></div>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>PAN (Front) & Rider Selfie</label>
+              <div class="upload-grid">
+                <div class="upload-box"><span>PAN Front *</span><input type="file" id="ar-pan-front" accept="image/*" required class="form-control" /></div>
+                <div class="upload-box"><span>Rider Selfie *</span><input type="file" id="ar-selfie" accept="image/*" required class="form-control" /></div>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Driving Licence (Front & Back)</label>
+              <div class="upload-grid">
+                <div class="upload-box"><span>DL Front *</span><input type="file" id="ar-dl-front" accept="image/*" required class="form-control" /></div>
+                <div class="upload-box"><span>DL Back *</span><input type="file" id="ar-dl-back" accept="image/*" required class="form-control" /></div>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Vehicle RC (Front & Back)</label>
+              <div class="upload-grid">
+                <div class="upload-box"><span>RC Front *</span><input type="file" id="ar-rc-front" accept="image/*" required class="form-control" /></div>
+                <div class="upload-box"><span>RC Back *</span><input type="file" id="ar-rc-back" accept="image/*" required class="form-control" /></div>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary">Add & Approve Rider</button>
           </form>
-        </details>
-        <div id="shops-list"></div>
+        </div>
       </div>
 
-      <!-- 4. SUPPORT TEAM TAB -->
-      <div id="tab-support" class="tab-panel hidden">
-        <div class="toolbar">
-          <h2 id="title-support">Support Team KYC &amp; Help Requests</h2>
+      <div id="tab-shops" class="tab-pane hidden">
+        <div class="card">
+          <h3 style="margin-bottom:10px;">Shops & Restaurants KYC</h3>
+          <div id="shops-list"></div>
         </div>
-        <details class="add-box" open>
-          <summary id="sum-add-staff">+ Add / Submit Support Staff KYC (Live Selfie Mandatory)</summary>
-          <form id="staff-form" style="margin-top:12px">
-            <div class="grid-2">
-              <div class="form-group"><label id="lbl-st-name">Staff Name *</label><input type="text" id="st-name" class="form-control" required /></div>
-              <div class="form-group"><label id="lbl-st-mobile">Mobile Number *</label><input type="tel" id="st-mobile" class="form-control" required pattern="[0-9]{10}" maxlength="10" /></div>
-              <div class="form-group"><label id="lbl-st-empid">Employee ID *</label><input type="text" id="st-emp-id" class="form-control" required /></div>
-              <div class="form-group"><label id="lbl-st-aadhaar-no">Aadhaar Number *</label><input type="text" id="st-aadhaar-no" class="form-control" required /></div>
-              <div class="form-group"><label id="lbl-st-aadhaar-photo">Aadhaar Photo *</label><input type="file" id="st-aadhaar-photo" accept="image/*" class="form-control" required /></div>
-              <div class="form-group"><label id="lbl-st-pan-no">PAN Number *</label><input type="text" id="st-pan-no" class="form-control" required /></div>
-              <div class="form-group"><label id="lbl-st-pan-photo">PAN Photo *</label><input type="file" id="st-pan-photo" accept="image/*" class="form-control" required /></div>
-            </div>
-            <div class="form-group selfie-box">
-              <label id="lbl-st-selfie">Support Staff Live Selfie Photo (Mandatory) *</label>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
-                <button type="button" class="btn btn-accent btn-sm" id="st-cam-start">Start Camera</button>
-                <button type="button" class="btn btn-primary btn-sm hidden" id="st-cam-snap">Capture Selfie</button>
-                <input type="file" id="st-selfie-file" accept="image/*" capture="user" class="form-control" style="max-width:230px" />
+        <div class="card">
+          <h3 style="margin-bottom:10px;">Add New Shop / Restaurant (No Selfie)</h3>
+          <div id="ocr-status-shop" class="ocr-status hidden"></div>
+          <form id="shop-form">
+            <div class="form-group">
+              <label>Owner / Business KYC (Front & Back)</label>
+              <div class="upload-grid">
+                <div class="upload-box"><span>Front Image *</span><input type="file" id="as-kyc-front" accept="image/*" required class="form-control" /></div>
+                <div class="upload-box"><span>Back Image *</span><input type="file" id="as-kyc-back" accept="image/*" required class="form-control" /></div>
               </div>
-              <video id="st-video" class="selfie-video hidden" autoplay playsinline></video>
-              <img id="st-selfie-preview" class="selfie-video hidden" alt="Staff Selfie" />
             </div>
-            <button type="submit" class="btn btn-primary" id="btn-submit-staff">Submit Support Staff KYC</button>
+            <div class="grid-2">
+              <div class="form-group"><label>Shop / Restaurant Name *</label><input type="text" id="as-name" class="form-control" required /></div>
+              <div class="form-group"><label>Owner Name *</label><input type="text" id="as-owner" class="form-control" required /></div>
+              <div class="form-group"><label>Mobile *</label><input type="tel" id="as-mobile" class="form-control" required pattern="[0-9]{10}" /></div>
+              <div class="form-group"><label>GST / FSSAI / PAN / Aadhaar *</label><input type="text" id="as-kyc-id" class="form-control" required /></div>
+            </div>
+            <button type="submit" class="btn btn-primary">Add & Approve Shop</button>
           </form>
-        </details>
+        </div>
+      </div>
 
-        <h3 id="sub-staff-list" style="margin:14px 0 8px;font-size:15px">Support Staff KYC List</h3>
-        <div id="staff-list"></div>
-
-        <h3 id="sub-help-list" style="margin:18px 0 8px;font-size:15px">Help &amp; Complaint Verification Requests</h3>
-        <div id="complaints-list"></div>
+      <div id="tab-support" class="tab-pane hidden">
+        <div class="card">
+          <h3 style="margin-bottom:10px;">Help & Complaints</h3>
+          <div id="complaints-list"></div>
+        </div>
       </div>
     </section>
   </main>
 
-  <div id="img-modal" class="modal-backdrop hidden">
-    <div style="text-align:center">
-      <img id="img-modal-src" class="modal-img" alt="Document Preview" />
-      <div style="margin-top:10px"><button type="button" class="btn btn-secondary" id="close-img-modal">Close</button></div>
+  <div id="img-modal" class="modal-bg hidden" onclick="this.classList.add('hidden')">
+    <div style="max-width:92vw;max-height:90vh;text-align:center;" onclick="event.stopPropagation()">
+      <img id="modal-img-el" src="" style="max-width:100%;max-height:78vh;border-radius:12px;border:2px solid #38bdf8;" alt="Document Preview" />
+      <div id="modal-img-cap" style="color:#f1f5f9;margin-top:8px;font-weight:700;font-size:14px;"></div>
+      <button type="button" class="btn btn-primary" style="margin-top:10px;" onclick="document.getElementById('img-modal').classList.add('hidden')">Close Preview</button>
     </div>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <script>
-    const STORAGE_CUSTOMERS = 'vegadrop_customers_v1';
-    const STORAGE_RIDERS = 'vegadrop_riders_v1';
-    const STORAGE_SHOPS = 'vegadrop_shops_v1';
-    const STORAGE_STAFF = 'vegadrop_support_staff_v1';
-    const STORAGE_COMPLAINTS = 'vegadrop_complaints_v1';
-    const STORAGE_ADMIN_AUTH = 'vegadrop_admin_logged_in';
-    const STORAGE_LANG = 'vegadrop_lang';
-    const DEMO_NAMES = ['Ravi Kumar', 'Lakshmi Devi', 'Suresh Babu'];
+    const STORAGE_CUSTOMERS = 'vega_customers';
+    const STORAGE_RIDERS = 'vegadrop_riders';
+    const STORAGE_SHOPS = 'vega_shops';
+    const STORAGE_COMPLAINTS = 'vegadrop_complaints';
+    let currentLang = localStorage.getItem('vega_lang') || 'en';
 
-    const T = {
+    const L = {
       en: {
-        splashSub: 'Regulatory KYC & Operations Control',
-        hdrTitle: 'VEGA DROP Admin',
-        clearDemo: 'Clear All Demo Data',
-        logout: 'Logout',
-        loginTitle: 'Admin Login',
-        loginSub: 'Sign in with Admin credentials (No selfie required).',
-        admUser: 'Username', admPass: 'Password', loginBtn: 'Login',
-        invalidCreds: 'Invalid Admin credentials.',
-        menuTitle: 'KYC & Operations',
-        navCustomers: 'Customers', navRiders: 'Riders', navShops: 'Shops & Restaurants', navSupport: 'Support Team',
-        titleCustomers: 'Customer Minimum KYC (No Selfie)',
-        titleRiders: 'Delivery Riders KYC (Live Selfie Mandatory)',
-        titleShops: 'Shops & Restaurants KYC (No Selfie)',
-        titleSupport: 'Support Team KYC & Help Requests',
-        all: 'All', pending: 'Pending', approved: 'Approved', rejected: 'Rejected', resolved: 'Resolved', open: 'Open',
-        approve: 'Approve', reject: 'Reject', resolve: 'Resolve', del: 'Delete',
-        empty: 'No records found.',
-        selfieRequired: 'Live Selfie photo is mandatory!',
-        fssaiRequired: 'FSSAI License No and Certificate Photo are mandatory for Restaurants!',
-        demoCleared: 'All demo data cleared!',
-        confirmDel: 'Delete this record?'
+        loginTitle: 'Admin Portal Login',
+        custList: 'Customer KYC Requests',
+        riderList: 'Rider Full KYC Requests',
+        ocrScanning: 'Scanning document & auto-filling details...',
+        ocrDone: 'Document scanned! Details auto-filled (editable).'
       },
       te: {
-        splashSub: 'చట్టపరమైన KYC & ఆపరేషన్స్ కంట్రోల్',
-        hdrTitle: 'VEGA DROP అడ్మిన్',
-        clearDemo: 'డెమో డేటా తొలగించండి',
-        logout: 'లాగౌట్',
-        loginTitle: 'అడ్మిన్ లాగిన్',
-        loginSub: 'అడ్మిన్ వివరాలతో లాగిన్ అవ్వండి (సెల్ఫీ అవసరం లేదు).',
-        admUser: 'యూజర్‌నేమ్', admPass: 'పాస్‌వర్డ్', loginBtn: 'లాగిన్',
-        invalidCreds: 'తప్పు అడ్మిన్ వివరాలు.',
-        menuTitle: 'KYC & విభాగాలు',
-        navCustomers: 'కస్టమర్', navRiders: 'రైడర్', navShops: 'షాప్ & రెస్టారెంట్', navSupport: 'సపోర్ట్ టీమ్',
-        titleCustomers: 'కస్టమర్ మినిమం KYC (సెల్ఫీ లేదు)',
-        titleRiders: 'డెలివరీ రైడర్ల KYC (లైవ్ సెల్ఫీ తప్పనిసరి)',
-        titleShops: 'షాప్ & రెస్టారెంట్ KYC (సెల్ఫీ లేదు)',
-        titleSupport: 'సపోర్ట్ టీమ్ KYC & హెల్ప్ రిక్వెస్ట్‌లు',
-        all: 'అన్నీ', pending: 'పెండింగ్', approved: 'అప్రూవ్డ్', rejected: 'రిజెక్టెడ్', resolved: 'పరిష్కరించబడింది', open: 'ఓపెన్',
-        approve: 'Approve', reject: 'Reject', resolve: 'Resolve', del: 'డిలీట్',
-        empty: 'రికార్డులు లేవు.',
-        selfieRequired: 'లైవ్ సెల్ఫీ ఫోటో తప్పనిసరి!',
-        fssaiRequired: 'రెస్టారెంట్/ఫుడ్ కోసం FSSAI లైసెన్స్ నంబర్ & సర్టిఫికేట్ ఫోటో తప్పనిసరి!',
-        demoCleared: 'పాత డెమో డేటా మొత్తం తొలగించబడింది!',
-        confirmDel: 'ఈ రికార్డును డిలీట్ చేయాలా?'
+        loginTitle: 'అడ్మిన్ పోర్టల్ లాగిన్',
+        custList: 'కస్టమర్ KYC అభ్యర్థనలు',
+        riderList: 'రైడర్ పూర్తి KYC అభ్యర్థనలు',
+        ocrScanning: 'డాక్యుమెంట్ స్కాన్ చేసి వివరాలు నింపుతున్నాము...',
+        ocrDone: 'డాక్యుమెంట్ స్కాన్ పూర్తయింది! వివరాలు నింపబడ్డాయి.'
       }
     };
 
-    let currentLang = localStorage.getItem(STORAGE_LANG) || 'en';
-    let currentTab = 'customers';
-    let custFilter = 'all';
-    let riderSelfieData = '';
-    let staffSelfieData = '';
-
-    function readList(key) {
-      try { return JSON.parse(localStorage.getItem(key) || '[]'); } catch { return []; }
-    }
-    function writeList(key, arr) {
-      localStorage.setItem(key, JSON.stringify(arr));
+    function applyLang(lang) {
+      currentLang = lang;
+      localStorage.setItem('vega_lang', lang);
+      document.getElementById('lang-en').classList.toggle('active', lang === 'en');
+      document.getElementById('lang-te').classList.toggle('active', lang === 'te');
+      const s = L[lang] || L.en;
+      document.getElementById('lbl-login-title').textContent = s.loginTitle;
+      document.getElementById('lbl-cust-list').textContent = s.custList;
+      document.getElementById('lbl-rider-list').textContent = s.riderList;
     }
 
-    function compressImage(file, maxDim = 480, quality = 0.65) {
-      return new Promise((resolve, reject) => {
+    function compressImage(file, maxW = 720) {
+      return new Promise((resolve) => {
         if (!file) { resolve(''); return; }
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          const img = new Image();
-          img.onload = () => {
-            let w = img.width, h = img.height;
-            if (w > h && w > maxDim) { h = Math.round(h * maxDim / w); w = maxDim; }
-            else if (h >= w && h > maxDim) { w = Math.round(w * maxDim / h); h = maxDim; }
-            const canvas = document.createElement('canvas');
-            canvas.width = w; canvas.height = h;
-            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-            resolve(canvas.toDataURL('image/jpeg', quality));
+        const r = new FileReader();
+        r.onload = (ev) => {
+          const im = new Image();
+          im.onload = () => {
+            const sc = Math.min(1, maxW / im.width);
+            const c = document.createElement('canvas');
+            c.width = Math.round(im.width * sc);
+            c.height = Math.round(im.height * sc);
+            c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+            resolve(c.toDataURL('image/jpeg', 0.72));
           };
-          img.onerror = reject;
-          img.src = e.target.result;
+          im.src = ev.target.result;
         };
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
+        r.readAsDataURL(file);
       });
     }
 
-    function openImageModal(src) {
-      document.getElementById('img-modal-src').src = src;
+    async function adminOcr(file, statusId, fields, side, docType) {
+      const st = document.getElementById(statusId);
+      const s = L[currentLang] || L.en;
+      st.className = 'ocr-status';
+      st.textContent = s.ocrScanning + ' (' + L.en.ocrScanning + ' / ' + L.te.ocrScanning + ')';
+      st.classList.remove('hidden');
+      try {
+        if (window.Tesseract) {
+          const res = await window.Tesseract.recognize(file, 'eng');
+          const txt = (res && res.data && res.data.text) ? res.data.text : '';
+          const clean = txt.replace(/\r/g, '\n');
+          const lines = clean.split('\n').map(l => l.trim()).filter(Boolean);
+
+          const aad = clean.match(/\b(\d{4}\s?\d{4}\s?\d{4})\b/);
+          if (aad && fields.aadhaar) {
+            const el = document.getElementById(fields.aadhaar);
+            if (!el.value.trim()) el.value = aad[1].replace(/\s+/g, '').replace(/(\d{4})(\d{4})(\d{4})/, '$1 $2 $3');
+          }
+          const pan = clean.match(/\b([A-Z]{5}[0-9]{4}[A-Z])\b/);
+          if (pan && fields.pan) {
+            const el = document.getElementById(fields.pan);
+            if (!el.value.trim()) el.value = pan[1];
+          }
+          const dl = clean.match(/\b([A-Z]{2}[- ]?\d{2}[- ]?(?:19|20)?\d{2}[- ]?\d{5,9})\b/);
+          if (dl && fields.dl && docType === 'dl') {
+            const el = document.getElementById(fields.dl);
+            if (!el.value.trim()) el.value = dl[1].replace(/\s+/g, '');
+          }
+          const rc = clean.match(/\b([A-Z]{2}\s?\d{1,2}\s?[A-Z]{1,3}\s?\d{4})\b/);
+          if (rc && fields.rc && docType === 'rc') {
+            const el = document.getElementById(fields.rc);
+            if (!el.value.trim()) el.value = rc[1].replace(/\s+/g, '');
+          }
+          const dob = clean.match(/\b(\d{2})[\/\-](\d{2})[\/\-](\d{4})\b/);
+          if (dob && fields.dob) {
+            const el = document.getElementById(fields.dob);
+            if (!el.value) el.value = `${dob[3]}-${dob[2]}-${dob[1]}`;
+          }
+          if (fields.name && side === 'front') {
+            const el = document.getElementById(fields.name);
+            const ignore = /(government|india|unique|authority|income|tax|department|permanent|driving|licence|transport|registration|male|female|dob|birth|address)/i;
+            if (!el.value.trim()) {
+              for (const l of lines) {
+                const nm = l.replace(/[^a-zA-Z\s.]/g, '').trim();
+                if (nm.length >= 4 && nm.length <= 40 && !ignore.test(nm) && /[a-zA-Z]{3,}/.test(nm)) {
+                  el.value = nm; break;
+                }
+              }
+            }
+          }
+          const pin = clean.match(/\b([1-9][0-9]{5})\b/);
+          if (fields.address && (side === 'back' || pin)) {
+            const el = document.getElementById(fields.address);
+            if (!el.value.trim()) {
+              const idx = lines.findIndex(l => /(address|s\/o|d\/o|w\/o|c\/o)/i.test(l));
+              const addr = idx !== -1 ? lines.slice(idx, idx + 4).join(', ').replace(/address[:\s]*/i, '').trim() : (pin ? lines.slice(-4).join(', ') : '');
+              if (addr) el.value = addr;
+            }
+          }
+        }
+        st.classList.add('done');
+        st.textContent = s.ocrDone;
+      } catch (e) {
+        st.textContent = 'OCR ready - edit fields if needed.';
+      }
+    }
+
+    function openImgModal(src, cap) {
+      document.getElementById('modal-img-el').src = src;
+      document.getElementById('modal-img-cap').textContent = cap;
       document.getElementById('img-modal').classList.remove('hidden');
     }
-    document.getElementById('close-img-modal').addEventListener('click', () => {
-      document.getElementById('img-modal').classList.add('hidden');
-    });
-
-    function setupCamera(startBtnId, snapBtnId, videoId, previewId, fileId, onCaptured) {
-      let stream = null;
-      const video = document.getElementById(videoId);
-      const snapBtn = document.getElementById(snapBtnId);
-      const preview = document.getElementById(previewId);
-
-      document.getElementById(startBtnId).addEventListener('click', async () => {
-        try {
-          stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } });
-          video.srcObject = stream;
-          video.classList.remove('hidden');
-          snapBtn.classList.remove('hidden');
-        } catch (err) {
-          alert('Camera unavailable. Please use the Selfie file upload input next to the button.');
-        }
-      });
-
-      snapBtn.addEventListener('click', () => {
-        const canvas = document.createElement('canvas');
-        canvas.width = video.videoWidth || 400;
-        canvas.height = video.videoHeight || 300;
-        canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
-        const data = canvas.toDataURL('image/jpeg', 0.7);
-        onCaptured(data);
-        preview.src = data;
-        preview.classList.remove('hidden');
-        video.classList.add('hidden');
-        snapBtn.classList.add('hidden');
-        if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
-      });
-
-      document.getElementById(fileId).addEventListener('change', async (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-        const data = await compressImage(file);
-        onCaptured(data);
-        preview.src = data;
-        preview.classList.remove('hidden');
-      });
-    }
-
-    setupCamera('r-cam-start', 'r-cam-snap', 'r-video', 'r-selfie-preview', 'r-selfie-file', (d) => { riderSelfieData = d; });
-    setupCamera('st-cam-start', 'st-cam-snap', 'st-video', 'st-selfie-preview', 'st-selfie-file', (d) => { staffSelfieData = d; });
-
-    document.getElementById('s-type').addEventListener('change', (e) => {
-      const isRest = e.target.value === 'Restaurant';
-      document.getElementById('s-fssai-no').required = isRest;
-      document.getElementById('s-fssai-photo').required = isRest;
-    });
 
     function thumbHtml(src, label) {
       if (!src) return '';
-      return `<div class="thumb-item" onclick="openImageModal('${src}')"><img src="${src}" alt="${label}"/><span>${label}</span></div>`;
+      return `<div class="thumb-box" onclick="openImgModal('${src}','${label}')"><img src="${src}" alt="${label}" /><span>${label}</span></div>`;
     }
 
-    function renderAll() {
-      const t = T[currentLang];
-      const customers = readList(STORAGE_CUSTOMERS);
-      const riders = readList(STORAGE_RIDERS);
-      const shops = readList(STORAGE_SHOPS);
-      const staff = readList(STORAGE_STAFF);
-      const complaints = readList(STORAGE_COMPLAINTS);
-
-      document.getElementById('cnt-customers').textContent = customers.length;
-      document.getElementById('cnt-riders').textContent = riders.length;
-      document.getElementById('cnt-shops').textContent = shops.length;
-      document.getElementById('cnt-support').textContent = staff.length + complaints.length;
-
-      // 1. Customers
-      const filteredCust = custFilter === 'all' ? customers : customers.filter(c => c.status === custFilter);
-      document.getElementById('customers-list').innerHTML = filteredCust.length ? filteredCust.map(c => `
-        <div class="kyc-card">
-          <div class="kyc-head">
-            <div><strong>${c.name}</strong> <span class="muted">(${c.mobile})</span></div>
-            <span class="badge badge-${c.status || 'pending'}">${c.status || 'pending'}</span>
+    function renderCustomers() {
+      const list = JSON.parse(localStorage.getItem(STORAGE_CUSTOMERS) || '[]');
+      const box = document.getElementById('customers-list');
+      if (!list.length) { box.innerHTML = '<p style="color:#94a3b8;font-size:13px;">No customer KYC submissions yet.</p>'; return; }
+      box.innerHTML = list.map(c => `
+        <div class="item-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong>${c.name} (${c.mobile})</strong>
+            <span class="badge badge-${c.status || 'pending'}">${(c.status || 'pending').toUpperCase()}</span>
           </div>
-          <div class="kv-list">
-            <div>Aadhaar/PAN: <strong>${c.kycId || '-'}</strong></div>
-            <div>Address: <strong>${c.address || '-'}</strong></div>
-            <div class="muted">Submitted: ${c.submittedAt || '-'}</div>
+          <div style="font-size:12px;color:#94a3b8;margin-top:4px;">KYC ID: ${c.kycId || '-'} | Address: ${c.address || '-'}</div>
+          <div class="thumbs-row">
+            ${thumbHtml(c.kycDocFront || c.kycDocPhoto, 'Doc Front')}
+            ${thumbHtml(c.kycDocBack, 'Doc Back')}
           </div>
-          <div class="thumbs">${thumbHtml(c.kycDocPhoto, 'Aadhaar/PAN')}</div>
-          <div class="card-actions">
-            <button type="button" class="btn btn-primary btn-sm" onclick="updateStatus('${STORAGE_CUSTOMERS}','${c.id}','approved')">${t.approve}</button>
-            <button type="button" class="btn btn-warn btn-sm" onclick="updateStatus('${STORAGE_CUSTOMERS}','${c.id}','rejected')">${t.reject}</button>
-            <button type="button" class="btn btn-danger btn-sm" onclick="deleteItem('${STORAGE_CUSTOMERS}','${c.id}')">${t.del}</button>
+          <div style="display:flex;gap:8px;margin-top:10px;">
+            <button class="btn btn-primary" onclick="updateStatus('${STORAGE_CUSTOMERS}','${c.id}','approved')">Approve</button>
+            <button class="btn btn-danger" onclick="updateStatus('${STORAGE_CUSTOMERS}','${c.id}','rejected')">Reject</button>
           </div>
         </div>
-      `).join('') : `<div class="card muted">${t.empty}</div>`;
+      `).join('');
+    }
 
-      // 2. Riders
-      document.getElementById('riders-list').innerHTML = riders.length ? riders.map(r => `
-        <div class="kyc-card">
-          <div class="kyc-head">
-            <div><strong>${r.name}</strong> <span class="muted">(${r.mobile})</span></div>
-            <span class="badge badge-${r.status || 'pending'}">${r.status || 'pending'}</span>
+    function renderRiders() {
+      const list = JSON.parse(localStorage.getItem(STORAGE_RIDERS) || '[]');
+      const box = document.getElementById('riders-list');
+      if (!list.length) { box.innerHTML = '<p style="color:#94a3b8;font-size:13px;">No rider KYC submissions yet.</p>'; return; }
+      box.innerHTML = list.map(r => `
+        <div class="item-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong>${r.name} (${r.mobile})</strong>
+            <span class="badge badge-${r.status || 'pending'}">${(r.status || 'pending').toUpperCase()}</span>
           </div>
-          <div class="kv-list">
-            <div>Aadhaar: <strong>${r.aadhaarNo}</strong> | PAN: <strong>${r.panNo}</strong></div>
-            <div>DL: <strong>${r.dlNo}</strong> | RC: <strong>${r.rcNo}</strong></div>
-            <div>Bank/IFSC: <strong>${r.bank}</strong></div>
+          <div style="font-size:12px;color:#94a3b8;margin-top:4px;">
+            Aadhaar: ${r.aadhaarNo || '-'} | PAN: ${r.panNo || '-'} | DL: ${r.dlNo || '-'} | RC: ${r.rcNo || '-'}
           </div>
-          <div class="thumbs">
+          <div class="thumbs-row">
+            ${thumbHtml(r.aadhaarFront || r.aadhaarPhoto, 'Aadhaar Front')}
+            ${thumbHtml(r.aadhaarBack, 'Aadhaar Back')}
+            ${thumbHtml(r.panPhoto, 'PAN Front')}
+            ${thumbHtml(r.dlFront || r.dlPhoto, 'DL Front')}
+            ${thumbHtml(r.dlBack, 'DL Back')}
+            ${thumbHtml(r.rcFront || r.rcPhoto, 'RC Front')}
+            ${thumbHtml(r.rcBack, 'RC Back')}
             ${thumbHtml(r.selfiePhoto, 'Live Selfie')}
-            ${thumbHtml(r.aadhaarPhoto, 'Aadhaar')}
-            ${thumbHtml(r.panPhoto, 'PAN')}
-            ${thumbHtml(r.dlPhoto, 'DL')}
-            ${thumbHtml(r.rcPhoto, 'Vehicle RC')}
           </div>
-          <div class="card-actions">
-            <button type="button" class="btn btn-primary btn-sm" onclick="updateStatus('${STORAGE_RIDERS}','${r.id}','approved')">${t.approve}</button>
-            <button type="button" class="btn btn-warn btn-sm" onclick="updateStatus('${STORAGE_RIDERS}','${r.id}','rejected')">${t.reject}</button>
-            <button type="button" class="btn btn-danger btn-sm" onclick="deleteItem('${STORAGE_RIDERS}','${r.id}')">${t.del}</button>
+          <div style="display:flex;gap:8px;margin-top:10px;">
+            <button class="btn btn-primary" onclick="updateStatus('${STORAGE_RIDERS}','${r.id}','approved')">Approve</button>
+            <button class="btn btn-danger" onclick="updateStatus('${STORAGE_RIDERS}','${r.id}','rejected')">Reject</button>
           </div>
         </div>
-      `).join('') : `<div class="card muted">${t.empty}</div>`;
-
-      // 3. Shops & Restaurants
-      document.getElementById('shops-list').innerHTML = shops.length ? shops.map(s => `
-        <div class="kyc-card">
-          <div class="kyc-head">
-            <div><strong>${s.shopName}</strong> <span class="muted">(${s.businessType})</span></div>
-            <span class="badge badge-${s.status || 'pending'}">${s.status || 'pending'}</span>
-          </div>
-          <div class="kv-list">
-            <div>Owner: <strong>${s.ownerName}</strong> (${s.mobile})</div>
-            <div>FSSAI: <strong>${s.fssaiNo || 'N/A'}</strong> | GSTIN/Udyam: <strong>${s.gstNo}</strong></div>
-            <div>Bank/IFSC: <strong>${s.bank}</strong></div>
-          </div>
-          <div class="thumbs">
-            ${thumbHtml(s.fssaiPhoto, 'FSSAI')}
-            ${thumbHtml(s.gstPhoto, 'GST/Udyam')}
-            ${thumbHtml(s.ownerIdPhoto, 'Owner ID')}
-            ${thumbHtml(s.shopFrontPhoto, 'Shop Front')}
-          </div>
-          <div class="card-actions">
-            <button type="button" class="btn btn-primary btn-sm" onclick="updateStatus('${STORAGE_SHOPS}','${s.id}','approved')">${t.approve}</button>
-            <button type="button" class="btn btn-warn btn-sm" onclick="updateStatus('${STORAGE_SHOPS}','${s.id}','rejected')">${t.reject}</button>
-            <button type="button" class="btn btn-danger btn-sm" onclick="deleteItem('${STORAGE_SHOPS}','${s.id}')">${t.del}</button>
-          </div>
-        </div>
-      `).join('') : `<div class="card muted">${t.empty}</div>`;
-
-      // 4A. Support Staff
-      document.getElementById('staff-list').innerHTML = staff.length ? staff.map(st => `
-        <div class="kyc-card">
-          <div class="kyc-head">
-            <div><strong>${st.name}</strong> <span class="muted">(ID: ${st.empId} | ${st.mobile})</span></div>
-            <span class="badge badge-${st.status || 'pending'}">${st.status || 'pending'}</span>
-          </div>
-          <div class="kv-list">
-            <div>Aadhaar: <strong>${st.aadhaarNo}</strong> | PAN: <strong>${st.panNo}</strong></div>
-          </div>
-          <div class="thumbs">
-            ${thumbHtml(st.selfiePhoto, 'Live Selfie')}
-            ${thumbHtml(st.aadhaarPhoto, 'Aadhaar')}
-            ${thumbHtml(st.panPhoto, 'PAN')}
-          </div>
-          <div class="card-actions">
-            <button type="button" class="btn btn-primary btn-sm" onclick="updateStatus('${STORAGE_STAFF}','${st.id}','approved')">${t.approve}</button>
-            <button type="button" class="btn btn-warn btn-sm" onclick="updateStatus('${STORAGE_STAFF}','${st.id}','rejected')">${t.reject}</button>
-            <button type="button" class="btn btn-danger btn-sm" onclick="deleteItem('${STORAGE_STAFF}','${st.id}')">${t.del}</button>
-          </div>
-        </div>
-      `).join('') : `<div class="card muted">${t.empty}</div>`;
-
-      // 4B. Help & Complaints
-      document.getElementById('complaints-list').innerHTML = complaints.length ? complaints.map(cp => `
-        <div class="kyc-card">
-          <div class="kyc-head">
-            <div><strong>${cp.subject}</strong> <span class="muted">(${cp.customerName || 'User'} - ${cp.mobile})</span></div>
-            <span class="badge badge-${cp.status || 'open'}">${cp.status || 'open'}</span>
-          </div>
-          <div class="kv-list">
-            <div>${cp.message}</div>
-            <div class="muted">${cp.submittedAt || ''}</div>
-          </div>
-          <div class="card-actions">
-            <button type="button" class="btn btn-primary btn-sm" onclick="updateStatus('${STORAGE_COMPLAINTS}','${cp.id}','resolved')">${t.resolve}</button>
-            <button type="button" class="btn btn-warn btn-sm" onclick="updateStatus('${STORAGE_COMPLAINTS}','${cp.id}','rejected')">${t.reject}</button>
-            <button type="button" class="btn btn-danger btn-sm" onclick="deleteItem('${STORAGE_COMPLAINTS}','${cp.id}')">${t.del}</button>
-          </div>
-        </div>
-      `).join('') : `<div class="card muted">${t.empty}</div>`;
+      `).join('');
     }
 
-    window.updateStatus = function(key, id, status) {
-      const list = readList(key).map(x => x.id === id ? { ...x, status } : x);
-      writeList(key, list);
-      renderAll();
-    };
+    function renderShops() {
+      const list = JSON.parse(localStorage.getItem(STORAGE_SHOPS) || '[]');
+      const box = document.getElementById('shops-list');
+      if (!list.length) { box.innerHTML = '<p style="color:#94a3b8;font-size:13px;">No shops added yet.</p>'; return; }
+      box.innerHTML = list.map(s => `
+        <div class="item-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong>${s.name} - ${s.owner || ''} (${s.mobile})</strong>
+            <span class="badge badge-${s.status || 'approved'}">${(s.status || 'approved').toUpperCase()}</span>
+          </div>
+          <div style="font-size:12px;color:#94a3b8;margin-top:4px;">ID: ${s.kycId || '-'}</div>
+          <div class="thumbs-row">
+            ${thumbHtml(s.kycDocFront || s.kycDocPhoto, 'Doc Front')}
+            ${thumbHtml(s.kycDocBack, 'Doc Back')}
+          </div>
+        </div>
+      `).join('');
+    }
 
-    window.deleteItem = function(key, id) {
-      if (!confirm(T[currentLang].confirmDel)) return;
-      const list = readList(key).filter(x => x.id !== id);
-      writeList(key, list);
-      renderAll();
-    };
+    function renderComplaints() {
+      const c1 = JSON.parse(localStorage.getItem(STORAGE_COMPLAINTS) || '[]');
+      const c2 = JSON.parse(localStorage.getItem('vega_help_requests') || '[]');
+      const all = [...c1, ...c2];
+      const box = document.getElementById('complaints-list');
+      if (!all.length) { box.innerHTML = '<p style="color:#94a3b8;font-size:13px;">No support tickets yet.</p>'; return; }
+      box.innerHTML = all.map(x => `<div class="item-card"><strong>${x.mobile}</strong> - ${x.subject || x.role || 'Support'}<div style="font-size:12px;color:#cbd5e1;margin-top:4px;">${x.message || x.issue}</div></div>`).join('');
+    }
 
-    document.getElementById('btn-clear-demo').addEventListener('click', () => {
-      const custs = readList(STORAGE_CUSTOMERS).filter(c => !c.isDemo && !DEMO_NAMES.includes(c.name));
-      writeList(STORAGE_CUSTOMERS, custs);
-      const comps = readList(STORAGE_COMPLAINTS).filter(c => !c.isDemo && !DEMO_NAMES.includes(c.customerName));
-      writeList(STORAGE_COMPLAINTS, comps);
-      alert(T[currentLang].demoCleared);
+    function updateStatus(key, id, status) {
+      const list = JSON.parse(localStorage.getItem(key) || '[]');
+      const idx = list.findIndex(x => x.id === id);
+      if (idx >= 0) { list[idx].status = status; localStorage.setItem(key, JSON.stringify(list)); }
       renderAll();
+    }
+
+    function renderAll() { renderCustomers(); renderRiders(); renderShops(); renderComplaints(); }
+
+    function switchAdminTab(tab, btn) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.add('hidden'));
+      document.getElementById('tab-' + tab).classList.remove('hidden');
+    }
+
+    function adminLogout() {
+      localStorage.removeItem('vega_admin_session');
+      document.getElementById('admin-dashboard').classList.add('hidden');
+      document.getElementById('admin-login-card').classList.remove('hidden');
+      document.getElementById('btn-admin-logout').classList.add('hidden');
+    }
+
+    document.getElementById('admin-login-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      localStorage.setItem('vega_admin_session', document.getElementById('admin-name').value.trim() || 'ADMIN');
+      document.getElementById('admin-login-card').classList.add('hidden');
+      document.getElementById('admin-dashboard').classList.remove('hidden');
+      document.getElementById('btn-admin-logout').classList.remove('hidden');
+      renderAll();
+    });
+
+    document.getElementById('ac-kyc-front').addEventListener('change', (e) => {
+      if (e.target.files[0]) adminOcr(e.target.files[0], 'ocr-status-cust', { aadhaar: 'ac-kyc-id', pan: 'ac-kyc-id', name: 'ac-name', address: 'ac-address' }, 'front', 'aadhaar');
+    });
+    document.getElementById('ac-kyc-back').addEventListener('change', (e) => {
+      if (e.target.files[0]) adminOcr(e.target.files[0], 'ocr-status-cust', { aadhaar: 'ac-kyc-id', address: 'ac-address' }, 'back', 'aadhaar');
+    });
+
+    document.getElementById('ar-aadhaar-front').addEventListener('change', (e) => {
+      if (e.target.files[0]) adminOcr(e.target.files[0], 'ocr-status-rider', { aadhaar: 'ar-aadhaar', name: 'ar-name', dob: 'ar-dob', address: 'ar-address' }, 'front', 'aadhaar');
+    });
+    document.getElementById('ar-aadhaar-back').addEventListener('change', (e) => {
+      if (e.target.files[0]) adminOcr(e.target.files[0], 'ocr-status-rider', { aadhaar: 'ar-aadhaar', address: 'ar-address' }, 'back', 'aadhaar');
+    });
+    document.getElementById('ar-pan-front').addEventListener('change', (e) => {
+      if (e.target.files[0]) adminOcr(e.target.files[0], 'ocr-status-rider', { pan: 'ar-pan', name: 'ar-name', dob: 'ar-dob' }, 'front', 'pan');
+    });
+    document.getElementById('ar-dl-front').addEventListener('change', (e) => {
+      if (e.target.files[0]) adminOcr(e.target.files[0], 'ocr-status-rider', { dl: 'ar-dl', name: 'ar-name', dob: 'ar-dob' }, 'front', 'dl');
+    });
+    document.getElementById('ar-dl-back').addEventListener('change', (e) => {
+      if (e.target.files[0]) adminOcr(e.target.files[0], 'ocr-status-rider', { dl: 'ar-dl', address: 'ar-address' }, 'back', 'dl');
+    });
+    document.getElementById('ar-rc-front').addEventListener('change', (e) => {
+      if (e.target.files[0]) adminOcr(e.target.files[0], 'ocr-status-rider', { rc: 'ar-rc', name: 'ar-name' }, 'front', 'rc');
+    });
+    document.getElementById('ar-rc-back').addEventListener('change', (e) => {
+      if (e.target.files[0]) adminOcr(e.target.files[0], 'ocr-status-rider', { rc: 'ar-rc', address: 'ar-address' }, 'back', 'rc');
+    });
+
+    document.getElementById('as-kyc-front').addEventListener('change', (e) => {
+      if (e.target.files[0]) adminOcr(e.target.files[0], 'ocr-status-shop', { aadhaar: 'as-kyc-id', pan: 'as-kyc-id', name: 'as-owner' }, 'front', 'aadhaar');
+    });
+    document.getElementById('as-kyc-back').addEventListener('change', (e) => {
+      if (e.target.files[0]) adminOcr(e.target.files[0], 'ocr-status-shop', { aadhaar: 'as-kyc-id' }, 'back', 'aadhaar');
+    });
+
+    document.getElementById('add-customer-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const f = await compressImage(document.getElementById('ac-kyc-front').files[0]);
+      const b = await compressImage(document.getElementById('ac-kyc-back').files[0]);
+      const list = JSON.parse(localStorage.getItem(STORAGE_CUSTOMERS) || '[]');
+      list.push({
+        id: 'cust_' + Date.now(),
+        name: document.getElementById('ac-name').value.trim(),
+        mobile: document.getElementById('ac-mobile').value.trim(),
+        kycId: document.getElementById('ac-kyc-id').value.trim(),
+        address: document.getElementById('ac-address').value.trim(),
+        kycDocPhoto: f, kycDocFront: f, kycDocBack: b,
+        status: 'approved', submittedAt: new Date().toLocaleString()
+      });
+      localStorage.setItem(STORAGE_CUSTOMERS, JSON.stringify(list));
+      e.target.reset();
+      renderCustomers();
     });
 
     document.getElementById('rider-form').addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (!riderSelfieData) { alert(T[currentLang].selfieRequired); return; }
-      const item = {
+      const af = await compressImage(document.getElementById('ar-aadhaar-front').files[0]);
+      const ab = await compressImage(document.getElementById('ar-aadhaar-back').files[0]);
+      const pf = await compressImage(document.getElementById('ar-pan-front').files[0]);
+      const df = await compressImage(document.getElementById('ar-dl-front').files[0]);
+      const db = await compressImage(document.getElementById('ar-dl-back').files[0]);
+      const rf = await compressImage(document.getElementById('ar-rc-front').files[0]);
+      const rb = await compressImage(document.getElementById('ar-rc-back').files[0]);
+      const sf = await compressImage(document.getElementById('ar-selfie').files[0]);
+      const list = JSON.parse(localStorage.getItem(STORAGE_RIDERS) || '[]');
+      list.push({
         id: 'rider_' + Date.now(),
-        name: document.getElementById('r-name').value.trim(),
-        mobile: document.getElementById('r-mobile').value.trim(),
-        aadhaarNo: document.getElementById('r-aadhaar-no').value.trim(),
-        aadhaarPhoto: await compressImage(document.getElementById('r-aadhaar-photo').files[0]),
-        panNo: document.getElementById('r-pan-no').value.trim(),
-        panPhoto: await compressImage(document.getElementById('r-pan-photo').files[0]),
-        dlNo: document.getElementById('r-dl-no').value.trim(),
-        dlPhoto: await compressImage(document.getElementById('r-dl-photo').files[0]),
-        rcNo: document.getElementById('r-rc-no').value.trim(),
-        rcPhoto: await compressImage(document.getElementById('r-rc-photo').files[0]),
-        bank: document.getElementById('r-bank').value.trim(),
-        selfiePhoto: riderSelfieData,
-        status: 'pending',
-        submittedAt: new Date().toLocaleString()
-      };
-      const list = readList(STORAGE_RIDERS);
-      list.unshift(item);
-      writeList(STORAGE_RIDERS, list);
+        name: document.getElementById('ar-name').value.trim(),
+        mobile: document.getElementById('ar-mobile').value.trim(),
+        dob: document.getElementById('ar-dob').value,
+        address: document.getElementById('ar-address').value.trim(),
+        aadhaarNo: document.getElementById('ar-aadhaar').value.trim(),
+        panNo: document.getElementById('ar-pan').value.trim(),
+        dlNo: document.getElementById('ar-dl').value.trim(),
+        rcNo: document.getElementById('ar-rc').value.trim(),
+        aadhaarPhoto: af, aadhaarFront: af, aadhaarBack: ab,
+        panPhoto: pf,
+        dlPhoto: df, dlFront: df, dlBack: db,
+        rcPhoto: rf, rcFront: rf, rcBack: rb,
+        selfiePhoto: sf,
+        status: 'approved', submittedAt: new Date().toLocaleString()
+      });
+      localStorage.setItem(STORAGE_RIDERS, JSON.stringify(list));
       e.target.reset();
-      riderSelfieData = '';
-      document.getElementById('r-selfie-preview').classList.add('hidden');
-      renderAll();
+      renderRiders();
     });
 
     document.getElementById('shop-form').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const bType = document.getElementById('s-type').value;
-      const fssaiNo = document.getElementById('s-fssai-no').value.trim();
-      const fssaiFile = document.getElementById('s-fssai-photo').files[0];
-      if (bType === 'Restaurant' && (!fssaiNo || !fssaiFile)) {
-        alert(T[currentLang].fssaiRequired); return;
-      }
-      const item = {
+      const f = await compressImage(document.getElementById('as-kyc-front').files[0]);
+      const b = await compressImage(document.getElementById('as-kyc-back').files[0]);
+      const list = JSON.parse(localStorage.getItem(STORAGE_SHOPS) || '[]');
+      list.push({
         id: 'shop_' + Date.now(),
-        shopName: document.getElementById('s-shop-name').value.trim(),
-        ownerName: document.getElementById('s-owner-name').value.trim(),
-        mobile: document.getElementById('s-mobile').value.trim(),
-        businessType: bType,
-        fssaiNo,
-        fssaiPhoto: await compressImage(fssaiFile),
-        gstNo: document.getElementById('s-gst-no').value.trim(),
-        gstPhoto: await compressImage(document.getElementById('s-gst-photo').files[0]),
-        ownerIdPhoto: await compressImage(document.getElementById('s-owner-id-photo').files[0]),
-        shopFrontPhoto: await compressImage(document.getElementById('s-front-photo').files[0]),
-        bank: document.getElementById('s-bank').value.trim(),
-        status: 'pending',
-        submittedAt: new Date().toLocaleString()
-      };
-      const list = readList(STORAGE_SHOPS);
-      list.unshift(item);
-      writeList(STORAGE_SHOPS, list);
-      e.target.reset();
-      renderAll();
-    });
-
-    document.getElementById('staff-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (!staffSelfieData) { alert(T[currentLang].selfieRequired); return; }
-      const item = {
-        id: 'staff_' + Date.now(),
-        name: document.getElementById('st-name').value.trim(),
-        mobile: document.getElementById('st-mobile').value.trim(),
-        empId: document.getElementById('st-emp-id').value.trim(),
-        aadhaarNo: document.getElementById('st-aadhaar-no').value.trim(),
-        aadhaarPhoto: await compressImage(document.getElementById('st-aadhaar-photo').files[0]),
-        panNo: document.getElementById('st-pan-no').value.trim(),
-        panPhoto: await compressImage(document.getElementById('st-pan-photo').files[0]),
-        selfiePhoto: staffSelfieData,
-        status: 'pending',
-        submittedAt: new Date().toLocaleString()
-      };
-      const list = readList(STORAGE_STAFF);
-      list.unshift(item);
-      writeList(STORAGE_STAFF, list);
-      e.target.reset();
-      staffSelfieData = '';
-      document.getElementById('st-selfie-preview').classList.add('hidden');
-      renderAll();
-    });
-
-    document.querySelectorAll('.menu-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        currentTab = btn.dataset.tab;
-        document.querySelectorAll('.menu-btn').forEach(b => b.classList.toggle('active', b === btn));
-        document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
-        document.getElementById('tab-' + currentTab).classList.remove('hidden');
+        name: document.getElementById('as-name').value.trim(),
+        owner: document.getElementById('as-owner').value.trim(),
+        mobile: document.getElementById('as-mobile').value.trim(),
+        kycId: document.getElementById('as-kyc-id').value.trim(),
+        kycDocPhoto: f, kycDocFront: f, kycDocBack: b,
+        status: 'approved', submittedAt: new Date().toLocaleString()
       });
+      localStorage.setItem(STORAGE_SHOPS, JSON.stringify(list));
+      e.target.reset();
+      renderShops();
     });
 
-    document.querySelectorAll('.pill[data-filter]').forEach(p => {
-      p.addEventListener('click', () => {
-        custFilter = p.dataset.filter;
-        document.querySelectorAll('.pill[data-filter]').forEach(x => x.classList.toggle('active', x === p));
+    window.addEventListener('DOMContentLoaded', () => {
+      applyLang(currentLang);
+      if (localStorage.getItem('vega_admin_session')) {
+        document.getElementById('admin-login-card').classList.add('hidden');
+        document.getElementById('admin-dashboard').classList.remove('hidden');
+        document.getElementById('btn-admin-logout').classList.remove('hidden');
         renderAll();
-      });
-    });
-
-    function checkAuth() {
-      const ok = localStorage.getItem(STORAGE_ADMIN_AUTH) === 'true';
-      document.getElementById('login-section').classList.toggle('hidden', ok);
-      document.getElementById('dashboard-section').classList.toggle('hidden', !ok);
-      document.getElementById('btn-clear-demo').classList.toggle('hidden', !ok);
-      document.getElementById('btn-logout').classList.toggle('hidden', !ok);
-      if (ok) renderAll();
-    }
-
-    document.getElementById('toggle-pass').addEventListener('click', () => {
-      const inp = document.getElementById('adm-pass');
-      inp.type = inp.type === 'password' ? 'text' : 'password';
-    });
-
-    document.getElementById('admin-login-form').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const u = document.getElementById('adm-user').value.trim();
-      const p = document.getElementById('adm-pass').value;
-      if (u.toUpperCase() === 'ABHIRAM' && p === 'Ramadevi@1991') {
-        localStorage.setItem(STORAGE_ADMIN_AUTH, 'true');
-        checkAuth();
-      } else {
-        alert(T[currentLang].invalidCreds);
       }
+      setTimeout(() => {
+        const sp = document.getElementById('splash-screen');
+        if (sp) { sp.style.opacity = '0'; setTimeout(() => sp.classList.add('hidden'), 400); }
+      }, 700);
     });
-
-    document.getElementById('btn-logout').addEventListener('click', () => {
-      localStorage.removeItem(STORAGE_ADMIN_AUTH);
-      checkAuth();
-    });
-
-    function applyLanguage(lang) {
-      currentLang = lang;
-      localStorage.setItem(STORAGE_LANG, lang);
-      document.getElementById('lang-en').classList.toggle('active', lang === 'en');
-      document.getElementById('lang-te').classList.toggle('active', lang === 'te');
-      const t = T[lang];
-      document.getElementById('splash-sub').textContent = t.splashSub;
-      document.getElementById('hdr-title').textContent = t.hdrTitle;
-      document.getElementById('btn-clear-demo').textContent = t.clearDemo;
-      document.getElementById('btn-logout').textContent = t.logout;
-      document.getElementById('login-title').textContent = t.loginTitle;
-      document.getElementById('login-sub').textContent = t.loginSub;
-      document.getElementById('lbl-adm-user').textContent = t.admUser;
-      document.getElementById('lbl-adm-pass').textContent = t.admPass;
-      document.getElementById('btn-login').textContent = t.loginBtn;
-      document.getElementById('menu-title').textContent = t.menuTitle;
-      document.getElementById('txt-nav-customers').textContent = t.navCustomers;
-      document.getElementById('txt-nav-riders').textContent = t.navRiders;
-      document.getElementById('txt-nav-shops').textContent = t.navShops;
-      document.getElementById('txt-nav-support').textContent = t.navSupport;
-      document.getElementById('title-customers').textContent = t.titleCustomers;
-      document.getElementById('title-riders').textContent = t.titleRiders;
-      document.getElementById('title-shops').textContent = t.titleShops;
-      document.getElementById('title-support').textContent = t.titleSupport;
-      document.getElementById('flt-all').textContent = t.all;
-      document.getElementById('flt-pending').textContent = t.pending;
-      document.getElementById('flt-approved').textContent = t.approved;
-      document.getElementById('flt-rejected').textContent = t.rejected;
-      if (localStorage.getItem(STORAGE_ADMIN_AUTH) === 'true') renderAll();
-    }
-
-    document.getElementById('lang-en').addEventListener('click', () => applyLanguage('en'));
-    document.getElementById('lang-te').addEventListener('click', () => applyLanguage('te'));
-    window.addEventListener('storage', () => {
-      if (localStorage.getItem(STORAGE_ADMIN_AUTH) === 'true') renderAll();
-    });
-
-    applyLanguage(currentLang);
-    checkAuth();
-    setTimeout(() => {
-      const sp = document.getElementById('splash-screen');
-      sp.style.opacity = '0';
-      setTimeout(() => sp.classList.add('hidden'), 400);
-    }, 1400);
   </script>
 </body>
 </html>
