@@ -23,47 +23,53 @@
     admin: Object.freeze({ id: 'admin', file: 'admin.html', role: 'admin' })
   });
 
-  var VEGA_CONFIG = Object.freeze({
+  var APP_PREFIX = 'vega_';
+  var DEFAULTS = {
+    OTP_LENGTH: 6,
+    OTP_RESEND_SECONDS: 45,
+    OTP_TTL_MS: 2 * 60 * 1000,
+    API_TIMEOUT_MS: 12000,
+    SESSION_STORAGE_KEY: 'vega_active_session'
+  };
+
+  function getFirebaseDbUrl() {
+    return FIREBASE_RTDB_URL;
+  }
+
+  function getGasOtpUrl() {
+    return GAS_OTP_URL;
+  }
+
+  function getBranding() {
+    return BRANDING;
+  }
+
+  function getPortals() {
+    return PORTALS;
+  }
+
+  function getConfig() {
+    return {
+      firebaseDbUrl: FIREBASE_RTDB_URL,
+      gasOtpUrl: GAS_OTP_URL,
+      branding: BRANDING,
+      portals: PORTALS,
+      appPrefix: APP_PREFIX,
+      defaults: DEFAULTS
+    };
+  }
+
+  global.VEGA_CONFIG = Object.freeze({
     FIREBASE_RTDB_URL: FIREBASE_RTDB_URL,
     GAS_OTP_URL: GAS_OTP_URL,
-    OTP_LENGTH: 6,
-    OTP_TTL_MS: 5 * 60 * 1000,
-    ALLOW_DUMMY_OTP: false,
     BRANDING: BRANDING,
-    OTP_BRANDING: Object.freeze({
-      company_name: 'VEGA DROP',
-      template_name: 'vega_drop_otp',
-      message_template: 'Your VEGA DROP verification OTP is {{1}}.'
-    }),
     PORTALS: PORTALS,
-    getPortalConfig: function (portalId) {
-      return PORTALS[portalId] || PORTALS.index;
-    }
+    APP_PREFIX: APP_PREFIX,
+    DEFAULTS: DEFAULTS,
+    getFirebaseDbUrl: getFirebaseDbUrl,
+    getGasOtpUrl: getGasOtpUrl,
+    getBranding: getBranding,
+    getPortals: getPortals,
+    getConfig: getConfig
   });
-
-  global.VEGA_CONFIG = VEGA_CONFIG;
-
-  if (typeof location !== 'undefined' && location.pathname && location.pathname.indexOf('admin') !== -1) {
-    var st = document.createElement('style');
-    st.id = 'vega-hide-login-flash';
-    st.textContent = '#admin-login-card{display:none!important}';
-    (document.head || document.documentElement).appendChild(st);
-  }
-
-  function ensureScript(src, cb) {
-    if (document.querySelector('script[src*="' + src + '"]')) {
-      if (cb) cb();
-      return;
-    }
-    var s = document.createElement('script');
-    s.src = src;
-    s.defer = true;
-    if (cb) s.onload = cb;
-    (document.head || document.documentElement).appendChild(s);
-  }
-
-  ensureScript('vega-otp.js', function () {
-    ensureScript('vega-firebase-kyc-otp.js');
-  });
-  ensureScript('vega-kyc-drawer-ui.js');
 })(window);
