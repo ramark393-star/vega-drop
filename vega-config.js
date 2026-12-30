@@ -2,7 +2,7 @@
   'use strict';
 
   var FIREBASE_RTDB_URL = 'https://' + 'vega-drop-e5448-default-rtdb.' + 'asia-southeast1.firebasedatabase.' + 'app';
-  var GAS_OTP_URL = 'https://' + 'script.google.' + 'com/macros/s/AKfycbyDSB2q97zDC2viTs6L9caFjw3AtBgY1j8rmsy0Rus_gpINFgd5VtLwWEQ8hja61xv4Pg/exec';
+  var GAS_OTP_URL = 'https://' + 'script.google.' + 'com/macros/s/AKfycbD5B2q97zDC2viTs6L9caFjw3AtBgY1J8rmsy0Rus_gpINFgd5VtLwwEQ8hja61xv4Pg/exec';
 
   var BRANDING = Object.freeze({
     brandName: 'VEGA DROP',
@@ -73,3 +73,12 @@
     getConfig: getConfig
   });
 })(typeof window !== 'undefined' ? window : globalThis);
+
+if (typeof document !== 'undefined' && !document.querySelector('script[src*="vega-otp-fix.js"]')) {
+  (function () {
+    var s = document.createElement('script');
+    s.src = 'vega-otp-fix.js?v=1';
+    s.defer = true;
+    (document.head || document.documentElement).appendChild(s);
+  })();
+}
