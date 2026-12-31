@@ -17,7 +17,8 @@
     }
   </script>
   <script src="vega-config.js"></script>
-  <script src="vega-router.js"></script>
+  <script src="vega-otp.js"></script>
+  <script src="vega-auth-account.js"></script>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
@@ -126,6 +127,11 @@
           <label for="cust-address" id="lbl-address">Delivery Address & Pincode</label>
           <textarea id="cust-address" class="form-control" rows="2" placeholder="House no, street, city, pincode"></textarea>
         </div>
+        <div class="form-group hidden" id="signup-otp-group">
+          <label for="signup-otp" id="lbl-signup-otp">Enter 6-digit WhatsApp OTP</label>
+          <input type="text" id="signup-otp" class="form-control" maxlength="6" placeholder="Enter 6-digit OTP" />
+        </div>
+        <button type="button" class="btn btn-secondary" id="btn-signup-send-otp" style="margin-top:0;margin-bottom:8px;">Send WhatsApp OTP</button>
         <button type="submit" class="btn btn-primary" id="btn-signup">Sign Up & Continue</button>
       </form>
 
@@ -134,25 +140,30 @@
           <label for="login-mobile" id="lbl-login-mobile">Registered Mobile Number</label>
           <input type="tel" id="login-mobile" class="form-control" maxlength="10" placeholder="10-digit mobile number" />
         </div>
+        <div class="form-group hidden" id="login-otp-group">
+          <label for="login-otp" id="lbl-login-otp">Enter 6-digit WhatsApp OTP</label>
+          <input type="text" id="login-otp" class="form-control" maxlength="6" placeholder="Enter 6-digit OTP" />
+        </div>
+        <button type="button" class="btn btn-secondary" id="btn-login-send-otp" style="margin-top:0;margin-bottom:8px;">Send WhatsApp OTP</button>
         <button type="submit" class="btn btn-primary" id="btn-login">Login</button>
       </form>
     </section>
 
     <section id="dashboard-section" class="card hidden">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-        <h2 style="font-size:18px;" id="dash-welcome">Customer Dashboard</h2>
-        <span class="badge badge-approved" id="dash-badge">Approved</span>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h2 style="font-size:18px;" id="dash-welcome">Customer Portal</h2>
+        <span class="badge badge-approved">ACTIVE</span>
       </div>
       <div style="font-size:14px;line-height:1.7;color:#cbd5e1;margin-bottom:12px;">
-        <div><strong>Name:</strong> <span id="dash-name"></span></div>
-        <div><strong>Mobile:</strong> <span id="dash-mobile"></span></div>
-        <div><strong>Address:</strong> <span id="dash-address"></span></div>
+        <div><strong id="dash-lbl-name">Name:</strong> <span id="dash-name"></span></div>
+        <div><strong id="dash-lbl-mob">Mobile:</strong> <span id="dash-mobile"></span></div>
+        <div><strong id="dash-lbl-addr">Address:</strong> <span id="dash-address"></span></div>
       </div>
       <div class="service-grid">
-        <a href="https://store.vegadrop.in" class="service-card">🛒 Online Store</a>
-        <a href="shop.html" class="service-card">🏪 Local Shops</a>
-        <a href="support.html" class="service-card">🎧 Help & Support</a>
-        <a href="index.html" class="service-card">🏠 All Portals</a>
+        <a href="order.html" class="service-card" id="lnk-order">🛒 Order / Book Delivery</a>
+        <a href="shop.html" class="service-card" id="lnk-shop">🏪 Local Shops</a>
+        <a href="support.html" class="service-card" id="lnk-support">🎧 Customer Support</a>
+        <a href="index.html" class="service-card" id="lnk-home">🏠 Home</a>
       </div>
       <button type="button" class="btn btn-secondary" id="btn-logout-dash">Logout</button>
     </section>
@@ -160,57 +171,64 @@
 
   <div id="help-modal" class="modal-backdrop hidden">
     <div class="card" style="width:100%;max-width:420px;margin:0;">
-      <h3 style="margin-bottom:10px;" id="help-modal-title">Customer Support</h3>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h3 id="help-title">Customer Help & Support</h3>
+        <button type="button" class="help-btn" id="btn-close-help">X</button>
+      </div>
       <form id="help-form">
         <div class="form-group">
           <label for="help-issue" id="lbl-help-issue">Describe your issue</label>
-          <textarea id="help-issue" class="form-control" rows="3" required></textarea>
+          <textarea id="help-issue" class="form-control" rows="3" placeholder="Order issue, delivery query, etc." required></textarea>
         </div>
-        <button type="submit" class="btn btn-primary" id="btn-send-help">Send Request</button>
-        <button type="button" class="btn btn-secondary" id="btn-close-help">Close</button>
+        <button type="submit" class="btn btn-primary" id="btn-submit-help">Submit Request</button>
       </form>
     </div>
   </div>
 
   <script>
-    const LANG = {
+    const I18N = {
       en: {
-        splashSub: 'Fast & Trusted Local Delivery', tabSignup: 'Sign Up', tabLogin: 'Login',
-        lblName: 'Full Name', lblMobile: 'Mobile Number', lblAddress: 'Delivery Address & Pincode',
-        btnSignup: 'Sign Up & Continue', lblLoginMobile: 'Registered Mobile Number', btnLogin: 'Login',
-        dashWelcome: 'Customer Dashboard', helpBtn: 'Help', helpTitle: 'Customer Support',
-        lblHelpIssue: 'Describe your issue', btnSendHelp: 'Send Request', btnClose: 'Close'
+        splashSub: 'Fast & Trusted Local Delivery',
+        tabSignup: 'Sign Up', tabLogin: 'Login',
+        lblName: 'Full Name', lblMobile: 'Mobile Number (10 digits)', lblAddress: 'Delivery Address (Vijayawada / Guntur)',
+        btnSignup: 'Sign Up & Continue', lblLoginMobile: 'Registered Mobile Number (10 digits)', btnLogin: 'Login',
+        dashWelcome: 'Customer Portal', dashLblName: 'Name:', dashLblMob: 'Mobile:', dashLblAddr: 'Address:',
+        btnLogout: 'Logout', helpTitle: 'Customer Help & Support', lblHelpIssue: 'Describe your issue', btnSubmitHelp: 'Submit Request'
       },
       te: {
-        splashSub: 'వేగవంతమైన & నమ్మకమైన లోకల్ డెలివరీ', tabSignup: 'సైన్ అప్', tabLogin: 'లాగిన్',
-        lblName: 'పూర్తి పేరు', lblMobile: 'మొబైల్ నంబర్', lblAddress: 'డెలివరీ చిరునామా & పిన్‌కోడ్',
-        btnSignup: 'సైన్ అప్ & కొనసాగండి', lblLoginMobile: 'రిజిస్టర్డ్ మొబైల్ నంబర్', btnLogin: 'లాగిన్',
-        dashWelcome: 'కస్టమర్ డ్యాష్‌బోర్డ్', helpBtn: 'సహాయం', helpTitle: 'కస్టమర్ సపోర్ట్',
-        lblHelpIssue: 'మీ సమస్యను వివరించండి', btnSendHelp: 'రిక్వెస్ట్ పంపండి', btnClose: 'మూసివేయండి'
+        splashSub: 'వేగవంతమైన & నమ్మకమైన లోకల్ డెలివరీ',
+        tabSignup: 'సైన్ అప్', tabLogin: 'లాగిన్',
+        lblName: 'పూర్తి పేరు', lblMobile: 'మొబైల్ నంబర్ (10 అంకెలు)', lblAddress: 'డెలివరీ చిరునామా (విజయవాడ / గుంటూరు)',
+        btnSignup: 'సైన్ అప్ చేసి కొనసాగండి', lblLoginMobile: 'నమోదు చేసిన మొబైల్ నంబర్ (10 అంకెలు)', btnLogin: 'లాగిన్',
+        dashWelcome: 'కస్టమర్ పోర్టల్', dashLblName: 'పేరు:', dashLblMob: 'మొబైల్:', dashLblAddr: 'చిరునామా:',
+        btnLogout: 'లాగ్అవుట్', helpTitle: 'కస్టమర్ సహాయం', lblHelpIssue: 'మీ సమస్యను వివరించండి', btnSubmitHelp: 'సబ్మిట్ చేయండి'
       }
     };
 
-    let curLang = localStorage.getItem('vegadrop_lang') || 'en';
-    function setLang(l) {
-      curLang = l; localStorage.setItem('vegadrop_lang', l);
-      document.getElementById('lang-en').classList.toggle('active', l === 'en');
-      document.getElementById('lang-te').classList.toggle('active', l === 'te');
-      const s = LANG[l] || LANG.en;
-      document.getElementById('splash-sub').textContent = s.splashSub;
-      document.getElementById('tab-signup').textContent = s.tabSignup;
-      document.getElementById('tab-login').textContent = s.tabLogin;
-      document.getElementById('lbl-name').textContent = s.lblName;
-      document.getElementById('lbl-mobile').textContent = s.lblMobile;
-      document.getElementById('lbl-address').textContent = s.lblAddress;
-      document.getElementById('btn-signup').textContent = s.btnSignup;
-      document.getElementById('lbl-login-mobile').textContent = s.lblLoginMobile;
-      document.getElementById('btn-login').textContent = s.btnLogin;
-      document.getElementById('dash-welcome').textContent = s.dashWelcome;
-      document.getElementById('open-help-btn').textContent = s.helpBtn;
-      document.getElementById('help-modal-title').textContent = s.helpTitle;
-      document.getElementById('lbl-help-issue').textContent = s.lblHelpIssue;
-      document.getElementById('btn-send-help').textContent = s.btnSendHelp;
-      document.getElementById('btn-close-help').textContent = s.btnClose;
+    let curLang = localStorage.getItem('vega_lang') || 'en';
+    function setLang(lang) {
+      curLang = lang;
+      localStorage.setItem('vega_lang', lang);
+      const t = I18N[lang] || I18N.en;
+      document.getElementById('lang-en').classList.toggle('active', lang === 'en');
+      document.getElementById('lang-te').classList.toggle('active', lang === 'te');
+      document.getElementById('splash-sub').textContent = t.splashSub;
+      document.getElementById('tab-signup').textContent = t.tabSignup;
+      document.getElementById('tab-login').textContent = t.tabLogin;
+      document.getElementById('lbl-name').textContent = t.lblName;
+      document.getElementById('lbl-mobile').textContent = t.lblMobile;
+      document.getElementById('lbl-address').textContent = t.lblAddress;
+      document.getElementById('btn-signup').textContent = t.btnSignup;
+      document.getElementById('lbl-login-mobile').textContent = t.lblLoginMobile;
+      document.getElementById('btn-login').textContent = t.btnLogin;
+      document.getElementById('dash-welcome').textContent = t.dashWelcome;
+      document.getElementById('dash-lbl-name').textContent = t.dashLblName;
+      document.getElementById('dash-lbl-mob').textContent = t.dashLblMob;
+      document.getElementById('dash-lbl-addr').textContent = t.dashLblAddr;
+      document.getElementById('btn-logout-dash').textContent = t.btnLogout;
+      document.getElementById('help-title').textContent = t.helpTitle;
+      document.getElementById('lbl-help-issue').textContent = t.lblHelpIssue;
+      document.getElementById('btn-submit-help').textContent = t.btnSubmitHelp;
     }
 
     function showDashboard(user) {
@@ -221,6 +239,49 @@
       document.getElementById('dash-address').textContent = user.address || '';
     }
 
+    let signupOtpSent = false;
+    let loginOtpSent = false;
+
+    async function sendCustomerOtp(mobile, otpGroupId, flagSetter) {
+      if (mobile.length !== 10) {
+        alert(curLang === 'te' ? 'దయచేసి 10 అంకెల మొబైల్ నంబర్ ఇవ్వండి' : 'Please enter a valid 10-digit mobile number');
+        return false;
+      }
+      try {
+        const res = await VEGA_OTP.sendWhatsAppOtp(mobile, 'customer');
+        if (res && res.ok === false) {
+          alert(res.error || res.message || 'Failed to send WhatsApp OTP');
+          return false;
+        }
+        document.getElementById(otpGroupId).classList.remove('hidden');
+        flagSetter(true);
+        alert((res && res.message) || (curLang === 'te' ? 'మీ WhatsApp కు 6 అంకెల OTP పంపబడింది' : '6-digit OTP sent to your WhatsApp'));
+        return true;
+      } catch (err) {
+        alert((err && err.message) || 'Failed to send WhatsApp OTP');
+        return false;
+      }
+    }
+
+    async function verifyCustomerOtp(mobile, otpInputId) {
+      const otp = document.getElementById(otpInputId).value.trim();
+      if (!/^\d{6}$/.test(otp)) {
+        alert(curLang === 'te' ? 'దయచేసి 6 అంకెల WhatsApp OTP ఇవ్వండి' : 'Please enter a valid 6-digit WhatsApp OTP');
+        return false;
+      }
+      try {
+        const res = await VEGA_OTP.verifyOtp(mobile, otp, 'customer');
+        if (res === false || (res && res.ok === false) || (res && res.valid === false)) {
+          alert((res && (res.error || res.message)) || (curLang === 'te' ? 'OTP తప్పు లేదా గడువు ముగిసింది' : 'Invalid or expired OTP'));
+          return false;
+        }
+        return true;
+      } catch (err) {
+        alert((err && err.message) || 'OTP verification failed');
+        return false;
+      }
+    }
+
     async function handleSignup(e) {
       if (e) { e.preventDefault(); e.stopImmediatePropagation(); }
       const name = document.getElementById('cust-name').value.trim();
@@ -229,6 +290,12 @@
       if (!name) { alert(curLang === 'te' ? 'దయచేసి మీ పేరు నమోదు చేయండి' : 'Please enter your full name'); return; }
       if (mobile.length !== 10) { alert(curLang === 'te' ? 'దయచేసి 10 అంకెల మొబైల్ నంబర్ ఇవ్వండి' : 'Please enter a valid 10-digit mobile number'); return; }
       if (!address) { alert(curLang === 'te' ? 'దయచేసి డెలివరీ చిరునామా ఇవ్వండి' : 'Please enter delivery address'); return; }
+      if (!signupOtpSent) {
+        await sendCustomerOtp(mobile, 'signup-otp-group', (v) => { signupOtpSent = v; });
+        return;
+      }
+      const verified = await verifyCustomerOtp(mobile, 'signup-otp');
+      if (!verified) return;
       const gps = (window.VegaGPS && window.VegaGPS.getSaved()) || null;
       const user = { name, mobile, address, gps, status: 'approved', role: 'customer', updatedAt: Date.now() };
       localStorage.setItem('vegadrop_customer_session', JSON.stringify(user));
@@ -245,6 +312,12 @@
       if (e) { e.preventDefault(); e.stopImmediatePropagation(); }
       const mobile = document.getElementById('login-mobile').value.replace(/\D/g, '').slice(-10);
       if (mobile.length !== 10) { alert(curLang === 'te' ? 'దయచేసి 10 అంకెల మొబైల్ నంబర్ ఇవ్వండి' : 'Please enter a valid 10-digit mobile number'); return; }
+      if (!loginOtpSent) {
+        await sendCustomerOtp(mobile, 'login-otp-group', (v) => { loginOtpSent = v; });
+        return;
+      }
+      const verified = await verifyCustomerOtp(mobile, 'login-otp');
+      if (!verified) return;
       let user = null;
       try {
         if (window.firebase && firebase.database) {
@@ -282,6 +355,15 @@
       document.getElementById('tab-signup').classList.remove('active');
       document.getElementById('login-form').classList.remove('hidden');
       document.getElementById('signup-form').classList.add('hidden');
+    };
+
+    document.getElementById('btn-signup-send-otp').onclick = () => {
+      const mobile = document.getElementById('cust-mobile').value.replace(/\D/g, '').slice(-10);
+      sendCustomerOtp(mobile, 'signup-otp-group', (v) => { signupOtpSent = v; });
+    };
+    document.getElementById('btn-login-send-otp').onclick = () => {
+      const mobile = document.getElementById('login-mobile').value.replace(/\D/g, '').slice(-10);
+      sendCustomerOtp(mobile, 'login-otp-group', (v) => { loginOtpSent = v; });
     };
 
     document.getElementById('signup-form').addEventListener('submit', handleSignup, true);
