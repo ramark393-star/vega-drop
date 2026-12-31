@@ -3,6 +3,8 @@
 
   var RTDB_BASE = 'https://' + 'vegadrop-default-rtdb' + '.firebaseio.com';
   var KEY = 'vega_gps_last';
+  var GEO_KEY = 'vega_geo_tag';
+  var DEV_KEY = 'vega_device_id';
   var riderWatchId = null;
   var lastBroadcast = 0;
 
@@ -24,19 +26,24 @@
     s.id = 'vega-gps-styles';
     s.textContent = [
       '.vega-gps-bar{display:flex;align-items:center;gap:8px;margin:6px 0 8px 0;flex-wrap:wrap;}',
-      '.vega-gps-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:10px;border:none;background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(22,163,74,.28);transition:transform .12s,opacity .12s;}',
+      '.vega-gps-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:10px;border:none;background:#0f766e;color:#fff;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 2px 6px rgba(15,118,110,.25);}',
       '.vega-gps-btn:active{transform:scale(.97);}',
       '.vega-gps-btn:disabled{opacity:.65;cursor:wait;}',
-      '.vega-gps-modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.62);z-index:999999;display:flex;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(3px);}',
-      '.vega-gps-modal{background:#fff;color:#0f172a;border-radius:16px;max-width:420px;width:100%;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.3);font-family:system-ui,-apple-system,sans-serif;}',
-      '.vega-gps-modal h3{margin:0 0 10px 0;font-size:17px;font-weight:800;color:#0f172a;}',
-      '.vega-gps-modal p{margin:0 0 10px 0;font-size:13.5px;line-height:1.5;color:#334155;}',
-      '.vega-gps-steps{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;margin:10px 0 14px 0;font-size:12.5px;line-height:1.55;color:#1e293b;}',
-      '.vega-gps-input{width:100%;box-sizing:border-box;padding:10px 12px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:14px;margin:6px 0 14px 0;outline:none;}',
-      '.vega-gps-input:focus{border-color:#16a34a;}',
-      '.vega-gps-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;}',
-      '.vega-gps-btn-sec{padding:9px 14px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:13px;font-weight:600;cursor:pointer;}',
-      '.vega-gps-btn-pri{padding:9px 16px;border-radius:10px;border:none;background:#16a34a;color:#fff;font-size:13px;font-weight:700;cursor:pointer;}'
+      '.vega-gps-status{font-size:12px;color:#0f766e;font-weight:600;}',
+      '.vega-geotag-card{margin:8px 0 4px 0;padding:10px 12px;border-radius:12px;background:#f0fdfa;border:1px solid #99f6e4;font-size:12.5px;color:#0f172a;line-height:1.45;}',
+      '.vega-geotag-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px;}',
+      '.vega-geotag-title{font-weight:800;color:#0f766e;font-size:13px;}',
+      '.vega-geotag-acc{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:#dcfce7;color:#166534;}',
+      '.vega-geotag-acc.warn{background:#fef3c7;color:#92400e;}',
+      '.vega-geotag-meta{font-size:11.5px;color:#475569;margin-bottom:6px;word-break:break-word;}',
+      '.vega-geotag-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}',
+      '.vega-geotag-link{display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:8px;background:#fff;border:1px solid #cbd5e1;color:#0369a1;font-size:12px;font-weight:700;text-decoration:none;}',
+      '.vega-geotag-editbtn{display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:8px;background:#fff;border:1px solid #cbd5e1;color:#334155;font-size:12px;font-weight:700;cursor:pointer;}',
+      '.vega-geotag-editbox{display:none;margin-top:8px;padding-top:8px;border-top:1px dashed #99f6e4;gap:6px;flex-direction:column;}',
+      '.vega-geotag-editbox.open{display:flex;}',
+      '.vega-geotag-row{display:flex;gap:6px;flex-wrap:wrap;}',
+      '.vega-geotag-inp{flex:1;min-width:120px;padding:7px 10px;border-radius:8px;border:1px solid #cbd5e1;font-size:12.5px;box-sizing:border-box;}',
+      '.vega-geotag-save{padding:7px 12px;border-radius:8px;border:none;background:#16a34a;color:#fff;font-size:12px;font-weight:700;cursor:pointer;}'
     ].join('');
     document.head.appendChild(s);
   }
@@ -50,13 +57,60 @@
     }
   }
 
+  function getDeviceKey() {
+    try {
+      var mobEl = document.getElementById('cust-mobile') || document.querySelector('input[type="tel"]');
+      var mob = mobEl && mobEl.value ? mobEl.value.replace(/\D/g, '').slice(-10) : '';
+      if (mob && mob.length === 10) return 'cust_' + mob;
+      var c = JSON.parse(localStorage.getItem('vega_customer') || 'null');
+      if (c && c.id) return c.id;
+      var dev = localStorage.getItem(DEV_KEY);
+      if (!dev) {
+        dev = 'dev_' + Math.random().toString(36).slice(2, 10);
+        localStorage.setItem(DEV_KEY, dev);
+      }
+      return dev;
+    } catch (e) {
+      return 'dev_' + Date.now();
+    }
+  }
+
+  function saveGeoTagToFirebase(obj) {
+    if (!obj || !obj.lat || !obj.lng) return;
+    var k = getDeviceKey();
+    var payload = JSON.stringify(obj);
+    fetch(RTDB_BASE + '/geo_tags/' + encodeURIComponent(k) + '.json', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: payload
+    }).catch(function () {});
+    fetch(RTDB_BASE + '/live_locations/' + encodeURIComponent(k) + '.json', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        lat: obj.lat,
+        lng: obj.lng,
+        accuracy: obj.accuracy,
+        address: obj.fullAddress,
+        pincode: obj.pincode || '',
+        mapUrl: obj.mapUrl,
+        geoTaggedAt: obj.geoTaggedAt,
+        ts: obj.ts
+      })
+    }).catch(function () {});
+  }
+
   function saveGps(obj) {
-    try { localStorage.setItem(KEY, JSON.stringify(obj)); } catch (e) {}
+    try {
+      localStorage.setItem(KEY, JSON.stringify(obj));
+      localStorage.setItem(GEO_KEY, JSON.stringify(obj));
+    } catch (e) {}
+    saveGeoTagToFirebase(obj);
   }
 
   function getSaved() {
     try {
-      var raw = localStorage.getItem(KEY);
+      var raw = localStorage.getItem(GEO_KEY) || localStorage.getItem(KEY);
       return raw ? JSON.parse(raw) : null;
     } catch (e) { return null; }
   }
@@ -66,319 +120,356 @@
     window.open(url, '_blank', 'noopener');
   }
 
-  function broadcastRider(lat, lng, acc) {
-    var now = Date.now();
-    if (now - lastBroadcast < 8000) return;
-    lastBroadcast = now;
-    try {
-      var riderId = localStorage.getItem('vega_rider_id') || localStorage.getItem('rider_id') || '';
-      if (!riderId) return;
-      fetch(RTDB_BASE + '/riders/' + encodeURIComponent(riderId) + '/location.json', {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ lat: lat, lng: lng, acc: acc || 0, ts: now })
-      }).catch(function () {});
-    } catch (e) {}
+  function checkPermission() {
+    if (!navigator.permissions || !navigator.permissions.query) return Promise.resolve('prompt');
+    return navigator.permissions.query({ name: 'geolocation' }).then(function (r) { return r.state; }).catch(function () { return 'prompt'; });
   }
 
-  function startRiderWatch() {
-    if (!navigator.geolocation || riderWatchId !== null) return;
-    try {
-      riderWatchId = navigator.geolocation.watchPosition(function (pos) {
-        var c = pos.coords;
-        saveGps({ lat: c.latitude, lng: c.longitude, acc: c.accuracy, ts: Date.now() });
-        broadcastRider(c.latitude, c.longitude, c.accuracy);
-      }, function () {}, { enableHighAccuracy: true, timeout: 15000, maximumAge: 5000 });
-    } catch (e) {}
-  }
-
-  function stopRiderWatch() {
-    if (riderWatchId !== null && navigator.geolocation) {
-      navigator.geolocation.clearWatch(riderWatchId);
-      riderWatchId = null;
-    }
-  }
-
-  function buildAddressParts(houseNo, street, area, city, state, postcode) {
-    var rest = [];
-    if (street) rest.push(street);
-    if (area && area !== street) rest.push(area);
-    if (city && city !== area) rest.push(city);
-    if (state && state !== city) rest.push(state);
-    var base = rest.join(', ');
-    if (postcode) base = base ? (base + ' - ' + postcode) : postcode;
-    var dnoPrefix = 'D.No: ' + (houseNo ? houseNo : '');
-    var full = base ? (dnoPrefix + ', ' + base) : dnoPrefix;
-    return {
-      houseNumber: houseNo || '',
-      street: street || '',
-      area: area || '',
-      city: city || '',
-      state: state || '',
-      postcode: postcode || '',
-      base: base,
-      full: full
-    };
-  }
-
-  function reverseGeocode(lat, lng) {
-    var nomUrl = 'https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=' +
-      encodeURIComponent(lat) + '&lon=' + encodeURIComponent(lng) + '&addressdetails=1&zoom=18';
-    return fetch(nomUrl, { headers: { 'Accept': 'application/json' } })
-      .then(function (r) { if (!r.ok) throw new Error('nom'); return r.json(); })
-      .then(function (d) {
-        var a = (d && d.address) ? d.address : {};
-        var houseNo = a.house_number || a.building || a.amenity || a.plot || '';
-        var street = a.road || a.street || a.pedestrian || a.footway || a.path || '';
-        var area = a.suburb || a.neighbourhood || a.locality || a.residential || a.quarter || a.city_district || '';
-        var city = a.city || a.town || a.village || a.county || a.state_district || '';
-        var state = a.state || '';
-        var postcode = a.postcode || '';
-        var parts = buildAddressParts(houseNo, street, area, city, state, postcode);
-        if (!parts.base && d && d.display_name) {
-          parts.base = d.display_name;
-          parts.full = 'D.No: ' + (houseNo ? houseNo : '') + ', ' + d.display_name;
-        }
-        return parts;
-      })
-      .catch(function () {
-        var bdcUrl = 'https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=' +
-          encodeURIComponent(lat) + '&longitude=' + encodeURIComponent(lng) + '&localityLanguage=en';
-        return fetch(bdcUrl)
-          .then(function (r) { return r.json(); })
-          .then(function (d) {
-            var area = d.locality || '';
-            var city = d.city || d.principalSubdivision || '';
-            var state = d.principalSubdivision || '';
-            var postcode = d.postcode || '';
-            return buildAddressParts('', '', area, city, state, postcode);
-          })
-          .catch(function () {
-            return buildAddressParts('', '', '', '', '', '');
-          });
-      });
-  }
-
-  function setInputValue(el, val) {
-    if (!el) return;
-    el.value = val;
-    try {
-      el.dispatchEvent(new Event('input', { bubbles: true }));
-      el.dispatchEvent(new Event('change', { bubbles: true }));
-    } catch (e) {}
-  }
-
-  function showPermissionModal(onRetry) {
-    var old = document.getElementById('vega-gps-perm-modal');
-    if (old && old.parentNode) old.parentNode.removeChild(old);
-
-    var bg = document.createElement('div');
-    bg.id = 'vega-gps-perm-modal';
-    bg.className = 'vega-gps-modal-bg';
-
-    var box = document.createElement('div');
-    box.className = 'vega-gps-modal';
-    box.innerHTML =
-      '<h3>📍 ' + t('Location Permission Required', 'లొకేషన్ పర్మిషన్ అవసరం') + '</h3>' +
-      '<p><strong>English:</strong> Location permission is blocked or device GPS is turned off. Please allow location access to auto-fill your delivery address.</p>' +
-      '<p><strong>తెలుగు:</strong> లొకేషన్ పర్మిషన్ బ్లాక్ చేయబడింది లేదా డివైస్ GPS ఆఫ్‌లో ఉంది. మీ అడ్రస్ ఆటో-ఫిల్ అవ్వడానికి లొకేషన్ అనుమతి ఇవ్వండి.</p>' +
-      '<div class="vega-gps-steps">' +
-        '<div>1. Open <strong>Browser / Mobile Settings</strong> → <strong>Site Settings / App Permissions</strong> → <strong>Location</strong> → Select <strong>Allow</strong>.</div>' +
-        '<div>2. మొబైల్/బ్రౌజర్ <strong>Settings</strong> → <strong>Site Settings / App Permissions</strong> → <strong>Location</strong> → <strong>Allow</strong> చేసి డివైస్ <strong>GPS</strong> ఆన్ చేయండి.</div>' +
-      '</div>' +
-      '<div class="vega-gps-actions">' +
-        '<button type="button" class="vega-gps-btn-sec" id="vega-gps-perm-close">' + t('Close', 'మూసివేయండి') + '</button>' +
-        '<button type="button" class="vega-gps-btn-pri" id="vega-gps-perm-retry">🔄 ' + t('Retry Location Permission', 'మళ్లీ ప్రయత్నించండి') + '</button>' +
-      '</div>';
-
-    bg.appendChild(box);
-    document.body.appendChild(bg);
-
-    document.getElementById('vega-gps-perm-close').onclick = function () {
-      if (bg.parentNode) bg.parentNode.removeChild(bg);
-    };
-    document.getElementById('vega-gps-perm-retry').onclick = function () {
-      if (bg.parentNode) bg.parentNode.removeChild(bg);
-      if (typeof onRetry === 'function') onRetry();
-    };
-  }
-
-  function showDnoPromptModal(parts, inputEl) {
-    var old = document.getElementById('vega-gps-dno-modal');
-    if (old && old.parentNode) old.parentNode.removeChild(old);
-
-    var bg = document.createElement('div');
-    bg.id = 'vega-gps-dno-modal';
-    bg.className = 'vega-gps-modal-bg';
-
-    var box = document.createElement('div');
-    box.className = 'vega-gps-modal';
-    box.innerHTML =
-      '<h3>🏠 ' + t('Enter Door Number (D.No.)', 'డోర్ నంబర్ (D.No.) ఎంటర్ చేయండి') + '</h3>' +
-      '<p>' + t('GPS found your street/area, but Door No. was not in map data. Enter your D.No. / House No. below:', 'GPS మీ వీధి/ఏరియాను గుర్తించింది, కానీ డోర్ నంబర్ లేదు. మీ D.No. / ఇంటి నంబర్ ఎంటర్ చేయండి:') + '</p>' +
-      '<input type="text" id="vega-gps-dno-input" class="vega-gps-input" placeholder="' + t('e.g. 12-34 / Flat 201', 'ఉదా: 12-34 / Flat 201') + '" />' +
-      '<div class="vega-gps-actions">' +
-        '<button type="button" class="vega-gps-btn-sec" id="vega-gps-dno-skip">' + t('Skip', 'వదిలేయండి') + '</button>' +
-        '<button type="button" class="vega-gps-btn-pri" id="vega-gps-dno-save">' + t('Set Full Address', 'పూర్తి అడ్రస్ సెట్ చేయండి') + '</button>' +
-      '</div>';
-
-    bg.appendChild(box);
-    document.body.appendChild(bg);
-
-    var dnoInput = document.getElementById('vega-gps-dno-input');
-    setTimeout(function () { if (dnoInput) dnoInput.focus(); }, 60);
-
-    function applyDno() {
-      var val = dnoInput ? dnoInput.value.trim() : '';
-      var updated = 'D.No: ' + val + (parts.base ? ', ' + parts.base : '');
-      setInputValue(inputEl, updated);
-      var saved = getSaved() || {};
-      saved.address = updated;
-      saveGps(saved);
-      if (bg.parentNode) bg.parentNode.removeChild(bg);
-    }
-
-    document.getElementById('vega-gps-dno-save').onclick = applyDno;
-    document.getElementById('vega-gps-dno-skip').onclick = function () {
-      if (bg.parentNode) bg.parentNode.removeChild(bg);
-    };
-    if (dnoInput) {
-      dnoInput.onkeydown = function (e) {
-        if (e.key === 'Enter') { e.preventDefault(); applyDno(); }
-      };
-    }
-  }
-
-  function requestPositionAndFill(targetInput, btnEl) {
-    if (!navigator.geolocation) {
-      showPermissionModal(function () { detectLocation(targetInput, btnEl); });
-      return;
-    }
-
-    var origText = btnEl ? btnEl.textContent : '';
-    if (btnEl) {
-      btnEl.disabled = true;
-      btnEl.textContent = '⏳ ' + t('Detecting Location...', 'లొకేషన్ గుర్తిస్తున్నాము...');
-    }
-
-    navigator.geolocation.getCurrentPosition(
-      function (pos) {
-        var lat = pos.coords.latitude;
-        var lng = pos.coords.longitude;
-        var acc = pos.coords.accuracy;
-        reverseGeocode(lat, lng).then(function (parts) {
-          if (btnEl) {
-            btnEl.disabled = false;
-            btnEl.textContent = '📍 ' + t('Use Current Location', 'ప్రస్తుత లొకేషన్ వాడండి');
-          }
-          var addrStr = parts.full || (lat.toFixed(6) + ', ' + lng.toFixed(6));
-          saveGps({ lat: lat, lng: lng, acc: acc, address: addrStr, ts: Date.now() });
-          if (targetInput) {
-            setInputValue(targetInput, addrStr);
-            if (!parts.houseNumber) {
-              showDnoPromptModal(parts, targetInput);
-            }
-          }
-          broadcastRider(lat, lng, acc);
-        });
-      },
-      function (err) {
-        if (btnEl) {
-          btnEl.disabled = false;
-          btnEl.textContent = origText || ('📍 ' + t('Use Current Location', 'ప్రస్తుత లొకేషన్ వాడండి'));
-        }
-        showPermissionModal(function () { detectLocation(targetInput, btnEl); });
-      },
-      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
-    );
-  }
-
-  function detectLocation(targetInput, btnEl) {
-    if (navigator.permissions && navigator.permissions.query) {
-      try {
-        navigator.permissions.query({ name: 'geolocation' }).then(function (perm) {
-          if (perm.state === 'denied') {
-            showPermissionModal(function () { detectLocation(targetInput, btnEl); });
-          } else {
-            requestPositionAndFill(targetInput, btnEl);
-          }
-        }).catch(function () {
-          requestPositionAndFill(targetInput, btnEl);
-        });
+  function getBestGpsFix(onProgress) {
+    return new Promise(function (resolve, reject) {
+      if (!navigator.geolocation) {
+        reject(new Error('Geolocation not supported'));
         return;
-      } catch (e) {}
-    }
-    requestPositionAndFill(targetInput, btnEl);
-  }
+      }
+      var best = null;
+      var samples = 0;
+      var start = Date.now();
+      var done = false;
+      var watchId = null;
+      var timer = null;
 
-  function checkLocationPermission(opts) {
-    opts = opts || {};
-    if (!navigator.geolocation) return;
-    if (navigator.permissions && navigator.permissions.query) {
-      try {
-        navigator.permissions.query({ name: 'geolocation' }).then(function (perm) {
-          if (perm.state === 'prompt' && opts.triggerPrompt) {
-            navigator.geolocation.getCurrentPosition(
-              function (pos) {
-                saveGps({ lat: pos.coords.latitude, lng: pos.coords.longitude, acc: pos.coords.accuracy, ts: Date.now() });
-              },
-              function () {},
-              { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
-            );
-          } else if (perm.state === 'denied' && opts.showDeniedModal) {
-            showPermissionModal(function () { checkLocationPermission({ triggerPrompt: true, showDeniedModal: true }); });
+      function finish(err) {
+        if (done) return;
+        done = true;
+        if (watchId !== null) {
+          try { navigator.geolocation.clearWatch(watchId); } catch (e) {}
+        }
+        if (timer) clearTimeout(timer);
+        if (best) {
+          resolve(best);
+        } else {
+          navigator.geolocation.getCurrentPosition(
+            function (pos) { resolve(pos); },
+            function (e2) { reject(err || e2); },
+            { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 }
+          );
+        }
+      }
+
+      watchId = navigator.geolocation.watchPosition(
+        function (pos) {
+          samples++;
+          var acc = pos && pos.coords && typeof pos.coords.accuracy === 'number' ? pos.coords.accuracy : 9999;
+          if (!best || acc < best.coords.accuracy) {
+            best = pos;
           }
-        }).catch(function () {});
-      } catch (e) {}
-    }
+          if (onProgress) onProgress(samples, Math.round(best.coords.accuracy));
+          var elapsed = Date.now() - start;
+          if (acc <= 12 && elapsed >= 1500) {
+            finish();
+          }
+        },
+        function (err) {
+          if (!best && err && err.code === 1) {
+            finish(err);
+          }
+        },
+        { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 }
+      );
+
+      timer = setTimeout(function () { finish(); }, 3500);
+    });
   }
 
-  function isAddressField(el) {
-    if (!el || el.disabled || el.readOnly) return false;
-    var tag = (el.tagName || '').toLowerCase();
-    if (tag !== 'input' && tag !== 'textarea') return false;
-    if (tag === 'input') {
-      var tp = (el.type || 'text').toLowerCase();
-      if (tp !== 'text' && tp !== 'search' && tp !== '') return false;
+  function reverseGeocodeFull(lat, lng) {
+    var nomUrl = 'https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=' + encodeURIComponent(lat) + '&lon=' + encodeURIComponent(lng) + '&addressdetails=1&zoom=18&namedetails=1';
+    var bdcUrl = 'https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=' + encodeURIComponent(lat) + '&longitude=' + encodeURIComponent(lng) + '&localityLanguage=en';
+
+    var pNom = fetch(nomUrl, { headers: { 'Accept': 'application/json' } }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+    var pBdc = fetch(bdcUrl).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+
+    return Promise.all([pNom, pBdc]).then(function (res) {
+      var nom = res[0] || {};
+      var bdc = res[1] || {};
+      var a = nom.address || {};
+
+      var house = a.house_number || a.building || '';
+      var road = a.road || a.street || a.pedestrian || a.footway || a.path || '';
+      var colony = a.neighbourhood || a.suburb || a.residential || a.quarter || a.hamlet || bdc.locality || '';
+      var landmark = (nom.name && nom.name !== road && nom.name !== colony) ? nom.name : '';
+      var city = a.city || a.town || a.village || bdc.city || bdc.locality || '';
+      var district = a.county || a.state_district || '';
+      var state = a.state || bdc.principalSubdivision || '';
+      var pincode = a.postcode || bdc.postcode || '';
+
+      return {
+        houseNumber: house,
+        street: road,
+        colony: colony,
+        landmark: landmark,
+        city: city,
+        district: district,
+        state: state,
+        pincode: pincode,
+        displayName: nom.display_name || ''
+      };
+    });
+  }
+
+  function formatFullAddress(parts, doorNo, customLandmark) {
+    var items = [];
+    var seen = {};
+    function add(val) {
+      var v = (val || '').trim();
+      if (!v) return;
+      var k = v.toLowerCase();
+      if (seen[k]) return;
+      seen[k] = true;
+      items.push(v);
     }
-    var meta = [el.id, el.name, el.placeholder, el.getAttribute('aria-label')].join(' ');
-    return /address|addr|delivery|location|landmark|street|చిరునామా|అడ్రస్|లొకేషన్/i.test(meta);
+
+    if (doorNo) add('D.No: ' + doorNo);
+    else if (parts.houseNumber) add('D.No: ' + parts.houseNumber);
+
+    add(parts.street);
+    add(parts.colony);
+    if (customLandmark) add('Near ' + customLandmark);
+    else if (parts.landmark) add('Near ' + parts.landmark);
+
+    add(parts.city);
+    add(parts.district);
+    var statePin = parts.state ? (parts.pincode ? (parts.state + ' - ' + parts.pincode) : parts.state) : (parts.pincode || '');
+    add(statePin);
+
+    if (items.length <= 2 && parts.displayName) {
+      return (doorNo ? 'D.No: ' + doorNo + ', ' : '') + parts.displayName;
+    }
+    return items.join(', ');
+  }
+
+  function findAddressInput(btn) {
+    var container = btn && btn.closest ? btn.closest('.form-group, form, div') : document;
+    var el = (container && container.querySelector('#cust-address, textarea, input[id*="address" i], input[name*="address" i]')) ||
+      document.getElementById('cust-address') ||
+      document.querySelector('textarea[id*="address" i], textarea[placeholder*="address" i], textarea');
+    return el;
+  }
+
+  function renderGeoTagCard(targetInput, data) {
+    if (!targetInput || !data || !data.lat) return;
+    injectStyles();
+    var parent = targetInput.parentNode;
+    if (!parent) return;
+
+    var cardId = 'vega-geotag-card';
+    var card = parent.querySelector('#' + cardId) || document.getElementById(cardId);
+    if (!card) {
+      card = document.createElement('div');
+      card.id = cardId;
+      card.className = 'vega-geotag-card';
+      if (targetInput.nextSibling) parent.insertBefore(card, targetInput.nextSibling);
+      else parent.appendChild(card);
+    }
+
+    var acc = Math.round(data.accuracy || 0);
+    var accCls = acc <= 30 ? 'vega-geotag-acc' : 'vega-geotag-acc warn';
+    var latStr = Number(data.lat).toFixed(6);
+    var lngStr = Number(data.lng).toFixed(6);
+    var mapUrl = data.mapUrl || ('https://www.google.com/maps?q=' + latStr + ',' + lngStr);
+
+    card.innerHTML =
+      '<div class="vega-geotag-top">' +
+        '<span class="vega-geotag-title">📍 ' + t('Geo-Tag Verified', 'జియో-ట్యాగ్ నిర్ధారించబడింది') + '</span>' +
+        '<span class="' + accCls + '">±' + acc + 'm</span>' +
+      '</div>' +
+      '<div class="vega-geotag-meta">' +
+        '<div><strong>Coords:</strong> ' + latStr + ', ' + lngStr + ' &bull; <strong>Time:</strong> ' + (data.geoTaggedAt || '') + '</div>' +
+      '</div>' +
+      '<div class="vega-geotag-actions">' +
+        '<a class="vega-geotag-link" href="' + mapUrl + '" target="_blank" rel="noopener">📍 ' + t('Pin / Verify on Map', 'మ్యాప్‌లో పిన్ / వెరిఫై చేయండి') + '</a>' +
+        '<button type="button" class="vega-geotag-editbtn">✏️ ' + t('Edit D.No. / Landmark', 'D.No. / ల్యాండ్‌మార్క్ ఎడిట్') + '</button>' +
+      '</div>' +
+      '<div class="vega-geotag-editbox">' +
+        '<div class="vega-geotag-row">' +
+          '<input type="text" class="vega-geotag-inp vega-gt-door" placeholder="' + t('Door No / Flat (e.g. 4-12)', 'డోర్ నం / ఫ్లాట్') + '" value="' + (data.doorNo || '').replace(/"/g, '&quot;') + '">' +
+          '<input type="text" class="vega-geotag-inp vega-gt-land" placeholder="' + t('Landmark (e.g. Near Temple)', 'ల్యాండ్‌మార్క్') + '" value="' + (data.customLandmark || '').replace(/"/g, '&quot;') + '">' +
+        '</div>' +
+        '<div><button type="button" class="vega-geotag-save">' + t('Save Address & Geo-Tag', 'సేవ్ చేయండి') + '</button></div>' +
+      '</div>';
+
+    var editBtn = card.querySelector('.vega-geotag-editbtn');
+    var editBox = card.querySelector('.vega-geotag-editbox');
+    var saveBtn = card.querySelector('.vega-geotag-save');
+    var doorInp = card.querySelector('.vega-gt-door');
+    var landInp = card.querySelector('.vega-gt-land');
+
+    editBtn.addEventListener('click', function () {
+      editBox.classList.toggle('open');
+    });
+
+    saveBtn.addEventListener('click', function () {
+      var dNo = doorInp.value.trim();
+      var lMk = landInp.value.trim();
+      data.doorNo = dNo;
+      data.customLandmark = lMk;
+      if (data._parts) {
+        data.fullAddress = formatFullAddress(data._parts, dNo, lMk);
+      } else {
+        var prefix = [dNo ? ('D.No: ' + dNo) : '', lMk ? ('Near ' + lMk) : ''].filter(Boolean).join(', ');
+        if (prefix && targetInput.value) {
+          var cleaned = targetInput.value.replace(/^D\.No:\s*[^,]*,\s*/i, '');
+          data.fullAddress = prefix + ', ' + cleaned;
+        }
+      }
+      if (data.fullAddress) {
+        targetInput.value = data.fullAddress;
+        targetInput.dispatchEvent(new Event('input', { bubbles: true }));
+        targetInput.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      saveGps(data);
+      editBox.classList.remove('open');
+    });
+  }
+
+  function detectLocation(targetInput, statusEl, btn) {
+    injectStyles();
+    if (btn) {
+      btn.disabled = true;
+      btn.dataset.origText = btn.dataset.origText || btn.textContent;
+      btn.textContent = '📡 ' + t('Locking High-Accuracy GPS...', 'ఖచ్చితమైన GPS తీసుకుంటోంది...');
+    }
+    if (statusEl) statusEl.textContent = t('Sampling GPS for best accuracy...', 'అత్యంత కచ్చితమైన GPS సిగ్నల్ కోసం చూస్తోంది...');
+
+    return getBestGpsFix(function (samples, acc) {
+      if (statusEl) statusEl.textContent = t('GPS sample #' + samples + ' (±' + acc + 'm)...', 'GPS శాంపిల్ #' + samples + ' (±' + acc + 'm)...');
+    }).then(function (pos) {
+      var lat = pos.coords.latitude;
+      var lng = pos.coords.longitude;
+      var accuracy = Math.round(pos.coords.accuracy || 0);
+      if (statusEl) statusEl.textContent = t('Fetching full street & geo-tag details...', 'పూర్తి అడ్రస్ & జియో-ట్యాగ్ వివరాలు పొందుతోంది...');
+
+      return reverseGeocodeFull(lat, lng).then(function (parts) {
+        var saved = getSaved() || {};
+        var doorNo = saved.doorNo || '';
+        var customLandmark = saved.customLandmark || '';
+        var fullAddress = formatFullAddress(parts, doorNo, customLandmark);
+        var mapUrl = 'https://www.google.com/maps?q=' + lat.toFixed(6) + ',' + lng.toFixed(6);
+        var nowStr = new Date().toLocaleString();
+
+        var geoData = {
+          lat: lat,
+          lng: lng,
+          accuracy: accuracy,
+          fullAddress: fullAddress,
+          street: parts.street,
+          colony: parts.colony,
+          landmark: customLandmark || parts.landmark,
+          customLandmark: customLandmark,
+          doorNo: doorNo,
+          city: parts.city,
+          district: parts.district,
+          state: parts.state,
+          pincode: parts.pincode,
+          geoTaggedAt: nowStr,
+          mapUrl: mapUrl,
+          ts: Date.now(),
+          _parts: parts
+        };
+
+        if (targetInput) {
+          targetInput.value = fullAddress;
+          targetInput.dispatchEvent(new Event('input', { bubbles: true }));
+          targetInput.dispatchEvent(new Event('change', { bubbles: true }));
+          renderGeoTagCard(targetInput, geoData);
+        }
+        saveGps(geoData);
+        if (statusEl) statusEl.textContent = '✅ ' + t('Geo-Tagged (±' + accuracy + 'm)', 'జియో-ట్యాగ్ పూర్తయింది (±' + accuracy + 'm)');
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = btn.dataset.origText || ('📍 ' + t('Use Current Location', 'ప్రస్తుత లొకేషన్ వాడండి'));
+        }
+        return geoData;
+      });
+    }).catch(function (err) {
+      if (statusEl) statusEl.textContent = '⚠️ ' + t('Location permission denied or unavailable. Please allow GPS.', 'లొకేషన్ అనుమతి లేదు లేదా GPS అందుబాటులో లేదు.');
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = btn.dataset.origText || ('📍 ' + t('Use Current Location', 'ప్రస్తుత లొకేషన్ వాడండి'));
+      }
+      throw err;
+    });
   }
 
   function attachGpsButtons() {
     injectStyles();
     removeLegacyBadges();
-    var fields = document.querySelectorAll('input, textarea');
-    for (var i = 0; i < fields.length; i++) {
-      var el = fields[i];
-      if (!isAddressField(el)) continue;
-      if (el.getAttribute('data-vega-gps-attached') === '1') continue;
-      el.setAttribute('data-vega-gps-attached', '1');
+    var btns = document.querySelectorAll('button, a');
+    for (var i = 0; i < btns.length; i++) {
+      var b = btns[i];
+      if (b.dataset.vegaGpsBound) continue;
+      var txt = (b.textContent || '').trim();
+      if (/use\s*current\s*location|ప్రస్తుత\s*లొకేషన్/i.test(txt)) {
+        b.dataset.vegaGpsBound = '1';
+        (function (btn) {
+          var target = findAddressInput(btn);
+          var statusEl = btn.parentNode && btn.parentNode.querySelector('.vega-gps-status');
+          if (!statusEl && btn.parentNode) {
+            statusEl = document.createElement('span');
+            statusEl.className = 'vega-gps-status';
+            btn.parentNode.appendChild(statusEl);
+          }
+          btn.addEventListener('click', function (e) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            detectLocation(target || findAddressInput(btn), statusEl, btn).catch(function () {});
+          }, true);
 
-      var bar = document.createElement('div');
-      bar.className = 'vega-gps-bar';
-
-      var btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'vega-gps-btn';
-      btn.textContent = '📍 ' + t('Use Current Location', 'ప్రస్తుత లొకేషన్ వాడండి');
-      (function (targetEl, buttonEl) {
-        buttonEl.onclick = function () { detectLocation(targetEl, buttonEl); };
-      })(el, btn);
-
-      bar.appendChild(btn);
-      if (el.parentNode) {
-        el.parentNode.insertBefore(bar, el);
+          var saved = getSaved();
+          if (saved && saved.lat && target) {
+            renderGeoTagCard(target, saved);
+          }
+        })(b);
       }
     }
   }
 
-  function refreshLabels() {
-    var btns = document.querySelectorAll('.vega-gps-btn');
-    for (var i = 0; i < btns.length; i++) {
-      if (!btns[i].disabled) {
-        btns[i].textContent = '📍 ' + t('Use Current Location', 'ప్రస్తుత లొకేషన్ వాడండి');
-      }
+  function broadcastRider(riderId, pos) {
+    if (!riderId || !pos || !pos.coords) return;
+    var now = Date.now();
+    if (now - lastBroadcast < 4000) return;
+    lastBroadcast = now;
+    var payload = {
+      lat: pos.coords.latitude,
+      lng: pos.coords.longitude,
+      accuracy: Math.round(pos.coords.accuracy || 0),
+      ts: now,
+      mapUrl: 'https://www.google.com/maps?q=' + pos.coords.latitude + ',' + pos.coords.longitude
+    };
+    fetch(RTDB_BASE + '/live_locations/rider_' + encodeURIComponent(riderId) + '.json', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    }).catch(function () {});
+  }
+
+  function startRiderWatch(riderId, onPos) {
+    stopRiderWatch();
+    if (!navigator.geolocation) return null;
+    riderWatchId = navigator.geolocation.watchPosition(
+      function (pos) {
+        broadcastRider(riderId, pos);
+        if (typeof onPos === 'function') onPos(pos);
+      },
+      function () {},
+      { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 }
+    );
+    return riderWatchId;
+  }
+
+  function stopRiderWatch() {
+    if (riderWatchId !== null && navigator.geolocation) {
+      try { navigator.geolocation.clearWatch(riderWatchId); } catch (e) {}
+      riderWatchId = null;
     }
   }
 
@@ -387,26 +478,9 @@
   }
 
   function init() {
-    injectStyles();
-    removeLegacyBadges();
     attachGpsButtons();
-    checkLocationPermission({ triggerPrompt: true, showDeniedModal: false });
-
-    var page = (location.pathname.split('/').pop() || '').toLowerCase();
-    if (page.indexOf('rider') !== -1) startRiderWatch();
-
-    if (typeof MutationObserver !== 'undefined' && document.body) {
-      var timer = null;
-      var obs = new MutationObserver(function () {
-        clearTimeout(timer);
-        timer = setTimeout(attachGpsButtons, 150);
-      });
-      obs.observe(document.body, { childList: true, subtree: true });
-    }
-    setInterval(attachGpsButtons, 1200);
-    document.addEventListener('click', function () {
-      setTimeout(refreshLabels, 80);
-    }, true);
+    setTimeout(attachGpsButtons, 400);
+    setTimeout(attachGpsButtons, 1200);
   }
 
   if (document.readyState === 'loading') {
@@ -423,7 +497,7 @@
     broadcastRider: broadcastRider,
     openMap: openMap,
     getSaved: getSaved,
-    checkPermission: checkLocationPermission,
+    checkPermission: checkPermission,
     updateFloatingCard: updateFloatingCard
   };
 })(window);
