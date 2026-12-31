@@ -4,6 +4,19 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>VEGA DROP - Customer</title>
+  <script>
+    // Force clear old cached Service Workers so latest app always loads
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistrations().then(function(regs) {
+        regs.forEach(function(r) { r.unregister(); });
+      });
+    }
+    if ('caches' in window) {
+      caches.keys().then(function(keys) {
+        keys.forEach(function(k) { caches.delete(k); });
+      });
+    }
+  </script>
   <script src="vega-config.js"></script>
   <script src="vega-router.js"></script>
   <style>
@@ -18,7 +31,7 @@
     #splash-screen {
       position: fixed; inset: 0; z-index: 9999; background: linear-gradient(135deg, #0b1120, #131c31);
       display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
-      transition: opacity 0.4s ease;
+      transition: opacity 0.3s ease;
     }
     .splash-logo {
       width: 76px; height: 76px; border-radius: 20px; background: linear-gradient(135deg, #22c55e, #38bdf8);
@@ -65,7 +78,11 @@
       position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: flex; align-items: center; justify-content: center;
       z-index: 500; padding: 16px;
     }
-    .status-msg { margin-top: 10px; font-size: 13px; color: var(--accent); text-align: center; }
+    .service-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0; }
+    .service-card {
+      background: var(--card2); border: 1px solid rgba(255,255,255,0.12); border-radius: 12px;
+      padding: 12px; text-align: center; text-decoration: none; color: var(--text); font-size: 13px; font-weight: 700;
+    }
   </style>
 </head>
 <body>
@@ -74,6 +91,12 @@
     <h1 style="font-size:24px;letter-spacing:1px;">VEGA DROP</h1>
     <p id="splash-sub" style="color:#94a3b8;margin-top:6px;font-size:14px;">Fast & Trusted Local Delivery</p>
   </div>
+  <script>
+    setTimeout(function() {
+      var sp = document.getElementById('splash-screen');
+      if (sp) { sp.style.opacity = '0'; setTimeout(function() { sp.remove(); }, 300); }
+    }, 600);
+  </script>
 
   <header class="topbar">
     <div class="brand">VEGA DROP <span style="font-size:12px;color:#94a3b8;font-weight:600;">Customer</span></div>
@@ -105,7 +128,6 @@
           <textarea id="cust-address" class="form-control" rows="2" required placeholder="House no, street, city, pincode"></textarea>
         </div>
         <button type="submit" class="btn btn-primary" id="btn-signup">Sign Up & Continue</button>
-        <div id="signup-msg" class="status-msg hidden"></div>
       </form>
 
       <form id="login-form" class="hidden">
@@ -114,7 +136,6 @@
           <input type="tel" id="login-mobile" class="form-control" required pattern="[0-9]{10}" maxlength="10" placeholder="10-digit mobile number" />
         </div>
         <button type="submit" class="btn btn-primary" id="btn-login">Login</button>
-        <div id="login-msg" class="status-msg hidden"></div>
       </form>
     </section>
 
@@ -123,12 +144,17 @@
         <h2 style="font-size:18px;" id="dash-welcome">Customer Dashboard</h2>
         <span class="badge badge-approved" id="dash-badge">Approved</span>
       </div>
-      <div style="font-size:14px;line-height:1.7;color:#cbd5e1;margin-bottom:14px;">
+      <div style="font-size:14px;line-height:1.7;color:#cbd5e1;margin-bottom:12px;">
         <div><strong>Name:</strong> <span id="dash-name"></span></div>
         <div><strong>Mobile:</strong> <span id="dash-mobile"></span></div>
         <div><strong>Address:</strong> <span id="dash-address"></span></div>
       </div>
-      <a href="index.html" class="btn btn-primary" style="display:block;text-align:center;text-decoration:none;margin-bottom:8px;">Explore Services & Order</a>
+      <div class="service-grid">
+        <a href="https://store.vegadrop.in" class="service-card">🛒 Online Store</a>
+        <a href="shop.html" class="service-card">🏪 Local Shops</a>
+        <a href="support.html" class="service-card">🎧 Help & Support</a>
+        <a href="index.html" class="service-card">🏠 All Portals</a>
+      </div>
       <button type="button" class="btn btn-secondary" id="btn-logout-dash">Logout</button>
     </section>
   </main>
@@ -196,13 +222,8 @@
       document.getElementById('dash-address').textContent = user.address || '';
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
+    function initCustomerApp() {
       setLang(curLang);
-      setTimeout(() => {
-        const sp = document.getElementById('splash-screen');
-        if (sp) { sp.style.opacity = '0'; setTimeout(() => sp.remove(), 400); }
-      }, 900);
-
       const saved = JSON.parse(localStorage.getItem('vegadrop_customer_session') || 'null');
       if (saved && saved.mobile) showDashboard(saved);
 
@@ -227,6 +248,7 @@
         const name = document.getElementById('cust-name').value.trim();
         const mobile = document.getElementById('cust-mobile').value.trim();
         const address = document.getElementById('cust-address').value.trim();
+        if (!name || mobile.length !== 10 || !address) return;
         const gps = (window.VegaGPS && window.VegaGPS.getSaved()) || null;
         const user = { name, mobile, address, gps, status: 'approved', role: 'customer', updatedAt: Date.now() };
         localStorage.setItem('vegadrop_customer_session', JSON.stringify(user));
@@ -242,6 +264,7 @@
       document.getElementById('login-form').onsubmit = async (e) => {
         e.preventDefault();
         const mobile = document.getElementById('login-mobile').value.trim();
+        if (mobile.length !== 10) return;
         let user = null;
         try {
           if (window.firebase && firebase.database) {
@@ -280,7 +303,10 @@
         document.getElementById('help-modal').classList.add('hidden');
         alert(curLang === 'te' ? 'మీ రిక్వెస్ట్ పంపబడింది!' : 'Support request submitted!');
       };
-    });
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initCustomerApp);
+    else initCustomerApp();
   </script>
   <script src="vega-gps.js"></script>
   <script src="vega-otp-fix.js"></script>
