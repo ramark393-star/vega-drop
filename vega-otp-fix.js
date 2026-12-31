@@ -1,7 +1,136 @@
+;(function () {
+  var OTP_TTL_MS = 120000;
+  function setTtl() {
+    if (window.VEGADROP_OTP_CONFIG) {
+      window.VEGADROP_OTP_CONFIG.otpTtlMs = OTP_TTL_MS;
+    }
+  }
+  setTtl();
 
+  function isTe(el) {
+    return (el && /[\u0C00-\u0C7F]/.test(el.textContent || '')) || localStorage.getItem('vega_lang') === 'te';
+  }
+
+  function enhanceOtpWidget(otpInput) {
+    var wrap = otpInput && otpInput.parentElement;
+    if (!wrap || wrap.dataset.vegaOtpUx === '1') return;
+    var btns = wrap.querySelectorAll('button');
+    var sendBtn = null, verifyBtn = null;
+    for (var i = 0; i < btns.length; i++) {
+      var tx = (btns[i].textContent || '').trim();
+      if (/send\s*otp|resend\s*otp|OTP\s*పంపండి|మళ్ళీ/i.test(tx)) sendBtn = btns[i];
+      else if (/verify|వెరిఫై/i.test(tx)) verifyBtn = btns[i];
+    }
+    if (!sendBtn || !verifyBtn) return;
+
+    wrap.dataset.vegaOtpUx = '1';
+    var statusEl = wrap.querySelector('div');
+    if (!statusEl) {
+      statusEl = document.createElement('div');
+      statusEl.style.cssText = 'width:100%;font-size:12px;color:#334155;';
+      wrap.appendChild(statusEl);
+    }
+
+    var timerEl = document.createElement('div');
+    timerEl.className = 'vega-otp-timer';
+    timerEl.style.cssText = 'width:100%;font-size:12px;font-weight:700;color:#0284c7;display:none;';
+    wrap.appendChild(timerEl);
+
+    otpInput.style.display = 'none';
+    verifyBtn.style.display = 'none';
+
+    var timerId = null;
+    var active = false;
+
+    function clearTimer() {
+      if (timerId) {
+        clearInterval(timerId);
+        timerId = null;
+      }
+    }
+
+    function fmt(sec) {
+      var m = String(Math.floor(sec / 60)).padStart(2, '0');
+      var s = String(sec % 60).padStart(2, '0');
+      return m + ':' + s;
+    }
+
+    function startTimer() {
+      clearTimer();
+      var te = isTe(sendBtn);
+      otpInput.style.display = '';
+      verifyBtn.style.display = '';
+      timerEl.style.display = 'block';
+      var exp = Date.now() + OTP_TTL_MS;
+      function tick() {
+        var rem = Math.max(0, Math.ceil((exp - Date.now()) / 1000));
+        if (rem <= 0) {
+          clearTimer();
+          timerEl.style.color = '#dc2626';
+          timerEl.textContent = te ? 'OTP గడువు ముగిసింది (2 నిమిషాలు) — మళ్ళీ Send OTP నొక్కండి' : 'OTP expired (2 min) — click Send OTP again';
+          sendBtn.disabled = false;
+          sendBtn.textContent = te ? 'మళ్ళీ OTP పంపండి' : 'Resend OTP';
+          return;
+        }
+        timerEl.style.color = rem <= 20 ? '#dc2626' : '#0284c7';
+        timerEl.textContent = te ? ('OTP చెల్లుబాటు: ' + fmt(rem) + ' మిగిలి ఉంది') : ('OTP valid for: ' + fmt(rem));
+      }
+      tick();
+      timerId = setInterval(tick, 500);
+    }
+
+    sendBtn.addEventListener('click', function () {
+      setTtl();
+      active = true;
+      timerEl.style.display = 'none';
+    });
+
+    var obs = new MutationObserver(function () {
+      var st = (statusEl.textContent || '').trim();
+      var col = (statusEl.style.color || '').toLowerCase();
+      var isGreen = col.indexOf('15803d') !== -1 || col.indexOf('16a34a') !== -1 || col.indexOf('21, 128, 61') !== -1;
+      if (/verified|వెరిఫై/i.test(st) && isGreen) {
+        clearTimer();
+        timerEl.style.display = 'none';
+        otpInput.style.display = 'none';
+        verifyBtn.style.display = 'none';
+        active = false;
+        return;
+      }
+      if (active && isGreen && /otp\s*sent|OTP\s*పంపబడింది/i.test(st)) {
+        startTimer();
+      }
+    });
+    obs.observe(statusEl, { childList: true, characterData: true, subtree: true, attributes: true });
+  }
+
+  function scan() {
+    setTtl();
+    var inputs = document.querySelectorAll('input[placeholder*="OTP" i]');
+    for (var i = 0; i < inputs.length; i++) {
+      enhanceOtpWidget(inputs[i]);
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', scan);
+  } else {
+    scan();
+  }
+  setTimeout(scan, 400);
+  setTimeout(scan, 1200);
+  var bodyObs = new MutationObserver(function () { scan(); });
+  if (document.body) {
+    bodyObs.observe(document.body, { childList: true, subtree: true });
+  } else {
+    document.addEventListener('DOMContentLoaded', function () {
+      bodyObs.observe(document.body, { childList: true, subtree: true });
+    });
+  }
+})();
 
 // --- CUSTOMER APP: REMOVE AADHAAR/PAN KYC & AUTO-APPROVE AFTER OTP ---
-(function () {
+;(function () {
   var isCust = /customer\.html/i.test(location.pathname || '') ||
     !!document.getElementById('cust-kyc-front') ||
     !!document.getElementById('cust-kyc-id');
