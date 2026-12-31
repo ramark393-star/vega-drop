@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>VEGA DROP - Rider</title>
   <script src="vega-config.js"></script>
-<script src="vega-router.js"></script>
+  <script src="vega-otp.js"></script>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
@@ -118,8 +118,8 @@
         <button type="button" class="btn btn-primary" style="width:100%;" id="btnSendOtp" onclick="sendOtp()">Send OTP</button>
         <div id="otpBox" class="hidden" style="margin-top:12px;">
           <div class="field">
-            <label id="lblOtp">Enter OTP (Demo: 1234)</label>
-            <input type="text" id="loginOtp" maxlength="4" placeholder="1234" />
+            <label id="lblOtp">Enter 6-digit WhatsApp OTP</label>
+            <input type="text" id="loginOtp" maxlength="6" placeholder="Enter 6-digit OTP" />
           </div>
           <button type="button" class="btn btn-primary" style="width:100%;" id="btnVerifyOtp" onclick="verifyLogin()">Verify & Login</button>
         </div>
@@ -313,7 +313,7 @@
         ocrDone: 'Document scanned! Details auto-filled (you can edit if needed).'
       },
       te: {
-        splashSub: 'పార్టనర్ డెలివరీ యాప్',
+        splashSub: 'పార్ట్‌నర్ డెలివరీ యాప్',
         tabLogin: 'లాగిన్',
         tabSignup: 'రైడర్ KYC సైన్ అప్',
         secPersonal: '1. వ్యక్తిగత వివరాలు (ప్రభుత్వ ID ప్రకారం)',
@@ -349,21 +349,41 @@
       document.getElementById('signupBox').classList.toggle('hidden', t !== 'signup');
     }
 
-    function sendOtp() {
+    async function sendOtp() {
       const mob = document.getElementById('loginMob').value.trim();
       if (!/^\d{10}$/.test(mob)) {
         document.getElementById('loginMsg').textContent = 'Enter valid 10-digit mobile number.';
         return;
       }
-      document.getElementById('otpBox').classList.remove('hidden');
-      document.getElementById('loginMsg').textContent = 'OTP sent! Use 1234 to login.';
+      document.getElementById('loginMsg').textContent = 'Sending WhatsApp OTP...';
+      try {
+        const res = await VEGA_OTP.sendWhatsAppOtp(mob, 'rider');
+        if (res && res.ok === false) {
+          document.getElementById('loginMsg').textContent = res.error || res.message || 'Failed to send WhatsApp OTP.';
+          return;
+        }
+        document.getElementById('otpBox').classList.remove('hidden');
+        document.getElementById('loginMsg').textContent = (res && res.message) || '6-digit OTP sent to your WhatsApp.';
+      } catch (e) {
+        document.getElementById('loginMsg').textContent = (e && e.message) || 'Failed to send WhatsApp OTP.';
+      }
     }
 
-    function verifyLogin() {
+    async function verifyLogin() {
       const mob = document.getElementById('loginMob').value.trim();
       const otp = document.getElementById('loginOtp').value.trim();
-      if (otp !== '1234') {
-        document.getElementById('loginMsg').textContent = 'Invalid OTP (use 1234).';
+      if (!/^\d{6}$/.test(otp)) {
+        document.getElementById('loginMsg').textContent = 'Enter valid 6-digit WhatsApp OTP.';
+        return;
+      }
+      try {
+        const res = await VEGA_OTP.verifyOtp(mob, otp, 'rider');
+        if (res === false || (res && res.ok === false) || (res && res.valid === false)) {
+          document.getElementById('loginMsg').textContent = (res && (res.error || res.message)) || 'Invalid or expired OTP.';
+          return;
+        }
+      } catch (e) {
+        document.getElementById('loginMsg').textContent = (e && e.message) || 'OTP verification failed.';
         return;
       }
       const riders = JSON.parse(localStorage.getItem(RIDERS_KEY) || '[]');
