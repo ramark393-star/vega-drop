@@ -3,7 +3,7 @@
 
   var OTP_TTL_MS = 2 * 60 * 1000;
   var RTDB_BASE_URL = 'https://' + 'vega-drop-e5448-default-rtdb.' + 'asia-southeast1.firebasedatabase.' + 'app';
-  var VEGADROP_GAS_OTP_URL = 'https://' + 'script.google.' + 'com/macros/s/AKfycbyDSB2q97zDC2viTs6L9caFjW3AtBgY1j8rmsy0Rus_gpINFgd5VtLwVEQ8hja61xv4Pg/exec';
+  var VEGADROP_GAS_OTP_URL = 'https://' + 'script.google.' + 'com/macros/s/AKfycbyDSB2q97zDC2viTs6L9caFjw3AtBgY1j8rmsy0Rus_gpINFgd5VtLwVEQ8hja61xv4Pg/exec';
 
   var MESSAGES = {
     invalidPhone: 'Enter a valid 10-digit Indian mobile number.',
@@ -199,26 +199,38 @@
       return Promise.resolve({ ok: false, message: MESSAGES.invalidOtp });
     }
 
-    return loadOtpRecord(role, parsed.phone10).then(function (rec) {
-      if (!rec) {
-        return { ok: false, message: MESSAGES.expiredOtp };
-      }
-      if (Date.now() > Number(rec.expiresAt || 0)) {
-        return { ok: false, message: MESSAGES.expiredOtp };
-      }
-      if (String(rec.otp) !== code) {
-        return { ok: false, message: MESSAGES.invalidOtp };
+    return postGasForm({
+      action: 'verify_otp',
+      phone: parsed.phone10,
+      mobile: parsed.phone10,
+      digits: parsed.digits,
+      e164: parsed.e164,
+      otp: code,
+      code: code,
+      role: role || 'user',
+      portal: role || 'user'
+    }).then(function (res) {
+      var data = (res && res.json) || {};
+      if (!res || !res.httpOk || data.ok === false) {
+        return {
+          ok: false,
+          message: data.error || data.message || MESSAGES.invalidOtp,
+          raw: res
+        };
       }
 
       return deleteOtpRecord(role, parsed.phone10).then(function () {
         return {
           ok: true,
-          message: MESSAGES.otpVerified,
+          message: data.message || MESSAGES.otpVerified,
           phone: parsed.phone10,
           e164: parsed.e164,
-          role: role || 'user'
+          role: role || 'user',
+          sessionToken: data.sessionToken || ''
         };
       });
+    }).catch(function (err) {
+      return { ok: false, message: err && err.message ? err.message : MESSAGES.invalidOtp };
     });
   }
 
@@ -269,8 +281,10 @@
     getConfig: getConfig,
     generate6DigitOtp: generate6DigitOtp,
     sendWhatsAppOtp: sendWhatsAppOtp,
+    sendOtp: sendWhatsAppOtp,
     verifyWhatsAppOtp: verifyWhatsAppOtp,
+    verifyOtp: verifyWhatsAppOtp,
     bindOtpModal: bindOtpModal,
     MESSAGES: MESSAGES
   });
-})(typeof window !== 'undefined' ? window : globalThis);
+})(window);
