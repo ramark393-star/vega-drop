@@ -26,7 +26,6 @@
       var txt = (el.textContent || '').trim();
       var ph = (el.getAttribute && (el.getAttribute('placeholder') || el.getAttribute('name') || el.getAttribute('id') || '')) || '';
 
-      // Hide Aadhaar/PAN text inputs & labels
       if (
         (el.tagName === 'INPUT' && el.type !== 'file' && /aadhaar|aadhar|pan/i.test(ph + ' ' + txt)) ||
         ((el.tagName === 'LABEL' || el.tagName === 'P' || el.tagName === 'H4') &&
@@ -38,7 +37,6 @@
         box.dataset.vegaCleaned = '1';
       }
 
-      // Hide Aadhaar/PAN Front & Back file upload containers
       if (el.tagName === 'INPUT' && el.type === 'file') {
         var parentCard = el.closest('.kyc-upload, .upload-box, .doc-upload, .form-group, .grid, div');
         var contextText = parentCard ? parentCard.textContent : '';
@@ -52,7 +50,6 @@
         }
       }
 
-      // Rename "Submit Customer KYC" button to "Sign Up & Continue"
       if (el.tagName === 'BUTTON' && /submit customer kyc/i.test(txt)) {
         el.textContent = isTelugu() ? 'సైన్ అప్ & కొనసాగండి' : 'Sign Up & Continue';
         el.dataset.vegaCleaned = '1';
