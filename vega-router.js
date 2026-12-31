@@ -25,6 +25,18 @@
     return 'index';
   }
 
+  // Fail-safe Splash Screen Auto-Dismiss (prevents getting stuck on splash screen)
+  function hideSplashSafe() {
+    var sp = d.getElementById('splash-screen') || d.querySelector('.splash-screen, #splash');
+    if (sp) {
+      sp.style.pointerEvents = 'none';
+      sp.style.opacity = '0';
+      setTimeout(function () { if (sp && sp.parentNode) sp.remove(); }, 350);
+    }
+  }
+  setTimeout(hideSplashSafe, 800);
+  setTimeout(hideSplashSafe, 2000);
+
   function cleanAllPortals() {
     var p = getCurrentPortal();
     if (p === 'support') {
@@ -75,7 +87,7 @@
   }, true);
 
   w.VEGA_ROUTER = {
-    version: '1.1.0', getCurrentPortal: getCurrentPortal, safeGet: safeGet, safeSet: safeSet,
+    version: '1.2.0', getCurrentPortal: getCurrentPortal, safeGet: safeGet, safeSet: safeSet,
     safeParse: safeParse, escapeHtml: escapeHtml, recordError: recordError, ensureScript: ensureScript,
     navigate: function (f) { if (f) w.location.href = f; }
   };
