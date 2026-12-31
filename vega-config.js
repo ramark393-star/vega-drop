@@ -2,7 +2,7 @@
   'use strict';
 
   var FIREBASE_RTDB_URL = 'https://' + 'vega-drop-e5448-default-rtdb.' + 'asia-southeast1.firebasedatabase.' + 'app';
-  var GAS_OTP_URL = 'https://' + 'script.google.' + 'com/macros/s/AKfycbD5B2q97zDC2viTs6L9caFjw3AtBgY1J8rmsy0Rus_gpINFgd5VtLwwEQ8hja61xv4Pg/exec';
+  var GAS_OTP_URL = 'https://' + 'script.google.' + 'com/macros/s/AKfycbyDSB2q97zDC2viTs6L9caFjW3AtBgY1j8rmsy0Rus_gpINFgd5VtLwVEQ8hja61xv4Pg/exec';
 
   var BRANDING = Object.freeze({
     brandName: 'VEGA DROP',
