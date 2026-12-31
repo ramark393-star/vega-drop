@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>VEGA DROP - Customer</title>
   <script>
-    // Force clear old cached Service Workers so latest app always loads
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.getRegistrations().then(function(regs) {
         regs.forEach(function(r) { r.unregister(); });
@@ -94,8 +93,8 @@
   <script>
     setTimeout(function() {
       var sp = document.getElementById('splash-screen');
-      if (sp) { sp.style.opacity = '0'; setTimeout(function() { sp.remove(); }, 300); }
-    }, 600);
+      if (sp) { sp.style.opacity = '0'; setTimeout(function() { sp.remove(); }, 250); }
+    }, 500);
   </script>
 
   <header class="topbar">
@@ -114,26 +113,26 @@
         <button type="button" class="tab-btn" id="tab-login">Login</button>
       </div>
 
-      <form id="signup-form">
+      <form id="signup-form" novalidate>
         <div class="form-group">
           <label for="cust-name" id="lbl-name">Full Name</label>
-          <input type="text" id="cust-name" class="form-control" required placeholder="Enter full name" />
+          <input type="text" id="cust-name" class="form-control" placeholder="Enter full name" />
         </div>
         <div class="form-group">
           <label for="cust-mobile" id="lbl-mobile">Mobile Number</label>
-          <input type="tel" id="cust-mobile" class="form-control" required pattern="[0-9]{10}" maxlength="10" placeholder="10-digit mobile number" />
+          <input type="tel" id="cust-mobile" class="form-control" maxlength="10" placeholder="10-digit mobile number" />
         </div>
         <div class="form-group">
           <label for="cust-address" id="lbl-address">Delivery Address & Pincode</label>
-          <textarea id="cust-address" class="form-control" rows="2" required placeholder="House no, street, city, pincode"></textarea>
+          <textarea id="cust-address" class="form-control" rows="2" placeholder="House no, street, city, pincode"></textarea>
         </div>
         <button type="submit" class="btn btn-primary" id="btn-signup">Sign Up & Continue</button>
       </form>
 
-      <form id="login-form" class="hidden">
+      <form id="login-form" class="hidden" novalidate>
         <div class="form-group">
           <label for="login-mobile" id="lbl-login-mobile">Registered Mobile Number</label>
-          <input type="tel" id="login-mobile" class="form-control" required pattern="[0-9]{10}" maxlength="10" placeholder="10-digit mobile number" />
+          <input type="tel" id="login-mobile" class="form-control" maxlength="10" placeholder="10-digit mobile number" />
         </div>
         <button type="submit" class="btn btn-primary" id="btn-login">Login</button>
       </form>
@@ -222,93 +221,92 @@
       document.getElementById('dash-address').textContent = user.address || '';
     }
 
-    function initCustomerApp() {
-      setLang(curLang);
-      const saved = JSON.parse(localStorage.getItem('vegadrop_customer_session') || 'null');
-      if (saved && saved.mobile) showDashboard(saved);
-
-      document.getElementById('lang-en').onclick = () => setLang('en');
-      document.getElementById('lang-te').onclick = () => setLang('te');
-
-      document.getElementById('tab-signup').onclick = () => {
-        document.getElementById('tab-signup').classList.add('active');
-        document.getElementById('tab-login').classList.remove('active');
-        document.getElementById('signup-form').classList.remove('hidden');
-        document.getElementById('login-form').classList.add('hidden');
-      };
-      document.getElementById('tab-login').onclick = () => {
-        document.getElementById('tab-login').classList.add('active');
-        document.getElementById('tab-signup').classList.remove('active');
-        document.getElementById('login-form').classList.remove('hidden');
-        document.getElementById('signup-form').classList.add('hidden');
-      };
-
-      document.getElementById('signup-form').onsubmit = async (e) => {
-        e.preventDefault();
-        const name = document.getElementById('cust-name').value.trim();
-        const mobile = document.getElementById('cust-mobile').value.trim();
-        const address = document.getElementById('cust-address').value.trim();
-        if (!name || mobile.length !== 10 || !address) return;
-        const gps = (window.VegaGPS && window.VegaGPS.getSaved()) || null;
-        const user = { name, mobile, address, gps, status: 'approved', role: 'customer', updatedAt: Date.now() };
-        localStorage.setItem('vegadrop_customer_session', JSON.stringify(user));
-        localStorage.setItem('vegadrop_user_phone', mobile);
-        try {
-          if (window.firebase && firebase.database) {
-            await firebase.database().ref('customers/' + mobile).set(user);
-          }
-        } catch (err) {}
-        showDashboard(user);
-      };
-
-      document.getElementById('login-form').onsubmit = async (e) => {
-        e.preventDefault();
-        const mobile = document.getElementById('login-mobile').value.trim();
-        if (mobile.length !== 10) return;
-        let user = null;
-        try {
-          if (window.firebase && firebase.database) {
-            const snap = await firebase.database().ref('customers/' + mobile).once('value');
-            user = snap.val();
-          }
-        } catch (err) {}
-        if (!user) {
-          const local = JSON.parse(localStorage.getItem('vegadrop_customer_session') || 'null');
-          if (local && local.mobile === mobile) user = local;
+    async function handleSignup(e) {
+      if (e) { e.preventDefault(); e.stopImmediatePropagation(); }
+      const name = document.getElementById('cust-name').value.trim();
+      const mobile = document.getElementById('cust-mobile').value.replace(/\D/g, '').slice(-10);
+      const address = document.getElementById('cust-address').value.trim();
+      if (!name) { alert(curLang === 'te' ? 'దయచేసి మీ పేరు నమోదు చేయండి' : 'Please enter your full name'); return; }
+      if (mobile.length !== 10) { alert(curLang === 'te' ? 'దయచేసి 10 అంకెల మొబైల్ నంబర్ ఇవ్వండి' : 'Please enter a valid 10-digit mobile number'); return; }
+      if (!address) { alert(curLang === 'te' ? 'దయచేసి డెలివరీ చిరునామా ఇవ్వండి' : 'Please enter delivery address'); return; }
+      const gps = (window.VegaGPS && window.VegaGPS.getSaved()) || null;
+      const user = { name, mobile, address, gps, status: 'approved', role: 'customer', updatedAt: Date.now() };
+      localStorage.setItem('vegadrop_customer_session', JSON.stringify(user));
+      localStorage.setItem('vegadrop_user_phone', mobile);
+      try {
+        if (window.firebase && firebase.database) {
+          await firebase.database().ref('customers/' + mobile).set(user);
         }
-        if (!user) {
-          user = { name: 'Customer', mobile, address: '', status: 'approved', role: 'customer' };
-        }
-        localStorage.setItem('vegadrop_customer_session', JSON.stringify(user));
-        localStorage.setItem('vegadrop_user_phone', mobile);
-        showDashboard(user);
-      };
-
-      document.getElementById('btn-logout-dash').onclick = () => {
-        localStorage.removeItem('vegadrop_customer_session');
-        location.reload();
-      };
-
-      document.getElementById('open-help-btn').onclick = () => document.getElementById('help-modal').classList.remove('hidden');
-      document.getElementById('btn-close-help').onclick = () => document.getElementById('help-modal').classList.add('hidden');
-      document.getElementById('help-form').onsubmit = async (e) => {
-        e.preventDefault();
-        const issue = document.getElementById('help-issue').value.trim();
-        try {
-          if (window.firebase && firebase.database) {
-            await firebase.database().ref('support_tickets').push({ role: 'customer', issue, createdAt: Date.now() });
-          }
-        } catch (err) {}
-        document.getElementById('help-issue').value = '';
-        document.getElementById('help-modal').classList.add('hidden');
-        alert(curLang === 'te' ? 'మీ రిక్వెస్ట్ పంపబడింది!' : 'Support request submitted!');
-      };
+      } catch (err) {}
+      showDashboard(user);
     }
 
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initCustomerApp);
-    else initCustomerApp();
+    async function handleLogin(e) {
+      if (e) { e.preventDefault(); e.stopImmediatePropagation(); }
+      const mobile = document.getElementById('login-mobile').value.replace(/\D/g, '').slice(-10);
+      if (mobile.length !== 10) { alert(curLang === 'te' ? 'దయచేసి 10 అంకెల మొబైల్ నంబర్ ఇవ్వండి' : 'Please enter a valid 10-digit mobile number'); return; }
+      let user = null;
+      try {
+        if (window.firebase && firebase.database) {
+          const snap = await firebase.database().ref('customers/' + mobile).once('value');
+          user = snap.val();
+        }
+      } catch (err) {}
+      if (!user) {
+        const local = JSON.parse(localStorage.getItem('vegadrop_customer_session') || 'null');
+        if (local && local.mobile === mobile) user = local;
+      }
+      if (!user) {
+        user = { name: 'Customer', mobile, address: 'Vijayawada, AP', status: 'approved', role: 'customer' };
+      }
+      localStorage.setItem('vegadrop_customer_session', JSON.stringify(user));
+      localStorage.setItem('vegadrop_user_phone', mobile);
+      showDashboard(user);
+    }
+
+    setLang(curLang);
+    const saved = JSON.parse(localStorage.getItem('vegadrop_customer_session') || 'null');
+    if (saved && saved.mobile) showDashboard(saved);
+
+    document.getElementById('lang-en').onclick = () => setLang('en');
+    document.getElementById('lang-te').onclick = () => setLang('te');
+
+    document.getElementById('tab-signup').onclick = () => {
+      document.getElementById('tab-signup').classList.add('active');
+      document.getElementById('tab-login').classList.remove('active');
+      document.getElementById('signup-form').classList.remove('hidden');
+      document.getElementById('login-form').classList.add('hidden');
+    };
+    document.getElementById('tab-login').onclick = () => {
+      document.getElementById('tab-login').classList.add('active');
+      document.getElementById('tab-signup').classList.remove('active');
+      document.getElementById('login-form').classList.remove('hidden');
+      document.getElementById('signup-form').classList.add('hidden');
+    };
+
+    document.getElementById('signup-form').addEventListener('submit', handleSignup, true);
+    document.getElementById('login-form').addEventListener('submit', handleLogin, true);
+
+    document.getElementById('btn-logout-dash').onclick = () => {
+      localStorage.removeItem('vegadrop_customer_session');
+      location.reload();
+    };
+
+    document.getElementById('open-help-btn').onclick = () => document.getElementById('help-modal').classList.remove('hidden');
+    document.getElementById('btn-close-help').onclick = () => document.getElementById('help-modal').classList.add('hidden');
+    document.getElementById('help-form').onsubmit = async (e) => {
+      e.preventDefault();
+      const issue = document.getElementById('help-issue').value.trim();
+      try {
+        if (window.firebase && firebase.database) {
+          await firebase.database().ref('support_tickets').push({ role: 'customer', issue, createdAt: Date.now() });
+        }
+      } catch (err) {}
+      document.getElementById('help-issue').value = '';
+      document.getElementById('help-modal').classList.add('hidden');
+      alert(curLang === 'te' ? 'మీ రిక్వెస్ట్ పంపబడింది!' : 'Support request submitted!');
+    };
   </script>
   <script src="vega-gps.js"></script>
-  <script src="vega-otp-fix.js"></script>
 </body>
 </html>
