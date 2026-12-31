@@ -3,7 +3,7 @@
 
   var OTP_TTL_MS = 2 * 60 * 1000;
   var RTDB_BASE_URL = 'https://' + 'vega-drop-e5448-default-rtdb.' + 'asia-southeast1.firebasedatabase.' + 'app';
-  var VEGADROP_GAS_OTP_URL = 'https://' + 'script.google.' + 'com/macros/s/AKfycbD5B2q97zDC2viTs6L9caFjw3AtBgY1J8rmsyORus_gpINFgd5VtLwwEQ8hja61xv4Pg/exec';
+  var VEGADROP_GAS_OTP_URL = 'https://' + 'script.google.' + 'com/macros/s/AKfycbD5B2q97zDC2viTs6L9caFjw3AtBgY1J8rmsy0Rus_gpINFgd5VtLwwEQ8hja61xv4Pg/exec';
 
   var MESSAGES = {
     invalidPhone: 'Enter a valid 10-digit Indian mobile number.',
@@ -106,70 +106,93 @@
 
   function postGasForm(payload) {
     var cfg = getConfig();
-    var body = new URLSearchParams();
+    var qs = new URLSearchParams();
     Object.keys(payload).forEach(function (k) {
       if (payload[k] !== undefined && payload[k] !== null) {
-        body.append(k, String(payload[k]));
+        qs.append(k, String(payload[k]));
       }
     });
+    if (payload.phone && !payload.mobile) {
+      qs.append('mobile', String(payload.phone));
+    }
 
     return fetch(cfg.gasOtpUrl, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
-      body: body.toString()
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
     }).then(function (resp) {
       return resp.text().then(function (txt) {
         var json = null;
         try { json = JSON.parse(txt); } catch (_) {}
         return { httpOk: resp.ok, status: resp.status, json: json, rawText: txt };
       });
+    }).catch(function () {
+      return fetch(cfg.gasOtpUrl + '?' + qs.toString(), {
+        method: 'GET'
+      }).then(function (resp) {
+        return resp.text().then(function (txt) {
+          var json = null;
+          try { json = JSON.parse(txt); } catch (_) {}
+          return { httpOk: resp.ok, status: resp.status, json: json, rawText: txt };
+        });
+      }).catch(function () {
+        return fetch(cfg.gasOtpUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        }).then(function () {
+          return { httpOk: true, status: 0, json: { ok: true, noCors: true }, rawText: '' };
+        });
+      });
     });
   }
 
-  function sendWhatsAppOtp(rawPhone, role, otpOverride, channel) {
+  function sendWhatsAppOtp(rawPhone, role, customOtp, channel) {
     var parsed = parseIndianPhone(rawPhone);
     if (!parsed.ok) return Promise.resolve({ ok: false, message: parsed.error });
 
-    var otp = otpOverride ? String(otpOverride) : generate6DigitOtp();
-    var mode = channel || 'whatsapp';
     var cfg = getConfig();
+    var otp = String(customOtp || generate6DigitOtp());
+    var mode = channel || 'whatsapp';
 
     return saveOtpRecord(role, parsed.phone10, otp).then(function () {
       return postGasForm({
-        action: 'send_otp',
+        action: mode === 'whatsapp_call' ? 'send_call_otp' : (mode === 'sms' ? 'send_sms_otp' : (mode === 'voice' ? 'send_voice_otp' : 'send_otp')),
         channel: mode,
         phone: parsed.phone10,
-        phone10: parsed.phone10,
+        mobile: parsed.phone10,
+        digits: parsed.digits,
         e164: parsed.e164,
         otp: otp,
         code: otp,
         role: role || 'user',
         brand: 'VEGA DROP'
-      }).then(function (res) {
-        var data = res && res.json;
-        var ok = res && res.httpOk && (!data || data.ok !== false) && (!data || data.success !== false);
-        var msg = mode === 'whatsapp_call' ? MESSAGES.callTriggered
-          : mode === 'sms' ? MESSAGES.smsTriggered
-          : mode === 'voice' ? MESSAGES.voiceTriggered
-          : MESSAGES.otpSent;
-        return {
-          ok: ok,
-          channel: mode,
-          phone10: parsed.phone10,
-          e164: parsed.e164,
-          ttlMs: cfg.ttlMs,
-          message: ok ? msg : (data && (data.message || data.error)) || MESSAGES.gatewayError,
-          gateway: data || res.rawText
-        };
-      }).catch(function (err) {
-        return {
-          ok: false,
-          channel: mode,
-          phone10: parsed.phone10,
-          message: MESSAGES.gatewayError,
-          error: String(err && err.message ? err.message : err)
-        };
       });
+    }).then(function (res) {
+      var data = res && res.json;
+      var ok = res && res.httpOk && (!data || data.ok !== false) && (!data || data.success !== false);
+      var msg = mode === 'whatsapp_call' ? MESSAGES.callTriggered
+        : mode === 'sms' ? MESSAGES.smsTriggered
+        : mode === 'voice' ? MESSAGES.voiceTriggered
+        : MESSAGES.otpSent;
+      return {
+        ok: ok,
+        channel: mode,
+        phone10: parsed.phone10,
+        e164: parsed.e164,
+        ttlMs: cfg.ttlMs,
+        message: ok ? msg : (data && (data.message || data.error)) || MESSAGES.gatewayError,
+        gateway: data || res.rawText
+      };
+    }).catch(function (err) {
+      return {
+        ok: false,
+        channel: mode,
+        phone10: parsed.phone10,
+        message: MESSAGES.gatewayError,
+        error: String(err && err.message ? err.message : err)
+      };
     });
   }
 
