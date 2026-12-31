@@ -1,5 +1,5 @@
 /* Vega Drop Service Worker v2.6.3 — Maddineni Technologies (Vijayawada, AP, India) */
-const CACHE_NAME = 'vega-drop-shell-v2.6.3';
+const CACHE_NAME = 'vega-drop-shell-v2.6-1.3';
 const OFFLINE_URL = '/offline.html';
 const CORE_ASSETS = [
   '/',
@@ -15,6 +15,11 @@ const CORE_ASSETS = [
   '/manifest.json',
   '/icon.svg',
   '/vega-core.js',
+'/vega-core-engine.js',
+'/routers/vega-senior-router.js',
+'/vendor.html',
+'/hiring.html',
+'/ads-auto.html',
   '/vega-playstore-suite.js',
   '/vega-gps.js',
   '/vega-config.js',
