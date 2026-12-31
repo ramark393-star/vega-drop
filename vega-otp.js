@@ -136,14 +136,15 @@
           return { httpOk: resp.ok, status: resp.status, json: json, rawText: txt };
         });
       }).catch(function () {
-        return fetch(cfg.gasOtpUrl, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload)
-        }).then(function () {
-          return { httpOk: true, status: 0, json: { ok: true, noCors: true }, rawText: '' };
-        });
+        return {
+          httpOk: false,
+          status: 0,
+          json: {
+            ok: false,
+            error: 'Google Apps Script OTP endpoint unreachable or blocked (check Web App access: Anyone)'
+          },
+          rawText: ''
+        };
       });
     });
   }
@@ -170,7 +171,17 @@
         brand: 'VEGA DROP'
       });
     }).then(function (res) {
-      var data = res && res.json;
+      var data = (res && res.json) || {};
+      if (!res || !res.httpOk || data.ok === false) {
+        return {
+          ok: false,
+          channel: mode,
+          phone10: parsed.phone10,
+          e164: parsed.e164,
+          message: data.error || data.message || 'WhatsApp OTP API failed',
+          gateway: res && (res.json || res.rawText)
+        };
+      }
       var ok = res && res.httpOk && (!data || data.ok !== false) && (!data || data.success !== false);
       var msg = mode === 'whatsapp_call' ? MESSAGES.callTriggered
         : mode === 'sms' ? MESSAGES.smsTriggered
@@ -235,42 +246,42 @@
     });
   }
 
-  function sendOtp(rawPhone, role, channel) {
-    return sendWhatsAppOtp(rawPhone, role, null, channel || 'whatsapp');
-  }
-
-  function createOtpHelper(options) {
-    var opts = options || {};
-    var role = opts.role || 'user';
-    return {
-      sendWhatsAppOtp: function (phone) { return sendWhatsAppOtp(phone, role, null, 'whatsapp'); },
-      sendCallOtp: function (phone) { return sendWhatsAppCallOtp(phone, role); },
-      sendSmsOtp: function (phone) { return sendSmsOtp(phone, role); },
-      sendVoiceOtp: function (phone) { return sendVoiceOtp(phone, role); },
-      verifyOtp: function (phone, code) { return verifyOtp(phone, code, role); }
-    };
-  }
-
-  function logout() {
-    return { ok: true };
-  }
-
-  var api = {
-    OTP_TTL_MS: OTP_TTL_MS,
+  global.VegaOtp = {
     MESSAGES: MESSAGES,
     parseIndianPhone: parseIndianPhone,
+    getConfig: getConfig,
+    generate6DigitOtp: generate6DigitOtp,
     sendWhatsAppOtp: sendWhatsAppOtp,
     sendWhatsAppCallOtp: sendWhatsAppCallOtp,
     sendSmsOtp: sendSmsOtp,
     sendVoiceOtp: sendVoiceOtp,
     verifyOtp: verifyOtp,
-    sendOtp: sendOtp,
-    createOtpHelper: createOtpHelper,
-    logout: logout
+    // Backward-compatible aliases
+    sendOtp: sendWhatsAppOtp,
+    sendCallOtp: sendWhatsAppCallOtp,
+    requestOtp: sendWhatsAppOtp,
+    isValidIndianPhone: parseIndianPhone,
+    normalizeIndianPhone: function (raw) {
+      var parsed = parseIndianPhone(raw);
+      return parsed.ok ? parsed.phone10 : '';
+    },
+    formatIndianPhone: function (raw) {
+      var parsed = parseIndianPhone(raw);
+      return parsed.ok ? parsed.e164 : String(raw || '');
+    },
+    saveOtp: function (phone, otp, role) {
+      var parsed = parseIndianPhone(phone);
+      if (!parsed.ok) return Promise.resolve(false);
+      return saveOtpRecord(role, parsed.phone10, otp).then(function () { return true; });
+    },
+    verifyLocalOtp: function (phone, otp, role) {
+      return verifyOtp(phone, otp, role);
+    },
+    clearOtp: function (phone, role) {
+      var parsed = parseIndianPhone(phone);
+      if (!parsed.ok) return Promise.resolve(false);
+      return deleteOtpRecord(role, parsed.phone10).then(function () { return true; });
+    },
+    getOtpRemainingMs: function () { return 0; }
   };
-
-  global.VEGA_OTP = api;
-  global.VegaOtp = api;
-  global.VegaOTP = api;
-  global.VegaDropOTP = api;
-})(typeof window !== 'undefined' ? window : globalThis);
+})(window);
