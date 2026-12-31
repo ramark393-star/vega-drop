@@ -57,8 +57,9 @@
   function logoutSession() {
     try {
       localStorage.removeItem(SESSION_KEY);
-      if (window.VegaOTP && typeof window.VegaOTP.logout === 'function') {
-        window.VegaOTP.logout(detectRole(getPageName()).toLowerCase());
+      var otpService = window.VegaOTP || window.VegaDropOTP || window.VEGA_OTP || window.VegaOtp;
+      if (otpService && typeof otpService.logout === 'function') {
+        otpService.logout(detectRole(getPageName()).toLowerCase());
       }
       window.dispatchEvent(new CustomEvent('vega:auth-logout'));
     } catch (e) {}
@@ -106,21 +107,21 @@
     wrap.className = 'vega-auth-modal-backdrop';
     wrap.innerHTML = [
       '<div class="vega-auth-modal" role="dialog" aria-modal="true">',
-      '  <h3 id="vega-auth-modal-title">Vega Drop Account</h3>',
-      '  <p id="vega-auth-modal-desc">Maddineni Technologies • Secure 6-Digit WhatsApp OTP Verification</p>',
+      '  <h3 id="vega-auth-modal-title">Sign In with WhatsApp OTP</h3>',
+      '  <p id="vega-auth-modal-desc">Verify your 10-digit Indian mobile number using a 6-digit Meta WhatsApp OTP.</p>',
       '  <div class="vega-auth-field">',
-      '    <label for="vega-auth-mobile">Mobile Number (10 digits)</label>',
-      '    <input id="vega-auth-mobile" type="tel" maxlength="10" placeholder="Enter 10-digit mobile number" />',
+      '    <label for="vega-auth-mobile">Mobile Number (+91)</label>',
+      '    <input id="vega-auth-mobile" type="tel" maxlength="10" placeholder="e.g. 9876543210" />',
       '  </div>',
       '  <div class="vega-auth-field" id="vega-auth-otp-row" style="display:none;">',
       '    <label for="vega-auth-otp">6-Digit WhatsApp OTP</label>',
-      '    <input id="vega-auth-otp" type="text" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit OTP" />',
+      '    <input id="vega-auth-otp" type="text" maxlength="6" placeholder="Enter 6-digit OTP" />',
       '  </div>',
       '  <div id="vega-auth-modal-status" class="vega-auth-status"></div>',
       '  <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">',
       '    <button type="button" id="vega-auth-cancel" class="vega-auth-btn" style="background:#e5e7eb;color:#111827;">Cancel</button>',
-      '    <button type="button" id="vega-auth-send-otp" class="vega-auth-btn vega-auth-btn-primary" style="background:var(--vega-orange,#ff6b00);color:#fff;">Send WhatsApp OTP</button>',
-      '    <button type="button" id="vega-auth-verify-otp" class="vega-auth-btn vega-auth-btn-danger" style="display:none;">Verify & Continue</button>',
+      '    <button type="button" id="vega-auth-send-otp" class="vega-auth-btn" style="background:var(--vega-orange,#ff6b00);color:#fff;">Send WhatsApp OTP</button>',
+      '    <button type="button" id="vega-auth-verify-otp" class="vega-auth-btn" style="display:none;background:#16a34a;color:#fff;">Verify &amp; Continue</button>',
       '  </div>',
       '</div>'
     ].join('');
@@ -155,15 +156,13 @@
       title.style.color = '#b71c1c';
       desc.textContent = 'Permanent data deletion: confirms via 6-digit WhatsApp OTP, wipes local profile, orders, and session data, and logs your deletion request.';
       verifyBtn.textContent = 'Confirm Permanent Delete';
-      verifyBtn.className = 'vega-auth-btn vega-auth-btn-danger';
+      verifyBtn.style.background = '#b71c1c';
     } else {
       title.textContent = 'Sign In with WhatsApp OTP • Vega Drop';
       title.style.color = 'var(--vega-orange-dark,#e65100)';
       desc.textContent = 'Maddineni Technologies • Verify your mobile number with a 6-digit WhatsApp OTP.';
       verifyBtn.textContent = 'Verify & Sign In';
-      verifyBtn.className = 'vega-auth-btn';
       verifyBtn.style.background = '#16a34a';
-      verifyBtn.style.color = '#fff';
     }
     document.getElementById('vega-auth-modal-backdrop').classList.add('open');
   }
@@ -184,129 +183,158 @@
       return;
     }
 
-    var otpService = window.VegaOTP || window.VegaDropOTP;
+    var otpService = window.VegaOTP || window.VegaDropOTP || window.VEGA_OTP || window.VegaOtp;
     if (!otpService || typeof otpService.sendWhatsAppOtp !== 'function') {
       status.style.color = '#b71c1c';
-      status.textContent = 'WhatsApp OTP service is not loaded. Check vega-otp.js.';
+      status.textContent = 'WhatsApp OTP service not loaded. Ensure vega-otp.js is included.';
       return;
     }
 
     sendBtn.disabled = true;
     status.style.color = '#1d4ed8';
-    status.textContent = 'Sending 6-digit OTP via WhatsApp...';
+    status.textContent = 'Sending 6-digit WhatsApp OTP via Meta Cloud API...';
 
     try {
       var role = detectRole(getPageName()).toLowerCase();
       var res = await otpService.sendWhatsAppOtp(mobile, role);
-      sendBtn.disabled = false;
-
-      if (!res || !res.ok) {
+      if (res && res.ok) {
+        otpRequested = true;
+        document.getElementById('vega-auth-otp-row').style.display = 'block';
+        document.getElementById('vega-auth-verify-otp').style.display = 'inline-block';
+        status.style.color = '#15803d';
+        status.textContent = 'OTP sent to WhatsApp +91 ' + mobile + '. Please enter the 6-digit code.';
+      } else {
         status.style.color = '#b71c1c';
         status.textContent = (res && (res.error || res.message)) || 'Failed to send WhatsApp OTP. Check GAS token/template.';
-        return;
       }
-
-      otpRequested = true;
-      document.getElementById('vega-auth-otp-row').style.display = 'block';
-      document.getElementById('vega-auth-verify-otp').style.display = 'inline-block';
-      status.style.color = '#15803d';
-      status.textContent = res.message || ('6-Digit OTP sent to WhatsApp ' + maskMobile(mobile) + '.');
     } catch (err) {
-      sendBtn.disabled = false;
       status.style.color = '#b71c1c';
-      status.textContent = 'Network error sending OTP: ' + ((err && err.message) || 'unknown');
+      status.textContent = 'OTP request error: ' + (err && err.message ? err.message : String(err));
+    } finally {
+      sendBtn.disabled = false;
     }
   }
 
   async function handleVerifyOtp() {
     var mobile = (document.getElementById('vega-auth-mobile').value || '').replace(/\D/g, '');
-    var entered = (document.getElementById('vega-auth-otp').value || '').replace(/\D/g, '');
+    var otp = (document.getElementById('vega-auth-otp').value || '').replace(/\D/g, '');
     var status = document.getElementById('vega-auth-modal-status');
     var verifyBtn = document.getElementById('vega-auth-verify-otp');
 
     if (!otpRequested) {
       status.style.color = '#b71c1c';
-      status.textContent = 'Please request a WhatsApp OTP first.';
+      status.textContent = 'Please click Send WhatsApp OTP first.';
       return;
     }
 
-    if (entered.length !== 6) {
+    if (!/^\d{6}$/.test(otp)) {
       status.style.color = '#b71c1c';
-      status.textContent = 'Please enter the 6-digit WhatsApp OTP.';
+      status.textContent = 'Enter the exact 6-digit OTP received on WhatsApp.';
       return;
     }
 
-    var otpService = window.VegaOTP || window.VegaDropOTP;
+    var otpService = window.VegaOTP || window.VegaDropOTP || window.VEGA_OTP || window.VegaOtp;
     if (!otpService || typeof otpService.verifyOtp !== 'function') {
       status.style.color = '#b71c1c';
-      status.textContent = 'WhatsApp OTP verification service is not loaded.';
+      status.textContent = 'WhatsApp OTP verifier unavailable.';
       return;
     }
 
     verifyBtn.disabled = true;
     status.style.color = '#1d4ed8';
-    status.textContent = 'Verifying OTP...';
+    status.textContent = 'Verifying 6-digit OTP...';
 
-    var role = detectRole(getPageName());
-    var res = await otpService.verifyOtp(mobile, entered, role.toLowerCase());
-    verifyBtn.disabled = false;
+    try {
+      var role = detectRole(getPageName());
+      var res = await otpService.verifyOtp(mobile, otp, role.toLowerCase());
+      if (!res || !res.ok) {
+        status.style.color = '#b71c1c';
+        status.textContent = (res && (res.error || res.message)) || 'Invalid or expired OTP.';
+        return;
+      }
 
-    if (!res || !res.ok) {
-      status.style.color = '#b71c1c';
-      status.textContent = (res && (res.error || res.message)) || 'Invalid 6-digit OTP. Please try again.';
-      return;
-    }
-
-    if (activeMode === 'delete') {
-      try {
-        var deletions = JSON.parse(localStorage.getItem(DELETIONS_KEY) || '[]');
-        deletions.push({
+      if (activeMode === 'delete') {
+        executePermanentDeletion(mobile);
+        status.style.color = '#15803d';
+        status.textContent = 'Account deleted permanently. All local session & order data wiped.';
+        setTimeout(function () {
+          closeModal();
+          renderBar();
+        }, 900);
+      } else {
+        saveSession({
           mobile: mobile,
+          maskedMobile: maskMobile(mobile),
           role: role,
-          deletedAt: new Date().toISOString(),
-          status: 'completed',
-          brand: 'Vega Drop / Maddineni Technologies'
+          loggedInAt: new Date().toISOString(),
+          verifiedVia: 'whatsapp_otp'
         });
-        localStorage.setItem(DELETIONS_KEY, JSON.stringify(deletions));
-        ['vega_auth_session', 'vega_user_profile', 'vega_customer_profile', 'vega_orders', 'vega_cart', 'vega_saved_addresses'].forEach(function (k) {
-          localStorage.removeItem(k);
-        });
-        window.dispatchEvent(new CustomEvent('vega:account-deleted', { detail: { mobile: mobile, role: role } }));
-      } catch (e) {}
-      closeModal();
-      logoutSession();
-      alert('Your Vega Drop account and local personal data have been permanently deleted.');
-    } else {
-      saveSession({
-        mobile: mobile,
-        maskedMobile: maskMobile(mobile),
-        role: role,
-        verified: true,
-        loggedInAt: new Date().toISOString(),
-        brand: 'Vega Drop / Maddineni Technologies'
-      });
-      closeModal();
-      renderBar();
+        status.style.color = '#15803d';
+        status.textContent = 'Verified! Signed in as ' + maskMobile(mobile) + '.';
+        setTimeout(function () {
+          closeModal();
+          renderBar();
+        }, 700);
+      }
+    } catch (err) {
+      status.style.color = '#b71c1c';
+      status.textContent = 'Verification error: ' + (err && err.message ? err.message : String(err));
+    } finally {
+      verifyBtn.disabled = false;
     }
   }
 
+  function executePermanentDeletion(mobile) {
+    try {
+      var history = [];
+      try {
+        history = JSON.parse(localStorage.getItem(DELETIONS_KEY) || '[]');
+      } catch (e) { history = []; }
+      history.push({
+        mobileMasked: maskMobile(mobile),
+        deletedAt: new Date().toISOString(),
+        app: getPageName(),
+        status: 'deleted_locally'
+      });
+
+      var keysToWipe = [];
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k !== DELETIONS_KEY && (k.indexOf('vega') !== -1 || k.indexOf('cart') !== -1 || k.indexOf('order') !== -1)) {
+          keysToWipe.push(k);
+        }
+      }
+      keysToWipe.forEach(function (k) { localStorage.removeItem(k); });
+      localStorage.setItem(DELETIONS_KEY, JSON.stringify(history));
+      window.dispatchEvent(new CustomEvent('vega:account-deleted', { detail: { mobileMasked: maskMobile(mobile) } }));
+    } catch (e) {}
+  }
+
   function renderBar() {
+    var page = getPageName();
+    if (APP_FILES.indexOf(page) === -1) return;
     injectStyles();
+
     var existing = document.getElementById('vega-auth-security-bar');
     if (!existing) {
       existing = document.createElement('div');
       existing.id = 'vega-auth-security-bar';
       existing.className = 'vega-auth-bar';
-      document.body.insertBefore(existing, document.body.firstChild);
+      if (document.body.firstChild) {
+        document.body.insertBefore(existing, document.body.firstChild);
+      } else {
+        document.body.appendChild(existing);
+      }
     }
+
     var session = getSession();
-    var role = detectRole(getPageName());
+    var role = detectRole(page);
 
     if (session && session.mobile) {
       existing.innerHTML = [
         '<div class="vega-auth-brand">',
-        '  <span>Vega Drop • Account &amp; Security</span>',
-        '  <span class="vega-auth-pill">' + (session.role || role) + ' • ' + maskMobile(session.mobile) + '</span>',
+        '  <span>Vega Drop • ' + role + '</span>',
+        '  <span class="vega-auth-pill">Signed in: ' + (session.maskedMobile || maskMobile(session.mobile)) + '</span>',
         '</div>',
         '<div class="vega-auth-actions">',
         '  <button type="button" id="vega-bar-logout" class="vega-auth-btn vega-auth-btn-secondary">Logout</button>',
@@ -378,103 +406,98 @@
     var parsedItems = [];
 
     function normalizeItems(rawList) {
-      var defCat = (document.getElementById('vega-feed-cat').value || 'General').trim();
-      var comm = parseFloat(document.getElementById('vega-feed-comm').value || '0') || 0;
+      var defCat = (document.getElementById('vega-feed-cat').value || 'Groceries').trim();
+      var comm = Number(document.getElementById('vega-feed-comm').value || 10);
       return rawList.map(function (item, idx) {
-        var basePrice = parseFloat(item.price || item.mrp || 0) || 0;
-        var finalPrice = Math.round(basePrice * (1 + comm / 100));
+        var basePrice = Number(item.price || item.mrp || item.rate || 0);
+        var finalPrice = Math.round(basePrice * (1 + (isNaN(comm) ? 0 : comm) / 100));
         return {
-          id: item.id || ('vega-item-' + Date.now() + '-' + idx),
-          name: item.name || item.title || item.product || ('Vega Item ' + (idx + 1)),
-          price: finalPrice || basePrice,
+          id: item.id || ('feed-' + Date.now() + '-' + idx),
+          name: item.name || item.title || item.product || ('Product ' + (idx + 1)),
+          price: finalPrice > 0 ? finalPrice : basePrice,
           basePrice: basePrice,
-          commissionPercent: comm,
+          commissionPct: comm,
           category: item.category || defCat,
-          image: item.image || item.img || '',
-          source: 'Vega Drop Catalog Importer'
+          image: item.image || item.img || item.photo || '',
+          inStock: item.inStock !== false,
+          source: 'admin_feed'
         };
-      });
+      }).filter(function (x) { return x.name && x.price > 0; });
     }
 
     function loadFeed(callback) {
-      var url = (document.getElementById('vega-feed-url').value || '').trim();
-      var raw = (document.getElementById('vega-feed-raw').value || '').trim();
+      var rawText = (document.getElementById('vega-feed-raw').value || '').trim();
+      var feedUrl = (document.getElementById('vega-feed-url').value || '').trim();
       var status = document.getElementById('vega-feed-status');
 
       function processText(txt) {
         try {
-          var list = txt.trim().startsWith('[') || txt.trim().startsWith('{')
+          var arr = txt.trim().startsWith('[') || txt.trim().startsWith('{')
             ? (function () { var j = JSON.parse(txt); return Array.isArray(j) ? j : (j.items || j.products || []); })()
             : parseCsv(txt);
-          parsedItems = normalizeItems(list);
+          parsedItems = normalizeItems(arr);
+          if (!parsedItems.length) {
+            status.style.color = '#b71c1c';
+            status.textContent = 'No valid products found (require name & price > 0).';
+            return;
+          }
+          status.style.color = '#15803d';
+          status.textContent = 'Loaded ' + parsedItems.length + ' products ready to publish.';
           callback(parsedItems);
-        } catch (err) {
+        } catch (e) {
           status.style.color = '#b71c1c';
-          status.textContent = 'Failed to parse feed: ' + err.message;
+          status.textContent = 'Feed parse error: ' + e.message;
         }
       }
 
-      if (raw) {
-        processText(raw);
-      } else if (url) {
+      if (rawText) {
+        processText(rawText);
+      } else if (feedUrl) {
         status.style.color = '#1d4ed8';
-        status.textContent = 'Fetching catalog feed...';
-        fetch(url).then(function (r) { return r.text(); }).then(processText).catch(function (err) {
-          status.style.color = '#b71c1c';
-          status.textContent = 'Feed fetch failed: ' + err.message;
-        });
+        status.textContent = 'Fetching feed URL...';
+        fetch(feedUrl)
+          .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+          .then(processText)
+          .catch(function (err) {
+            status.style.color = '#b71c1c';
+            status.textContent = 'Fetch failed (CORS or invalid URL): ' + err.message + '. Try pasting CSV/JSON directly.';
+          });
       } else {
         status.style.color = '#b71c1c';
-        status.textContent = 'Please enter a Catalog Feed URL or paste CSV/JSON data.';
+        status.textContent = 'Enter a Feed URL or paste CSV/JSON payload.';
       }
     }
 
     document.getElementById('vega-feed-preview-btn').onclick = function () {
       loadFeed(function (items) {
-        var preview = document.getElementById('vega-feed-preview');
-        var status = document.getElementById('vega-feed-status');
-        preview.style.display = 'block';
-        preview.innerHTML = items.length
-          ? '<strong>Preview (' + items.length + ' items):</strong><br>' + items.slice(0, 15).map(function (it) {
-              return '• ' + it.name + ' — ₹' + it.price + ' (' + it.category + ')';
-            }).join('<br>')
-          : 'No items parsed.';
-        status.style.color = '#15803d';
-        status.textContent = 'Parsed ' + items.length + ' catalog items.';
+        var box = document.getElementById('vega-feed-preview');
+        box.style.display = 'block';
+        box.innerHTML = items.slice(0, 25).map(function (it) {
+          return '<div>• <strong>' + it.name + '</strong> — ₹' + it.price + ' (' + it.category + ')</div>';
+        }).join('') + (items.length > 25 ? '<div>...and ' + (items.length - 25) + ' more.</div>' : '');
       });
     };
 
     document.getElementById('vega-feed-publish-btn').onclick = function () {
-      loadFeed(function (items) {
+      var publish = function (items) {
+        var existing = [];
+        try { existing = JSON.parse(localStorage.getItem(PRODUCTS_KEY) || '[]'); } catch (e) { existing = []; }
+        var merged = existing.concat(items);
+        localStorage.setItem(PRODUCTS_KEY, JSON.stringify(merged));
+        if (window.VegaSyncBridge && typeof window.VegaSyncBridge.syncAll === 'function') {
+          window.VegaSyncBridge.syncAll();
+        }
+        window.dispatchEvent(new CustomEvent('vega:catalog-updated', { detail: { count: items.length } }));
         var status = document.getElementById('vega-feed-status');
-        if (!items.length) {
-          status.style.color = '#b71c1c';
-          status.textContent = 'No valid items to publish.';
-          return;
-        }
-        try {
-          var existing = JSON.parse(localStorage.getItem(PRODUCTS_KEY) || '[]');
-          var merged = existing.concat(items);
-          localStorage.setItem(PRODUCTS_KEY, JSON.stringify(merged));
-          if (window.VegaSyncBridge && typeof window.VegaSyncBridge.syncCustomerAdmin === 'function') {
-            window.VegaSyncBridge.syncCustomerAdmin();
-          }
-          window.dispatchEvent(new CustomEvent('vega:catalog-updated', { detail: { count: items.length } }));
-          status.style.color = '#15803d';
-          status.textContent = 'Published ' + items.length + ' items to Customer & Store apps!';
-        } catch (err) {
-          status.style.color = '#b71c1c';
-          status.textContent = 'Publish error: ' + err.message;
-        }
-      });
+        status.style.color = '#15803d';
+        status.textContent = 'Published ' + items.length + ' products live to Customer & Store apps! (Total synced: ' + merged.length + ')';
+      };
+      if (parsedItems.length) publish(parsedItems);
+      else loadFeed(publish);
     };
   }
 
   function init() {
-    var page = getPageName();
-    if (APP_FILES.indexOf(page) === -1 && page !== '') {
-      // Mount on any Vega Drop HTML page
-    }
     renderBar();
     mountAdminCatalogImporter();
   }
@@ -488,7 +511,7 @@
   window.VegaAuthAccount = {
     openLogin: function () { openModal('login'); },
     openDeleteAccount: function () { openModal('delete'); },
-    logout: logoutSession,
-    getSession: getSession
+    getSession: getSession,
+    logout: logoutSession
   };
 })();
