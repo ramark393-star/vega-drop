@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>VEGA DROP - Customer</title>
   <script src="vega-config.js"></script>
-<script src="vega-router.js"></script>
+  <script src="vega-router.js"></script>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
@@ -54,36 +54,18 @@
       background: var(--card2); color: var(--text); font-size: 14px; outline: none;
     }
     .form-control:focus { border-color: var(--accent); }
-    .upload-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .upload-box {
-      border: 1.5px dashed rgba(56,189,248,0.45); border-radius: 12px; padding: 10px;
-      background: rgba(56,189,248,0.05); text-align: center;
-    }
-    .upload-box label { font-size: 12px; color: var(--accent); font-weight: 700; margin-bottom: 6px; display: block; }
-    .preview-img {
-      width: 100%; max-height: 110px; object-fit: cover; border-radius: 8px; margin-top: 8px;
-      border: 1px solid rgba(255,255,255,0.15);
-    }
-    .ocr-status {
-      padding: 10px 12px; border-radius: 10px; font-size: 12px; font-weight: 600; margin-bottom: 14px;
-      background: rgba(56,189,248,0.14); border: 1px solid rgba(56,189,248,0.4); color: var(--accent);
-    }
-    .ocr-status.done {
-      background: rgba(34,197,94,0.14); border-color: rgba(34,197,94,0.4); color: var(--primary);
-    }
     .btn {
       width: 100%; padding: 12px; border-radius: 10px; border: none; font-size: 15px; font-weight: 700; cursor: pointer;
     }
     .btn-primary { background: var(--primary); color: #0b1120; }
     .btn-secondary { background: var(--card2); color: var(--text); border: 1px solid rgba(255,255,255,0.15); margin-top: 8px; }
     .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
-    .badge-pending { background: rgba(245,158,11,0.15); color: var(--warn); }
     .badge-approved { background: rgba(34,197,94,0.15); color: var(--primary); }
-    .badge-rejected { background: rgba(239,68,68,0.15); color: var(--danger); }
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: flex; align-items: center; justify-content: center;
       z-index: 500; padding: 16px;
     }
+    .status-msg { margin-top: 10px; font-size: 13px; color: var(--accent); text-align: center; }
   </style>
 </head>
 <body>
@@ -103,82 +85,50 @@
   </header>
 
   <main class="container">
-    <div id="help-status-banner" class="card hidden" style="border-color:rgba(56,189,248,0.35);"></div>
-
     <section id="auth-section" class="card">
       <div class="tabs">
-        <button type="button" class="tab-btn active" id="tab-signup">Sign Up / KYC</button>
+        <button type="button" class="tab-btn active" id="tab-signup">Sign Up</button>
         <button type="button" class="tab-btn" id="tab-login">Login</button>
       </div>
 
       <form id="signup-form">
-        <div class="form-group">
-          <label id="lbl-kyc-photo">Aadhaar / PAN Document (Front & Back - No Selfie)</label>
-          <div class="upload-grid">
-            <div class="upload-box">
-              <label for="cust-kyc-front" id="lbl-kyc-front">Front Image *</label>
-              <input type="file" id="cust-kyc-front" accept="image/*" required class="form-control" />
-              <img id="preview-kyc-front" class="preview-img hidden" alt="Front Preview" />
-            </div>
-            <div class="upload-box">
-              <label for="cust-kyc-back" id="lbl-kyc-back">Back Image *</label>
-              <input type="file" id="cust-kyc-back" accept="image/*" required class="form-control" />
-              <img id="preview-kyc-back" class="preview-img hidden" alt="Back Preview" />
-            </div>
-          </div>
-        </div>
-
-        <div id="ocr-status" class="ocr-status hidden"></div>
-
         <div class="form-group">
           <label for="cust-name" id="lbl-name">Full Name</label>
           <input type="text" id="cust-name" class="form-control" required placeholder="Enter full name" />
         </div>
         <div class="form-group">
           <label for="cust-mobile" id="lbl-mobile">Mobile Number</label>
-          <input type="tel" id="cust-mobile" class="form-control" required pattern="[0-9]{10}" placeholder="10-digit mobile number" />
-        </div>
-        <div class="form-group">
-          <label for="cust-kyc-id" id="lbl-kyc-id">Aadhaar / PAN Number</label>
-          <input type="text" id="cust-kyc-id" class="form-control" required placeholder="Aadhaar (12 digits) or PAN" />
+          <input type="tel" id="cust-mobile" class="form-control" required pattern="[0-9]{10}" maxlength="10" placeholder="10-digit mobile number" />
         </div>
         <div class="form-group">
           <label for="cust-address" id="lbl-address">Delivery Address & Pincode</label>
           <textarea id="cust-address" class="form-control" rows="2" required placeholder="House no, street, city, pincode"></textarea>
         </div>
-        <button type="submit" class="btn btn-primary" id="btn-signup">Submit Customer KYC</button>
+        <button type="submit" class="btn btn-primary" id="btn-signup">Sign Up & Continue</button>
+        <div id="signup-msg" class="status-msg hidden"></div>
       </form>
 
       <form id="login-form" class="hidden">
         <div class="form-group">
           <label for="login-mobile" id="lbl-login-mobile">Registered Mobile Number</label>
-          <input type="tel" id="login-mobile" class="form-control" required pattern="[0-9]{10}" placeholder="10-digit mobile number" />
+          <input type="tel" id="login-mobile" class="form-control" required pattern="[0-9]{10}" maxlength="10" placeholder="10-digit mobile number" />
         </div>
         <button type="submit" class="btn btn-primary" id="btn-login">Login</button>
+        <div id="login-msg" class="status-msg hidden"></div>
       </form>
-    </section>
-
-    <section id="pending-section" class="card hidden">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <h2 style="font-size:18px;" id="pending-title">Account Status</h2>
-        <span id="pending-badge" class="badge badge-pending">Pending</span>
-      </div>
-      <p id="pending-msg" style="color:#94a3b8;font-size:14px;line-height:1.5;margin-bottom:14px;"></p>
-      <button type="button" class="btn btn-primary" id="btn-refresh-status">Refresh Status</button>
-      <button type="button" class="btn btn-secondary" id="btn-logout-pending">Logout</button>
     </section>
 
     <section id="dashboard-section" class="card hidden">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-        <h2 style="font-size:18px;" id="dash-welcome">Welcome!</h2>
+        <h2 style="font-size:18px;" id="dash-welcome">Customer Dashboard</h2>
         <span class="badge badge-approved" id="dash-badge">Approved</span>
       </div>
       <div style="font-size:14px;line-height:1.7;color:#cbd5e1;margin-bottom:14px;">
         <div><strong>Name:</strong> <span id="dash-name"></span></div>
         <div><strong>Mobile:</strong> <span id="dash-mobile"></span></div>
-        <div><strong>KYC ID:</strong> <span id="dash-kyc"></span></div>
         <div><strong>Address:</strong> <span id="dash-address"></span></div>
       </div>
+      <a href="index.html" class="btn btn-primary" style="display:block;text-align:center;text-decoration:none;margin-bottom:8px;">Explore Services & Order</a>
       <button type="button" class="btn btn-secondary" id="btn-logout-dash">Logout</button>
     </section>
   </main>
@@ -197,90 +147,39 @@
     </div>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <script>
-    const LANG_STRINGS = {
+    const LANG = {
       en: {
-        splashSub: 'Fast & Trusted Local Delivery',
-        tabSignup: 'Sign Up / KYC',
-        tabLogin: 'Login',
-        lblKycPhoto: 'Aadhaar / PAN Document (Front & Back - No Selfie)',
-        lblKycFront: 'Front Image *',
-        lblKycBack: 'Back Image *',
-        lblName: 'Full Name',
-        lblMobile: 'Mobile Number',
-        lblKycId: 'Aadhaar / PAN Number',
-        lblAddress: 'Delivery Address & Pincode',
-        btnSignup: 'Submit Customer KYC',
-        lblLoginMobile: 'Registered Mobile Number',
-        btnLogin: 'Login',
-        pendingTitle: 'Account Status',
-        btnRefresh: 'Refresh Status',
-        btnLogout: 'Logout',
-        dashWelcome: 'Customer Dashboard',
-        helpBtn: 'Help',
-        helpTitle: 'Customer Support',
-        lblHelpIssue: 'Describe your issue',
-        btnSendHelp: 'Send Request',
-        btnClose: 'Close',
-        ocrScanning: 'Scanning document & auto-filling details...',
-        ocrDone: 'Document scanned! Details auto-filled (you can edit if needed).'
+        splashSub: 'Fast & Trusted Local Delivery', tabSignup: 'Sign Up', tabLogin: 'Login',
+        lblName: 'Full Name', lblMobile: 'Mobile Number', lblAddress: 'Delivery Address & Pincode',
+        btnSignup: 'Sign Up & Continue', lblLoginMobile: 'Registered Mobile Number', btnLogin: 'Login',
+        dashWelcome: 'Customer Dashboard', helpBtn: 'Help', helpTitle: 'Customer Support',
+        lblHelpIssue: 'Describe your issue', btnSendHelp: 'Send Request', btnClose: 'Close'
       },
       te: {
-        splashSub: 'వేగవంతమైన & నమ్మకమైన లోకల్ డెలివరీ',
-        tabSignup: 'సైన్ అప్ / KYC',
-        tabLogin: 'లాగిన్',
-        lblKycPhoto: 'ఆధార్ / పాన్ డాక్యుమెంట్ (ముందు & వెనుక ఫోటోలు - సెల్ఫీ లేదు)',
-        lblKycFront: 'ముందు ఫోటో (Front) *',
-        lblKycBack: 'వెనుక ఫోటో (Back) *',
-        lblName: 'పూర్తి పేరు',
-        lblMobile: 'మొబైల్ నంబర్',
-        lblKycId: 'ఆధార్ / పాన్ నంబర్',
-        lblAddress: 'డెలివరీ చిరునామా & పిన్‌కోడ్',
-        btnSignup: 'కస్టమర్ KYC సబ్మిట్ చేయండి',
-        lblLoginMobile: 'రిజిస్టర్డ్ మొబైల్ నంబర్',
-        btnLogin: 'లాగిన్',
-        pendingTitle: 'ఖాతా స్థితి',
-        btnRefresh: 'స్టేటస్ రిఫ్రెష్ చేయండి',
-        btnLogout: 'లాగౌట్',
-        dashWelcome: 'కస్టమర్ డ్యాష్‌బోర్డ్',
-        helpBtn: 'సహాయం',
-        helpTitle: 'కస్టమర్ సపోర్ట్',
-        lblHelpIssue: 'మీ సమస్యను వివరించండి',
-        btnSendHelp: 'రిక్వెస్ట్ పంపండి',
-        btnClose: 'మూసివేయండి',
-        ocrScanning: 'డాక్యుమెంట్ స్కాన్ చేసి వివరాలు నింపుతున్నాము...',
-        ocrDone: 'డాక్యుమెంట్ స్కాన్ పూర్తయింది! వివరాలు నింపబడ్డాయి (అవసరమైతే మార్చుకోవచ్చు).'
+        splashSub: 'వేగవంతమైన & నమ్మకమైన లోకల్ డెలివరీ', tabSignup: 'సైన్ అప్', tabLogin: 'లాగిన్',
+        lblName: 'పూర్తి పేరు', lblMobile: 'మొబైల్ నంబర్', lblAddress: 'డెలివరీ చిరునామా & పిన్‌కోడ్',
+        btnSignup: 'సైన్ అప్ & కొనసాగండి', lblLoginMobile: 'రిజిస్టర్డ్ మొబైల్ నంబర్', btnLogin: 'లాగిన్',
+        dashWelcome: 'కస్టమర్ డ్యాష్‌బోర్డ్', helpBtn: 'సహాయం', helpTitle: 'కస్టమర్ సపోర్ట్',
+        lblHelpIssue: 'మీ సమస్యను వివరించండి', btnSendHelp: 'రిక్వెస్ట్ పంపండి', btnClose: 'మూసివేయండి'
       }
     };
 
-    let currentLang = localStorage.getItem('vega_lang') || 'en';
-    let uploadedKycFront = '';
-    let uploadedKycBack = '';
-
-    function applyLang(lang) {
-      currentLang = lang;
-      localStorage.setItem('vega_lang', lang);
-      const s = LANG_STRINGS[lang] || LANG_STRINGS.en;
-      document.getElementById('lang-en').classList.toggle('active', lang === 'en');
-      document.getElementById('lang-te').classList.toggle('active', lang === 'te');
+    let curLang = localStorage.getItem('vegadrop_lang') || 'en';
+    function setLang(l) {
+      curLang = l; localStorage.setItem('vegadrop_lang', l);
+      document.getElementById('lang-en').classList.toggle('active', l === 'en');
+      document.getElementById('lang-te').classList.toggle('active', l === 'te');
+      const s = LANG[l] || LANG.en;
       document.getElementById('splash-sub').textContent = s.splashSub;
       document.getElementById('tab-signup').textContent = s.tabSignup;
       document.getElementById('tab-login').textContent = s.tabLogin;
-      document.getElementById('lbl-kyc-photo').textContent = s.lblKycPhoto;
-      document.getElementById('lbl-kyc-front').textContent = s.lblKycFront;
-      document.getElementById('lbl-kyc-back').textContent = s.lblKycBack;
       document.getElementById('lbl-name').textContent = s.lblName;
       document.getElementById('lbl-mobile').textContent = s.lblMobile;
-      document.getElementById('lbl-kyc-id').textContent = s.lblKycId;
       document.getElementById('lbl-address').textContent = s.lblAddress;
       document.getElementById('btn-signup').textContent = s.btnSignup;
       document.getElementById('lbl-login-mobile').textContent = s.lblLoginMobile;
       document.getElementById('btn-login').textContent = s.btnLogin;
-      document.getElementById('pending-title').textContent = s.pendingTitle;
-      document.getElementById('btn-refresh-status').textContent = s.btnRefresh;
-      document.getElementById('btn-logout-pending').textContent = s.btnLogout;
-      document.getElementById('btn-logout-dash').textContent = s.btnLogout;
       document.getElementById('dash-welcome').textContent = s.dashWelcome;
       document.getElementById('open-help-btn').textContent = s.helpBtn;
       document.getElementById('help-modal-title').textContent = s.helpTitle;
@@ -289,264 +188,101 @@
       document.getElementById('btn-close-help').textContent = s.btnClose;
     }
 
-    document.getElementById('lang-en').addEventListener('click', () => applyLang('en'));
-    document.getElementById('lang-te').addEventListener('click', () => applyLang('te'));
-
-    function hideSplash() {
-      const splash = document.getElementById('splash-screen');
-      if (!splash) return;
-      splash.style.opacity = '0';
-      setTimeout(() => splash.classList.add('hidden'), 400);
+    function showDashboard(user) {
+      document.getElementById('auth-section').classList.add('hidden');
+      document.getElementById('dashboard-section').classList.remove('hidden');
+      document.getElementById('dash-name').textContent = user.name || '';
+      document.getElementById('dash-mobile').textContent = user.mobile || '';
+      document.getElementById('dash-address').textContent = user.address || '';
     }
-
-    document.getElementById('tab-signup').addEventListener('click', () => {
-      document.getElementById('tab-signup').classList.add('active');
-      document.getElementById('tab-login').classList.remove('active');
-      document.getElementById('signup-form').classList.remove('hidden');
-      document.getElementById('login-form').classList.add('hidden');
-    });
-
-    document.getElementById('tab-login').addEventListener('click', () => {
-      document.getElementById('tab-login').classList.add('active');
-      document.getElementById('tab-signup').classList.remove('active');
-      document.getElementById('login-form').classList.remove('hidden');
-      document.getElementById('signup-form').classList.add('hidden');
-    });
-
-    function compressImage(file, maxW = 720, quality = 0.72) {
-      return new Promise((resolve) => {
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          const img = new Image();
-          img.onload = () => {
-            const scale = Math.min(1, maxW / img.width);
-            const canvas = document.createElement('canvas');
-            canvas.width = Math.round(img.width * scale);
-            canvas.height = Math.round(img.height * scale);
-            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-            resolve(canvas.toDataURL('image/jpeg', quality));
-          };
-          img.src = ev.target.result;
-        };
-        reader.readAsDataURL(file);
-      });
-    }
-
-    function parseOcrText(text, side) {
-      const clean = text.replace(/\r/g, '\n');
-      const lines = clean.split('\n').map(l => l.trim()).filter(Boolean);
-
-      const aadhaarMatch = clean.match(/\b(\d{4}\s?\d{4}\s?\d{4})\b/);
-      if (aadhaarMatch) {
-        const digits = aadhaarMatch[1].replace(/\s+/g, '');
-        const formatted = digits.replace(/(\d{4})(\d{4})(\d{4})/, '$1 $2 $3');
-        const idEl = document.getElementById('cust-kyc-id');
-        if (!idEl.value.trim()) idEl.value = formatted;
-      }
-
-      const panMatch = clean.match(/\b([A-Z]{5}[0-9]{4}[A-Z])\b/);
-      if (panMatch) {
-        const idEl = document.getElementById('cust-kyc-id');
-        if (!idEl.value.trim()) idEl.value = panMatch[1];
-      }
-
-      const nameEl = document.getElementById('cust-name');
-      if (!nameEl.value.trim() && side === 'front') {
-        const ignore = /(government|india|unique|identification|authority|income|tax|department|permanent|account|number|male|female|dob|birth|year|father|address)/i;
-        for (let i = 0; i < lines.length; i++) {
-          const line = lines[i].replace(/[^a-zA-Z\s.]/g, '').trim();
-          if (line.length >= 4 && line.length <= 40 && !ignore.test(line) && /[a-zA-Z]{3,}/.test(line)) {
-            nameEl.value = line;
-            break;
-          }
-        }
-      }
-
-      const addrEl = document.getElementById('cust-address');
-      const pinMatch = clean.match(/\b([1-9][0-9]{5})\b/);
-      if (side === 'back' || (!addrEl.value.trim() && pinMatch)) {
-        let extractedAddr = '';
-        const addrIdx = lines.findIndex(l => /(address|s\/o|d\/o|w\/o|c\/o)/i.test(l));
-        if (addrIdx !== -1) {
-          extractedAddr = lines.slice(addrIdx, addrIdx + 4).join(', ').replace(/address[:\s]*/i, '').trim();
-        } else if (pinMatch) {
-          extractedAddr = lines.slice(Math.max(0, lines.length - 4)).join(', ').trim();
-        }
-        if (extractedAddr && !addrEl.value.trim()) {
-          addrEl.value = extractedAddr;
-        } else if (pinMatch && !addrEl.value.includes(pinMatch[1])) {
-          addrEl.value = (addrEl.value.trim() ? addrEl.value.trim() + ', ' : '') + pinMatch[1];
-        }
-      }
-    }
-
-    async function runOcrAndAutoFill(file, side) {
-      const statusEl = document.getElementById('ocr-status');
-      const s = LANG_STRINGS[currentLang] || LANG_STRINGS.en;
-      statusEl.className = 'ocr-status';
-      statusEl.textContent = s.ocrScanning + ' (' + LANG_STRINGS.en.ocrScanning + ' / ' + LANG_STRINGS.te.ocrScanning + ')';
-      statusEl.classList.remove('hidden');
-      try {
-        if (window.Tesseract) {
-          const result = await window.Tesseract.recognize(file, 'eng');
-          if (result && result.data && result.data.text) {
-            parseOcrText(result.data.text, side);
-          }
-        }
-        statusEl.classList.add('done');
-        statusEl.textContent = s.ocrDone;
-      } catch (err) {
-        statusEl.textContent = 'OCR ready - please verify or edit fields manually.';
-      }
-    }
-
-    document.getElementById('cust-kyc-front').addEventListener('change', async (e) => {
-      const f = e.target.files[0];
-      if (!f) return;
-      uploadedKycFront = await compressImage(f);
-      const prev = document.getElementById('preview-kyc-front');
-      prev.src = uploadedKycFront;
-      prev.classList.remove('hidden');
-      runOcrAndAutoFill(f, 'front');
-    });
-
-    document.getElementById('cust-kyc-back').addEventListener('change', async (e) => {
-      const f = e.target.files[0];
-      if (!f) return;
-      uploadedKycBack = await compressImage(f);
-      const prev = document.getElementById('preview-kyc-back');
-      prev.src = uploadedKycBack;
-      prev.classList.remove('hidden');
-      runOcrAndAutoFill(f, 'back');
-    });
-
-    document.getElementById('signup-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (!uploadedKycFront) {
-        const f = document.getElementById('cust-kyc-front').files[0];
-        if (f) uploadedKycFront = await compressImage(f);
-      }
-      if (!uploadedKycBack) {
-        const b = document.getElementById('cust-kyc-back').files[0];
-        if (b) uploadedKycBack = await compressImage(b);
-      }
-      if (!uploadedKycFront || !uploadedKycBack) {
-        alert(currentLang === 'te' ? 'దయచేసి Front మరియు Back ఫోటోలు అప్‌లోడ్ చేయండి.' : 'Please upload both Front and Back document images.');
-        return;
-      }
-
-      const customers = JSON.parse(localStorage.getItem('vega_customers') || '[]');
-      const mobile = document.getElementById('cust-mobile').value.trim();
-      const existingIdx = customers.findIndex(c => c.mobile === mobile);
-      const newCustomer = {
-        id: 'cust_' + Date.now(),
-        name: document.getElementById('cust-name').value.trim(),
-        mobile,
-        kycId: document.getElementById('cust-kyc-id').value.trim(),
-        kycDocPhoto: uploadedKycFront,
-        kycDocFront: uploadedKycFront,
-        kycDocBack: uploadedKycBack,
-        address: document.getElementById('cust-address').value.trim(),
-        status: 'pending',
-        isDemo: false,
-        submittedAt: new Date().toLocaleString()
-      };
-      if (existingIdx >= 0) customers[existingIdx] = newCustomer;
-      else customers.push(newCustomer);
-
-      localStorage.setItem('vega_customers', JSON.stringify(customers));
-      localStorage.setItem('vega_current_customer', mobile);
-      renderUserState();
-    });
-
-    document.getElementById('login-form').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const mobile = document.getElementById('login-mobile').value.trim();
-      const customers = JSON.parse(localStorage.getItem('vega_customers') || '[]');
-      const found = customers.find(c => c.mobile === mobile);
-      if (!found) {
-        alert(currentLang === 'te' ? 'ఈ మొబైల్ నంబర్ రిజిస్టర్ కాలేదు.' : 'Mobile number not found. Please Sign Up.');
-        return;
-      }
-      localStorage.setItem('vega_current_customer', mobile);
-      renderUserState();
-    });
-
-    function renderUserState() {
-      const mobile = localStorage.getItem('vega_current_customer');
-      const authSec = document.getElementById('auth-section');
-      const pendingSec = document.getElementById('pending-section');
-      const dashSec = document.getElementById('dashboard-section');
-      if (!mobile) {
-        authSec.classList.remove('hidden');
-        pendingSec.classList.add('hidden');
-        dashSec.classList.add('hidden');
-        return;
-      }
-      const customers = JSON.parse(localStorage.getItem('vega_customers') || '[]');
-      const user = customers.find(c => c.mobile === mobile);
-      if (!user) {
-        localStorage.removeItem('vega_current_customer');
-        authSec.classList.remove('hidden');
-        pendingSec.classList.add('hidden');
-        dashSec.classList.add('hidden');
-        return;
-      }
-      authSec.classList.add('hidden');
-      if (user.status === 'approved') {
-        pendingSec.classList.add('hidden');
-        dashSec.classList.remove('hidden');
-        document.getElementById('dash-name').textContent = user.name;
-        document.getElementById('dash-mobile').textContent = user.mobile;
-        document.getElementById('dash-kyc').textContent = user.kycId;
-        document.getElementById('dash-address').textContent = user.address;
-      } else {
-        dashSec.classList.add('hidden');
-        pendingSec.classList.remove('hidden');
-        const badge = document.getElementById('pending-badge');
-        badge.textContent = user.status.toUpperCase();
-        badge.className = 'badge ' + (user.status === 'rejected' ? 'badge-rejected' : 'badge-pending');
-        document.getElementById('pending-msg').textContent = user.status === 'rejected'
-          ? (currentLang === 'te' ? 'మీ KYC తిరస్కరించబడింది. దయచేసి సపోర్ట్‌ను సంప్రదించండి.' : 'Your KYC was rejected. Please contact support.')
-          : (currentLang === 'te' ? 'మీ కస్టమర్ KYC అడ్మిన్ అప్రూవల్ కోసం పెండింగ్‌లో ఉంది.' : 'Your Customer KYC is pending admin approval.');
-      }
-    }
-
-    document.getElementById('btn-refresh-status').addEventListener('click', renderUserState);
-    document.getElementById('btn-logout-pending').addEventListener('click', () => {
-      localStorage.removeItem('vega_current_customer');
-      renderUserState();
-    });
-    document.getElementById('btn-logout-dash').addEventListener('click', () => {
-      localStorage.removeItem('vega_current_customer');
-      renderUserState();
-    });
-
-    document.getElementById('open-help-btn').addEventListener('click', () => {
-      document.getElementById('help-modal').classList.remove('hidden');
-    });
-    document.getElementById('btn-close-help').addEventListener('click', () => {
-      document.getElementById('help-modal').classList.add('hidden');
-    });
-    document.getElementById('help-form').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const issue = document.getElementById('help-issue').value.trim();
-      if (!issue) return;
-      const reqs = JSON.parse(localStorage.getItem('vega_help_requests') || '[]');
-      reqs.push({ id: 'help_' + Date.now(), role: 'customer', mobile: localStorage.getItem('vega_current_customer') || 'Guest', issue, createdAt: new Date().toLocaleString() });
-      localStorage.setItem('vega_help_requests', JSON.stringify(reqs));
-      document.getElementById('help-issue').value = '';
-      document.getElementById('help-modal').classList.add('hidden');
-      const banner = document.getElementById('help-status-banner');
-      banner.textContent = currentLang === 'te' ? 'మీ సహాయ అభ్యర్థన పంపబడింది.' : 'Your support request has been submitted.';
-      banner.classList.remove('hidden');
-    });
 
     window.addEventListener('DOMContentLoaded', () => {
-      applyLang(currentLang);
-      renderUserState();
-      setTimeout(hideSplash, 700);
+      setLang(curLang);
+      setTimeout(() => {
+        const sp = document.getElementById('splash-screen');
+        if (sp) { sp.style.opacity = '0'; setTimeout(() => sp.remove(), 400); }
+      }, 900);
+
+      const saved = JSON.parse(localStorage.getItem('vegadrop_customer_session') || 'null');
+      if (saved && saved.mobile) showDashboard(saved);
+
+      document.getElementById('lang-en').onclick = () => setLang('en');
+      document.getElementById('lang-te').onclick = () => setLang('te');
+
+      document.getElementById('tab-signup').onclick = () => {
+        document.getElementById('tab-signup').classList.add('active');
+        document.getElementById('tab-login').classList.remove('active');
+        document.getElementById('signup-form').classList.remove('hidden');
+        document.getElementById('login-form').classList.add('hidden');
+      };
+      document.getElementById('tab-login').onclick = () => {
+        document.getElementById('tab-login').classList.add('active');
+        document.getElementById('tab-signup').classList.remove('active');
+        document.getElementById('login-form').classList.remove('hidden');
+        document.getElementById('signup-form').classList.add('hidden');
+      };
+
+      document.getElementById('signup-form').onsubmit = async (e) => {
+        e.preventDefault();
+        const name = document.getElementById('cust-name').value.trim();
+        const mobile = document.getElementById('cust-mobile').value.trim();
+        const address = document.getElementById('cust-address').value.trim();
+        const gps = (window.VegaGPS && window.VegaGPS.getSaved()) || null;
+        const user = { name, mobile, address, gps, status: 'approved', role: 'customer', updatedAt: Date.now() };
+        localStorage.setItem('vegadrop_customer_session', JSON.stringify(user));
+        localStorage.setItem('vegadrop_user_phone', mobile);
+        try {
+          if (window.firebase && firebase.database) {
+            await firebase.database().ref('customers/' + mobile).set(user);
+          }
+        } catch (err) {}
+        showDashboard(user);
+      };
+
+      document.getElementById('login-form').onsubmit = async (e) => {
+        e.preventDefault();
+        const mobile = document.getElementById('login-mobile').value.trim();
+        let user = null;
+        try {
+          if (window.firebase && firebase.database) {
+            const snap = await firebase.database().ref('customers/' + mobile).once('value');
+            user = snap.val();
+          }
+        } catch (err) {}
+        if (!user) {
+          const local = JSON.parse(localStorage.getItem('vegadrop_customer_session') || 'null');
+          if (local && local.mobile === mobile) user = local;
+        }
+        if (!user) {
+          user = { name: 'Customer', mobile, address: '', status: 'approved', role: 'customer' };
+        }
+        localStorage.setItem('vegadrop_customer_session', JSON.stringify(user));
+        localStorage.setItem('vegadrop_user_phone', mobile);
+        showDashboard(user);
+      };
+
+      document.getElementById('btn-logout-dash').onclick = () => {
+        localStorage.removeItem('vegadrop_customer_session');
+        location.reload();
+      };
+
+      document.getElementById('open-help-btn').onclick = () => document.getElementById('help-modal').classList.remove('hidden');
+      document.getElementById('btn-close-help').onclick = () => document.getElementById('help-modal').classList.add('hidden');
+      document.getElementById('help-form').onsubmit = async (e) => {
+        e.preventDefault();
+        const issue = document.getElementById('help-issue').value.trim();
+        try {
+          if (window.firebase && firebase.database) {
+            await firebase.database().ref('support_tickets').push({ role: 'customer', issue, createdAt: Date.now() });
+          }
+        } catch (err) {}
+        document.getElementById('help-issue').value = '';
+        document.getElementById('help-modal').classList.add('hidden');
+        alert(curLang === 'te' ? 'మీ రిక్వెస్ట్ పంపబడింది!' : 'Support request submitted!');
+      };
     });
   </script>
+  <script src="vega-gps.js"></script>
+  <script src="vega-otp-fix.js"></script>
 </body>
 </html>
