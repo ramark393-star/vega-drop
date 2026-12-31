@@ -1,5 +1,5 @@
-/* Vega Drop Service Worker v2.6.1 — Maddineni Technologies (Vijayawada, AP, India) */
-const CACHE_NAME = 'vega-drop-shell-v2.6.1';
+/* Vega Drop Service Worker v2.6.3 — Maddineni Technologies (Vijayawada, AP, India) */
+const CACHE_NAME = 'vega-drop-shell-v2.6.3';
 const OFFLINE_URL = '/offline.html';
 const CORE_ASSETS = [
   '/',
@@ -16,80 +16,66 @@ const CORE_ASSETS = [
   '/icon.svg',
   '/vega-core.js',
   '/vega-playstore-suite.js',
-  '/vega-config.js',
-  '/vega-sync-bridge.js',
-  '/vega-otp.js',
-  '/vega-payments.js',
   '/vega-gps.js',
-  '/vega-live-catalog.js'
+  '/vega-config.js',
+  '/vega-kyc-drawer-ui.js'
 ];
 
 self.addEventListener('install', (event) => {
-  self.skipWaiting();
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) =>
-      Promise.allSettled(CORE_ASSETS.map((url) => cache.add(url)))
-    )
+      Promise.allSettled(CORE_ASSETS.map((u) => cache.add(u).catch(() => {})))
+    ).then(() => self.skipWaiting())
   );
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys()
-      .then((keys) =>
-        Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-      )
-      .then(() => self.clients.claim())
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+    ).then(() => self.clients.claim())
   );
 });
 
-self.addEventListener('message', (event) => {
-  if (event.data && event.data.type === 'SKIP_WAITING') {
-    self.skipWaiting();
-  }
-});
-
 self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') return;
-  const url = new URL(event.request.url);
+  const req = event.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  const isNavigation = event.request.mode === 'navigate';
   const isNetworkFirst =
-    isNavigation ||
+    req.mode === 'navigate' ||
     url.pathname.endsWith('.html') ||
+    url.pathname.endsWith('.js') ||
     url.pathname.endsWith('.json') ||
     url.pathname.includes('/api/');
 
   if (isNetworkFirst) {
     event.respondWith(
-      fetch(event.request)
+      fetch(req)
         .then((res) => {
           if (res && res.status === 200) {
             const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+            caches.open(CACHE_NAME).then((c) => c.put(req, copy));
           }
           return res;
         })
-        .catch(async () => {
-          const cached = await caches.match(event.request);
-          if (cached) return cached;
-          if (isNavigation) {
-            return (await caches.match(OFFLINE_URL)) || (await caches.match('/index.html'));
-          }
-          return new Response('Offline', { status: 503, statusText: 'Offline' });
-        })
+        .catch(() =>
+          caches.match(req).then((cached) =>
+            cached || (req.mode === 'navigate' ? caches.match(OFFLINE_URL) : undefined)
+          )
+        )
     );
     return;
   }
 
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      const networkFetch = fetch(event.request)
+    caches.match(req).then((cached) => {
+      const networkFetch = fetch(req)
         .then((res) => {
           if (res && res.status === 200) {
             const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+            caches.open(CACHE_NAME).then((c) => c.put(req, copy));
           }
           return res;
         })
