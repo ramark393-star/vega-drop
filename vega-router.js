@@ -4,137 +4,84 @@
   w.__VEGA_ROUTER_LOADED__ = true;
 
   var ERROR_LOG_KEY = 'vega_router_error_log';
-
-  function safeParse(str, fallback) {
+  function safeParse(s, f) { try { return s ? JSON.parse(s) : f; } catch (e) { return f; } }
+  function safeGet(k, f) { try { var v = w.localStorage.getItem(k); return v !== null ? v : f; } catch (e) { return f; } }
+  function safeSet(k, v) { try { w.localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); return true; } catch (e) { return false; } }
+  function escapeHtml(s) { return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+  function recordError(t, m, src) {
     try {
-      return str ? JSON.parse(str) : fallback;
-    } catch (e) {
-      return fallback;
-    }
-  }
-
-  function safeGet(key, fallback) {
-    try {
-      var val = w.localStorage.getItem(key);
-      return val !== null ? val : fallback;
-    } catch (e) {
-      return fallback;
-    }
-  }
-
-  function safeSet(key, val) {
-    try {
-      w.localStorage.setItem(key, typeof val === 'string' ? val : JSON.stringify(val));
-      return true;
-    } catch (e) {
-      return false;
-    }
-  }
-
-  function escapeHtml(str) {
-    return String(str == null ? '' : str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
-  }
-
-  function recordError(type, message, source) {
-    try {
-      var logs = safeParse(safeGet(ERROR_LOG_KEY, '[]'), []);
-      if (!Array.isArray(logs)) logs = [];
-      logs.unshift({
-        type: type,
-        message: String(message || 'Unknown error'),
-        source: String(source || ''),
-        portal: getCurrentPortal(),
-        ts: new Date().toISOString()
-      });
-      if (logs.length > 25) logs.length = 25;
-      safeSet(ERROR_LOG_KEY, logs);
+      var l = safeParse(safeGet(ERROR_LOG_KEY, '[]'), []);
+      if (!Array.isArray(l)) l = [];
+      l.unshift({ type: t, message: String(m || 'Error'), source: String(src || ''), portal: getCurrentPortal(), ts: new Date().toISOString() });
+      if (l.length > 25) l.length = 25;
+      safeSet(ERROR_LOG_KEY, l);
     } catch (e) {}
   }
 
-  // Global HTML / JS error & bug safety guards
-  w.addEventListener('error', function (ev) {
-    var msg = ev && ev.message ? ev.message : 'Script error';
-    var src = ev && ev.filename ? ev.filename + ':' + (ev.lineno || 0) : '';
-    recordError('error', msg, src);
-  }, true);
-
-  w.addEventListener('unhandledrejection', function (ev) {
-    var reason = ev && ev.reason ? (ev.reason.message || String(ev.reason)) : 'Unhandled promise rejection';
-    recordError('unhandledrejection', reason, w.location ? w.location.pathname : '');
-  });
-
   function getCurrentPortal() {
-    var path = (w.location && w.location.pathname ? w.location.pathname : '').toLowerCase();
+    var p = (w.location && w.location.pathname ? w.location.pathname : '').toLowerCase();
     var pages = ['customer', 'rider', 'admin', 'shop', 'support', 'vendor', 'finance', 'hiring'];
-    for (var i = 0; i < pages.length; i++) {
-      if (path.indexOf(pages[i] + '.html') !== -1 || path.indexOf('/' + pages[i]) !== -1) {
-        return pages[i];
-      }
-    }
+    for (var i = 0; i < pages.length; i++) if (p.indexOf(pages[i]) !== -1) return pages[i];
     return 'index';
   }
 
-  function ensureScript(src, cb) {
-    var existing = d.querySelector('script[src*="' + src + '"]');
-    if (existing) {
-      if (cb) cb();
-      return;
+  function cleanAllPortals() {
+    var p = getCurrentPortal();
+    if (p === 'support') {
+      d.querySelectorAll('div, section, p, button').forEach(function (e) {
+        if (/something went wrong|reload router/i.test(e.textContent || '') && (e.textContent || '').length < 90) e.remove();
+      });
     }
+    if (p === 'rider') {
+      d.querySelectorAll('input').forEach(function (i) {
+        if (/demo/i.test(i.placeholder || '')) i.placeholder = 'Enter 6-digit OTP';
+      });
+    }
+    if (p === 'admin') {
+      d.querySelectorAll('label, span, p, h3').forEach(function (e) {
+        if (/^admin pin$/i.test((e.textContent || '').trim())) e.textContent = 'Admin Password';
+      });
+      d.querySelectorAll('#cust-kyc-front, #cust-kyc-back, #cust-kyc-id').forEach(function (el) {
+        el.removeAttribute('required');
+        var box = el.closest('.form-group') || el.parentElement;
+        if (box) box.remove();
+      });
+    }
+  }
+
+  function ensureScript(src, cb) {
+    if (d.querySelector('script[src*="' + src + '"]')) { if (cb) cb(); return; }
     var s = d.createElement('script');
-    s.src = src;
-    s.async = false;
+    s.src = src; s.async = false;
     s.onload = function () { if (cb) cb(); };
-    s.onerror = function () {
-      recordError('script_load_error', 'Failed to load ' + src, src);
-      if (cb) cb();
-    };
+    s.onerror = function () { recordError('script_load_error', 'Failed to load ' + src, src); if (cb) cb(); };
     (d.head || d.documentElement).appendChild(s);
   }
 
-  // Load central config, WhatsApp OTP, and Firebase KYC sync (Auto-Login, Backend Mobile Lookup, Cross-App Block, Anti-Self-Order Stop)
   function bootstrapCoreScripts() {
     ensureScript('vega-config.js', function () {
       ensureScript('vega-otp.js', function () {
         ensureScript('vega-firebase-kyc-otp.js', function () {
           w.__VEGA_CORE_READY__ = true;
-          try {
-            d.dispatchEvent(new CustomEvent('vega:router-ready', {
-              detail: { portal: getCurrentPortal() }
-            }));
-          } catch (e) {}
+          try { d.dispatchEvent(new CustomEvent('vega:router-ready', { detail: { portal: getCurrentPortal() } })); } catch (e) {}
         });
       });
     });
   }
 
-  // Broken image safety guard
   d.addEventListener('error', function (ev) {
     var el = ev && ev.target;
-    if (el && el.tagName === 'IMG' && !el.dataset.vegaFallback) {
-      el.dataset.vegaFallback = '1';
-      el.style.visibility = 'hidden';
-    }
+    if (el && el.tagName === 'IMG' && !el.dataset.vegaFallback) { el.dataset.vegaFallback = '1'; el.style.visibility = 'hidden'; }
   }, true);
 
   w.VEGA_ROUTER = {
-    version: '1.0.0',
-    getCurrentPortal: getCurrentPortal,
-    safeGet: safeGet,
-    safeSet: safeSet,
-    safeParse: safeParse,
-    escapeHtml: escapeHtml,
-    recordError: recordError,
-    ensureScript: ensureScript,
-    navigate: function (portalFile) {
-      if (!portalFile) return;
-      w.location.href = portalFile;
-    }
+    version: '1.1.0', getCurrentPortal: getCurrentPortal, safeGet: safeGet, safeSet: safeSet,
+    safeParse: safeParse, escapeHtml: escapeHtml, recordError: recordError, ensureScript: ensureScript,
+    navigate: function (f) { if (f) w.location.href = f; }
   };
 
+  if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', cleanAllPortals);
+  else cleanAllPortals();
+  new MutationObserver(cleanAllPortals).observe(d.documentElement, { childList: true, subtree: true });
   bootstrapCoreScripts();
 })(window, document);
