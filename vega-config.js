@@ -79,15 +79,22 @@ if (typeof document !== 'undefined' && !document.querySelector('script[src*="veg
     var s = document.createElement('script');
     s.src = 'vega-otp-fix.js?v=1';
     s.defer = true;
-    (document.head || document.documentElement).appendChild(s);
+    document.head.appendChild(s);
   })();
 }
-
 if (typeof document !== 'undefined' && !document.querySelector('script[src*="vega-gps.js"]')) {
   (function () {
     var g = document.createElement('script');
     g.src = 'vega-gps.js?v=2';
     g.defer = true;
-    (document.head || document.documentElement).appendChild(g);
+    document.head.appendChild(g);
+  })();
+}
+if (typeof document !== 'undefined' && !document.querySelector('script[src*="vega-app-switcher.js"]')) {
+  (function () {
+    var sw = document.createElement('script');
+    sw.src = 'vega-app-switcher.js?v=1';
+    sw.defer = true;
+    (document.head || document.documentElement).appendChild(sw);
   })();
 }
