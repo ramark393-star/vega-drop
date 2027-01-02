@@ -3,392 +3,279 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VEGA DROP - Customer</title>
-  <script>
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.getRegistrations().then(function(regs) {
-        regs.forEach(function(r) { r.unregister(); });
-      });
-    }
-    if ('caches' in window) {
-      caches.keys().then(function(keys) {
-        keys.forEach(function(k) { caches.delete(k); });
-      });
-    }
-  </script>
-  <script src="vega-config.js"></script>
-  <script src="vega-otp.js"></script>
-  <script src="vega-auth-account.js"></script>
+  <title>VegaMart • Express Delivery &amp; Live Partner Stores</title>
+  <script src="vega-config.js" onerror="void 0"></script>
   <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
-      --bg: #0b1120; --card: #131c31; --card2: #1a2540;
-      --text: #f1f5f9; --muted: #94a3b8; --primary: #22c55e;
-      --accent: #38bdf8; --warn: #f59e0b; --danger: #ef4444;
+      --bg: #0b1120; --surface: #131c31; --card: #1a2540; --border: rgba(255,255,255,0.1);
+      --text: #f1f5f9; --muted: #94a3b8; --primary: #22c55e; --accent: #38bdf8;
+      --warn: #f59e0b; --danger: #ef4444; --radius: 14px;
     }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
-    .hidden { display: none !important; }
-    #splash-screen {
-      position: fixed; inset: 0; z-index: 9999; background: linear-gradient(135deg, #0b1120, #131c31);
-      display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
-      transition: opacity 0.3s ease;
-    }
-    .splash-logo {
-      width: 76px; height: 76px; border-radius: 20px; background: linear-gradient(135deg, #22c55e, #38bdf8);
-      display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 800; color: #0b1120;
-      margin-bottom: 14px; box-shadow: 0 12px 30px rgba(34, 197, 94, 0.3);
-    }
-    .topbar {
-      display: flex; align-items: center; justify-content: space-between; padding: 14px 18px;
-      background: var(--card); border-bottom: 1px solid rgba(255,255,255,0.08); position: sticky; top: 0; z-index: 100;
-    }
-    .brand { font-size: 18px; font-weight: 800; letter-spacing: 0.5px; color: var(--primary); }
-    .topbar-actions { display: flex; align-items: center; gap: 8px; }
-    .lang-btn, .help-btn {
-      padding: 6px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.15);
-      background: var(--card2); color: var(--text); font-size: 12px; font-weight: 600; cursor: pointer;
-    }
-    .lang-btn.active { background: var(--primary); color: #0b1120; border-color: var(--primary); }
-    .container { max-width: 520px; margin: 20px auto; padding: 0 16px 40px; }
-    .card {
-      background: var(--card); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px;
-      padding: 20px; margin-bottom: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.25);
-    }
-    .tabs { display: flex; gap: 8px; margin-bottom: 18px; }
-    .tab-btn {
-      flex: 1; padding: 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1);
-      background: var(--card2); color: var(--muted); font-weight: 700; cursor: pointer;
-    }
-    .tab-btn.active { background: var(--primary); color: #0b1120; border-color: var(--primary); }
-    .form-group { margin-bottom: 14px; }
-    .form-group label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
-    .form-control {
-      width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.14);
-      background: var(--card2); color: var(--text); font-size: 14px; outline: none;
-    }
-    .form-control:focus { border-color: var(--accent); }
-    .btn {
-      width: 100%; padding: 12px; border-radius: 10px; border: none; font-size: 15px; font-weight: 700; cursor: pointer;
-    }
+    .topbar { position: sticky; top: 0; z-index: 50; background: var(--surface); border-bottom: 1px solid var(--border); padding: 14px 20px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+    .brand h1 { font-size: 20px; font-weight: 800; color: var(--primary); }
+    .brand p { font-size: 12px; color: var(--muted); }
+    .cart-trigger { background: var(--primary); color: #0b1120; border: none; padding: 10px 16px; border-radius: 10px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+    .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; align-items: center; }
+    .search-box { flex: 1; min-width: 240px; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 14px; }
+    .cats { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+    .cat-btn { padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); font-weight: 600; font-size: 13px; cursor: pointer; }
+    .cat-btn.active { background: var(--primary); color: #0b1120; border-color: var(--primary); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 16px; }
+    .store-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; background: rgba(56,189,248,.15); color: var(--accent); }
+    .badge.live { background: rgba(34,197,94,.15); color: var(--primary); }
+    .store-actions { display: flex; gap: 8px; align-items: center; justify-content: space-between; margin-top: 6px; }
+    .btn { padding: 9px 14px; border-radius: 8px; border: none; font-weight: 700; cursor: pointer; font-size: 13px; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
     .btn-primary { background: var(--primary); color: #0b1120; }
-    .btn-secondary { background: var(--card2); color: var(--text); border: 1px solid rgba(255,255,255,0.15); margin-top: 8px; }
-    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
-    .badge-approved { background: rgba(34,197,94,0.15); color: var(--primary); }
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: flex; align-items: center; justify-content: center;
-      z-index: 500; padding: 16px;
-    }
-    .service-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0; }
-    .service-card {
-      background: var(--card2); border: 1px solid rgba(255,255,255,0.12); border-radius: 12px;
-      padding: 12px; text-align: center; text-decoration: none; color: var(--text); font-size: 13px; font-weight: 700;
-    }
+    .btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .drawer-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 90; display: none; }
+    .drawer-backdrop.open { display: block; }
+    .drawer { position: fixed; top: 0; right: -420px; width: 100%; max-width: 400px; height: 100vh; background: var(--surface); border-left: 1px solid var(--border); z-index: 100; transition: right 0.25s ease; display: flex; flex-direction: column; padding: 18px; overflow-y: auto; }
+    .drawer.open { right: 0; }
+    .drawer-head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 12px; border-bottom: 1px solid var(--border); margin-bottom: 12px; }
+    .cart-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+    .qty-ctrl { display: inline-flex; align-items: center; gap: 6px; }
+    .qty-ctrl button { width: 26px; height: 26px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--text); cursor: pointer; font-weight: 700; }
+    input, textarea { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 13px; margin-top: 6px; }
+    .summary { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); font-size: 14px; display: flex; flex-direction: column; gap: 6px; }
+    .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--primary); color: #0b1120; padding: 10px 18px; border-radius: 999px; font-weight: 800; display: none; z-index: 200; }
   </style>
 </head>
 <body>
-  <div id="splash-screen">
-    <div class="splash-logo">VD</div>
-    <h1 style="font-size:24px;letter-spacing:1px;">VEGA DROP</h1>
-    <p id="splash-sub" style="color:#94a3b8;margin-top:6px;font-size:14px;">Fast & Trusted Local Delivery</p>
+<header class="topbar">
+  <div class="brand">
+    <h1>VegaMart • Express Delivery &amp; Live Partner Stores</h1>
+    <p id="sync-info">Syncing live partner stores...</p>
   </div>
-  <script>
-    setTimeout(function() {
-      var sp = document.getElementById('splash-screen');
-      if (sp) { sp.style.opacity = '0'; setTimeout(function() { sp.remove(); }, 250); }
-    }, 500);
-  </script>
-
-  <header class="topbar">
-    <div class="brand">VEGA DROP <span style="font-size:12px;color:#94a3b8;font-weight:600;">Customer</span></div>
-    <div class="topbar-actions">
-      <button type="button" class="lang-btn active" id="lang-en">EN</button>
-      <button type="button" class="lang-btn" id="lang-te">తెలుగు</button>
-      <button type="button" class="help-btn" id="open-help-btn">Help</button>
-    </div>
-  </header>
-
-  <main class="container">
-    <section id="auth-section" class="card">
-      <div class="tabs">
-        <button type="button" class="tab-btn active" id="tab-signup">Sign Up</button>
-        <button type="button" class="tab-btn" id="tab-login">Login</button>
-      </div>
-
-      <form id="signup-form" novalidate>
-        <div class="form-group">
-          <label for="cust-name" id="lbl-name">Full Name</label>
-          <input type="text" id="cust-name" class="form-control" placeholder="Enter full name" />
-        </div>
-        <div class="form-group">
-          <label for="cust-mobile" id="lbl-mobile">Mobile Number</label>
-          <input type="tel" id="cust-mobile" class="form-control" maxlength="10" placeholder="10-digit mobile number" />
-        </div>
-        <div class="form-group">
-          <label for="cust-address" id="lbl-address">Delivery Address & Pincode</label>
-          <textarea id="cust-address" class="form-control" rows="2" placeholder="House no, street, city, pincode"></textarea>
-        </div>
-        <div class="form-group hidden" id="signup-otp-group">
-          <label for="signup-otp" id="lbl-signup-otp">Enter 6-digit WhatsApp OTP</label>
-          <input type="text" id="signup-otp" class="form-control" maxlength="6" placeholder="Enter 6-digit OTP" />
-        </div>
-        <button type="button" class="btn btn-secondary" id="btn-signup-send-otp" style="margin-top:0;margin-bottom:8px;">Send WhatsApp OTP</button>
-        <button type="submit" class="btn btn-primary" id="btn-signup">Sign Up & Continue</button>
-      </form>
-
-      <form id="login-form" class="hidden" novalidate>
-        <div class="form-group">
-          <label for="login-mobile" id="lbl-login-mobile">Registered Mobile Number</label>
-          <input type="tel" id="login-mobile" class="form-control" maxlength="10" placeholder="10-digit mobile number" />
-        </div>
-        <div class="form-group hidden" id="login-otp-group">
-          <label for="login-otp" id="lbl-login-otp">Enter 6-digit WhatsApp OTP</label>
-          <input type="text" id="login-otp" class="form-control" maxlength="6" placeholder="Enter 6-digit OTP" />
-        </div>
-        <button type="button" class="btn btn-secondary" id="btn-login-send-otp" style="margin-top:0;margin-bottom:8px;">Send WhatsApp OTP</button>
-        <button type="submit" class="btn btn-primary" id="btn-login">Login</button>
-      </form>
-    </section>
-
-    <section id="dashboard-section" class="card hidden">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <h2 style="font-size:18px;" id="dash-welcome">Customer Portal</h2>
-        <span class="badge badge-approved">ACTIVE</span>
-      </div>
-      <div style="font-size:14px;line-height:1.7;color:#cbd5e1;margin-bottom:12px;">
-        <div><strong id="dash-lbl-name">Name:</strong> <span id="dash-name"></span></div>
-        <div><strong id="dash-lbl-mob">Mobile:</strong> <span id="dash-mobile"></span></div>
-        <div><strong id="dash-lbl-addr">Address:</strong> <span id="dash-address"></span></div>
-      </div>
-      <div class="service-grid">
-        <a href="order.html" class="service-card" id="lnk-order">🛒 Order / Book Delivery</a>
-        <a href="shop.html" class="service-card" id="lnk-shop">🏪 Local Shops</a>
-        <a href="support.html" class="service-card" id="lnk-support">🎧 Customer Support</a>
-        <a href="index.html" class="service-card" id="lnk-home">🏠 Home</a>
-      </div>
-      <button type="button" class="btn btn-secondary" id="btn-logout-dash">Logout</button>
-    </section>
-  </main>
-
-  <div id="help-modal" class="modal-backdrop hidden">
-    <div class="card" style="width:100%;max-width:420px;margin:0;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-        <h3 id="help-title">Customer Help & Support</h3>
-        <button type="button" class="help-btn" id="btn-close-help">X</button>
-      </div>
-      <form id="help-form">
-        <div class="form-group">
-          <label for="help-issue" id="lbl-help-issue">Describe your issue</label>
-          <textarea id="help-issue" class="form-control" rows="3" placeholder="Order issue, delivery query, etc." required></textarea>
-        </div>
-        <button type="submit" class="btn btn-primary" id="btn-submit-help">Submit Request</button>
-      </form>
-    </div>
+  <div style="display:flex;gap:10px;align-items:center;">
+    <button class="btn btn-ghost" onclick="syncStores()">Refresh</button>
+    <button class="cart-trigger" onclick="toggleCart(true)">Cart (<span id="cart-count">0</span>)</button>
   </div>
+</header>
 
-  <script>
-    const I18N = {
-      en: {
-        splashSub: 'Fast & Trusted Local Delivery',
-        tabSignup: 'Sign Up', tabLogin: 'Login',
-        lblName: 'Full Name', lblMobile: 'Mobile Number (10 digits)', lblAddress: 'Delivery Address (Vijayawada / Guntur)',
-        btnSignup: 'Sign Up & Continue', lblLoginMobile: 'Registered Mobile Number (10 digits)', btnLogin: 'Login',
-        dashWelcome: 'Customer Portal', dashLblName: 'Name:', dashLblMob: 'Mobile:', dashLblAddr: 'Address:',
-        btnLogout: 'Logout', helpTitle: 'Customer Help & Support', lblHelpIssue: 'Describe your issue', btnSubmitHelp: 'Submit Request'
-      },
-      te: {
-        splashSub: 'వేగవంతమైన & నమ్మకమైన లోకల్ డెలివరీ',
-        tabSignup: 'సైన్ అప్', tabLogin: 'లాగిన్',
-        lblName: 'పూర్తి పేరు', lblMobile: 'మొబైల్ నంబర్ (10 అంకెలు)', lblAddress: 'డెలివరీ చిరునామా (విజయవాడ / గుంటూరు)',
-        btnSignup: 'సైన్ అప్ చేసి కొనసాగండి', lblLoginMobile: 'నమోదు చేసిన మొబైల్ నంబర్ (10 అంకెలు)', btnLogin: 'లాగిన్',
-        dashWelcome: 'కస్టమర్ పోర్టల్', dashLblName: 'పేరు:', dashLblMob: 'మొబైల్:', dashLblAddr: 'చిరునామా:',
-        btnLogout: 'లాగ్అవుట్', helpTitle: 'కస్టమర్ సహాయం', lblHelpIssue: 'మీ సమస్యను వివరించండి', btnSubmitHelp: 'సబ్మిట్ చేయండి'
-      }
-    };
+<main class="container">
+  <div class="controls">
+    <input id="search-input" class="search-box" placeholder="Search partner stores, Shescale URLs, or categories..." oninput="renderStores()" />
+  </div>
+  <div class="cats" id="cat-filters">
+    <button class="cat-btn active" onclick="setCat('All', this)">All</button>
+    <button class="cat-btn" onclick="setCat('Groceries', this)">Groceries</button>
+    <button class="cat-btn" onclick="setCat('Food', this)">Food</button>
+    <button class="cat-btn" onclick="setCat('Pharmacy', this)">Pharmacy</button>
+    <button class="cat-btn" onclick="setCat('Electronics', this)">Electronics</button>
+    <button class="cat-btn" onclick="setCat('Fashion', this)">Fashion</button>
+    <button class="cat-btn" onclick="setCat('Logistics', this)">Logistics</button>
+  </div>
+  <div class="grid" id="store-grid"></div>
+</main>
 
-    let curLang = localStorage.getItem('vega_lang') || 'en';
-    function setLang(lang) {
-      curLang = lang;
-      localStorage.setItem('vega_lang', lang);
-      const t = I18N[lang] || I18N.en;
-      document.getElementById('lang-en').classList.toggle('active', lang === 'en');
-      document.getElementById('lang-te').classList.toggle('active', lang === 'te');
-      document.getElementById('splash-sub').textContent = t.splashSub;
-      document.getElementById('tab-signup').textContent = t.tabSignup;
-      document.getElementById('tab-login').textContent = t.tabLogin;
-      document.getElementById('lbl-name').textContent = t.lblName;
-      document.getElementById('lbl-mobile').textContent = t.lblMobile;
-      document.getElementById('lbl-address').textContent = t.lblAddress;
-      document.getElementById('btn-signup').textContent = t.btnSignup;
-      document.getElementById('lbl-login-mobile').textContent = t.lblLoginMobile;
-      document.getElementById('btn-login').textContent = t.btnLogin;
-      document.getElementById('dash-welcome').textContent = t.dashWelcome;
-      document.getElementById('dash-lbl-name').textContent = t.dashLblName;
-      document.getElementById('dash-lbl-mob').textContent = t.dashLblMob;
-      document.getElementById('dash-lbl-addr').textContent = t.dashLblAddr;
-      document.getElementById('btn-logout-dash').textContent = t.btnLogout;
-      document.getElementById('help-title').textContent = t.helpTitle;
-      document.getElementById('lbl-help-issue').textContent = t.lblHelpIssue;
-      document.getElementById('btn-submit-help').textContent = t.btnSubmitHelp;
-    }
+<div id="backdrop" class="drawer-backdrop" onclick="toggleCart(false)"></div>
+<aside id="cart-drawer" class="drawer">
+  <div class="drawer-head">
+    <h2>Your Express Cart</h2>
+    <button class="btn btn-ghost" onclick="toggleCart(false)">Close</button>
+  </div>
+  <div id="cart-items"></div>
+  <div style="display:flex;gap:8px;margin-top:12px;">
+    <input id="promo-input" placeholder="Promo code (try VEGA50)" style="margin-top:0;" />
+    <button class="btn btn-ghost" onclick="applyPromo()">Apply</button>
+  </div>
+  <div id="promo-msg" style="font-size:12px;color:var(--primary);margin-top:4px;"></div>
+  <div class="summary" id="cart-summary"></div>
+  <form id="checkout-form" onsubmit="placeOrder(event)" style="margin-top:14px;">
+    <input id="c-name" placeholder="Full Name" required />
+    <input id="c-phone" placeholder="Phone Number" required />
+    <textarea id="c-addr" rows="2" placeholder="Delivery Address" required></textarea>
+    <button type="submit" class="btn btn-primary" style="width:100%;margin-top:10px;padding:12px;">Place Instant Order</button>
+  </form>
+</aside>
+<div id="toast" class="toast"></div>
 
-    function showDashboard(user) {
-      document.getElementById('auth-section').classList.add('hidden');
-      document.getElementById('dashboard-section').classList.remove('hidden');
-      document.getElementById('dash-name').textContent = user.name || '';
-      document.getElementById('dash-mobile').textContent = user.mobile || '';
-      document.getElementById('dash-address').textContent = user.address || '';
-    }
+<script>
+  const getRtdb = () => (window.VEGA_CONFIG && window.VEGA_CONFIG.FIREBASE_RTDB_URL) ? window.VEGA_CONFIG.FIREBASE_RTDB_URL.replace(/\/+$/, '') : '';
+  let partners = {};
+  let fees = { base: 25, free: 499 };
+  let activeCat = 'All';
+  let cart = JSON.parse(localStorage.getItem('vegamart_cart') || '[]');
+  let discountRate = 0;
 
-    let signupOtpSent = false;
-    let loginOtpSent = false;
+  const FALLBACK_PARTNERS = {
+    demo_1: { name: 'Vega Fresh Express', type: 'Company', category: 'Groceries', url: '#store-fresh', eta: 12, price: 149, active: true },
+    demo_2: { name: 'Shescale Local Hub', type: 'Shescale', category: 'Fashion', url: '#store-shescale', eta: 20, price: 299, active: true },
+    demo_3: { name: 'Vega MedPlus 24x7', type: 'Shop', category: 'Pharmacy', url: '#store-med', eta: 15, price: 99, active: true }
+  };
 
-    async function sendCustomerOtp(mobile, otpGroupId, flagSetter) {
-      if (mobile.length !== 10) {
-        alert(curLang === 'te' ? 'దయచేసి 10 అంకెల మొబైల్ నంబర్ ఇవ్వండి' : 'Please enter a valid 10-digit mobile number');
-        return false;
-      }
+  function toast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.style.display = 'block';
+    setTimeout(() => t.style.display = 'none', 2600);
+  }
+
+  async function syncStores() {
+    const base = getRtdb();
+    const info = document.getElementById('sync-info');
+    try {
+      const local = JSON.parse(localStorage.getItem('vega_command_state_v1') || 'null');
+      if (local && local.partners && Object.keys(local.partners).length) partners = local.partners;
+      if (local && local.fees) fees = local.fees;
+    } catch {}
+    if (base) {
       try {
-        const res = await VEGA_OTP.sendWhatsAppOtp(mobile, 'customer');
-        if (res && res.ok === false) {
-          alert(res.error || res.message || 'Failed to send WhatsApp OTP');
-          return false;
-        }
-        document.getElementById(otpGroupId).classList.remove('hidden');
-        flagSetter(true);
-        alert((res && res.message) || (curLang === 'te' ? 'మీ WhatsApp కు 6 అంకెల OTP పంపబడింది' : '6-digit OTP sent to your WhatsApp'));
-        return true;
-      } catch (err) {
-        alert((err && err.message) || 'Failed to send WhatsApp OTP');
-        return false;
+        const [pRes, fRes] = await Promise.all([
+          fetch(`${base}/partners.json`).then(r => r.json()),
+          fetch(`${base}/settings/fees.json`).then(r => r.json())
+        ]);
+        if (pRes && Object.keys(pRes).length) partners = pRes;
+        if (fRes) fees = fRes;
+        info.textContent = 'Live RTDB Synced • Express Delivery Active';
+      } catch {
+        info.textContent = 'Offline / Local Storefront Mode';
       }
+    } else {
+      info.textContent = 'Local Storefront Mode';
     }
+    if (!Object.keys(partners).length) partners = FALLBACK_PARTNERS;
+    renderStores();
+    renderCart();
+  }
 
-    async function verifyCustomerOtp(mobile, otpInputId) {
-      const otp = document.getElementById(otpInputId).value.trim();
-      if (!/^\d{6}$/.test(otp)) {
-        alert(curLang === 'te' ? 'దయచేసి 6 అంకెల WhatsApp OTP ఇవ్వండి' : 'Please enter a valid 6-digit WhatsApp OTP');
-        return false;
-      }
-      try {
-        const res = await VEGA_OTP.verifyOtp(mobile, otp, 'customer');
-        if (res === false || (res && res.ok === false) || (res && res.valid === false)) {
-          alert((res && (res.error || res.message)) || (curLang === 'te' ? 'OTP తప్పు లేదా గడువు ముగిసింది' : 'Invalid or expired OTP'));
-          return false;
-        }
-        return true;
-      } catch (err) {
-        alert((err && err.message) || 'OTP verification failed');
-        return false;
-      }
+  function setCat(cat, btn) {
+    activeCat = cat;
+    document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderStores();
+  }
+
+  function renderStores() {
+    const q = document.getElementById('search-input').value.trim().toLowerCase();
+    const list = Object.entries(partners).filter(([, p]) => {
+      if (p.active === false) return false;
+      if (activeCat !== 'All' && p.category !== activeCat) return false;
+      if (q && !`${p.name} ${p.category} ${p.type} ${p.url}`.toLowerCase().includes(q)) return false;
+      return true;
+    });
+    const grid = document.getElementById('store-grid');
+    grid.innerHTML = list.length ? list.map(([id, p]) => `
+      <div class="store-card">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <span class="badge">${p.type || 'Partner'} • ${p.category}</span>
+            <span class="badge live">${p.eta || 15} mins</span>
+          </div>
+          <h3 style="margin-top:10px;font-size:17px;">${p.name}</h3>
+          <p style="font-size:12px;color:var(--muted);margin-top:4px;word-break:break-all;">${p.url || ''}</p>
+        </div>
+        <div class="store-actions">
+          <strong style="font-size:16px;">₹${p.price || 149}</strong>
+          <div style="display:flex;gap:6px;">
+            ${p.url && p.url.startsWith('http') ? `<a class="btn btn-ghost" href="${p.url}" target="_blank" rel="noopener">Visit</a>` : ''}
+            <button class="btn btn-primary" onclick="addToCart('${id}')">Add +</button>
+          </div>
+        </div>
+      </div>`).join('') : '<p style="color:var(--muted);">No active partner stores match your filter.</p>';
+  }
+
+  function addToCart(id) {
+    const p = partners[id];
+    if (!p) return;
+    const existing = cart.find(i => i.id === id);
+    if (existing) existing.qty += 1;
+    else cart.push({ id, name: p.name, price: Number(p.price || 149), qty: 1 });
+    localStorage.setItem('vegamart_cart', JSON.stringify(cart));
+    renderCart();
+    toast('Added ' + p.name + ' to cart');
+  }
+
+  function updateQty(idx, delta) {
+    cart[idx].qty += delta;
+    if (cart[idx].qty <= 0) cart.splice(idx, 1);
+    localStorage.setItem('vegamart_cart', JSON.stringify(cart));
+    renderCart();
+  }
+
+  function applyPromo() {
+    const code = document.getElementById('promo-input').value.trim().toUpperCase();
+    const msg = document.getElementById('promo-msg');
+    if (code === 'VEGA50') {
+      discountRate = 0.5;
+      msg.textContent = 'VEGA50 applied! 50% off subtotal (up to ₹150).';
+    } else {
+      discountRate = 0;
+      msg.textContent = 'Invalid code. Try VEGA50.';
     }
+    renderCart();
+  }
 
-    async function handleSignup(e) {
-      if (e) { e.preventDefault(); e.stopImmediatePropagation(); }
-      const name = document.getElementById('cust-name').value.trim();
-      const mobile = document.getElementById('cust-mobile').value.replace(/\D/g, '').slice(-10);
-      const address = document.getElementById('cust-address').value.trim();
-      if (!name) { alert(curLang === 'te' ? 'దయచేసి మీ పేరు నమోదు చేయండి' : 'Please enter your full name'); return; }
-      if (mobile.length !== 10) { alert(curLang === 'te' ? 'దయచేసి 10 అంకెల మొబైల్ నంబర్ ఇవ్వండి' : 'Please enter a valid 10-digit mobile number'); return; }
-      if (!address) { alert(curLang === 'te' ? 'దయచేసి డెలివరీ చిరునామా ఇవ్వండి' : 'Please enter delivery address'); return; }
-      if (!signupOtpSent) {
-        await sendCustomerOtp(mobile, 'signup-otp-group', (v) => { signupOtpSent = v; });
-        return;
-      }
-      const verified = await verifyCustomerOtp(mobile, 'signup-otp');
-      if (!verified) return;
-      const gps = (window.VegaGPS && window.VegaGPS.getSaved()) || null;
-      const user = { name, mobile, address, gps, status: 'approved', role: 'customer', updatedAt: Date.now() };
-      localStorage.setItem('vegadrop_customer_session', JSON.stringify(user));
-      localStorage.setItem('vegadrop_user_phone', mobile);
+  function renderCart() {
+    const count = cart.reduce((s, i) => s + i.qty, 0);
+    document.getElementById('cart-count').textContent = count;
+    const itemsEl = document.getElementById('cart-items');
+    itemsEl.innerHTML = cart.length ? cart.map((item, idx) => `
+      <div class="cart-item">
+        <div><strong>${item.name}</strong><div style="font-size:12px;color:var(--muted);">₹${item.price} each</div></div>
+        <div class="qty-ctrl">
+          <button onclick="updateQty(${idx}, -1)">-</button>
+          <span>${item.qty}</span>
+          <button onclick="updateQty(${idx}, 1)">+</button>
+        </div>
+      </div>`).join('') : '<p style="color:var(--muted);padding:12px 0;">Your cart is empty.</p>';
+
+    const sub = cart.reduce((s, i) => s + i.price * i.qty, 0);
+    const disc = discountRate ? Math.min(Math.round(sub * discountRate), 150) : 0;
+    const deliv = sub === 0 || sub >= (fees.free || 499) ? 0 : (fees.base || 25);
+    const total = Math.max(0, sub - disc + deliv);
+    document.getElementById('cart-summary').innerHTML = `
+      <div style="display:flex;justify-content:space-between;"><span>Subtotal</span><span>₹${sub}</span></div>
+      <div style="display:flex;justify-content:space-between;color:var(--primary);"><span>Promo Discount</span><span>-₹${disc}</span></div>
+      <div style="display:flex;justify-content:space-between;"><span>Delivery Fee</span><span>${deliv ? '₹' + deliv : 'FREE'}</span></div>
+      <div style="display:flex;justify-content:space-between;font-weight:800;font-size:16px;margin-top:4px;"><span>Total</span><span>₹${total}</span></div>`;
+    return total;
+  }
+
+  function toggleCart(open) {
+    document.getElementById('cart-drawer').classList.toggle('open', open);
+    document.getElementById('backdrop').classList.toggle('open', open);
+  }
+
+  async function placeOrder(e) {
+    e.preventDefault();
+    if (!cart.length) return toast('Add items to cart first!');
+    const total = renderCart();
+    const order = {
+      customerName: document.getElementById('c-name').value.trim(),
+      phone: document.getElementById('c-phone').value.trim(),
+      address: document.getElementById('c-addr').value.trim(),
+      items: cart,
+      total,
+      status: 'Placed',
+      createdAt: Date.now()
+    };
+    const base = getRtdb();
+    let orderId = 'ORD_' + Date.now();
+    if (base) {
       try {
-        if (window.firebase && firebase.database) {
-          await firebase.database().ref('customers/' + mobile).set(user);
-        }
-      } catch (err) {}
-      showDashboard(user);
+        const res = await fetch(`${base}/orders.json`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(order)
+        }).then(r => r.json());
+        if (res && res.name) orderId = res.name;
+      } catch {}
     }
+    cart = [];
+    discountRate = 0;
+    localStorage.setItem('vegamart_cart', '[]');
+    document.getElementById('checkout-form').reset();
+    renderCart();
+    toggleCart(false);
+    toast('Order placed! ID: ' + orderId.slice(-6));
+  }
 
-    async function handleLogin(e) {
-      if (e) { e.preventDefault(); e.stopImmediatePropagation(); }
-      const mobile = document.getElementById('login-mobile').value.replace(/\D/g, '').slice(-10);
-      if (mobile.length !== 10) { alert(curLang === 'te' ? 'దయచేసి 10 అంకెల మొబైల్ నంబర్ ఇవ్వండి' : 'Please enter a valid 10-digit mobile number'); return; }
-      if (!loginOtpSent) {
-        await sendCustomerOtp(mobile, 'login-otp-group', (v) => { loginOtpSent = v; });
-        return;
-      }
-      const verified = await verifyCustomerOtp(mobile, 'login-otp');
-      if (!verified) return;
-      let user = null;
-      try {
-        if (window.firebase && firebase.database) {
-          const snap = await firebase.database().ref('customers/' + mobile).once('value');
-          user = snap.val();
-        }
-      } catch (err) {}
-      if (!user) {
-        const local = JSON.parse(localStorage.getItem('vegadrop_customer_session') || 'null');
-        if (local && local.mobile === mobile) user = local;
-      }
-      if (!user) {
-        user = { name: 'Customer', mobile, address: 'Vijayawada, AP', status: 'approved', role: 'customer' };
-      }
-      localStorage.setItem('vegadrop_customer_session', JSON.stringify(user));
-      localStorage.setItem('vegadrop_user_phone', mobile);
-      showDashboard(user);
-    }
-
-    setLang(curLang);
-    const saved = JSON.parse(localStorage.getItem('vegadrop_customer_session') || 'null');
-    if (saved && saved.mobile) showDashboard(saved);
-
-    document.getElementById('lang-en').onclick = () => setLang('en');
-    document.getElementById('lang-te').onclick = () => setLang('te');
-
-    document.getElementById('tab-signup').onclick = () => {
-      document.getElementById('tab-signup').classList.add('active');
-      document.getElementById('tab-login').classList.remove('active');
-      document.getElementById('signup-form').classList.remove('hidden');
-      document.getElementById('login-form').classList.add('hidden');
-    };
-    document.getElementById('tab-login').onclick = () => {
-      document.getElementById('tab-login').classList.add('active');
-      document.getElementById('tab-signup').classList.remove('active');
-      document.getElementById('login-form').classList.remove('hidden');
-      document.getElementById('signup-form').classList.add('hidden');
-    };
-
-    document.getElementById('btn-signup-send-otp').onclick = () => {
-      const mobile = document.getElementById('cust-mobile').value.replace(/\D/g, '').slice(-10);
-      sendCustomerOtp(mobile, 'signup-otp-group', (v) => { signupOtpSent = v; });
-    };
-    document.getElementById('btn-login-send-otp').onclick = () => {
-      const mobile = document.getElementById('login-mobile').value.replace(/\D/g, '').slice(-10);
-      sendCustomerOtp(mobile, 'login-otp-group', (v) => { loginOtpSent = v; });
-    };
-
-    document.getElementById('signup-form').addEventListener('submit', handleSignup, true);
-    document.getElementById('login-form').addEventListener('submit', handleLogin, true);
-
-    document.getElementById('btn-logout-dash').onclick = () => {
-      localStorage.removeItem('vegadrop_customer_session');
-      location.reload();
-    };
-
-    document.getElementById('open-help-btn').onclick = () => document.getElementById('help-modal').classList.remove('hidden');
-    document.getElementById('btn-close-help').onclick = () => document.getElementById('help-modal').classList.add('hidden');
-    document.getElementById('help-form').onsubmit = async (e) => {
-      e.preventDefault();
-      const issue = document.getElementById('help-issue').value.trim();
-      try {
-        if (window.firebase && firebase.database) {
-          await firebase.database().ref('support_tickets').push({ role: 'customer', issue, createdAt: Date.now() });
-        }
-      } catch (err) {}
-      document.getElementById('help-issue').value = '';
-      document.getElementById('help-modal').classList.add('hidden');
-      alert(curLang === 'te' ? 'మీ రిక్వెస్ట్ పంపబడింది!' : 'Support request submitted!');
-    };
-  </script>
-  <script src="vega-gps.js"></script>
+  syncStores();
+  setInterval(syncStores, 30000);
+</script>
 </body>
 </html>
