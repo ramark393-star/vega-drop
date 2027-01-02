@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VegaMerchant • Partner Studio</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="vega-ui.css" />
+<script src="vega-config.js" defer></script>
+<script src="vega-otp.js" defer></script>
+<style>
+:root{--bg:#0b0f19;--card:#131a2a;--border:#232e47;--text:#f1f5f9;--muted:#94a3b8;--accent:#22c55e;--accent2:#3b82f6;--danger:#ef4444;--warn:#f59e0b}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.wrap{max-width:960px;margin:0 auto;padding:16px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;background:var(--card);border:1px solid var(--border);border-radius:14px;margin-bottom:16px;flex-wrap:wrap}
+.brand{font-weight:800;font-size:1.1rem;display:flex;align-items:center;gap:8px}
+.badge{font-size:.75rem;padding:3px 9px;border-radius:999px;background:#1e293b;color:var(--accent);border:1px solid var(--border)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;margin-bottom:16px}
+.btn{cursor:pointer;border:0;border-radius:10px;padding:10px 14px;font-weight:600;font-size:.9rem;background:var(--accent);color:#04120a}
+.btn.sec{background:#1e293b;color:var(--text);border:1px solid var(--border)}
+.btn.blue{background:var(--accent2);color:#fff}
+.btn.danger{background:var(--danger);color:#fff}
+.btn.sm{padding:6px 10px;font-size:.8rem}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+input,select,textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:#0f1626;color:var(--text);font-size:.95rem;margin-top:6px;margin-bottom:12px}
+label{font-size:.85rem;color:var(--muted);font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.store-item{padding:14px;border:1px solid var(--border);border-radius:12px;background:#0f1626;cursor:pointer;transition:.15s}
+.store-item:hover,.store-item.active{border-color:var(--accent);background:#122026}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:14px}
+.tab{padding:9px 14px;border-radius:10px;background:#131a2a;border:1px solid var(--border);color:var(--muted);cursor:pointer;white-space:nowrap;font-weight:600}
+.tab.active{background:var(--accent);color:#04120a;border-color:var(--accent)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.stat{padding:14px;border-radius:12px;background:#0f1626;border:1px solid var(--border)}
+.stat .val{font-size:1.4rem;font-weight:800;margin-top:4px}
+.muted{color:var(--muted);font-size:.85rem}
+.hidden{display:none!important}
+.msg{padding:10px 12px;border-radius:10px;margin-bottom:12px;font-size:.88rem;background:#1e293b;border:1px solid var(--border)}
+.msg.err{border-color:var(--danger);color:#fecaca}
+.msg.ok{border-color:var(--accent);color:#bbf7d0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand">VegaMerchant • Partner Studio <span id="hdrStoreBadge" class="badge hidden"></span></div>
+    <div id="hdrActions" class="row hidden">
+      <button id="toggleOpenBtn" class="btn sm sec" onclick="toggleStoreOpen()">Store: ...</button>
+      <button class="btn sm danger" onclick="logoutMerchant()">Switch / Logout</button>
+    </div>
+  </div>
+
+  <div id="alertBox" class="msg hidden"></div>
+
+  <div id="step1View" class="card">
+    <div class="row" style="margin-bottom:12px">
+      <div>
+        <h2 style="margin:0">Step 1: Select Business / Store</h2>
+        <div class="muted">Choose your registered store or register a new business</div>
+      </div>
+      <button class="btn sec sm" onclick="toggleRegForm()">+ Register a New Shop / Business</button>
+    </div>
+    <input id="storeSearch" type="text" placeholder="Search store by name, category, or city..." oninput="renderStores()" />
+    <div id="storeList" class="grid">Loading businesses...</div>
+
+    <div id="regForm" class="card hidden" style="margin-top:16px;background:#0f1626">
+      <h3 style="margin-top:0">Register New Shop / Business</h3>
+      <label>Shop / Business Name</label>
+      <input id="regName" type="text" placeholder="e.g. Sri Sai Kirana &amp; Mart" />
+      <label>Category</label>
+      <input id="regCategory" type="text" placeholder="Grocery, Pharmacy, Food, Electronics..." />
+      <label>Owner Mobile Number (WhatsApp)</label>
+      <input id="regPhone" type="tel" placeholder="10-digit mobile number" />
+      <label>City / Address</label>
+      <input id="regAddress" type="text" placeholder="Vijayawada, AP" />
+      <div class="row">
+        <button class="btn" onclick="registerNewBusiness()">Save &amp; Continue</button>
+        <button class="btn sec" onclick="toggleRegForm()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="step2View" class="card hidden">
+    <div class="row" style="margin-bottom:10px">
+      <h2 style="margin:0">Step 2: Owner WhatsApp OTP Verification</h2>
+      <button class="btn sm sec" onclick="backToStep1()">Change Store</button>
+    </div>
+    <p class="muted">Selected Store: <strong id="selStoreName"></strong></p>
+    <label>Registered Owner Mobile Number</label>
+    <input id="ownerPhoneInput" type="tel" placeholder="Enter 10-digit registered owner mobile" />
+    <div class="row">
+      <button id="sendOtpBtn" class="btn blue" onclick="sendOtp()">Send WhatsApp OTP</button>
+    </div>
+    <div id="otpVerifyBox" class="hidden" style="margin-top:14px">
+      <label>Enter 6-Digit WhatsApp OTP</label>
+      <input id="otpCodeInput" type="text" placeholder="Enter OTP" />
+      <button id="verifyOtpBtn" class="btn" onclick="verifyOtp()">Verify &amp; Lock Workspace</button>
+    </div>
+  </div>
+
+  <div id="workspaceView" class="hidden">
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('orders',this)">Live Orders</button>
+      <button class="tab" onclick="switchTab('catalog',this)">My Products &amp; Menu</button>
+      <button class="tab" onclick="switchTab('earnings',this)">Earnings &amp; Commission</button>
+      <button class="tab" onclick="switchTab('profile',this)">Business Profile</button>
+    </div>
+
+    <div id="tab-orders" class="card">
+      <div class="row" style="margin-bottom:10px">
+        <h3 style="margin:0">Live Orders</h3>
+        <button class="btn sm sec" onclick="loadOrders()">Refresh</button>
+      </div>
+      <div id="ordersList" class="muted">Loading orders...</div>
+    </div>
+
+    <div id="tab-catalog" class="card hidden">
+      <h3 style="margin-top:0">My Products &amp; Menu</h3>
+      <div class="grid" style="margin-bottom:14px">
+        <div><label>Item Name</label><input id="prodName" type="text" placeholder="Product name" /></div>
+        <div><label>Price (INR)</label><input id="prodPrice" type="number" placeholder="0" /></div>
+        <div><label>Category</label><input id="prodCat" type="text" placeholder="General" /></div>
+      </div>
+      <button class="btn" onclick="addProduct()">+ Add Product</button>
+      <hr style="border-color:var(--border);margin:16px 0" />
+      <div id="catalogList" class="muted">Loading catalog...</div>
+    </div>
+
+    <div id="tab-earnings" class="card hidden">
+      <h3 style="margin-top:0">Earnings &amp; Commission</h3>
+      <div class="grid" id="earningsStats"></div>
+    </div>
+
+    <div id="tab-profile" class="card hidden">
+      <h3 style="margin-top:0">Business Profile</h3>
+      <label>Business Name</label>
+      <input id="profName" type="text" />
+      <label>Category</label>
+      <input id="profCat" type="text" />
+      <label>Address</label>
+      <input id="profAddr" type="text" />
+      <label>Owner Phone</label>
+      <input id="profPhone" type="text" />
+      <button class="btn" onclick="saveProfile()">Update Profile</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const SESSION_KEY = 'vegadrop_merchant_locked_session';
+let partnersMap = {};
+let selectedBizId = null;
+let lockedSession = null;
+let commissionsCfg = {};
+
+function rtdbBase() {
+  const u = (window.VEGA_CONFIG && window.VEGA_CONFIG.FIREBASE_RTDB_URL) || '';
+  return u.replace(/\/+$/, '');
+}
+function normPhone(p) {
+  return String(p || '').replace(/\D/g, '').slice(-10);
+}
+function showAlert(txt, type='') {
+  const el = document.getElementById('alertBox');
+  if (!txt) { el.classList.add('hidden'); return; }
+  el.textContent = txt;
+  el.className = 'msg ' + type;
+}
+function esc(s) {
+  return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+async function initApp() {
+  await loadPartners();
+  try {
+    const raw = localStorage.getItem(SESSION_KEY);
+    if (raw) {
+      const s = JSON.parse(raw);
+      if (s && s.businessId && partnersMap[s.businessId]) {
+        lockedSession = s;
+        enterWorkspace();
+        return;
+      }
+    }
+  } catch (e) {}
+  showStep1();
+}
+
+async function loadPartners() {
+  const base = rtdbBase();
+  if (!base) { showAlert('Missing FIREBASE_RTDB_URL in VEGA_CONFIG', 'err'); return; }
+  try {
+    const res = await fetch(base + '/ecosystemPartners.json');
+    const data = await res.json();
+    partnersMap = {};
+    if (data && typeof data === 'object') {
+      Object.entries(data).forEach(([k, v]) => {
+        if (v && typeof v === 'object') partnersMap[k] = Object.assign({ id: k }, v);
+      });
+    }
+    renderStores();
+  } catch (e) {
+    document.getElementById('storeList').textContent = 'Failed to load partners.';
+  }
+}
+
+function renderStores() {
+  const q = (document.getElementById('storeSearch').value || '').toLowerCase();
+  const list = document.getElementById('storeList');
+  const items = Object.entries(partnersMap).filter(([id, p]) => {
+    const text = (p.name || p.businessName || p.shopName || id) + ' ' + (p.category || '') + ' ' + (p.address || p.city || '');
+    return text.toLowerCase().includes(q);
+  });
+  if (!items.length) {
+    list.innerHTML = '<div class="muted">No matching businesses found. Use "+ Register a New Shop / Business".</div>';
+    return;
+  }
+  list.innerHTML = items.map(([id, p]) => {
+    const name = p.name || p.businessName || p.shopName || id;
+    const cat = p.category || 'Partner Store';
+    const addr = p.address || p.city || '';
+    const open = p.isOpen !== false;
+    return `<div class="store-item" onclick="selectStore('${esc(id)}')">
+      <div style="font-weight:700">${esc(name)}</div>
+      <div class="muted">${esc(cat)} ${addr ? '• ' + esc(addr) : ''}</div>
+      <div class="muted" style="margin-top:4px">${open ? '🟢 Open' : '🔴 Closed'}</div>
+    </div>`;
+  }).join('');
+}
+
+function toggleRegForm() {
+  document.getElementById('regForm').classList.toggle('hidden');
+}
+
+async function registerNewBusiness() {
+  const name = document.getElementById('regName').value.trim();
+  const category = document.getElementById('regCategory').value.trim() || 'General';
+  const phone = normPhone(document.getElementById('regPhone').value);
+  const address = document.getElementById('regAddress').value.trim();
+  if (!name || phone.length < 10) {
+    showAlert('Please enter a valid business name and 10-digit owner mobile.', 'err');
+    return;
+  }
+  const id = 'biz_' + Date.now();
+  const payload = { id, name, businessName: name, category, phone, ownerPhone: phone, address, isOpen: true, createdAt: Date.now() };
+  try {
+    await fetch(rtdbBase() + '/ecosystemPartners/' + id + '.json', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    partnersMap[id] = payload;
+    toggleRegForm();
+    showAlert('Business registered! Verify owner mobile via WhatsApp OTP.', 'ok');
+    selectStore(id);
+  } catch (e) {
+    showAlert('Failed to register business: ' + e.message, 'err');
+  }
+}
+
+function showStep1() {
+  document.getElementById('step1View').classList.remove('hidden');
+  document.getElementById('step2View').classList.add('hidden');
+  document.getElementById('workspaceView').classList.add('hidden');
+  document.getElementById('hdrActions').classList.add('hidden');
+  document.getElementById('hdrStoreBadge').classList.add('hidden');
+}
+
+function selectStore(id) {
+  selectedBizId = id;
+  const p = partnersMap[id];
+  document.getElementById('selStoreName').textContent = p.name || p.businessName || p.shopName || id;
+  document.getElementById('ownerPhoneInput').value = '';
+  document.getElementById('otpCodeInput').value = '';
+  document.getElementById('otpVerifyBox').classList.add('hidden');
+  document.getElementById('step1View').classList.add('hidden');
+  document.getElementById('step2View').classList.remove('hidden');
+  showAlert('');
+}
+
+function backToStep1() {
+  selectedBizId = null;
+  showStep1();
+}
+
+async function sendOtp() {
+  const p = partnersMap[selectedBizId];
+  const entered = normPhone(document.getElementById('ownerPhoneInput').value);
+  const regPhone = normPhone(p.phone || p.ownerPhone || p.mobile || p.whatsapp);
+  if (entered.length < 10) { showAlert('Enter a valid 10-digit mobile number.', 'err'); return; }
+  if (regPhone && entered !== regPhone) {
+    showAlert('Mobile number does not match the registered business owner phone.', 'err');
+    return;
+  }
+  if (!window.VEGA_OTP || typeof window.VEGA_OTP.sendWhatsAppOtp !== 'function') {
+    showAlert('WhatsApp OTP service unavailable.', 'err');
+    return;
+  }
+  try {
+    const res = await window.VEGA_OTP.sendWhatsAppOtp(entered);
+    if (res && res.success === false) throw new Error(res.message || 'OTP send failed');
+    document.getElementById('otpVerifyBox').classList.remove('hidden');
+    showAlert('WhatsApp OTP sent to ' + entered, 'ok');
+  } catch (e) {
+    showAlert('Error sending OTP: ' + e.message, 'err');
+  }
+}
+
+async function verifyOtp() {
+  const entered = normPhone(document.getElementById('ownerPhoneInput').value);
+  const code = document.getElementById('otpCodeInput').value.trim();
+  if (!code) { showAlert('Enter the OTP received on WhatsApp.', 'err'); return; }
+  try {
+    const res = await window.VEGA_OTP.verifyWhatsAppOtp(entered, code);
+    if (res && res.success === false) throw new Error(res.message || 'Invalid OTP');
+    const p = partnersMap[selectedBizId];
+    lockedSession = {
+      businessId: selectedBizId,
+      businessName: p.name || p.businessName || p.shopName || selectedBizId,
+      ownerPhone: entered,
+      verifiedAt: Date.now()
+    };
+    localStorage.setItem(SESSION_KEY, JSON.stringify(lockedSession));
+    showAlert('');
+    enterWorkspace();
+  } catch (e) {
+    showAlert('OTP verification failed: ' + e.message, 'err');
+  }
+}
+
+function logoutMerchant() {
+  localStorage.removeItem(SESSION_KEY);
+  lockedSession = null;
+  selectedBizId = null;
+  showAlert('Logged out. Select a store to continue.', 'ok');
+  showStep1();
+}
+
+function enterWorkspace() {
+  const bid = lockedSession.businessId;
+  const p = partnersMap[bid] || {};
+  document.getElementById('step1View').classList.add('hidden');
+  document.getElementById('step2View').classList.add('hidden');
+  document.getElementById('workspaceView').classList.remove('hidden');
+  document.getElementById('hdrActions').classList.remove('hidden');
+  const badge = document.getElementById('hdrStoreBadge');
+  badge.textContent = p.name || p.businessName || lockedSession.businessName;
+  badge.classList.remove('hidden');
+  updateOpenBtn();
+  loadProfileForm();
+  loadOrders();
+  loadCatalog();
+  loadEarnings();
+}
+
+function updateOpenBtn() {
+  const p = partnersMap[lockedSession.businessId] || {};
+  const open = p.isOpen !== false;
+  const btn = document.getElementById('toggleOpenBtn');
+  btn.textContent = open ? '🟢 Store Open' : '🔴 Store Closed';
+}
+
+async function toggleStoreOpen() {
+  const bid = lockedSession.businessId;
+  const p = partnersMap[bid] || {};
+  const next = p.isOpen === false;
+  await fetch(rtdbBase() + '/ecosystemPartners/' + bid + '.json', {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ isOpen: next })
+  });
+  p.isOpen = next;
+  updateOpenBtn();
+  showAlert('Store status updated to ' + (next ? 'OPEN' : 'CLOSED'), 'ok');
+}
+
+function switchTab(name, el) {
+  ['orders','catalog','earnings','profile'].forEach(t => {
+    document.getElementById('tab-' + t).classList.toggle('hidden', t !== name);
+  });
+  document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+  if (el) el.classList.add('active');
+}
+
+async function loadOrders() {
+  const bid = lockedSession.businessId;
+  const box = document.getElementById('ordersList');
+  try {
+    const res = await fetch(rtdbBase() + '/orders.json');
+    const data = await res.json();
+    const list = Object.entries(data || {}).filter(([, o]) => o && (o.businessId === bid || o.shopId === bid || o.partnerId === bid));
+    if (!list.length) { box.innerHTML = '<div class="muted">No orders yet for this store.</div>'; return; }
+    box.innerHTML = list.reverse().map(([oid, o]) => `
+      <div class="store-item" style="margin-bottom:10px;cursor:default">
+        <div class="row">
+          <strong>Order #${esc(oid.slice(-6))}</strong>
+          <span class="badge">${esc(o.status || 'pending')}</span>
+        </div>
+        <div class="muted" style="margin:6px 0">Customer: ${esc(o.customerName || o.phone || 'Guest')} • Total: ₹${Number(o.total || o.amount || 0).toFixed(2)}</div>
+        <div class="row">
+          <button class="btn sm" onclick="setOrderStatus('${esc(oid)}','accepted')">Accept</button>
+          <button class="btn sm blue" onclick="setOrderStatus('${esc(oid)}','preparing')">Preparing</button>
+          <button class="btn sm sec" onclick="setOrderStatus('${esc(oid)}','ready')">Ready</button>
+          <button class="btn sm sec" onclick="setOrderStatus('${esc(oid)}','delivered')">Delivered</button>
+        </div>
+      </div>`).join('');
+  } catch (e) {
+    box.textContent = 'Error loading orders.';
+  }
+}
+
+async function setOrderStatus(oid, status) {
+  await fetch(rtdbBase() + '/orders/' + oid + '.json', {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ status, updatedAt: Date.now() })
+  });
+  loadOrders();
+  loadEarnings();
+}
+
+async function loadCatalog() {
+  const bid = lockedSession.businessId;
+  const box = document.getElementById('catalogList');
+  try {
+    const res = await fetch(rtdbBase() + '/merchantCatalogs/' + bid + '.json');
+    const data = await res.json();
+    const items = Object.entries(data || {}).filter(([, v]) => v);
+    if (!items.length) { box.innerHTML = '<div class="muted">No products added yet.</div>'; return; }
+    box.innerHTML = items.map(([pid, item]) => `
+      <div class="store-item row" style="margin-bottom:8px;cursor:default">
+        <div>
+          <strong>${esc(item.name)}</strong> <span class="muted">(${esc(item.category || 'General')})</span>
+          <div class="muted">₹${Number(item.price || 0).toFixed(2)} • ${item.inStock === false ? 'Out of Stock' : 'In Stock'}</div>
+        </div>
+        <div class="row">
+          <button class="btn sm sec" onclick="toggleStock('${esc(pid)}',${item.inStock === false})">${item.inStock === false ? 'Mark In Stock' : 'Out of Stock'}</button>
+          <button class="btn sm danger" onclick="delProduct('${esc(pid)}')">Delete</button>
+        </div>
+      </div>`).join('');
+  } catch (e) {
+    box.textContent = 'Error loading catalog.';
+  }
+}
+
+async function addProduct() {
+  const bid = lockedSession.businessId;
+  const name = document.getElementById('prodName').value.trim();
+  const price = Number(document.getElementById('prodPrice').value || 0);
+  const category = document.getElementById('prodCat').value.trim() || 'General';
+  if (!name) return;
+  const pid = 'item_' + Date.now();
+  await fetch(rtdbBase() + '/merchantCatalogs/' + bid + '/' + pid + '.json', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id: pid, name, price, category, inStock: true, businessId: bid })
+  });
+  document.getElementById('prodName').value = '';
+  document.getElementById('prodPrice').value = '';
+  loadCatalog();
+}
+
+async function toggleStock(pid, next) {
+  const bid = lockedSession.businessId;
+  await fetch(rtdbBase() + '/merchantCatalogs/' + bid + '/' + pid + '.json', {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ inStock: next })
+  });
+  loadCatalog();
+}
+
+async function delProduct(pid) {
+  const bid = lockedSession.businessId;
+  await fetch(rtdbBase() + '/merchantCatalogs/' + bid + '/' + pid + '.json', { method: 'DELETE' });
+  loadCatalog();
+}
+
+async function loadEarnings() {
+  const bid = lockedSession.businessId;
+  const box = document.getElementById('earningsStats');
+  try {
+    const [ordRes, cfgRes] = await Promise.all([
+      fetch(rtdbBase() + '/orders.json'),
+      fetch(rtdbBase() + '/ecosystemConfig/commissions.json')
+    ]);
+    const orders = await ordRes.json();
+    commissionsCfg = (await cfgRes.json()) || {};
+    const rate = Number(commissionsCfg[bid] ?? commissionsCfg.defaultRate ?? commissionsCfg.merchantCommissionPercent ?? 10);
+    let gross = 0, count = 0;
+    Object.values(orders || {}).forEach(o => {
+      if (o && (o.businessId === bid || o.shopId === bid || o.partnerId === bid) && o.status !== 'cancelled') {
+        gross += Number(o.total || o.amount || 0);
+        count++;
+      }
+    });
+    const fee = gross * (rate / 100);
+    const net = gross - fee;
+    box.innerHTML = `
+      <div class="stat"><div class="muted">Total Orders</div><div class="val">${count}</div></div>
+      <div class="stat"><div class="muted">Gross Sales</div><div class="val">₹${gross.toFixed(2)}</div></div>
+      <div class="stat"><div class="muted">Commission (${rate}%)</div><div class="val">₹${fee.toFixed(2)}</div></div>
+      <div class="stat"><div class="muted">Net Payout</div><div class="val" style="color:var(--accent)">₹${net.toFixed(2)}</div></div>`;
+  } catch (e) {
+    box.innerHTML = '<div class="muted">Failed to load earnings.</div>';
+  }
+}
+
+function loadProfileForm() {
+  const p = partnersMap[lockedSession.businessId] || {};
+  document.getElementById('profName').value = p.name || p.businessName || '';
+  document.getElementById('profCat').value = p.category || '';
+  document.getElementById('profAddr').value = p.address || p.city || '';
+  document.getElementById('profPhone').value = p.phone || p.ownerPhone || '';
+}
+
+async function saveProfile() {
+  const bid = lockedSession.businessId;
+  const patch = {
+    name: document.getElementById('profName').value.trim(),
+    businessName: document.getElementById('profName').value.trim(),
+    category: document.getElementById('profCat').value.trim(),
+    address: document.getElementById('profAddr').value.trim(),
+    phone: normPhone(document.getElementById('profPhone').value),
+    ownerPhone: normPhone(document.getElementById('profPhone').value)
+  };
+  await fetch(rtdbBase() + '/ecosystemPartners/' + bid + '.json', {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(patch)
+  });
+  Object.assign(partnersMap[bid], patch);
+  document.getElementById('hdrStoreBadge').textContent = patch.name || bid;
+  showAlert('Business profile updated.', 'ok');
+}
+
+window.addEventListener('DOMContentLoaded', initApp);
+</script>
+</body>
+</html>
