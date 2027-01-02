@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>VegaFleet • Rider Captain | VEGA DROP</title>
+  <script src="/vega-config.js" onerror="void 0"></script>
+  <script src="/vega-app-switcher.js" defer></script>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #0c831f;
+      --primary-dark: #096617;
+      --accent: #f8cb46;
+      --purple: #5f259f;
+      --danger: #ef4444;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding-bottom: 84px;
+      -webkit-font-smoothing: antialiased;
+    }
+    .app-header {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #fff;
+      padding: 16px 16px 20px;
+      border-bottom-left-radius: 22px;
+      border-bottom-right-radius: 22px;
+      box-shadow: var(--shadow);
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-title { font-size: 18px; font-weight: 800; }
+    .brand-sub { font-size: 12px; opacity: 0.9; margin-top: 2px; }
+    .duty-btn {
+      background: var(--accent);
+      color: #0f172a;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .duty-btn.offline { background: rgba(255,255,255,0.2); color: #fff; }
+    .container { max-width: 760px; margin: 0 auto; padding: 14px 14px 24px; }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 10px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+    .stat-val { font-size: 18px; font-weight: 900; color: var(--primary); }
+    .stat-lbl { font-size: 11px; color: var(--muted); font-weight: 700; margin-top: 2px; }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--surface);
+      padding: 6px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 10px 8px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 12px;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+    .card-title {
+      font-size: 15px;
+      font-weight: 800;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .badge {
+      background: #ecfdf5;
+      color: var(--primary);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
+    .field input {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 14px;
+      background: #f8fafc;
+      outline: none;
+    }
+    .btn-primary {
+      width: 100%;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 800;
+      padding: 12px 16px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+    .hidden { display: none; }
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 8px 4px 10px;
+      z-index: 900;
+    }
+    .nav-item {
+      text-decoration: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .nav-item.active { color: var(--primary); }
+    .nav-icon { font-size: 18px; line-height: 1; }
+    .toast {
+      position: fixed;
+      top: 76px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--ink);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 999;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-top">
+      <div>
+        <div class="brand-title">🛵 VegaFleet • Rider Captain</div>
+        <div class="brand-sub">Vijayawada Zone • Instant Payouts</div>
+      </div>
+      <button class="duty-btn" id="dutyBtn" onclick="toggleDuty()">● ONLINE</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-val" id="earnVal">₹840</div><div class="stat-lbl">Today</div></div>
+      <div class="stat-card"><div class="stat-val" id="tripsVal">12</div><div class="stat-lbl">Deliveries</div></div>
+      <div class="stat-card"><div class="stat-val">4.9 ★</div><div class="stat-lbl">Rating</div></div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="tTasks" onclick="showTab('tasks')">Live Tasks</button>
+      <button class="tab-btn" id="tLogin" onclick="showTab('login')">Captain Login</button>
+      <button class="tab-btn" id="tPay" onclick="showTab('pay')">Payouts</button>
+    </div>
+
+    <section id="pTasks">
+      <div class="card">
+        <div class="card-title"><span>Order #VD-1042</span><span class="badge">₹65 Payout</span></div>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:10px;">Pickup: VegaMart Dark Store, Benz Circle<br>Drop: Patamata (2.1 km)</p>
+        <button class="btn-primary" onclick="acceptTask(this, 65)">Accept Delivery Task</button>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>Order #VD-1048</span><span class="badge">₹55 Payout</span></div>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:10px;">Pickup: Fresh Dairy Hub, MG Road<br>Drop: Governorpet (1.6 km)</p>
+        <button class="btn-primary" onclick="acceptTask(this, 55)">Accept Delivery Task</button>
+      </div>
+    </section>
+
+    <section id="pLogin" class="hidden">
+      <div class="card">
+        <div class="card-title"><span>Captain Login &amp; KYC</span></div>
+        <div class="field">
+          <label for="riderPhone">Registered Mobile Number</label>
+          <input id="riderPhone" type="tel" placeholder="Enter 10-digit mobile number" />
+        </div>
+        <div class="field">
+          <label for="riderOtp">OTP Code</label>
+          <input id="riderOtp" type="text" placeholder="Enter 4-digit OTP (demo: 1234)" />
+        </div>
+        <button class="btn-primary" onclick="captainLogin()">Verify &amp; Go Online</button>
+      </div>
+    </section>
+
+    <section id="pPay" class="hidden">
+      <div class="card">
+        <div class="card-title"><span>Instant Wallet Withdraw</span><span class="badge">UPI Ready</span></div>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">Withdraw your daily delivery earnings directly to your linked UPI ID with zero fee.</p>
+        <button class="btn-primary" onclick="showToast('Payout request submitted to UPI!')">Withdraw Earnings Now</button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <a class="nav-item" href="/index.html"><span class="nav-icon">🏠</span><span>Home</span></a>
+    <a class="nav-item" href="/customer.html"><span class="nav-icon">🛒</span><span>Mart</span></a>
+    <a class="nav-item" href="/order.html"><span class="nav-icon">📦</span><span>Orders</span></a>
+    <a class="nav-item active" href="/rider.html"><span class="nav-icon">🛵</span><span>Rider</span></a>
+    <a class="nav-item" href="/support.html"><span class="nav-icon">💬</span><span>Help</span></a>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    let online = true, earn = 840, trips = 12;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      setTimeout(() => { t.style.display = 'none'; }, 2500);
+    }
+    function toggleDuty() {
+      online = !online;
+      const b = document.getElementById('dutyBtn');
+      b.textContent = online ? '● ONLINE' : '○ OFFLINE';
+      b.classList.toggle('offline', !online);
+      showToast(online ? 'You are now ONLINE for orders' : 'You are now OFFLINE');
+    }
+    function showTab(tab) {
+      document.getElementById('pTasks').classList.toggle('hidden', tab !== 'tasks');
+      document.getElementById('pLogin').classList.toggle('hidden', tab !== 'login');
+      document.getElementById('pPay').classList.toggle('hidden', tab !== 'pay');
+      document.getElementById('tTasks').classList.toggle('active', tab === 'tasks');
+      document.getElementById('tLogin').classList.toggle('active', tab === 'login');
+      document.getElementById('tPay').classList.toggle('active', tab === 'pay');
+    }
+    function acceptTask(btn, pay) {
+      earn += pay;
+      trips += 1;
+      document.getElementById('earnVal').textContent = '₹' + earn;
+      document.getElementById('tripsVal').textContent = trips;
+      btn.textContent = '✓ Accepted & Completed';
+      btn.disabled = true;
+      btn.style.opacity = '0.7';
+      showToast('Task completed! +₹' + pay + ' added');
+    }
+    function captainLogin() {
+      const p = document.getElementById('riderPhone').value.trim();
+      if (!p) { showToast('Enter mobile number'); return; }
+      showToast('Captain ' + p + ' verified!');
+      showTab('tasks');
+    }
+  </script>
+</body>
+</html>
