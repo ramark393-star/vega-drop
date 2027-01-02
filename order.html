@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>VegaMart • Express Order &amp; Live Tracking | VEGA DROP</title>
+  <script src="/vega-config.js" onerror="void 0"></script>
+  <script src="/vega-app-switcher.js" defer></script>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #0c831f;
+      --primary-dark: #096617;
+      --accent: #f8cb46;
+      --purple: #5f259f;
+      --danger: #ef4444;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding-bottom: 84px;
+      -webkit-font-smoothing: antialiased;
+    }
+    .app-header {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #fff;
+      padding: 16px 16px 20px;
+      border-bottom-left-radius: 22px;
+      border-bottom-right-radius: 22px;
+      box-shadow: var(--shadow);
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-title { font-size: 18px; font-weight: 800; letter-spacing: -0.3px; }
+    .brand-sub { font-size: 12px; opacity: 0.9; margin-top: 2px; }
+    .wallet-pill {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #fff;
+      white-space: nowrap;
+    }
+    .container { max-width: 720px; margin: 0 auto; padding: 14px 14px 24px; }
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--surface);
+      padding: 6px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+    .card-title {
+      font-size: 15px;
+      font-weight: 800;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .badge {
+      background: #ecfdf5;
+      color: var(--primary);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .field { margin-bottom: 12px; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 14px;
+      color: var(--ink);
+      background: #f8fafc;
+      outline: none;
+    }
+    .field input:focus, .field select:focus { border-color: var(--primary); background: #fff; }
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .quick-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      background: #f8fafc;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .quick-item.selected { border-color: var(--primary); background: #ecfdf5; color: var(--primary-dark); }
+    .btn-primary {
+      width: 100%;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 800;
+      padding: 13px 16px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .step-list { display: flex; flex-direction: column; gap: 12px; margin-top: 8px; }
+    .step-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+    }
+    .step-row.done { background: #ecfdf5; border-color: #a7f3d0; }
+    .step-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+      background: var(--border);
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+    .step-row.done .step-dot { background: var(--primary); color: #fff; }
+    .step-title { font-size: 13px; font-weight: 700; }
+    .step-desc { font-size: 11px; color: var(--muted); }
+    .summary-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      padding: 6px 0;
+      border-bottom: 1px dashed var(--border);
+    }
+    .summary-line:last-child { border-bottom: none; font-weight: 800; font-size: 15px; }
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 8px 4px 10px;
+      z-index: 900;
+    }
+    .nav-item {
+      text-decoration: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .nav-item.active { color: var(--primary); }
+    .nav-icon { font-size: 18px; line-height: 1; }
+    .hidden { display: none; }
+    .toast {
+      position: fixed;
+      top: 76px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--ink);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 999;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-top">
+      <div>
+        <div class="brand-title">⚡ VegaMart Express Order</div>
+        <div class="brand-sub">10-Min Delivery • Vijayawada, AP</div>
+      </div>
+      <div class="wallet-pill" id="walletBadge">VegaPay ₹500</div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="tabs">
+      <button class="tab-btn active" id="tabBook" onclick="switchTab('book')">🛒 Express Checkout</button>
+      <button class="tab-btn" id="tabTrack" onclick="switchTab('track')">🛵 Live Tracking</button>
+    </div>
+
+    <section id="panelBook">
+      <div class="card">
+        <div class="card-title">
+          <span>Quick Add Essentials</span>
+          <span class="badge">10 Min ETA</span>
+        </div>
+        <div class="quick-grid" id="quickGrid">
+          <div class="quick-item selected" onclick="selectItem('Grocery Express Basket', 199, this)">
+            <span>🥬 Daily Basket</span><span>₹199</span>
+          </div>
+          <div class="quick-item" onclick="selectItem('Fresh Dairy & Bread', 95, this)">
+            <span>🥛 Dairy Pack</span><span>₹95</span>
+          </div>
+          <div class="quick-item" onclick="selectItem('VegaParcel Pickup/Drop', 49, this)">
+            <span>📦 Parcel Drop</span><span>₹49</span>
+          </div>
+          <div class="quick-item" onclick="selectItem('Pharmacy Essentials', 149, this)">
+            <span>💊 Meds Express</span><span>₹149</span>
+          </div>
+        </div>
+        <div class="summary-line"><span>Selected Item</span><span id="sumItem">Grocery Express Basket</span></div>
+        <div class="summary-line"><span>Delivery Fee</span><span>FREE</span></div>
+        <div class="summary-line"><span>Total Payable</span><span id="sumTotal">₹199</span></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Delivery Details</span></div>
+        <div class="field">
+          <label for="custName">Full Name</label>
+          <input id="custName" type="text" placeholder="Enter your name" value="Vega Customer" />
+        </div>
+        <div class="field">
+          <label for="custPhone">Mobile Number</label>
+          <input id="custPhone" type="tel" placeholder="10-digit mobile number" value="9876543210" />
+        </div>
+        <div class="field">
+          <label for="custAddress">Delivery Address (Vijayawada)</label>
+          <input id="custAddress" type="text" placeholder="Flat, Street, Landmark" value="Benz Circle, Vijayawada" />
+        </div>
+        <div class="field">
+          <label for="payMethod">Payment Mode</label>
+          <select id="payMethod">
+            <option value="VegaPay Wallet">VegaPay Wallet (Instant)</option>
+            <option value="UPI">UPI (PhonePe / GPay)</option>
+            <option value="Cash on Delivery">Cash on Delivery</option>
+          </select>
+        </div>
+        <button class="btn-primary" onclick="placeOrder()">Place Express Order →</button>
+      </div>
+    </section>
+
+    <section id="panelTrack" class="hidden">
+      <div class="card">
+        <div class="card-title">
+          <span id="liveOrderId">Order #VD-1042</span>
+          <span class="badge" id="liveEta">Arriving in 10 mins</span>
+        </div>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:10px;" id="liveAddress">Delivering to: Benz Circle, Vijayawada</p>
+        <div class="step-list">
+          <div class="step-row done">
+            <div class="step-dot">✓</div>
+            <div><div class="step-title">Order Confirmed</div><div class="step-desc">Received by VegaMart Hub</div></div>
+          </div>
+          <div class="step-row done">
+            <div class="step-dot">✓</div>
+            <div><div class="step-title">Packing at Dark Store</div><div class="step-desc">Quality checked &amp; sealed</div></div>
+          </div>
+          <div class="step-row done">
+            <div class="step-dot">3</div>
+            <div><div class="step-title">Captain On The Way</div><div class="step-desc">Ramesh K. • VegaFleet Captain</div></div>
+          </div>
+          <div class="step-row">
+            <div class="step-dot">4</div>
+            <div><div class="step-title">Delivered</div><div class="step-desc">Handover at doorstep</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Need Help With This Order?</span></div>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">24x7 VegaCare live support for order changes, refunds, or captain assistance.</p>
+        <a href="/support.html" style="display:block;text-align:center;text-decoration:none;" class="btn-primary">Open VegaCare Support</a>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <a class="nav-item" href="/index.html"><span class="nav-icon">🏠</span><span>Home</span></a>
+    <a class="nav-item" href="/customer.html"><span class="nav-icon">🛒</span><span>Mart</span></a>
+    <a class="nav-item active" href="/order.html"><span class="nav-icon">📦</span><span>Orders</span></a>
+    <a class="nav-item" href="/rider.html"><span class="nav-icon">🛵</span><span>Rider</span></a>
+    <a class="nav-item" href="/support.html"><span class="nav-icon">💬</span><span>Help</span></a>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    let selectedName = 'Grocery Express Basket';
+    let selectedPrice = 199;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      setTimeout(() => { t.style.display = 'none'; }, 2800);
+    }
+    function selectItem(name, price, el) {
+      selectedName = name;
+      selectedPrice = price;
+      document.querySelectorAll('.quick-item').forEach(i => i.classList.remove('selected'));
+      el.classList.add('selected');
+      document.getElementById('sumItem').textContent = name;
+      document.getElementById('sumTotal').textContent = '₹' + price;
+    }
+    function switchTab(tab) {
+      document.getElementById('panelBook').classList.toggle('hidden', tab !== 'book');
+      document.getElementById('panelTrack').classList.toggle('hidden', tab !== 'track');
+      document.getElementById('tabBook').classList.toggle('active', tab === 'book');
+      document.getElementById('tabTrack').classList.toggle('active', tab === 'track');
+    }
+    function placeOrder() {
+      const addr = document.getElementById('custAddress').value.trim() || 'Vijayawada, AP';
+      const id = 'VD-' + Math.floor(1000 + Math.random() * 9000);
+      const order = { id, item: selectedName, total: selectedPrice, address: addr, time: new Date().toISOString() };
+      try {
+        const prev = JSON.parse(localStorage.getItem('vega_orders') || '[]');
+        prev.unshift(order);
+        localStorage.setItem('vega_orders', JSON.stringify(prev.slice(0, 10)));
+      } catch (e) {}
+      document.getElementById('liveOrderId').textContent = 'Order #' + id;
+      document.getElementById('liveAddress').textContent = 'Delivering to: ' + addr;
+      showToast('Order #' + id + ' confirmed!');
+      switchTab('track');
+    }
+    (function init() {
+      try {
+        const w = localStorage.getItem('vega_wallet_balance');
+        if (w) document.getElementById('walletBadge').textContent = 'VegaPay ₹' + w;
+        const prev = JSON.parse(localStorage.getItem('vega_orders') || '[]');
+        if (prev.length > 0) {
+          document.getElementById('liveOrderId').textContent = 'Order #' + prev[0].id;
+          document.getElementById('liveAddress').textContent = 'Delivering to: ' + prev[0].address;
+        }
+      } catch (e) {}
+    })();
+  </script>
+</body>
+</html>
