@@ -3,495 +3,249 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VEGA DROP - Admin Portal</title>
-  <script src="vega-config.js"></script>
-<script src="vega-router.js"></script>
+  <title>Vega Drop — Admin Control Center</title>
+  <script src="vega-config.js" onerror="void 0"></script>
   <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
-      --bg: #070913; --panel: #0f172a; --card: #162036; --border: #253453;
-      --text: #f1f5f9; --muted: #94a3b8; --primary: #22c55e; --accent: #38bdf8;
-      --warn: #f59e0b; --danger: #ef4444;
+      --bg: #0b1120; --surface: #111827; --card: #1e293b; --border: #334155;
+      --text: #f8fafc; --muted: #94a3b8; --primary: #3b82f6; --primary-hover: #2563eb;
+      --success: #10b981; --warn: #f59e0b; --danger: #ef4444; --radius: 12px;
     }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
     .hidden { display: none !important; }
-    #splash-screen {
-      position: fixed; inset: 0; z-index: 9999; background: linear-gradient(135deg, #070913, #0f172a);
-      display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
-      transition: opacity 0.4s ease;
-    }
-    .splash-logo {
-      width: 74px; height: 74px; border-radius: 20px; background: linear-gradient(135deg, #22c55e, #38bdf8);
-      display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 800; color: #070913;
-      margin-bottom: 12px;
-    }
-    .topbar {
-      display: flex; align-items: center; justify-content: space-between; padding: 14px 18px;
-      background: var(--panel); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100;
-    }
-    .brand { font-size: 18px; font-weight: 800; color: var(--primary); }
-    .topbar-actions { display: flex; gap: 8px; align-items: center; }
-    .lang-btn, .btn-sm {
-      padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border);
-      background: var(--card); color: var(--text); font-size: 12px; font-weight: 700; cursor: pointer;
-    }
-    .lang-btn.active { background: var(--primary); color: #070913; border-color: var(--primary); }
-    .container { max-width: 960px; margin: 18px auto; padding: 0 14px 50px; }
-    .card {
-      background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
-      padding: 18px; margin-bottom: 16px;
-    }
-    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-    .tab-btn {
-      padding: 9px 14px; border-radius: 10px; border: 1px solid var(--border);
-      background: var(--card); color: var(--muted); font-weight: 700; cursor: pointer; font-size: 13px;
-    }
-    .tab-btn.active { background: var(--primary); color: #070913; border-color: var(--primary); }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
-    .form-group { margin-bottom: 12px; }
-    .form-group label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
-    .form-control {
-      width: 100%; padding: 9px 11px; border-radius: 9px; border: 1px solid var(--border);
-      background: var(--card); color: var(--text); font-size: 13px; outline: none;
-    }
-    .upload-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .upload-box {
-      border: 1px dashed rgba(56,189,248,0.45); border-radius: 9px; padding: 8px;
-      background: rgba(56,189,248,0.05); text-align: center;
-    }
-    .upload-box span { display: block; font-size: 11px; color: var(--accent); font-weight: 700; margin-bottom: 4px; }
-    .ocr-status {
-      padding: 9px 12px; border-radius: 9px; font-size: 12px; font-weight: 700; margin-bottom: 12px;
-      background: rgba(56,189,248,0.14); border: 1px solid rgba(56,189,248,0.4); color: var(--accent);
-    }
-    .ocr-status.done {
-      background: rgba(34,197,94,0.14); border-color: rgba(34,197,94,0.4); color: var(--primary);
-    }
-    .btn { padding: 10px 14px; border-radius: 9px; border: none; font-size: 13px; font-weight: 700; cursor: pointer; }
-    .btn-primary { background: var(--primary); color: #070913; }
+    .btn { padding: 10px 16px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 14px; transition: .15s; display: inline-flex; align-items: center; gap: 6px; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-success { background: var(--success); color: #fff; }
     .btn-danger { background: var(--danger); color: #fff; }
-    .btn-warn { background: var(--warn); color: #070913; }
-    .item-card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
-      padding: 14px; margin-bottom: 12px;
-    }
-    .thumbs-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
-    .thumb-box {
-      width: 112px; background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
-      padding: 5px; text-align: center; cursor: pointer;
-    }
-    .thumb-box img { width: 100%; height: 72px; object-fit: cover; border-radius: 6px; display: block; }
-    .thumb-box span { display: block; font-size: 10px; color: var(--accent); margin-top: 4px; font-weight: 700; }
-    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; }
-    .badge-pending { background: rgba(245,158,11,0.18); color: var(--warn); }
-    .badge-approved { background: rgba(34,197,94,0.18); color: var(--primary); }
-    .badge-rejected { background: rgba(239,68,68,0.18); color: var(--danger); }
-    .modal-bg {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.82); display: flex; align-items: center;
-      justify-content: center; z-index: 900; padding: 16px;
+    .btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    input, select, textarea { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border); background: #0f172a; color: var(--text); font-size: 14px; margin-top: 4px; }
+    label { display: block; font-size: 12px; color: var(--muted); font-weight: 600; margin-top: 10px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; margin-bottom: 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
+    .stat-val { font-size: 24px; font-weight: 700; margin-top: 4px; }
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .badge-ok { background: rgba(16,185,129,.15); color: var(--success); }
+    .login-wrap { max-width: 400px; margin: 80px auto; padding: 24px; background: var(--card); border: 1px solid var(--border); border-radius: 16px; }
+    .app-shell { display: flex; min-height: 100vh; }
+    .sidebar { width: 250px; background: var(--surface); border-right: 1px solid var(--border); padding: 18px 12px; display: flex; flex-direction: column; gap: 6px; position: fixed; top: 0; bottom: 0; left: 0; z-index: 40; transition: transform .2s; }
+    .nav-item { width: 100%; text-align: left; padding: 10px 12px; border-radius: 8px; background: transparent; border: none; color: var(--muted); font-weight: 600; cursor: pointer; font-size: 14px; }
+    .nav-item:hover, .nav-item.active { background: rgba(59,130,246,.15); color: #fff; }
+    .main { flex: 1; margin-left: 250px; padding: 20px; max-width: 1200px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid var(--border); gap: 10px; flex-wrap: wrap; }
+    .menu-btn { display: none; background: var(--card); border: 1px solid var(--border); color: #fff; padding: 8px 12px; border-radius: 8px; cursor: pointer; }
+    .list-row { display: flex; justify-content: space-between; align-items: center; padding: 12px; border-bottom: 1px solid var(--border); gap: 10px; flex-wrap: wrap; }
+    .list-row:last-child { border-bottom: none; }
+    .toast { position: fixed; bottom: 20px; right: 20px; background: var(--success); color: #fff; padding: 12px 18px; border-radius: 10px; font-weight: 600; z-index: 100; box-shadow: 0 10px 25px rgba(0,0,0,.4); }
+    @media (max-width: 820px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .main { margin-left: 0; padding: 14px; }
+      .menu-btn { display: inline-flex; }
     }
   </style>
 </head>
 <body>
-  <div id="splash-screen">
-    <div class="splash-logo">VD</div>
-    <h2>VEGA DROP ADMIN</h2>
-    <p id="splash-sub" style="color:#94a3b8;font-size:13px;margin-top:6px;">KYC & Operations Control</p>
+  <div id="admin-login-card" class="login-wrap">
+    <h2 style="margin-bottom:4px;">Vega Drop Admin</h2>
+    <p style="color:var(--muted);font-size:13px;margin-bottom:16px;">Maddineni Technologies Pvt Ltd — Control Center</p>
+    <form id="admin-login-form">
+      <label>Admin Name</label>
+      <input id="admin-name" type="text" value="ABHIRAM" required />
+      <label>Admin PIN</label>
+      <input id="admin-pin" type="password" value="1234" required />
+      <button type="submit" class="btn btn-primary" style="width:100%;margin-top:16px;justify-content:center;">Sign In</button>
+    </form>
   </div>
 
-  <header class="topbar">
-    <div class="brand">VEGA DROP <span style="font-size:12px;color:#94a3b8;">Admin</span></div>
-    <div class="topbar-actions">
-      <button type="button" class="lang-btn active" id="lang-en" onclick="applyLang('en')">EN</button>
-      <button type="button" class="lang-btn" id="lang-te" onclick="applyLang('te')">తెలుగు</button>
-      <button type="button" class="btn-sm hidden" id="btn-admin-logout" onclick="adminLogout()">Logout</button>
-    </div>
-  </header>
-
-  <main class="container">
-    <section id="admin-login-card" class="card" style="max-width:420px;margin:30px auto;">
-      <h2 style="font-size:18px;margin-bottom:14px;" id="lbl-login-title">Admin Portal Login</h2>
-      <form id="admin-login-form">
-        <div class="form-group">
-          <label id="lbl-admin-name">Admin Name</label>
-          <input type="text" id="admin-name" class="form-control" required placeholder="ABHIRAM" value="ABHIRAM" />
-        </div>
-        <div class="form-group">
-          <label id="lbl-admin-pin">Admin PIN</label>
-          <input type="password" id="admin-pin" class="form-control" required placeholder="Enter PIN (default: 1234)" value="1234" />
-        </div>
-        <button type="submit" class="btn btn-primary" style="width:100%;" id="btn-admin-login">Login to Admin</button>
-      </form>
-    </section>
-
-    <section id="admin-dashboard" class="hidden">
-      <div class="tabs">
-        <button type="button" class="tab-btn active" onclick="switchAdminTab('customers', this)" id="tab-btn-customers">Customers</button>
-        <button type="button" class="tab-btn" onclick="switchAdminTab('riders', this)" id="tab-btn-riders">Riders</button>
-        <button type="button" class="tab-btn" onclick="switchAdminTab('shops', this)" id="tab-btn-shops">Shops & Restaurants</button>
-        <button type="button" class="tab-btn" onclick="switchAdminTab('support', this)" id="tab-btn-support">Support Team</button>
+  <div id="admin-dashboard" class="app-shell hidden">
+    <aside id="sidebar" class="sidebar">
+      <div style="padding:6px 10px 14px;border-bottom:1px solid var(--border);margin-bottom:8px;">
+        <div style="font-weight:800;font-size:17px;">VEGA DROP</div>
+        <div style="font-size:11px;color:var(--muted);">Ecosystem & Commission Sync</div>
       </div>
+      <button class="nav-item active" onclick="switchTab('overview', this)">Dashboard Overview</button>
+      <button class="nav-item" onclick="switchTab('commission', this)">Commission Setup</button>
+      <button class="nav-item" onclick="switchTab('portals', this)">Website & Portal Sync</button>
+      <button class="nav-item" onclick="switchTab('ondc', this)">ONDC Protocol</button>
+      <button class="nav-item" onclick="switchTab('zones', this)">Zones & International</button>
+      <button class="nav-item" onclick="switchTab('business', this)">Business & Legal</button>
+      <button class="nav-item" onclick="switchTab('customers', this)">Customers</button>
+      <button class="nav-item" onclick="switchTab('riders', this)">Riders</button>
+      <button class="nav-item" onclick="switchTab('shops', this)">Shops & Restaurants</button>
+      <button class="nav-item" onclick="switchTab('support', this)">Support Team</button>
+      <div style="margin-top:auto;padding-top:12px;border-top:1px solid var(--border);">
+        <button id="btn-admin-logout" class="btn btn-danger" style="width:100%;justify-content:center;" onclick="adminLogout()">Logout</button>
+      </div>
+    </aside>
 
-      <div id="tab-customers" class="tab-pane">
-        <div class="card">
-          <h3 style="margin-bottom:10px;" id="lbl-cust-list">Customer KYC Requests</h3>
-          <div id="customers-list"></div>
+    <main class="main">
+      <div class="topbar">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <button class="menu-btn" onclick="document.getElementById('sidebar').classList.toggle('open')">Menu</button>
+          <h2 id="page-title">Dashboard Overview</h2>
         </div>
-        <div class="card">
-          <h3 style="margin-bottom:10px;" id="lbl-add-cust">Add New Customer (Minimum KYC - No Selfie)</h3>
-          <div id="ocr-status-cust" class="ocr-status hidden"></div>
-          <form id="add-customer-form">
-            <div class="form-group">
-              <label>Aadhaar / PAN Document (Front & Back)</label>
-              <div class="upload-grid">
-                <div class="upload-box"><span>Front Image *</span><input type="file" id="ac-kyc-front" accept="image/*" required class="form-control" /></div>
-                <div class="upload-box"><span>Back Image *</span><input type="file" id="ac-kyc-back" accept="image/*" required class="form-control" /></div>
-              </div>
-            </div>
-            <div class="grid-2">
-              <div class="form-group"><label>Full Name *</label><input type="text" id="ac-name" class="form-control" required /></div>
-              <div class="form-group"><label>Mobile *</label><input type="tel" id="ac-mobile" class="form-control" required pattern="[0-9]{10}" /></div>
-              <div class="form-group"><label>Aadhaar / PAN Number *</label><input type="text" id="ac-kyc-id" class="form-control" required /></div>
-              <div class="form-group"><label>Address & Pincode *</label><input type="text" id="ac-address" class="form-control" required /></div>
-            </div>
-            <button type="submit" class="btn btn-primary">Add & Approve Customer</button>
-          </form>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span id="sync-status" class="badge badge-ok">RTDB: vega-drop-e5448</span>
+          <button class="btn btn-primary" onclick="syncAllToFirebase()">Sync All Now</button>
         </div>
       </div>
 
-      <div id="tab-riders" class="tab-pane hidden">
-        <div class="card">
-          <h3 style="margin-bottom:10px;" id="lbl-rider-list">Rider Full KYC Requests</h3>
-          <div id="riders-list"></div>
+      <section id="tab-overview" class="tab-pane">
+        <div class="grid-4">
+          <div class="stat-card"><div style="color:var(--muted);font-size:12px;">Shop Commission</div><div class="stat-val" id="ov-shop-comm">12%</div></div>
+          <div class="stat-card"><div style="color:var(--muted);font-size:12px;">Rider Payout Share</div><div class="stat-val" id="ov-rider-comm">85%</div></div>
+          <div class="stat-card"><div style="color:var(--muted);font-size:12px;">ONDC Network Fee</div><div class="stat-val" id="ov-ondc-fee">3%</div></div>
+          <div class="stat-card"><div style="color:var(--muted);font-size:12px;">Connected Portals</div><div class="stat-val">7 Live</div></div>
         </div>
         <div class="card">
-          <h3 style="margin-bottom:10px;" id="lbl-add-rider">Add New Rider (Full KYC + Selfie)</h3>
-          <div id="ocr-status-rider" class="ocr-status hidden"></div>
-          <form id="rider-form">
-            <div class="grid-2">
-              <div class="form-group"><label>Full Name *</label><input type="text" id="ar-name" class="form-control" required /></div>
-              <div class="form-group"><label>Mobile *</label><input type="tel" id="ar-mobile" class="form-control" required pattern="[0-9]{10}" /></div>
-              <div class="form-group"><label>Date of Birth</label><input type="date" id="ar-dob" class="form-control" /></div>
-              <div class="form-group"><label>Address & Pincode</label><input type="text" id="ar-address" class="form-control" /></div>
-              <div class="form-group"><label>Aadhaar Number *</label><input type="text" id="ar-aadhaar" class="form-control" required /></div>
-              <div class="form-group"><label>PAN Number *</label><input type="text" id="ar-pan" class="form-control" required /></div>
-              <div class="form-group"><label>Driving Licence No *</label><input type="text" id="ar-dl" class="form-control" required /></div>
-              <div class="form-group"><label>Vehicle RC No *</label><input type="text" id="ar-rc" class="form-control" required /></div>
-            </div>
-            <div class="form-group">
-              <label>Aadhaar (Front & Back)</label>
-              <div class="upload-grid">
-                <div class="upload-box"><span>Aadhaar Front *</span><input type="file" id="ar-aadhaar-front" accept="image/*" required class="form-control" /></div>
-                <div class="upload-box"><span>Aadhaar Back *</span><input type="file" id="ar-aadhaar-back" accept="image/*" required class="form-control" /></div>
-              </div>
-            </div>
-            <div class="form-group">
-              <label>PAN (Front) & Rider Selfie</label>
-              <div class="upload-grid">
-                <div class="upload-box"><span>PAN Front *</span><input type="file" id="ar-pan-front" accept="image/*" required class="form-control" /></div>
-                <div class="upload-box"><span>Rider Selfie *</span><input type="file" id="ar-selfie" accept="image/*" required class="form-control" /></div>
-              </div>
-            </div>
-            <div class="form-group">
-              <label>Driving Licence (Front & Back)</label>
-              <div class="upload-grid">
-                <div class="upload-box"><span>DL Front *</span><input type="file" id="ar-dl-front" accept="image/*" required class="form-control" /></div>
-                <div class="upload-box"><span>DL Back *</span><input type="file" id="ar-dl-back" accept="image/*" required class="form-control" /></div>
-              </div>
-            </div>
-            <div class="form-group">
-              <label>Vehicle RC (Front & Back)</label>
-              <div class="upload-grid">
-                <div class="upload-box"><span>RC Front *</span><input type="file" id="ar-rc-front" accept="image/*" required class="form-control" /></div>
-                <div class="upload-box"><span>RC Back *</span><input type="file" id="ar-rc-back" accept="image/*" required class="form-control" /></div>
-              </div>
-            </div>
-            <button type="submit" class="btn btn-primary">Add & Approve Rider</button>
-          </form>
+          <h3>Quick Actions & Ecosystem Status</h3>
+          <p style="color:var(--muted);font-size:13px;margin:8px 0 14px;">All portals share live commission rules, ONDC settings, and business credentials via Firebase Realtime Database (vega-drop-e5448).</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="switchTab('commission')">Configure Commissions</button>
+            <button class="btn btn-ghost" onclick="switchTab('portals')">Manage Portal Links</button>
+            <button class="btn btn-ghost" onclick="switchTab('support')">View Support Tickets</button>
+          </div>
         </div>
-      </div>
+      </section>
 
-      <div id="tab-shops" class="tab-pane hidden">
+      <section id="tab-commission" class="tab-pane hidden">
         <div class="card">
-          <h3 style="margin-bottom:10px;">Shops & Restaurants KYC</h3>
-          <div id="shops-list"></div>
+          <h3>Commission-Based Setup (Synced Across All Portals)</h3>
+          <div class="grid-2">
+            <div><label>Shop / Restaurant Commission (%)</label><input id="comm-shop" type="number" step="0.5" value="12" oninput="updateCommPreview()" /></div>
+            <div><label>Rider Delivery Share / Payout (%)</label><input id="comm-rider" type="number" step="0.5" value="85" oninput="updateCommPreview()" /></div>
+            <div><label>ONDC Network Fee (%)</label><input id="comm-ondc" type="number" step="0.1" value="3" oninput="updateCommPreview()" /></div>
+            <div><label>Platform Fee (INR / Order)</label><input id="comm-platform" type="number" step="1" value="5" oninput="updateCommPreview()" /></div>
+            <div><label>Monthly Seat Fee (INR)</label><input id="comm-seat" type="number" step="1" value="299" /></div>
+            <div><label>Min Wallet Balance (INR)</label><input id="comm-wallet" type="number" step="1" value="50" /></div>
+          </div>
+          <div class="card" style="margin-top:16px;background:var(--surface);">
+            <strong>Sample ₹1,000 Order Split Preview:</strong>
+            <div id="comm-preview" style="margin-top:6px;font-size:14px;color:var(--muted);"></div>
+          </div>
+          <button class="btn btn-success" onclick="saveCommission()">Save & Sync Commissions</button>
         </div>
-        <div class="card">
-          <h3 style="margin-bottom:10px;">Add New Shop / Restaurant (No Selfie)</h3>
-          <div id="ocr-status-shop" class="ocr-status hidden"></div>
-          <form id="shop-form">
-            <div class="form-group">
-              <label>Owner / Business KYC (Front & Back)</label>
-              <div class="upload-grid">
-                <div class="upload-box"><span>Front Image *</span><input type="file" id="as-kyc-front" accept="image/*" required class="form-control" /></div>
-                <div class="upload-box"><span>Back Image *</span><input type="file" id="as-kyc-back" accept="image/*" required class="form-control" /></div>
-              </div>
-            </div>
-            <div class="grid-2">
-              <div class="form-group"><label>Shop / Restaurant Name *</label><input type="text" id="as-name" class="form-control" required /></div>
-              <div class="form-group"><label>Owner Name *</label><input type="text" id="as-owner" class="form-control" required /></div>
-              <div class="form-group"><label>Mobile *</label><input type="tel" id="as-mobile" class="form-control" required pattern="[0-9]{10}" /></div>
-              <div class="form-group"><label>GST / FSSAI / PAN / Aadhaar *</label><input type="text" id="as-kyc-id" class="form-control" required /></div>
-            </div>
-            <button type="submit" class="btn btn-primary">Add & Approve Shop</button>
-          </form>
-        </div>
-      </div>
+      </section>
 
-      <div id="tab-support" class="tab-pane hidden">
+      <section id="tab-portals" class="tab-pane hidden">
         <div class="card">
-          <h3 style="margin-bottom:10px;">Help & Complaints</h3>
-          <div id="complaints-list"></div>
+          <h3>All Website & Portal URLs (Firebase RTDB Sync)</h3>
+          <div class="grid-2">
+            <div><label>Main Website URL</label><input id="url-main" /></div>
+            <div><label>Storefront URL</label><input id="url-store" /></div>
+            <div><label>Customer Portal</label><input id="url-customer" /></div>
+            <div><label>Shop / Restaurant Portal</label><input id="url-shop" /></div>
+            <div><label>Rider Portal</label><input id="url-rider" /></div>
+            <div><label>Support Portal</label><input id="url-support" /></div>
+            <div><label>Order Tracking Portal</label><input id="url-order" /></div>
+            <div><label>Firebase RTDB Endpoint</label><input id="url-rtdb" readonly /></div>
+          </div>
+          <button class="btn btn-success" style="margin-top:14px;" onclick="savePortals()">Save & Sync All Portals</button>
         </div>
-      </div>
-    </section>
-  </main>
+      </section>
 
-  <div id="img-modal" class="modal-bg hidden" onclick="this.classList.add('hidden')">
-    <div style="max-width:92vw;max-height:90vh;text-align:center;" onclick="event.stopPropagation()">
-      <img id="modal-img-el" src="" style="max-width:100%;max-height:78vh;border-radius:12px;border:2px solid #38bdf8;" alt="Document Preview" />
-      <div id="modal-img-cap" style="color:#f1f5f9;margin-top:8px;font-weight:700;font-size:14px;"></div>
-      <button type="button" class="btn btn-primary" style="margin-top:10px;" onclick="document.getElementById('img-modal').classList.add('hidden')">Close Preview</button>
-    </div>
+      <section id="tab-ondc" class="tab-pane hidden">
+        <div class="card">
+          <h3>ONDC Protocol Settings</h3>
+          <div class="grid-2">
+            <div><label>ONDC Role</label><select id="ondc-role"><option value="BOTH">BAP + BPP (Hybrid)</option><option value="BAP">BAP (Buyer App)</option><option value="BPP">BPP (Seller App)</option></select></div>
+            <div><label>Environment</label><select id="ondc-env"><option value="staging">Staging</option><option value="preprod">Pre-Prod</option><option value="prod">Production</option></select></div>
+            <div><label>Subscriber ID</label><input id="ondc-sub-id" value="vegadrop.in" /></div>
+            <div><label>Callback URL</label><input id="ondc-callback" /></div>
+            <div><label>Domain</label><input id="ondc-domain" value="ONDC:RET11" /></div>
+            <div><label>Signing Public Key</label><input id="ondc-key" placeholder="Ed25519 Public Key" /></div>
+          </div>
+          <button class="btn btn-success" style="margin-top:14px;" onclick="saveOndc()">Save ONDC Config</button>
+        </div>
+      </section>
+
+      <section id="tab-zones" class="tab-pane hidden">
+        <div class="card">
+          <h3>Local Hyperlocal Zones & International Settings</h3>
+          <div class="grid-2">
+            <div><label>Active Local Zones (comma separated)</label><input id="zone-list" value="Vijayawada Central, Benz Circle, Patamata, Guntur" /></div>
+            <div><label>Service Radius (km)</label><input id="zone-radius" type="number" value="15" /></div>
+            <div><label>Base Delivery Fee (INR)</label><input id="zone-base-fee" type="number" value="25" /></div>
+            <div><label>Per-KM Rate (INR)</label><input id="zone-km-rate" type="number" value="8" /></div>
+            <div><label>Country / Currency</label><input id="zone-currency" value="IN / INR" /></div>
+            <div><label>Timezone</label><input id="zone-tz" value="Asia/Kolkata" /></div>
+          </div>
+          <button class="btn btn-success" style="margin-top:14px;" onclick="saveZones()">Save Zones & Geo</button>
+        </div>
+      </section>
+
+      <section id="tab-business" class="tab-pane hidden">
+        <div class="card">
+          <h3>Business, Legal & Payment Gateways</h3>
+          <div class="grid-2">
+            <div><label>Legal Entity Name</label><input id="biz-name" value="Maddineni Technologies Private Limited" /></div>
+            <div><label>Udyam Registration</label><input id="biz-udyam" value="UDYAM-AP-20-0124693" /></div>
+            <div><label>WhatsApp OTP Template</label><input id="biz-wa-tpl" value="maddineni_tecnologes_pvt_ltd" /></div>
+            <div><label>Business UPI ID</label><input id="biz-upi" placeholder="vegadrop@upi" /></div>
+            <div><label>Razorpay Key ID</label><input id="biz-rzp" placeholder="rzp_live_..." /></div>
+            <div><label>Cashfree App ID</label><input id="biz-cf" placeholder="CF..." /></div>
+          </div>
+          <button class="btn btn-success" style="margin-top:14px;" onclick="saveBusiness()">Save Business & Legal</button>
+        </div>
+      </section>
+
+      <section id="tab-customers" class="tab-pane hidden"><div class="card"><h3>Registered Customers</h3><div id="list-customers"></div></div></section>
+      <section id="tab-riders" class="tab-pane hidden"><div class="card"><h3>Registered Riders</h3><div id="list-riders"></div></div></section>
+      <section id="tab-shops" class="tab-pane hidden"><div class="card"><h3>Shops & Restaurants</h3><div id="list-shops"></div></div></section>
+      <section id="tab-support" class="tab-pane hidden"><div class="card"><h3>Help & Complaints</h3><div id="list-support"></div></div></section>
+    </main>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <div id="toast" class="toast hidden">Saved & Synced!</div>
+
   <script>
-    const STORAGE_CUSTOMERS = 'vega_customers';
-    const STORAGE_RIDERS = 'vegadrop_riders';
-    const STORAGE_SHOPS = 'vega_shops';
-    const STORAGE_COMPLAINTS = 'vegadrop_complaints';
-    let currentLang = localStorage.getItem('vega_lang') || 'en';
+    const RTDB = (window.VEGA_CONFIG && window.VEGA_CONFIG.FIREBASE_RTDB_URL) || '';
+    const BASE_HOST = 'https://' + 'vegadrop.in';
 
-    const L = {
-      en: {
-        loginTitle: 'Admin Portal Login',
-        custList: 'Customer KYC Requests',
-        riderList: 'Rider Full KYC Requests',
-        ocrScanning: 'Scanning document & auto-filling details...',
-        ocrDone: 'Document scanned! Details auto-filled (editable).'
-      },
-      te: {
-        loginTitle: 'అడ్మిన్ పోర్టల్ లాగిన్',
-        custList: 'కస్టమర్ KYC అభ్యర్థనలు',
-        riderList: 'రైడర్ పూర్తి KYC అభ్యర్థనలు',
-        ocrScanning: 'డాక్యుమెంట్ స్కాన్ చేసి వివరాలు నింపుతున్నాము...',
-        ocrDone: 'డాక్యుమెంట్ స్కాన్ పూర్తయింది! వివరాలు నింపబడ్డాయి.'
-      }
-    };
-
-    function applyLang(lang) {
-      currentLang = lang;
-      localStorage.setItem('vega_lang', lang);
-      document.getElementById('lang-en').classList.toggle('active', lang === 'en');
-      document.getElementById('lang-te').classList.toggle('active', lang === 'te');
-      const s = L[lang] || L.en;
-      document.getElementById('lbl-login-title').textContent = s.loginTitle;
-      document.getElementById('lbl-cust-list').textContent = s.custList;
-      document.getElementById('lbl-rider-list').textContent = s.riderList;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 2600);
     }
 
-    function compressImage(file, maxW = 720) {
-      return new Promise((resolve) => {
-        if (!file) { resolve(''); return; }
-        const r = new FileReader();
-        r.onload = (ev) => {
-          const im = new Image();
-          im.onload = () => {
-            const sc = Math.min(1, maxW / im.width);
-            const c = document.createElement('canvas');
-            c.width = Math.round(im.width * sc);
-            c.height = Math.round(im.height * sc);
-            c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
-            resolve(c.toDataURL('image/jpeg', 0.72));
-          };
-          im.src = ev.target.result;
-        };
-        r.readAsDataURL(file);
-      });
-    }
-
-    async function adminOcr(file, statusId, fields, side, docType) {
-      const st = document.getElementById(statusId);
-      const s = L[currentLang] || L.en;
-      st.className = 'ocr-status';
-      st.textContent = s.ocrScanning + ' (' + L.en.ocrScanning + ' / ' + L.te.ocrScanning + ')';
-      st.classList.remove('hidden');
+    async function rtdbGet(path) {
+      if (!RTDB) return null;
       try {
-        if (window.Tesseract) {
-          const res = await window.Tesseract.recognize(file, 'eng');
-          const txt = (res && res.data && res.data.text) ? res.data.text : '';
-          const clean = txt.replace(/\r/g, '\n');
-          const lines = clean.split('\n').map(l => l.trim()).filter(Boolean);
-
-          const aad = clean.match(/\b(\d{4}\s?\d{4}\s?\d{4})\b/);
-          if (aad && fields.aadhaar) {
-            const el = document.getElementById(fields.aadhaar);
-            if (!el.value.trim()) el.value = aad[1].replace(/\s+/g, '').replace(/(\d{4})(\d{4})(\d{4})/, '$1 $2 $3');
-          }
-          const pan = clean.match(/\b([A-Z]{5}[0-9]{4}[A-Z])\b/);
-          if (pan && fields.pan) {
-            const el = document.getElementById(fields.pan);
-            if (!el.value.trim()) el.value = pan[1];
-          }
-          const dl = clean.match(/\b([A-Z]{2}[- ]?\d{2}[- ]?(?:19|20)?\d{2}[- ]?\d{5,9})\b/);
-          if (dl && fields.dl && docType === 'dl') {
-            const el = document.getElementById(fields.dl);
-            if (!el.value.trim()) el.value = dl[1].replace(/\s+/g, '');
-          }
-          const rc = clean.match(/\b([A-Z]{2}\s?\d{1,2}\s?[A-Z]{1,3}\s?\d{4})\b/);
-          if (rc && fields.rc && docType === 'rc') {
-            const el = document.getElementById(fields.rc);
-            if (!el.value.trim()) el.value = rc[1].replace(/\s+/g, '');
-          }
-          const dob = clean.match(/\b(\d{2})[\/\-](\d{2})[\/\-](\d{4})\b/);
-          if (dob && fields.dob) {
-            const el = document.getElementById(fields.dob);
-            if (!el.value) el.value = `${dob[3]}-${dob[2]}-${dob[1]}`;
-          }
-          if (fields.name && side === 'front') {
-            const el = document.getElementById(fields.name);
-            const ignore = /(government|india|unique|authority|income|tax|department|permanent|driving|licence|transport|registration|male|female|dob|birth|address)/i;
-            if (!el.value.trim()) {
-              for (const l of lines) {
-                const nm = l.replace(/[^a-zA-Z\s.]/g, '').trim();
-                if (nm.length >= 4 && nm.length <= 40 && !ignore.test(nm) && /[a-zA-Z]{3,}/.test(nm)) {
-                  el.value = nm; break;
-                }
-              }
-            }
-          }
-          const pin = clean.match(/\b([1-9][0-9]{5})\b/);
-          if (fields.address && (side === 'back' || pin)) {
-            const el = document.getElementById(fields.address);
-            if (!el.value.trim()) {
-              const idx = lines.findIndex(l => /(address|s\/o|d\/o|w\/o|c\/o)/i.test(l));
-              const addr = idx !== -1 ? lines.slice(idx, idx + 4).join(', ').replace(/address[:\s]*/i, '').trim() : (pin ? lines.slice(-4).join(', ') : '');
-              if (addr) el.value = addr;
-            }
-          }
-        }
-        st.classList.add('done');
-        st.textContent = s.ocrDone;
-      } catch (e) {
-        st.textContent = 'OCR ready - edit fields if needed.';
-      }
+        const r = await fetch(`${RTDB}/${path}.json`);
+        return r.ok ? await r.json() : null;
+      } catch { return null; }
     }
 
-    function openImgModal(src, cap) {
-      document.getElementById('modal-img-el').src = src;
-      document.getElementById('modal-img-cap').textContent = cap;
-      document.getElementById('img-modal').classList.remove('hidden');
+    async function rtdbPut(path, data) {
+      if (!RTDB) return false;
+      try {
+        const r = await fetch(`${RTDB}/${path}.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+        return r.ok;
+      } catch { return false; }
     }
 
-    function thumbHtml(src, label) {
-      if (!src) return '';
-      return `<div class="thumb-box" onclick="openImgModal('${src}','${label}')"><img src="${src}" alt="${label}" /><span>${label}</span></div>`;
-    }
-
-    function renderCustomers() {
-      const list = JSON.parse(localStorage.getItem(STORAGE_CUSTOMERS) || '[]');
-      const box = document.getElementById('customers-list');
-      if (!list.length) { box.innerHTML = '<p style="color:#94a3b8;font-size:13px;">No customer KYC submissions yet.</p>'; return; }
-      box.innerHTML = list.map(c => `
-        <div class="item-card">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <strong>${c.name} (${c.mobile})</strong>
-            <span class="badge badge-${c.status || 'pending'}">${(c.status || 'pending').toUpperCase()}</span>
-          </div>
-          <div style="font-size:12px;color:#94a3b8;margin-top:4px;">KYC ID: ${c.kycId || '-'} | Address: ${c.address || '-'}</div>
-          <div class="thumbs-row">
-            ${thumbHtml(c.kycDocFront || c.kycDocPhoto, 'Doc Front')}
-            ${thumbHtml(c.kycDocBack, 'Doc Back')}
-          </div>
-          <div style="display:flex;gap:8px;margin-top:10px;">
-            <button class="btn btn-primary" onclick="updateStatus('${STORAGE_CUSTOMERS}','${c.id}','approved')">Approve</button>
-            <button class="btn btn-danger" onclick="updateStatus('${STORAGE_CUSTOMERS}','${c.id}','rejected')">Reject</button>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    function renderRiders() {
-      const list = JSON.parse(localStorage.getItem(STORAGE_RIDERS) || '[]');
-      const box = document.getElementById('riders-list');
-      if (!list.length) { box.innerHTML = '<p style="color:#94a3b8;font-size:13px;">No rider KYC submissions yet.</p>'; return; }
-      box.innerHTML = list.map(r => `
-        <div class="item-card">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <strong>${r.name} (${r.mobile})</strong>
-            <span class="badge badge-${r.status || 'pending'}">${(r.status || 'pending').toUpperCase()}</span>
-          </div>
-          <div style="font-size:12px;color:#94a3b8;margin-top:4px;">
-            Aadhaar: ${r.aadhaarNo || '-'} | PAN: ${r.panNo || '-'} | DL: ${r.dlNo || '-'} | RC: ${r.rcNo || '-'}
-          </div>
-          <div class="thumbs-row">
-            ${thumbHtml(r.aadhaarFront || r.aadhaarPhoto, 'Aadhaar Front')}
-            ${thumbHtml(r.aadhaarBack, 'Aadhaar Back')}
-            ${thumbHtml(r.panPhoto, 'PAN Front')}
-            ${thumbHtml(r.dlFront || r.dlPhoto, 'DL Front')}
-            ${thumbHtml(r.dlBack, 'DL Back')}
-            ${thumbHtml(r.rcFront || r.rcPhoto, 'RC Front')}
-            ${thumbHtml(r.rcBack, 'RC Back')}
-            ${thumbHtml(r.selfiePhoto, 'Live Selfie')}
-          </div>
-          <div style="display:flex;gap:8px;margin-top:10px;">
-            <button class="btn btn-primary" onclick="updateStatus('${STORAGE_RIDERS}','${r.id}','approved')">Approve</button>
-            <button class="btn btn-danger" onclick="updateStatus('${STORAGE_RIDERS}','${r.id}','rejected')">Reject</button>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    function renderShops() {
-      const list = JSON.parse(localStorage.getItem(STORAGE_SHOPS) || '[]');
-      const box = document.getElementById('shops-list');
-      if (!list.length) { box.innerHTML = '<p style="color:#94a3b8;font-size:13px;">No shops added yet.</p>'; return; }
-      box.innerHTML = list.map(s => `
-        <div class="item-card">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <strong>${s.name} - ${s.owner || ''} (${s.mobile})</strong>
-            <span class="badge badge-${s.status || 'approved'}">${(s.status || 'approved').toUpperCase()}</span>
-          </div>
-          <div style="font-size:12px;color:#94a3b8;margin-top:4px;">ID: ${s.kycId || '-'}</div>
-          <div class="thumbs-row">
-            ${thumbHtml(s.kycDocFront || s.kycDocPhoto, 'Doc Front')}
-            ${thumbHtml(s.kycDocBack, 'Doc Back')}
-          </div>
-        </div>
-      `).join('');
-    }
-
-    function renderComplaints() {
-      const c1 = JSON.parse(localStorage.getItem(STORAGE_COMPLAINTS) || '[]');
-      const c2 = JSON.parse(localStorage.getItem('vega_help_requests') || '[]');
-      const all = [...c1, ...c2];
-      const box = document.getElementById('complaints-list');
-      if (!all.length) { box.innerHTML = '<p style="color:#94a3b8;font-size:13px;">No support tickets yet.</p>'; return; }
-      box.innerHTML = all.map(x => `<div class="item-card"><strong>${x.mobile}</strong> - ${x.subject || x.role || 'Support'}<div style="font-size:12px;color:#cbd5e1;margin-top:4px;">${x.message || x.issue}</div></div>`).join('');
-    }
-
-    function updateStatus(key, id, status) {
-      const list = JSON.parse(localStorage.getItem(key) || '[]');
-      const idx = list.findIndex(x => x.id === id);
-      if (idx >= 0) { list[idx].status = status; localStorage.setItem(key, JSON.stringify(list)); }
-      renderAll();
-    }
-
-    function renderAll() { renderCustomers(); renderRiders(); renderShops(); renderComplaints(); }
-
-    function switchAdminTab(tab, btn) {
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      if (btn) btn.classList.add('active');
+    function switchTab(tab, btn) {
       document.querySelectorAll('.tab-pane').forEach(p => p.classList.add('hidden'));
       document.getElementById('tab-' + tab).classList.remove('hidden');
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      document.getElementById('page-title').textContent = btn ? btn.textContent : tab.toUpperCase();
+      document.getElementById('sidebar').classList.remove('open');
     }
 
     function adminLogout() {
       localStorage.removeItem('vega_admin_session');
       document.getElementById('admin-dashboard').classList.add('hidden');
       document.getElementById('admin-login-card').classList.remove('hidden');
-      document.getElementById('btn-admin-logout').classList.add('hidden');
     }
 
     document.getElementById('admin-login-form').addEventListener('submit', (e) => {
@@ -499,129 +253,206 @@
       localStorage.setItem('vega_admin_session', document.getElementById('admin-name').value.trim() || 'ADMIN');
       document.getElementById('admin-login-card').classList.add('hidden');
       document.getElementById('admin-dashboard').classList.remove('hidden');
-      document.getElementById('btn-admin-logout').classList.remove('hidden');
-      renderAll();
+      initDashboard();
     });
 
-    document.getElementById('ac-kyc-front').addEventListener('change', (e) => {
-      if (e.target.files[0]) adminOcr(e.target.files[0], 'ocr-status-cust', { aadhaar: 'ac-kyc-id', pan: 'ac-kyc-id', name: 'ac-name', address: 'ac-address' }, 'front', 'aadhaar');
-    });
-    document.getElementById('ac-kyc-back').addEventListener('change', (e) => {
-      if (e.target.files[0]) adminOcr(e.target.files[0], 'ocr-status-cust', { aadhaar: 'ac-kyc-id', address: 'ac-address' }, 'back', 'aadhaar');
-    });
+    function updateCommPreview() {
+      const shop = parseFloat(document.getElementById('comm-shop').value) || 0;
+      const rider = parseFloat(document.getElementById('comm-rider').value) || 0;
+      const ondc = parseFloat(document.getElementById('comm-ondc').value) || 0;
+      const plat = parseFloat(document.getElementById('comm-platform').value) || 0;
+      const shopCut = (1000 * shop / 100).toFixed(0);
+      const ondcCut = (1000 * ondc / 100).toFixed(0);
+      const shopNet = (1000 - shopCut - ondcCut).toFixed(0);
+      document.getElementById('comm-preview').textContent =
+        `Shop Net: ₹${shopNet} | Vega Commission: ₹${shopCut} (${shop}%) | ONDC Fee: ₹${ondcCut} (${ondc}%) | Platform Fee: ₹${plat} | Rider Share: ${rider}% of delivery fee`;
+      document.getElementById('ov-shop-comm').textContent = shop + '%';
+      document.getElementById('ov-rider-comm').textContent = rider + '%';
+      document.getElementById('ov-ondc-fee').textContent = ondc + '%';
+    }
 
-    document.getElementById('ar-aadhaar-front').addEventListener('change', (e) => {
-      if (e.target.files[0]) adminOcr(e.target.files[0], 'ocr-status-rider', { aadhaar: 'ar-aadhaar', name: 'ar-name', dob: 'ar-dob', address: 'ar-address' }, 'front', 'aadhaar');
-    });
-    document.getElementById('ar-aadhaar-back').addEventListener('change', (e) => {
-      if (e.target.files[0]) adminOcr(e.target.files[0], 'ocr-status-rider', { aadhaar: 'ar-aadhaar', address: 'ar-address' }, 'back', 'aadhaar');
-    });
-    document.getElementById('ar-pan-front').addEventListener('change', (e) => {
-      if (e.target.files[0]) adminOcr(e.target.files[0], 'ocr-status-rider', { pan: 'ar-pan', name: 'ar-name', dob: 'ar-dob' }, 'front', 'pan');
-    });
-    document.getElementById('ar-dl-front').addEventListener('change', (e) => {
-      if (e.target.files[0]) adminOcr(e.target.files[0], 'ocr-status-rider', { dl: 'ar-dl', name: 'ar-name', dob: 'ar-dob' }, 'front', 'dl');
-    });
-    document.getElementById('ar-dl-back').addEventListener('change', (e) => {
-      if (e.target.files[0]) adminOcr(e.target.files[0], 'ocr-status-rider', { dl: 'ar-dl', address: 'ar-address' }, 'back', 'dl');
-    });
-    document.getElementById('ar-rc-front').addEventListener('change', (e) => {
-      if (e.target.files[0]) adminOcr(e.target.files[0], 'ocr-status-rider', { rc: 'ar-rc', name: 'ar-name' }, 'front', 'rc');
-    });
-    document.getElementById('ar-rc-back').addEventListener('change', (e) => {
-      if (e.target.files[0]) adminOcr(e.target.files[0], 'ocr-status-rider', { rc: 'ar-rc', address: 'ar-address' }, 'back', 'rc');
-    });
+    async function saveCommission() {
+      const cfg = {
+        vegaAppPlatformFeePct: parseFloat(document.getElementById('comm-shop').value) || 12,
+        shopCommissionPct: parseFloat(document.getElementById('comm-shop').value) || 12,
+        riderDeliverySharePct: parseFloat(document.getElementById('comm-rider').value) || 85,
+        ondcNetworkFeePct: parseFloat(document.getElementById('comm-ondc').value) || 3,
+        platformFeeInr: parseFloat(document.getElementById('comm-platform').value) || 5,
+        seatMonthlyFeeInr: parseFloat(document.getElementById('comm-seat').value) || 299,
+        minWalletBalanceInr: parseFloat(document.getElementById('comm-wallet').value) || 50,
+        updatedAt: new Date().toISOString()
+      };
+      localStorage.setItem('vega_commission_config', JSON.stringify(cfg));
+      await rtdbPut('pilotState/commissionConfig', cfg);
+      await rtdbPut('ecosystemConfig/commissions', cfg);
+      showToast('Commission settings synced to all portals!');
+    }
 
-    document.getElementById('as-kyc-front').addEventListener('change', (e) => {
-      if (e.target.files[0]) adminOcr(e.target.files[0], 'ocr-status-shop', { aadhaar: 'as-kyc-id', pan: 'as-kyc-id', name: 'as-owner' }, 'front', 'aadhaar');
-    });
-    document.getElementById('as-kyc-back').addEventListener('change', (e) => {
-      if (e.target.files[0]) adminOcr(e.target.files[0], 'ocr-status-shop', { aadhaar: 'as-kyc-id' }, 'back', 'aadhaar');
-    });
+    async function savePortals() {
+      const portals = {
+        main: document.getElementById('url-main').value.trim(),
+        store: document.getElementById('url-store').value.trim(),
+        customer: document.getElementById('url-customer').value.trim(),
+        shop: document.getElementById('url-shop').value.trim(),
+        rider: document.getElementById('url-rider').value.trim(),
+        support: document.getElementById('url-support').value.trim(),
+        order: document.getElementById('url-order').value.trim(),
+        rtdb: document.getElementById('url-rtdb').value.trim(),
+        updatedAt: new Date().toISOString()
+      };
+      await rtdbPut('ecosystemConfig/portals', portals);
+      showToast('Portal URLs synced to Firebase!');
+    }
 
-    document.getElementById('add-customer-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const f = await compressImage(document.getElementById('ac-kyc-front').files[0]);
-      const b = await compressImage(document.getElementById('ac-kyc-back').files[0]);
-      const list = JSON.parse(localStorage.getItem(STORAGE_CUSTOMERS) || '[]');
-      list.push({
-        id: 'cust_' + Date.now(),
-        name: document.getElementById('ac-name').value.trim(),
-        mobile: document.getElementById('ac-mobile').value.trim(),
-        kycId: document.getElementById('ac-kyc-id').value.trim(),
-        address: document.getElementById('ac-address').value.trim(),
-        kycDocPhoto: f, kycDocFront: f, kycDocBack: b,
-        status: 'approved', submittedAt: new Date().toLocaleString()
+    async function saveOndc() {
+      const ondc = {
+        role: document.getElementById('ondc-role').value,
+        env: document.getElementById('ondc-env').value,
+        subscriberId: document.getElementById('ondc-sub-id').value.trim(),
+        callbackUrl: document.getElementById('ondc-callback').value.trim(),
+        domain: document.getElementById('ondc-domain').value.trim(),
+        publicKey: document.getElementById('ondc-key').value.trim(),
+        updatedAt: new Date().toISOString()
+      };
+      await rtdbPut('ecosystemConfig/ondc', ondc);
+      showToast('ONDC settings saved!');
+    }
+
+    async function saveZones() {
+      const zones = {
+        zones: document.getElementById('zone-list').value.split(',').map(s => s.trim()).filter(Boolean),
+        radiusKm: parseFloat(document.getElementById('zone-radius').value) || 15,
+        baseFeeInr: parseFloat(document.getElementById('zone-base-fee').value) || 25,
+        perKmRateInr: parseFloat(document.getElementById('zone-km-rate').value) || 8,
+        currency: document.getElementById('zone-currency').value.trim(),
+        timezone: document.getElementById('zone-tz').value.trim(),
+        updatedAt: new Date().toISOString()
+      };
+      await rtdbPut('ecosystemConfig/zones', zones);
+      showToast('Zones & International settings saved!');
+    }
+
+    async function saveBusiness() {
+      const biz = {
+        legalName: document.getElementById('biz-name').value.trim(),
+        udyam: document.getElementById('biz-udyam').value.trim(),
+        whatsappTemplate: document.getElementById('biz-wa-tpl').value.trim(),
+        upiId: document.getElementById('biz-upi').value.trim(),
+        razorpayKey: document.getElementById('biz-rzp').value.trim(),
+        cashfreeAppId: document.getElementById('biz-cf').value.trim(),
+        updatedAt: new Date().toISOString()
+      };
+      await rtdbPut('ecosystemConfig/business', biz);
+      showToast('Business & Legal settings saved!');
+    }
+
+    async function syncAllToFirebase() {
+      await Promise.all([saveCommission(), savePortals(), saveOndc(), saveZones(), saveBusiness()]);
+      showToast('Full Ecosystem Synced to Firebase!');
+    }
+
+    function renderList(elId, items, formatter) {
+      const el = document.getElementById(elId);
+      if (!items || !items.length) {
+        el.innerHTML = '<p style="color:var(--muted);font-size:13px;">No records found.</p>';
+        return;
+      }
+      el.innerHTML = items.map(formatter).join('');
+    }
+
+    function renderSupport(tickets) {
+      renderList('list-support', tickets, (t) => {
+        const phone = t.mobile || t.phone || t.user || 'Support';
+        const role = t.role || t.category || 'Support';
+        const msg = t.issue || t.message || t.description || t.subject || t.query || t.details || 'General Support Ticket';
+        const status = t.status || 'Open';
+        return `<div class="list-row">
+          <div><strong>${phone} - ${role}</strong><div style="color:var(--muted);font-size:13px;margin-top:2px;">${msg}</div></div>
+          <span class="badge badge-ok">${status}</span>
+        </div>`;
       });
-      localStorage.setItem(STORAGE_CUSTOMERS, JSON.stringify(list));
-      e.target.reset();
-      renderCustomers();
-    });
+    }
 
-    document.getElementById('rider-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const af = await compressImage(document.getElementById('ar-aadhaar-front').files[0]);
-      const ab = await compressImage(document.getElementById('ar-aadhaar-back').files[0]);
-      const pf = await compressImage(document.getElementById('ar-pan-front').files[0]);
-      const df = await compressImage(document.getElementById('ar-dl-front').files[0]);
-      const db = await compressImage(document.getElementById('ar-dl-back').files[0]);
-      const rf = await compressImage(document.getElementById('ar-rc-front').files[0]);
-      const rb = await compressImage(document.getElementById('ar-rc-back').files[0]);
-      const sf = await compressImage(document.getElementById('ar-selfie').files[0]);
-      const list = JSON.parse(localStorage.getItem(STORAGE_RIDERS) || '[]');
-      list.push({
-        id: 'rider_' + Date.now(),
-        name: document.getElementById('ar-name').value.trim(),
-        mobile: document.getElementById('ar-mobile').value.trim(),
-        dob: document.getElementById('ar-dob').value,
-        address: document.getElementById('ar-address').value.trim(),
-        aadhaarNo: document.getElementById('ar-aadhaar').value.trim(),
-        panNo: document.getElementById('ar-pan').value.trim(),
-        dlNo: document.getElementById('ar-dl').value.trim(),
-        rcNo: document.getElementById('ar-rc').value.trim(),
-        aadhaarPhoto: af, aadhaarFront: af, aadhaarBack: ab,
-        panPhoto: pf,
-        dlPhoto: df, dlFront: df, dlBack: db,
-        rcPhoto: rf, rcFront: rf, rcBack: rb,
-        selfiePhoto: sf,
-        status: 'approved', submittedAt: new Date().toLocaleString()
-      });
-      localStorage.setItem(STORAGE_RIDERS, JSON.stringify(list));
-      e.target.reset();
-      renderRiders();
-    });
+    async function initDashboard() {
+      document.getElementById('url-main').value = BASE_HOST;
+      document.getElementById('url-store').value = 'https://' + 'store.vegadrop.in';
+      document.getElementById('url-customer').value = BASE_HOST + '/customer.html';
+      document.getElementById('url-shop').value = BASE_HOST + '/shop.html';
+      document.getElementById('url-rider').value = BASE_HOST + '/rider.html';
+      document.getElementById('url-support').value = BASE_HOST + '/support.html';
+      document.getElementById('url-order').value = BASE_HOST + '/order.html';
+      document.getElementById('url-rtdb').value = RTDB || 'Loaded from vega-config.js';
+      document.getElementById('ondc-callback').value = BASE_HOST + '/ondc/callback';
+      updateCommPreview();
 
-    document.getElementById('shop-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const f = await compressImage(document.getElementById('as-kyc-front').files[0]);
-      const b = await compressImage(document.getElementById('as-kyc-back').files[0]);
-      const list = JSON.parse(localStorage.getItem(STORAGE_SHOPS) || '[]');
-      list.push({
-        id: 'shop_' + Date.now(),
-        name: document.getElementById('as-name').value.trim(),
-        owner: document.getElementById('as-owner').value.trim(),
-        mobile: document.getElementById('as-mobile').value.trim(),
-        kycId: document.getElementById('as-kyc-id').value.trim(),
-        kycDocPhoto: f, kycDocFront: f, kycDocBack: b,
-        status: 'approved', submittedAt: new Date().toLocaleString()
-      });
-      localStorage.setItem(STORAGE_SHOPS, JSON.stringify(list));
-      e.target.reset();
-      renderShops();
-    });
+      const [comm, portals, ondc, zones, biz, rtdbSupport] = await Promise.all([
+        rtdbGet('pilotState/commissionConfig'),
+        rtdbGet('ecosystemConfig/portals'),
+        rtdbGet('ecosystemConfig/ondc'),
+        rtdbGet('ecosystemConfig/zones'),
+        rtdbGet('ecosystemConfig/business'),
+        rtdbGet('supportTickets')
+      ]);
+
+      if (comm) {
+        document.getElementById('comm-shop').value = comm.shopCommissionPct ?? comm.vegaAppPlatformFeePct ?? 12;
+        document.getElementById('comm-rider').value = comm.riderDeliverySharePct ?? 85;
+        document.getElementById('comm-ondc').value = comm.ondcNetworkFeePct ?? 3;
+        document.getElementById('comm-platform').value = comm.platformFeeInr ?? 5;
+        document.getElementById('comm-seat').value = comm.seatMonthlyFeeInr ?? 299;
+        document.getElementById('comm-wallet').value = comm.minWalletBalanceInr ?? 50;
+        updateCommPreview();
+      }
+      if (portals) {
+        if (portals.main) document.getElementById('url-main').value = portals.main;
+        if (portals.store) document.getElementById('url-store').value = portals.store;
+        if (portals.customer) document.getElementById('url-customer').value = portals.customer;
+        if (portals.shop) document.getElementById('url-shop').value = portals.shop;
+        if (portals.rider) document.getElementById('url-rider').value = portals.rider;
+        if (portals.support) document.getElementById('url-support').value = portals.support;
+        if (portals.order) document.getElementById('url-order').value = portals.order;
+      }
+      if (ondc) {
+        if (ondc.role) document.getElementById('ondc-role').value = ondc.role;
+        if (ondc.env) document.getElementById('ondc-env').value = ondc.env;
+        if (ondc.subscriberId) document.getElementById('ondc-sub-id').value = ondc.subscriberId;
+        if (ondc.callbackUrl) document.getElementById('ondc-callback').value = ondc.callbackUrl;
+        if (ondc.domain) document.getElementById('ondc-domain').value = ondc.domain;
+        if (ondc.publicKey) document.getElementById('ondc-key').value = ondc.publicKey;
+      }
+      if (zones) {
+        if (Array.isArray(zones.zones)) document.getElementById('zone-list').value = zones.zones.join(', ');
+        if (zones.radiusKm) document.getElementById('zone-radius').value = zones.radiusKm;
+        if (zones.baseFeeInr) document.getElementById('zone-base-fee').value = zones.baseFeeInr;
+        if (zones.perKmRateInr) document.getElementById('zone-km-rate').value = zones.perKmRateInr;
+      }
+      if (biz) {
+        if (biz.legalName) document.getElementById('biz-name').value = biz.legalName;
+        if (biz.udyam) document.getElementById('biz-udyam').value = biz.udyam;
+        if (biz.whatsappTemplate) document.getElementById('biz-wa-tpl').value = biz.whatsappTemplate;
+        if (biz.upiId) document.getElementById('biz-upi').value = biz.upiId;
+        if (biz.razorpayKey) document.getElementById('biz-rzp').value = biz.razorpayKey;
+        if (biz.cashfreeAppId) document.getElementById('biz-cf').value = biz.cashfreeAppId;
+      }
+
+      const customers = JSON.parse(localStorage.getItem('vega_customers') || '[]');
+      const riders = JSON.parse(localStorage.getItem('vega_riders') || '[]');
+      const shops = JSON.parse(localStorage.getItem('vega_shops') || '[]');
+      const localSupport = JSON.parse(localStorage.getItem('vega_support_tickets') || '[]');
+      const supportList = rtdbSupport ? Object.values(rtdbSupport) : localSupport;
+
+      renderList('list-customers', customers, c => `<div class="list-row"><div><strong>${c.name || 'Customer'}</strong> (${c.mobile || ''})</div><span class="badge badge-ok">${c.status || 'Active'}</span></div>`);
+      renderList('list-riders', riders, r => `<div class="list-row"><div><strong>${r.name || 'Rider'}</strong> (${r.mobile || ''})</div><span class="badge badge-ok">${r.status || 'approved'}</span></div>`);
+      renderList('list-shops', shops, s => `<div class="list-row"><div><strong>${s.name || 'Shop'}</strong> (${s.mobile || ''})</div><span class="badge badge-ok">${s.status || 'approved'}</span></div>`);
+      renderSupport(supportList);
+    }
 
     window.addEventListener('DOMContentLoaded', () => {
-      applyLang(currentLang);
       if (localStorage.getItem('vega_admin_session')) {
         document.getElementById('admin-login-card').classList.add('hidden');
         document.getElementById('admin-dashboard').classList.remove('hidden');
-        document.getElementById('btn-admin-logout').classList.remove('hidden');
-        renderAll();
+        initDashboard();
       }
-      setTimeout(() => {
-        const sp = document.getElementById('splash-screen');
-        if (sp) { sp.style.opacity = '0'; setTimeout(() => sp.classList.add('hidden'), 400); }
-      }, 700);
     });
   </script>
 </body>
