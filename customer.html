@@ -2,280 +2,1001 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VegaMart • Express Delivery &amp; Live Partner Stores</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>VegaDrop • 12 Min Super App • Vijayawada</title>
   <script src="vega-config.js" onerror="void 0"></script>
   <style>
     :root {
-      --bg: #0b1120; --surface: #131c31; --card: #1a2540; --border: rgba(255,255,255,0.1);
-      --text: #f1f5f9; --muted: #94a3b8; --primary: #22c55e; --accent: #38bdf8;
-      --warn: #f59e0b; --danger: #ef4444; --radius: 14px;
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #0c831f;
+      --primary-dark: #096617;
+      --accent: #f8cb46;
+      --purple: #5f259f;
+      --danger: #ef4444;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      --radius: 16px;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
-    .topbar { position: sticky; top: 0; z-index: 50; background: var(--surface); border-bottom: 1px solid var(--border); padding: 14px 20px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
-    .brand h1 { font-size: 20px; font-weight: 800; color: var(--primary); }
-    .brand p { font-size: 12px; color: var(--muted); }
-    .cart-trigger { background: var(--primary); color: #0b1120; border: none; padding: 10px 16px; border-radius: 10px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
-    .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
-    .controls { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; align-items: center; }
-    .search-box { flex: 1; min-width: 240px; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 14px; }
-    .cats { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
-    .cat-btn { padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); font-weight: 600; font-size: 13px; cursor: pointer; }
-    .cat-btn.active { background: var(--primary); color: #0b1120; border-color: var(--primary); }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 16px; }
-    .store-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
-    .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; background: rgba(56,189,248,.15); color: var(--accent); }
-    .badge.live { background: rgba(34,197,94,.15); color: var(--primary); }
-    .store-actions { display: flex; gap: 8px; align-items: center; justify-content: space-between; margin-top: 6px; }
-    .btn { padding: 9px 14px; border-radius: 8px; border: none; font-weight: 700; cursor: pointer; font-size: 13px; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
-    .btn-primary { background: var(--primary); color: #0b1120; }
-    .btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--text); }
-    .drawer-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 90; display: none; }
-    .drawer-backdrop.open { display: block; }
-    .drawer { position: fixed; top: 0; right: -420px; width: 100%; max-width: 400px; height: 100vh; background: var(--surface); border-left: 1px solid var(--border); z-index: 100; transition: right 0.25s ease; display: flex; flex-direction: column; padding: 18px; overflow-y: auto; }
-    .drawer.open { right: 0; }
-    .drawer-head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 12px; border-bottom: 1px solid var(--border); margin-bottom: 12px; }
-    .cart-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
-    .qty-ctrl { display: inline-flex; align-items: center; gap: 6px; }
-    .qty-ctrl button { width: 26px; height: 26px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--text); cursor: pointer; font-weight: 700; }
-    input, textarea { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 13px; margin-top: 6px; }
-    .summary { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); font-size: 14px; display: flex; flex-direction: column; gap: 6px; }
-    .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--primary); color: #0b1120; padding: 10px 18px; border-radius: 999px; font-weight: 800; display: none; z-index: 200; }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding-bottom: 84px;
+      line-height: 1.4;
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; border: none; background: none; }
+
+    /* Top Header & Sticky Search */
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: linear-gradient(135deg, #0c831f 0%, #15803d 60%, #166534 100%);
+      color: #fff;
+      padding: 12px 16px 14px;
+      box-shadow: 0 4px 20px rgba(12, 131, 31, 0.22);
+    }
+    .header-row {
+      max-width: 1100px;
+      margin: 0 auto 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .header-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .menu-btn {
+      width: 38px; height: 38px; border-radius: 12px;
+      background: rgba(255,255,255,0.16); color: #fff;
+      font-size: 20px; display: grid; place-items: center; flex-shrink: 0;
+    }
+    .eta-box { min-width: 0; }
+    .eta-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 11px; font-weight: 800; letter-spacing: 0.4px;
+      background: var(--accent); color: #111827;
+      padding: 2px 8px; border-radius: 999px; margin-bottom: 2px;
+    }
+    .loc-line {
+      font-size: 14px; font-weight: 700; white-space: nowrap;
+      overflow: hidden; text-overflow: ellipsis;
+    }
+    .header-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .wallet-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(255,255,255,0.18); backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.28);
+      color: #fff; padding: 7px 12px; border-radius: 999px;
+      font-size: 13px; font-weight: 800;
+    }
+    .lang-mini {
+      background: rgba(0,0,0,0.22); color: #fff;
+      padding: 7px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
+    }
+    .search-wrap {
+      max-width: 1100px; margin: 0 auto; position: relative;
+    }
+    .search-input {
+      width: 100%; padding: 11px 16px 11px 40px;
+      border-radius: 12px; border: none; outline: none;
+      background: #fff; color: var(--ink); font-size: 14px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+    .search-icon {
+      position: absolute; left: 13px; top: 50%; transform: translateY(-50%);
+      font-size: 15px; color: var(--muted); pointer-events: none;
+    }
+
+    /* Main Container */
+    .container { max-width: 1100px; margin: 0 auto; padding: 14px 14px 24px; }
+
+    /* Live Order Tracker Banner */
+    .live-tracker {
+      display: none;
+      background: linear-gradient(90deg, #5f259f, #7c3aed);
+      color: #fff; border-radius: var(--radius);
+      padding: 12px 14px; margin-bottom: 14px;
+      box-shadow: var(--shadow);
+      align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .live-tracker.active { display: flex; }
+    .tracker-pulse {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: #4ade80; box-shadow: 0 0 0 4px rgba(74,222,128,0.3);
+      flex-shrink: 0;
+    }
+
+    /* Hero Promo Banner */
+    .hero-banner {
+      background: linear-gradient(120deg, #111827 0%, #1e293b 55%, #0c831f 100%);
+      color: #fff; border-radius: 18px; padding: 18px;
+      margin-bottom: 18px; display: flex; align-items: center;
+      justify-content: space-between; gap: 12px; box-shadow: var(--shadow);
+    }
+    .hero-tag {
+      display: inline-block; background: var(--accent); color: #111827;
+      font-size: 11px; font-weight: 800; padding: 3px 9px;
+      border-radius: 999px; margin-bottom: 6px;
+    }
+    .hero-banner h2 { font-size: 19px; font-weight: 800; margin-bottom: 4px; }
+    .hero-banner p { font-size: 12.5px; color: #cbd5e1; }
+    .hero-cta {
+      background: var(--accent); color: #111827; font-weight: 800;
+      font-size: 12.5px; padding: 9px 14px; border-radius: 10px; flex-shrink: 0;
+    }
+
+    /* Section Headings */
+    .sec-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin: 18px 0 10px;
+    }
+    .sec-head h3 { font-size: 16px; font-weight: 800; color: var(--ink); }
+    .sec-head span { font-size: 12px; color: var(--primary); font-weight: 700; cursor: pointer; }
+
+    /* 8-Tile Super-App Services Grid */
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 520px) {
+      .services-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .service-tile {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 12px 10px; text-align: center;
+      box-shadow: 0 2px 8px rgba(15,23,42,0.03);
+      transition: transform 0.15s, border-color 0.15s;
+    }
+    .service-tile:active { transform: scale(0.97); }
+    .service-tile.active { border-color: var(--primary); background: #f0fdf4; }
+    .service-ico {
+      width: 44px; height: 44px; border-radius: 12px;
+      margin: 0 auto 8px; display: grid; place-items: center;
+      font-size: 22px; background: #f1f5f9;
+    }
+    .service-title { font-size: 12.5px; font-weight: 700; color: var(--ink); }
+    .service-sub { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+
+    /* Partner Shops & Online Websites */
+    .partners-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 12px;
+    }
+    .partner-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 13px; box-shadow: 0 2px 8px rgba(15,23,42,0.04);
+      display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+    }
+    .partner-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .partner-name { font-size: 14.5px; font-weight: 800; }
+    .partner-cat {
+      font-size: 10.5px; font-weight: 700; padding: 2px 8px;
+      border-radius: 999px; background: #ecfdf5; color: var(--primary);
+    }
+    .partner-url { font-size: 11.5px; color: var(--purple); font-weight: 600; word-break: break-all; }
+    .partner-actions { display: flex; gap: 8px; }
+    .btn-visit {
+      flex: 1; text-align: center; background: #f3e8ff; color: var(--purple);
+      font-size: 12px; font-weight: 800; padding: 8px; border-radius: 10px;
+    }
+    .btn-shop {
+      flex: 1; text-align: center; background: var(--primary); color: #fff;
+      font-size: 12px; font-weight: 800; padding: 8px; border-radius: 10px;
+    }
+
+    /* Category Pills */
+    .cat-pills {
+      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px;
+      scrollbar-width: none;
+    }
+    .cat-pills::-webkit-scrollbar { display: none; }
+    .cat-pill {
+      white-space: nowrap; padding: 7px 14px; border-radius: 999px;
+      background: var(--surface); border: 1px solid var(--border);
+      font-size: 12.5px; font-weight: 700; color: var(--muted);
+    }
+    .cat-pill.active {
+      background: var(--ink); color: #fff; border-color: var(--ink);
+    }
+
+    /* Flash Deals & Product Grid */
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(162px, 1fr));
+      gap: 12px; margin-top: 8px;
+    }
+    .prod-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 11px; position: relative;
+      display: flex; flex-direction: column; justify-content: space-between;
+      box-shadow: 0 2px 8px rgba(15,23,42,0.03);
+    }
+    .disc-badge {
+      position: absolute; top: 8px; left: 8px;
+      background: #2563eb; color: #fff; font-size: 10px; font-weight: 800;
+      padding: 2px 7px; border-radius: 6px;
+    }
+    .prod-img {
+      height: 82px; border-radius: 10px; background: #f8fafc;
+      display: grid; place-items: center; font-size: 40px; margin-bottom: 8px;
+    }
+    .prod-rating {
+      display: inline-flex; align-items: center; gap: 3px;
+      font-size: 10.5px; font-weight: 700; color: #0c831f;
+      background: #dcfce7; padding: 1px 6px; border-radius: 5px; width: fit-content;
+    }
+    .prod-title { font-size: 13px; font-weight: 700; margin: 5px 0 2px; }
+    .prod-unit { font-size: 11px; color: var(--muted); margin-bottom: 8px; }
+    .prod-bottom { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .price-now { font-size: 14px; font-weight: 800; }
+    .price-mrp { font-size: 11px; color: var(--muted); text-decoration: line-through; margin-left: 4px; }
+    .add-btn {
+      border: 1px solid var(--primary); color: var(--primary);
+      background: #f0fdf4; font-weight: 800; font-size: 12px;
+      padding: 5px 12px; border-radius: 8px;
+    }
+    .stepper {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--primary); color: #fff; border-radius: 8px;
+      padding: 4px 8px; font-size: 12px; font-weight: 800;
+    }
+    .stepper button { color: #fff; font-weight: 900; font-size: 14px; padding: 0 2px; }
+
+    /* Fixed Bottom Navigation */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 65;
+      background: #fff; border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px 8px; box-shadow: 0 -4px 16px rgba(15,23,42,0.06);
+    }
+    .nav-item {
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      font-size: 10.5px; font-weight: 700; color: var(--muted); position: relative;
+    }
+    .nav-item.active { color: var(--primary); }
+    .nav-ico { font-size: 18px; }
+    .cart-dot {
+      position: absolute; top: -2px; right: 18%;
+      background: var(--primary); color: #fff; font-size: 10px; font-weight: 800;
+      padding: 1px 5px; border-radius: 999px;
+    }
+
+    /* Slide-out Menu Drawer & Slide-over Cart & Modals */
+    .overlay {
+      display: none; position: fixed; inset: 0; z-index: 90;
+      background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(2px);
+    }
+    .overlay.open { display: block; }
+    .drawer-left {
+      position: fixed; top: 0; bottom: 0; left: 0; width: 300px; max-width: 86vw;
+      background: #fff; z-index: 100; transform: translateX(-100%);
+      transition: transform 0.24s ease; display: flex; flex-direction: column;
+      overflow-y: auto;
+    }
+    .drawer-left.open { transform: translateX(0); }
+    .drawer-head {
+      background: linear-gradient(135deg, #0c831f, #166534);
+      color: #fff; padding: 18px 16px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .drawer-list { padding: 10px; display: flex; flex-direction: column; gap: 4px; }
+    .drawer-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 11px 12px; border-radius: 10px; font-size: 13.5px; font-weight: 700;
+      color: var(--ink); text-align: left;
+    }
+    .drawer-item:hover { background: #f1f5f9; }
+
+    .drawer-right {
+      position: fixed; top: 0; bottom: 0; right: 0; width: 380px; max-width: 96vw;
+      background: #fff; z-index: 100; transform: translateX(100%);
+      transition: transform 0.24s ease; display: flex; flex-direction: column;
+    }
+    .drawer-right.open { transform: translateX(0); }
+    .modal-box {
+      display: none; position: fixed; top: 50%; left: 50%;
+      transform: translate(-50%, -50%); width: 440px; max-width: 94vw;
+      max-height: 86vh; overflow-y: auto; background: #fff;
+      border-radius: 18px; z-index: 105; padding: 18px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.28);
+    }
+    .modal-box.open { display: block; }
+    .modal-head {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-bottom: 10px; border-bottom: 1px solid var(--border); margin-bottom: 12px;
+    }
+    .close-x {
+      width: 30px; height: 30px; border-radius: 50%; background: #f1f5f9;
+      font-weight: 800; font-size: 15px; display: grid; place-items: center;
+    }
+
+    /* Wallet & Checkout Controls */
+    .wallet-hero {
+      background: linear-gradient(135deg, #5f259f, #3b0764);
+      color: #fff; border-radius: 14px; padding: 16px; margin-bottom: 12px;
+    }
+    .quick-amts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 10px 0 14px; }
+    .amt-btn {
+      background: #f3e8ff; color: var(--purple); font-weight: 800;
+      font-size: 12.5px; padding: 9px 4px; border-radius: 10px;
+    }
+    .ledger-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 0; border-bottom: 1px dashed var(--border); font-size: 12.5px;
+    }
+    .bill-row {
+      display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px;
+    }
+    .pay-opt {
+      display: flex; align-items: center; justify-content: space-between;
+      border: 1px solid var(--border); border-radius: 10px; padding: 10px;
+      margin-bottom: 7px; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .pay-opt.selected { border-color: var(--primary); background: #f0fdf4; }
+    .primary-btn {
+      width: 100%; background: var(--primary); color: #fff;
+      font-size: 14px; font-weight: 800; padding: 12px; border-radius: 12px;
+    }
+    .toast {
+      position: fixed; bottom: 78px; left: 50%; transform: translateX(-50%);
+      background: #0f172a; color: #fff; padding: 9px 16px; border-radius: 999px;
+      font-size: 12.5px; font-weight: 700; z-index: 120; display: none;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+    }
+    .toast.show { display: block; }
   </style>
 </head>
 <body>
-<header class="topbar">
-  <div class="brand">
-    <h1>VegaMart • Express Delivery &amp; Live Partner Stores</h1>
-    <p id="sync-info">Syncing live partner stores...</p>
-  </div>
-  <div style="display:flex;gap:10px;align-items:center;">
-    <button class="btn btn-ghost" onclick="syncStores()">Refresh</button>
-    <button class="cart-trigger" onclick="toggleCart(true)">Cart (<span id="cart-count">0</span>)</button>
-  </div>
-</header>
 
-<main class="container">
-  <div class="controls">
-    <input id="search-input" class="search-box" placeholder="Search partner stores, Shescale URLs, or categories..." oninput="renderStores()" />
-  </div>
-  <div class="cats" id="cat-filters">
-    <button class="cat-btn active" onclick="setCat('All', this)">All</button>
-    <button class="cat-btn" onclick="setCat('Groceries', this)">Groceries</button>
-    <button class="cat-btn" onclick="setCat('Food', this)">Food</button>
-    <button class="cat-btn" onclick="setCat('Pharmacy', this)">Pharmacy</button>
-    <button class="cat-btn" onclick="setCat('Electronics', this)">Electronics</button>
-    <button class="cat-btn" onclick="setCat('Fashion', this)">Fashion</button>
-    <button class="cat-btn" onclick="setCat('Logistics', this)">Logistics</button>
-  </div>
-  <div class="grid" id="store-grid"></div>
-</main>
+  <!-- Top Header -->
+  <header class="top-header">
+    <div class="header-row">
+      <div class="header-left">
+        <button class="menu-btn" onclick="openMenu()" aria-label="Open menu">☰</button>
+        <div class="eta-box">
+          <div class="eta-badge">⚡ 12 MINS • VIJAYAWADA</div>
+          <div class="loc-line" id="headerLoc">Benz Circle, Vijayawada ▾</div>
+        </div>
+      </div>
+      <div class="header-right">
+        <button class="lang-mini" id="langBtn" onclick="toggleLang()">EN / తెలుగు</button>
+        <button class="wallet-pill" onclick="openModal('walletModal')">
+          <span>💳</span> <span id="headerWallet">₹250</span>
+        </button>
+      </div>
+    </div>
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input id="searchInput" class="search-input" type="text" placeholder="Search groceries, biryani, pharmacy, Shescale, shops..." oninput="renderAll()" />
+    </div>
+  </header>
 
-<div id="backdrop" class="drawer-backdrop" onclick="toggleCart(false)"></div>
-<aside id="cart-drawer" class="drawer">
-  <div class="drawer-head">
-    <h2>Your Express Cart</h2>
-    <button class="btn btn-ghost" onclick="toggleCart(false)">Close</button>
-  </div>
-  <div id="cart-items"></div>
-  <div style="display:flex;gap:8px;margin-top:12px;">
-    <input id="promo-input" placeholder="Promo code (try VEGA50)" style="margin-top:0;" />
-    <button class="btn btn-ghost" onclick="applyPromo()">Apply</button>
-  </div>
-  <div id="promo-msg" style="font-size:12px;color:var(--primary);margin-top:4px;"></div>
-  <div class="summary" id="cart-summary"></div>
-  <form id="checkout-form" onsubmit="placeOrder(event)" style="margin-top:14px;">
-    <input id="c-name" placeholder="Full Name" required />
-    <input id="c-phone" placeholder="Phone Number" required />
-    <textarea id="c-addr" rows="2" placeholder="Delivery Address" required></textarea>
-    <button type="submit" class="btn btn-primary" style="width:100%;margin-top:10px;padding:12px;">Place Instant Order</button>
-  </form>
-</aside>
-<div id="toast" class="toast"></div>
-
-<script>
-  const getRtdb = () => (window.VEGA_CONFIG && window.VEGA_CONFIG.FIREBASE_RTDB_URL) ? window.VEGA_CONFIG.FIREBASE_RTDB_URL.replace(/\/+$/, '') : '';
-  let partners = {};
-  let fees = { base: 25, free: 499 };
-  let activeCat = 'All';
-  let cart = JSON.parse(localStorage.getItem('vegamart_cart') || '[]');
-  let discountRate = 0;
-
-  const FALLBACK_PARTNERS = {
-    demo_1: { name: 'Vega Fresh Express', type: 'Company', category: 'Groceries', url: '#store-fresh', eta: 12, price: 149, active: true },
-    demo_2: { name: 'Shescale Local Hub', type: 'Shescale', category: 'Fashion', url: '#store-shescale', eta: 20, price: 299, active: true },
-    demo_3: { name: 'Vega MedPlus 24x7', type: 'Shop', category: 'Pharmacy', url: '#store-med', eta: 15, price: 99, active: true }
-  };
-
-  function toast(msg) {
-    const t = document.getElementById('toast');
-    t.textContent = msg; t.style.display = 'block';
-    setTimeout(() => t.style.display = 'none', 2600);
-  }
-
-  async function syncStores() {
-    const base = getRtdb();
-    const info = document.getElementById('sync-info');
-    try {
-      const local = JSON.parse(localStorage.getItem('vega_command_state_v1') || 'null');
-      if (local && local.partners && Object.keys(local.partners).length) partners = local.partners;
-      if (local && local.fees) fees = local.fees;
-    } catch {}
-    if (base) {
-      try {
-        const [pRes, fRes] = await Promise.all([
-          fetch(`${base}/partners.json`).then(r => r.json()),
-          fetch(`${base}/settings/fees.json`).then(r => r.json())
-        ]);
-        if (pRes && Object.keys(pRes).length) partners = pRes;
-        if (fRes) fees = fRes;
-        info.textContent = 'Live RTDB Synced • Express Delivery Active';
-      } catch {
-        info.textContent = 'Offline / Local Storefront Mode';
-      }
-    } else {
-      info.textContent = 'Local Storefront Mode';
-    }
-    if (!Object.keys(partners).length) partners = FALLBACK_PARTNERS;
-    renderStores();
-    renderCart();
-  }
-
-  function setCat(cat, btn) {
-    activeCat = cat;
-    document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    renderStores();
-  }
-
-  function renderStores() {
-    const q = document.getElementById('search-input').value.trim().toLowerCase();
-    const list = Object.entries(partners).filter(([, p]) => {
-      if (p.active === false) return false;
-      if (activeCat !== 'All' && p.category !== activeCat) return false;
-      if (q && !`${p.name} ${p.category} ${p.type} ${p.url}`.toLowerCase().includes(q)) return false;
-      return true;
-    });
-    const grid = document.getElementById('store-grid');
-    grid.innerHTML = list.length ? list.map(([id, p]) => `
-      <div class="store-card">
+  <main class="container">
+    <!-- Live Order Tracker Banner -->
+    <div class="live-tracker" id="liveTracker">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="tracker-pulse"></div>
         <div>
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-            <span class="badge">${p.type || 'Partner'} • ${p.category}</span>
-            <span class="badge live">${p.eta || 15} mins</span>
-          </div>
-          <h3 style="margin-top:10px;font-size:17px;">${p.name}</h3>
-          <p style="font-size:12px;color:var(--muted);margin-top:4px;word-break:break-all;">${p.url || ''}</p>
+          <div style="font-size:12.5px;font-weight:800;" id="trackerTitle">Order #VD1024 Confirmed</div>
+          <div style="font-size:11px;opacity:0.9;" id="trackerSub">Arriving in 12 mins • Live Tracking Active</div>
         </div>
-        <div class="store-actions">
-          <strong style="font-size:16px;">₹${p.price || 149}</strong>
-          <div style="display:flex;gap:6px;">
-            ${p.url && p.url.startsWith('http') ? `<a class="btn btn-ghost" href="${p.url}" target="_blank" rel="noopener">Visit</a>` : ''}
-            <button class="btn btn-primary" onclick="addToCart('${id}')">Add +</button>
-          </div>
+      </div>
+      <button style="background:#fff;color:#5f259f;font-size:11px;font-weight:800;padding:6px 10px;border-radius:8px;" onclick="openModal('ordersModal')">Track</button>
+    </div>
+
+    <!-- Hero Banner -->
+    <section class="hero-banner">
+      <div>
+        <span class="hero-tag" id="heroTag">SUPER APP • MEGA LAUNCH</span>
+        <h2 id="heroTitle">Everything in 12 Mins + Online Stores</h2>
+        <p id="heroSub">Groceries, Hot Food, Courier, Pharmacy & Partner Websites. Use code <b>VEGA50</b> for ₹50 OFF!</p>
+      </div>
+      <button class="hero-cta" onclick="openModal('walletModal')">VegaPay ₹<span id="heroBal">250</span></button>
+    </section>
+
+    <!-- All Services 8-Tile Grid -->
+    <div class="sec-head">
+      <h3 id="secServices">All Services & Super-App</h3>
+      <span onclick="filterService('All')">Show All</span>
+    </div>
+    <section class="services-grid" id="servicesGrid"></section>
+
+    <!-- Live Partner Shops & Online Websites -->
+    <div class="sec-head" id="partnersSec">
+      <h3 id="secPartners">Live Partner Shops & Online Websites</h3>
+      <span onclick="loadFirebaseData()">↻ Sync Live</span>
+    </div>
+    <section class="partners-row" id="partnersRow"></section>
+
+    <!-- Flash Deals & Product Catalog -->
+    <div class="sec-head">
+      <h3 id="secDeals">⚡ Flash Deals & Express Catalog</h3>
+      <span id="activeFilterLabel" onclick="filterService('All')">All Items</span>
+    </div>
+    <div class="cat-pills" id="catPills"></div>
+    <section class="products-grid" id="productsGrid"></section>
+  </main>
+
+  <!-- Fixed Bottom App Navigation Bar -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" onclick="scrollToTop()">
+      <span class="nav-ico">🏠</span><span data-i18n="home">Home</span>
+    </button>
+    <button class="nav-item" onclick="document.getElementById('secServices').scrollIntoView({behavior:'smooth'})">
+      <span class="nav-ico">⚡</span><span data-i18n="services">Services</span>
+    </button>
+    <button class="nav-item" onclick="openModal('walletModal')">
+      <span class="nav-ico">💳</span><span data-i18n="wallet">Wallet</span>
+    </button>
+    <button class="nav-item" onclick="openModal('ordersModal')">
+      <span class="nav-ico">📦</span><span data-i18n="orders">Orders</span>
+    </button>
+    <button class="nav-item" onclick="openCart()">
+      <span class="nav-ico">🛒</span><span data-i18n="cart">Cart</span>
+      <span class="cart-dot" id="bottomCartCount">0</span>
+    </button>
+  </nav>
+
+  <!-- Backdrop Overlay -->
+  <div class="overlay" id="overlay" onclick="closeAllOverlays()"></div>
+
+  <!-- Slide-out Navigation Menu Drawer -->
+  <aside class="drawer-left" id="menuDrawer">
+    <div class="drawer-head">
+      <div>
+        <div style="font-size:16px;font-weight:800;">VegaDrop Super App</div>
+        <div style="font-size:11.5px;opacity:0.9;">Vijayawada • 12 Min Delivery</div>
+      </div>
+      <button class="close-x" style="background:rgba(255,255,255,0.2);color:#fff;" onclick="closeAllOverlays()">✕</button>
+    </div>
+    <div class="drawer-list">
+      <button class="drawer-item" onclick="closeAllOverlays();openModal('walletModal')"><span>💳 VegaPay Wallet</span><b id="menuBal">₹250</b></button>
+      <button class="drawer-item" onclick="closeAllOverlays();openModal('ordersModal')"><span>📦 My Orders & Live Tracking</span><span>›</span></button>
+      <button class="drawer-item" onclick="closeAllOverlays();openModal('addressModal')"><span>📍 Saved Addresses</span><span>›</span></button>
+      <button class="drawer-item" onclick="closeAllOverlays();openModal('referModal')"><span>🎁 Refer & Earn (₹100 Bonus)</span><span>›</span></button>
+      <button class="drawer-item" onclick="closeAllOverlays();document.getElementById('partnersSec').scrollIntoView({behavior:'smooth'})"><span>🌐 All Partner Shops & Websites</span><span>›</span></button>
+      <button class="drawer-item" onclick="closeAllOverlays();openModal('supportModal')"><span>🎧 24/7 Support</span><span>›</span></button>
+      <button class="drawer-item" onclick="toggleLang()"><span>🗣️ Language Toggle (EN / తెలుగు)</span><b id="menuLang">EN</b></button>
+      <hr style="border:none;border-top:1px solid var(--border);margin:6px 0;">
+      <div style="font-size:11px;font-weight:800;color:var(--muted);padding:4px 12px;">SWITCH PORTAL</div>
+      <a class="drawer-item" href="index.html"><span>🏠 Main Portal Home</span><span>↗</span></a>
+      <a class="drawer-item" href="driver.html"><span>🛵 Driver / Rider App</span><span>↗</span></a>
+      <a class="drawer-item" href="partner.html"><span>🏪 Partner Store Portal</span><span>↗</span></a>
+      <a class="drawer-item" href="admin.html"><span>⚙️ Admin Control Panel</span><span>↗</span></a>
+    </div>
+  </aside>
+
+  <!-- Slide-over Cart & Multi-Payment Checkout -->
+  <aside class="drawer-right" id="cartDrawer">
+    <div style="padding:14px 16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+      <h3 style="font-size:16px;font-weight:800;">🛒 Your Cart & Checkout</h3>
+      <button class="close-x" onclick="closeAllOverlays()">✕</button>
+    </div>
+    <div id="cartItems" style="flex:1;overflow-y:auto;padding:14px;"></div>
+    <div style="padding:14px;border-top:1px solid var(--border);background:#f8fafc;">
+      <div style="display:flex;gap:6px;margin-bottom:10px;">
+        <input id="promoInput" type="text" placeholder="Promo code (try VEGA50)" style="flex:1;padding:8px 10px;border:1px solid var(--border);border-radius:8px;font-size:12.5px;" />
+        <button onclick="applyPromo()" style="background:#0f172a;color:#fff;font-size:12px;font-weight:800;padding:0 12px;border-radius:8px;">Apply</button>
+      </div>
+      <div id="billSummary" style="margin-bottom:10px;"></div>
+      <div style="font-size:12px;font-weight:800;margin-bottom:6px;">Payment Method</div>
+      <div id="payMethods">
+        <div class="pay-opt selected" data-pay="VegaWallet" onclick="selectPay('VegaWallet')">
+          <span>💳 Pay with VegaWallet (<b id="checkoutBal">₹250</b>)</span><span>●</span>
         </div>
-      </div>`).join('') : '<p style="color:var(--muted);">No active partner stores match your filter.</p>';
-  }
-
-  function addToCart(id) {
-    const p = partners[id];
-    if (!p) return;
-    const existing = cart.find(i => i.id === id);
-    if (existing) existing.qty += 1;
-    else cart.push({ id, name: p.name, price: Number(p.price || 149), qty: 1 });
-    localStorage.setItem('vegamart_cart', JSON.stringify(cart));
-    renderCart();
-    toast('Added ' + p.name + ' to cart');
-  }
-
-  function updateQty(idx, delta) {
-    cart[idx].qty += delta;
-    if (cart[idx].qty <= 0) cart.splice(idx, 1);
-    localStorage.setItem('vegamart_cart', JSON.stringify(cart));
-    renderCart();
-  }
-
-  function applyPromo() {
-    const code = document.getElementById('promo-input').value.trim().toUpperCase();
-    const msg = document.getElementById('promo-msg');
-    if (code === 'VEGA50') {
-      discountRate = 0.5;
-      msg.textContent = 'VEGA50 applied! 50% off subtotal (up to ₹150).';
-    } else {
-      discountRate = 0;
-      msg.textContent = 'Invalid code. Try VEGA50.';
-    }
-    renderCart();
-  }
-
-  function renderCart() {
-    const count = cart.reduce((s, i) => s + i.qty, 0);
-    document.getElementById('cart-count').textContent = count;
-    const itemsEl = document.getElementById('cart-items');
-    itemsEl.innerHTML = cart.length ? cart.map((item, idx) => `
-      <div class="cart-item">
-        <div><strong>${item.name}</strong><div style="font-size:12px;color:var(--muted);">₹${item.price} each</div></div>
-        <div class="qty-ctrl">
-          <button onclick="updateQty(${idx}, -1)">-</button>
-          <span>${item.qty}</span>
-          <button onclick="updateQty(${idx}, 1)">+</button>
+        <div class="pay-opt" data-pay="UPI / Razorpay" onclick="selectPay('UPI / Razorpay')">
+          <span>📱 UPI / Razorpay Instant</span><span>○</span>
         </div>
-      </div>`).join('') : '<p style="color:var(--muted);padding:12px 0;">Your cart is empty.</p>';
+        <div class="pay-opt" data-pay="Cash on Delivery" onclick="selectPay('Cash on Delivery')">
+          <span>💵 Cash on Delivery</span><span>○</span>
+        </div>
+      </div>
+      <button class="primary-btn" onclick="placeOrder()">Place Order Now →</button>
+    </div>
+  </aside>
 
-    const sub = cart.reduce((s, i) => s + i.price * i.qty, 0);
-    const disc = discountRate ? Math.min(Math.round(sub * discountRate), 150) : 0;
-    const deliv = sub === 0 || sub >= (fees.free || 499) ? 0 : (fees.base || 25);
-    const total = Math.max(0, sub - disc + deliv);
-    document.getElementById('cart-summary').innerHTML = `
-      <div style="display:flex;justify-content:space-between;"><span>Subtotal</span><span>₹${sub}</span></div>
-      <div style="display:flex;justify-content:space-between;color:var(--primary);"><span>Promo Discount</span><span>-₹${disc}</span></div>
-      <div style="display:flex;justify-content:space-between;"><span>Delivery Fee</span><span>${deliv ? '₹' + deliv : 'FREE'}</span></div>
-      <div style="display:flex;justify-content:space-between;font-weight:800;font-size:16px;margin-top:4px;"><span>Total</span><span>₹${total}</span></div>`;
-    return total;
-  }
+  <!-- VegaPay Digital Wallet Modal -->
+  <div class="modal-box" id="walletModal">
+    <div class="modal-head">
+      <h3>💳 VegaPay Digital Wallet</h3>
+      <button class="close-x" onclick="closeAllOverlays()">✕</button>
+    </div>
+    <div class="wallet-hero">
+      <div style="font-size:12px;opacity:0.85;">Available VegaPay Balance (Firebase Synced)</div>
+      <div style="font-size:30px;font-weight:900;margin:4px 0;" id="modalWalletBal">₹250</div>
+      <div style="font-size:11px;opacity:0.9;">Instant 1-Tap Checkout • 5% Cashback on Orders</div>
+    </div>
+    <div style="font-size:12.5px;font-weight:800;">Instant Add Money</div>
+    <div class="quick-amts">
+      <button class="amt-btn" onclick="addMoney(100)">+₹100</button>
+      <button class="amt-btn" onclick="addMoney(250)">+₹250</button>
+      <button class="amt-btn" onclick="addMoney(500)">+₹500</button>
+      <button class="amt-btn" onclick="addMoney(1000)">+₹1000</button>
+    </div>
+    <div style="font-size:12.5px;font-weight:800;margin-bottom:6px;">Cashback & Rewards Ledger</div>
+    <div id="walletLedger"></div>
+  </div>
 
-  function toggleCart(open) {
-    document.getElementById('cart-drawer').classList.toggle('open', open);
-    document.getElementById('backdrop').classList.toggle('open', open);
-  }
+  <!-- Orders Modal -->
+  <div class="modal-box" id="ordersModal">
+    <div class="modal-head">
+      <h3>📦 My Orders & Live Tracking</h3>
+      <button class="close-x" onclick="closeAllOverlays()">✕</button>
+    </div>
+    <div id="ordersList"></div>
+  </div>
 
-  async function placeOrder(e) {
-    e.preventDefault();
-    if (!cart.length) return toast('Add items to cart first!');
-    const total = renderCart();
-    const order = {
-      customerName: document.getElementById('c-name').value.trim(),
-      phone: document.getElementById('c-phone').value.trim(),
-      address: document.getElementById('c-addr').value.trim(),
-      items: cart,
-      total,
-      status: 'Placed',
-      createdAt: Date.now()
+  <!-- Saved Addresses Modal -->
+  <div class="modal-box" id="addressModal">
+    <div class="modal-head">
+      <h3>📍 Saved Addresses</h3>
+      <button class="close-x" onclick="closeAllOverlays()">✕</button>
+    </div>
+    <div id="addrList" style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;"></div>
+    <div style="display:flex;gap:6px;">
+      <input id="newAddrInput" type="text" placeholder="Add new Vijayawada address..." style="flex:1;padding:9px;border:1px solid var(--border);border-radius:8px;font-size:12.5px;" />
+      <button onclick="addAddress()" style="background:var(--primary);color:#fff;font-weight:800;padding:0 14px;border-radius:8px;font-size:12px;">Save</button>
+    </div>
+  </div>
+
+  <!-- Refer & Earn Modal -->
+  <div class="modal-box" id="referModal">
+    <div class="modal-head">
+      <h3>🎁 Refer & Earn ₹100 Bonus</h3>
+      <button class="close-x" onclick="closeAllOverlays()">✕</button>
+    </div>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">Invite friends in Vijayawada! You get <b>₹100</b> in VegaPay Wallet when they place their first 12-min order.</p>
+    <div style="background:#f0fdf4;border:1px dashed var(--primary);padding:12px;border-radius:12px;text-align:center;margin-bottom:12px;">
+      <div style="font-size:11px;color:var(--muted);">YOUR REFERRAL CODE</div>
+      <div style="font-size:20px;font-weight:900;color:var(--primary);letter-spacing:1px;">VEGA100</div>
+    </div>
+    <button class="primary-btn" onclick="copyRef()">Copy Referral Code</button>
+  </div>
+
+  <!-- 24/7 Support Modal -->
+  <div class="modal-box" id="supportModal">
+    <div class="modal-head">
+      <h3>🎧 24/7 VegaDrop Support</h3>
+      <button class="close-x" onclick="closeAllOverlays()">✕</button>
+    </div>
+    <p style="font-size:13px;margin-bottom:10px;">Need help with an order, wallet, or partner store? Our Vijayawada desk is live 24/7.</p>
+    <div style="background:#f8fafc;padding:12px;border-radius:12px;font-size:13px;">
+      <div>📞 Helpline: <b>1800-123-VEGA</b></div>
+      <div style="margin-top:6px;">💬 WhatsApp Support: <b>+91 98480 00000</b></div>
+      <div style="margin-top:6px;">📧 Email: <b>support@vegadrop.in</b></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const RTDB = (window.VEGA_CONFIG && window.VEGA_CONFIG.FIREBASE_RTDB_URL)
+      ? window.VEGA_CONFIG.FIREBASE_RTDB_URL.replace(/\/$/, "")
+      : "";
+
+    const SERVICES = [
+      { id: "Groceries", icon: "🛒", title: "Groceries & Instamart", sub: "12 Min Delivery" },
+      { id: "Hot Food", icon: "🍛", title: "Hot Food & Biryani", sub: "Vijayawada Specials" },
+      { id: "Courier", icon: "📦", title: "Pick & Drop Courier", sub: "Instant Parcel" },
+      { id: "Pharmacy", icon: "💊", title: "Pharmacy & Health", sub: "24/7 Meds" },
+      { id: "Bakery", icon: "🍰", title: "Abhi Bakers & Sweets", sub: "Fresh Cakes" },
+      { id: "Fruits", icon: "🥭", title: "Fruits & Veggies", sub: "Farm Fresh" },
+      { id: "Electronics", icon: "📱", title: "Electronics & Mobile", sub: "Gadgets & Cables" },
+      { id: "Web Stores", icon: "🌐", title: "All Online Web Stores", sub: "Shescale & Partners" }
+    ];
+
+    const PRODUCTS = [
+      { id: 1, name: "Vijayawada Special Chicken Biryani", cat: "Hot Food", unit: "Full Pack", price: 249, mrp: 310, disc: "20% OFF", rating: "4.9 ★", img: "🍛" },
+      { id: 2, name: "Aashirvaad Select Atta", cat: "Groceries", unit: "5 kg", price: 295, mrp: 345, disc: "15% OFF", rating: "4.8 ★", img: "🌾" },
+      { id: 3, name: "Abhi Bakers Chocolate Truffle Cake", cat: "Bakery", unit: "500 g", price: 420, mrp: 520, disc: "20% OFF", rating: "4.9 ★", img: "🎂" },
+      { id: 4, name: "Fresh Banginapalli Mangoes", cat: "Fruits", unit: "1 kg", price: 119, mrp: 150, disc: "21% OFF", rating: "4.8 ★", img: "🥭" },
+      { id: 5, name: "Dolo 650 & First Aid Kit", cat: "Pharmacy", unit: "1 Pack", price: 85, mrp: 105, disc: "19% OFF", rating: "4.9 ★", img: "💊" },
+      { id: 6, name: "boAt Fast Type-C Cable", cat: "Electronics", unit: "1.5 m", price: 199, mrp: 399, disc: "50% OFF", rating: "4.7 ★", img: "🔌" },
+      { id: 7, name: "Amul Gold Full Cream Milk", cat: "Groceries", unit: "1 Litre", price: 66, mrp: 70, disc: "6% OFF", rating: "4.9 ★", img: "🥛" },
+      { id: 8, name: "Same-Day City Parcel Drop", cat: "Courier", unit: "Up to 5 kg", price: 49, mrp: 75, disc: "35% OFF", rating: "4.8 ★", img: "📦" }
+    ];
+
+    const DEFAULT_PARTNERS = [
+      { name: "Shescale Online Store", category: "Online Web Store", website: "https://store.vegadrop.in", active: true },
+      { name: "Abhi Bakers & Sweets", category: "Bakery & Sweets", website: "https://vegadrop.in/customer.html", active: true },
+      { name: "VegaMart Express", category: "Groceries & Instamart", website: "https://vegadrop.in/customer.html", active: true }
+    ];
+
+    let state = {
+      lang: "EN",
+      activeCat: "All",
+      wallet: Number(localStorage.getItem("vega_wallet") || 250),
+      ledger: JSON.parse(localStorage.getItem("vega_ledger") || '[{"label":"Welcome Cashback Bonus","amt":250,"type":"CR","time":"Today"}]'),
+      cart: JSON.parse(localStorage.getItem("vega_cart") || "{}"),
+      orders: JSON.parse(localStorage.getItem("vega_orders") || "[]"),
+      addresses: JSON.parse(localStorage.getItem("vega_addrs") || '["Benz Circle, Vijayawada","MG Road, Labbipet, Vijayawada"]'),
+      selectedAddr: 0,
+      promoApplied: false,
+      payMethod: "VegaWallet",
+      fees: { deliveryFee: 15, platformFee: 5 },
+      partners: [...DEFAULT_PARTNERS]
     };
-    const base = getRtdb();
-    let orderId = 'ORD_' + Date.now();
-    if (base) {
-      try {
-        const res = await fetch(`${base}/orders.json`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(order)
-        }).then(r => r.json());
-        if (res && res.name) orderId = res.name;
-      } catch {}
-    }
-    cart = [];
-    discountRate = 0;
-    localStorage.setItem('vegamart_cart', '[]');
-    document.getElementById('checkout-form').reset();
-    renderCart();
-    toggleCart(false);
-    toast('Order placed! ID: ' + orderId.slice(-6));
-  }
 
-  syncStores();
-  setInterval(syncStores, 30000);
-</script>
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2600);
+    }
+
+    function saveLocal() {
+      localStorage.setItem("vega_wallet", state.wallet);
+      localStorage.setItem("vega_ledger", JSON.stringify(state.ledger));
+      localStorage.setItem("vega_cart", JSON.stringify(state.cart));
+      localStorage.setItem("vega_orders", JSON.stringify(state.orders));
+      localStorage.setItem("vega_addrs", JSON.stringify(state.addresses));
+    }
+
+    async function loadFirebaseData() {
+      if (!RTDB) { renderAll(); return; }
+      try {
+        const [pRes, cRes, wRes] = await Promise.all([
+          fetch(`${RTDB}/ecosystemPartners.json`).catch(() => null),
+          fetch(`${RTDB}/ecosystemConfig.json`).catch(() => null),
+          fetch(`${RTDB}/vegaWallet/customer_default.json`).catch(() => null)
+        ]);
+        if (pRes && pRes.ok) {
+          const pData = await pRes.json();
+          if (pData && typeof pData === "object") {
+            const list = Object.values(pData).filter(p => p && p.active !== false);
+            if (list.length) {
+              const hasShescale = list.some(p => (p.website || "").includes("store.vegadrop.in"));
+              state.partners = hasShescale ? list : [DEFAULT_PARTNERS[0], ...list];
+            }
+          }
+        }
+        if (cRes && cRes.ok) {
+          const cfg = await cRes.json();
+          if (cfg) {
+            state.fees.deliveryFee = Number(cfg.deliveryFee ?? 15);
+            state.fees.platformFee = Number(cfg.platformFee ?? 5);
+          }
+        }
+        if (wRes && wRes.ok) {
+          const w = await wRes.json();
+          if (w && typeof w.balance === "number") {
+            state.wallet = w.balance;
+            if (Array.isArray(w.ledger)) state.ledger = w.ledger;
+            saveLocal();
+          }
+        }
+      } catch (e) { console.warn("Sync fallback", e); }
+      renderAll();
+    }
+
+    async function syncWalletToFirebase() {
+      saveLocal();
+      if (!RTDB) return;
+      try {
+        await fetch(`${RTDB}/vegaWallet/customer_default.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ balance: state.wallet, ledger: state.ledger.slice(0, 20), updatedAt: Date.now() })
+        });
+      } catch (e) { console.warn(e); }
+    }
+
+    function renderServices() {
+      const grid = document.getElementById("servicesGrid");
+      grid.innerHTML = SERVICES.map(s => `
+        <button class="service-tile ${state.activeCat === s.id ? 'active' : ''}" onclick="filterService('${s.id}')">
+          <div class="service-ico">${s.icon}</div>
+          <div class="service-title">${s.title}</div>
+          <div class="service-sub">${s.sub}</div>
+        </button>
+      `).join("");
+    }
+
+    function renderPartners() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const row = document.getElementById("partnersRow");
+      const list = state.partners.filter(p => !q || (p.name || "").toLowerCase().includes(q) || (p.category || "").toLowerCase().includes(q));
+      row.innerHTML = list.map(p => {
+        const url = p.website || "https://store.vegadrop.in";
+        return `
+          <div class="partner-card">
+            <div>
+              <div class="partner-top">
+                <div class="partner-name">${p.name || "Partner Store"}</div>
+                <span class="partner-cat">${p.category || "Verified"}</span>
+              </div>
+              <div class="partner-url">${url}</div>
+            </div>
+            <div class="partner-actions">
+              <a class="btn-visit" href="${url}" target="_blank" rel="noopener">Visit Website ↗</a>
+              <button class="btn-shop" onclick="filterService('All');showToast('Browsing ${p.name || "Store"}')">Order Now</button>
+            </div>
+          </div>
+        `;
+      }).join("") || `<div style="font-size:13px;color:var(--muted);">No matching partner stores found.</div>`;
+    }
+
+    function renderProducts() {
+      const cats = ["All", "Groceries", "Hot Food", "Bakery", "Pharmacy", "Fruits", "Electronics", "Courier"];
+      document.getElementById("catPills").innerHTML = cats.map(c => `
+        <button class="cat-pill ${state.activeCat === c ? 'active' : ''}" onclick="filterService('${c}')">${c}</button>
+      `).join("");
+
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const filtered = PRODUCTS.filter(p => {
+        const catOk = state.activeCat === "All" || state.activeCat === "Web Stores" || p.cat === state.activeCat;
+        const qOk = !q || p.name.toLowerCase().includes(q) || p.cat.toLowerCase().includes(q);
+        return catOk && qOk;
+      });
+
+      document.getElementById("productsGrid").innerHTML = filtered.map(p => {
+        const qty = state.cart[p.id] || 0;
+        return `
+          <div class="prod-card">
+            <span class="disc-badge">${p.disc}</span>
+            <div class="prod-img">${p.img}</div>
+            <div>
+              <div class="prod-rating">${p.rating}</div>
+              <div class="prod-title">${p.name}</div>
+              <div class="prod-unit">${p.unit}</div>
+              <div class="prod-bottom">
+                <div><span class="price-now">₹${p.price}</span><span class="price-mrp">₹${p.mrp}</span></div>
+                ${qty === 0
+                  ? `<button class="add-btn" onclick="updateCart(${p.id}, 1)">+ ADD</button>`
+                  : `<div class="stepper"><button onclick="updateCart(${p.id}, -1)">-</button><span>${qty}</span><button onclick="updateCart(${p.id}, 1)">+</button></div>`
+                }
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function updateCart(id, delta) {
+      const next = (state.cart[id] || 0) + delta;
+      if (next <= 0) delete state.cart[id];
+      else state.cart[id] = next;
+      saveLocal();
+      renderAll();
+      renderCartDrawer();
+    }
+
+    function filterService(cat) {
+      if (cat === "Web Stores") {
+        document.getElementById("partnersSec").scrollIntoView({ behavior: "smooth" });
+        return;
+      }
+      state.activeCat = cat;
+      document.getElementById("activeFilterLabel").textContent = cat === "All" ? "All Items" : `${cat} (Reset)`;
+      renderAll();
+    }
+
+    function renderWalletUI() {
+      document.getElementById("headerWallet").textContent = `₹${state.wallet}`;
+      document.getElementById("heroBal").textContent = state.wallet;
+      document.getElementById("menuBal").textContent = `₹${state.wallet}`;
+      document.getElementById("modalWalletBal").textContent = `₹${state.wallet}`;
+      document.getElementById("checkoutBal").textContent = `₹${state.wallet}`;
+      document.getElementById("walletLedger").innerHTML = state.ledger.slice(0, 8).map(l => `
+        <div class="ledger-item">
+          <div><div style="font-weight:700;">${l.label}</div><div style="font-size:10.5px;color:var(--muted);">${l.time}</div></div>
+          <b style="color:${l.type === 'CR' ? 'var(--primary)' : 'var(--danger)'};">${l.type === 'CR' ? '+' : '-'}₹${l.amt}</b>
+        </div>
+      `).join("");
+    }
+
+    function addMoney(amt) {
+      state.wallet += amt;
+      state.ledger.unshift({ label: "Added to VegaPay Wallet", amt, type: "CR", time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) });
+      syncWalletToFirebase();
+      renderWalletUI();
+      showToast(`₹${amt} added to VegaPay Wallet!`);
+    }
+
+    function renderCartDrawer() {
+      const items = Object.entries(state.cart).map(([id, qty]) => {
+        const p = PRODUCTS.find(x => x.id === Number(id));
+        return p ? { ...p, qty } : null;
+      }).filter(Boolean);
+
+      const totalCount = items.reduce((s, i) => s + i.qty, 0);
+      document.getElementById("bottomCartCount").textContent = totalCount;
+
+      const wrap = document.getElementById("cartItems");
+      if (!items.length) {
+        wrap.innerHTML = `<div style="text-align:center;padding:30px 10px;color:var(--muted);">Your cart is empty. Add items for 12-min delivery!</div>`;
+        document.getElementById("billSummary").innerHTML = "";
+        return;
+      }
+
+      wrap.innerHTML = items.map(i => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);">
+          <div>
+            <div style="font-size:13px;font-weight:700;">${i.img} ${i.name}</div>
+            <div style="font-size:11.5px;color:var(--muted);">₹${i.price} × ${i.qty}</div>
+          </div>
+          <div class="stepper"><button onclick="updateCart(${i.id}, -1)">-</button><span>${i.qty}</span><button onclick="updateCart(${i.id}, 1)">+</button></div>
+        </div>
+      `).join("");
+
+      const itemTotal = items.reduce((s, i) => s + i.price * i.qty, 0);
+      const disc = state.promoApplied ? 50 : 0;
+      const grand = Math.max(0, itemTotal + state.fees.deliveryFee + state.fees.platformFee - disc);
+
+      document.getElementById("billSummary").innerHTML = `
+        <div class="bill-row"><span>Item Total</span><b>₹${itemTotal}</b></div>
+        <div class="bill-row"><span>Delivery Fee (Live Config)</span><b>₹${state.fees.deliveryFee}</b></div>
+        <div class="bill-row"><span>Platform Fee</span><b>₹${state.fees.platformFee}</b></div>
+        ${disc ? `<div class="bill-row" style="color:var(--primary);"><span>Promo (VEGA50)</span><b>-₹${disc}</b></div>` : ""}
+        <div class="bill-row" style="font-size:15px;border-top:1px solid var(--border);padding-top:6px;"><b>Grand Total</b><b>₹${grand}</b></div>
+      `;
+    }
+
+    function applyPromo() {
+      const code = document.getElementById("promoInput").value.trim().toUpperCase();
+      if (code === "VEGA50") {
+        state.promoApplied = true;
+        renderCartDrawer();
+        showToast("VEGA50 applied! ₹50 OFF");
+      } else {
+        showToast("Invalid code. Try VEGA50");
+      }
+    }
+
+    function selectPay(method) {
+      state.payMethod = method;
+      document.querySelectorAll(".pay-opt").forEach(el => {
+        const active = el.dataset.pay === method;
+        el.classList.toggle("selected", active);
+        el.querySelector("span:last-child").textContent = active ? "●" : "○";
+      });
+    }
+
+    async function placeOrder() {
+      const entries = Object.entries(state.cart);
+      if (!entries.length) { showToast("Add items to cart first"); return; }
+
+      const items = entries.map(([id, qty]) => {
+        const p = PRODUCTS.find(x => x.id === Number(id));
+        return { id: p.id, name: p.name, qty, price: p.price };
+      });
+      const itemTotal = items.reduce((s, i) => s + i.price * i.qty, 0);
+      const grand = Math.max(0, itemTotal + state.fees.deliveryFee + state.fees.platformFee - (state.promoApplied ? 50 : 0));
+
+      if (state.payMethod === "VegaWallet") {
+        if (state.wallet < grand) {
+          showToast("Insufficient VegaWallet balance! Add money first.");
+          return;
+        }
+        state.wallet -= grand;
+        state.ledger.unshift({ label: `Order Payment (VegaWallet)`, amt: grand, type: "DR", time: "Just now" });
+        syncWalletToFirebase();
+      }
+
+      const orderId = "VD" + Math.floor(1000 + Math.random() * 9000);
+      const orderObj = {
+        orderId,
+        items,
+        total: grand,
+        paymentMethod: state.payMethod,
+        address: state.addresses[state.selectedAddr] || "Vijayawada",
+        status: "Confirmed • Preparing",
+        createdAt: new Date().toISOString()
+      };
+
+      state.orders.unshift(orderObj);
+      state.cart = {};
+      state.promoApplied = false;
+      saveLocal();
+
+      if (RTDB) {
+        fetch(`${RTDB}/orders.json`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(orderObj)
+        }).catch(() => {});
+      }
+
+      document.getElementById("trackerTitle").textContent = `Order #${orderId} Confirmed`;
+      document.getElementById("liveTracker").classList.add("active");
+      closeAllOverlays();
+      renderAll();
+      showToast(`Order #${orderId} placed! Arriving in 12 mins.`);
+    }
+
+    function renderOrders() {
+      const el = document.getElementById("ordersList");
+      el.innerHTML = state.orders.length
+        ? state.orders.map(o => `
+            <div style="border:1px solid var(--border);border-radius:12px;padding:10px;margin-bottom:8px;">
+              <div style="display:flex;justify-content:space-between;font-weight:800;font-size:13px;">
+                <span>#${o.orderId}</span><span style="color:var(--primary);">${o.status}</span>
+              </div>
+              <div style="font-size:12px;color:var(--muted);margin:4px 0;">${o.items.map(i => `${i.name} ×${i.qty}`).join(", ")}</div>
+              <div style="font-size:12px;font-weight:700;">Total: ₹${o.total} • ${o.paymentMethod}</div>
+            </div>
+          `).join("")
+        : `<div style="font-size:13px;color:var(--muted);text-align:center;padding:20px;">No orders yet. Place your first 12-min order!</div>`;
+    }
+
+    function renderAddresses() {
+      document.getElementById("headerLoc").textContent = (state.addresses[state.selectedAddr] || "Vijayawada") + " ▾";
+      document.getElementById("addrList").innerHTML = state.addresses.map((a, idx) => `
+        <div class="pay-opt ${idx === state.selectedAddr ? 'selected' : ''}" onclick="state.selectedAddr=${idx};saveLocal();renderAddresses();closeAllOverlays();showToast('Delivery location updated')">
+          <span>📍 ${a}</span><span>${idx === state.selectedAddr ? "●" : "○"}</span>
+        </div>
+      `).join("");
+    }
+
+    function addAddress() {
+      const v = document.getElementById("newAddrInput").value.trim();
+      if (!v) return;
+      state.addresses.unshift(v);
+      state.selectedAddr = 0;
+      document.getElementById("newAddrInput").value = "";
+      saveLocal();
+      renderAddresses();
+      showToast("Address saved!");
+    }
+
+    function toggleLang() {
+      state.lang = state.lang === "EN" ? "TE" : "EN";
+      const isTe = state.lang === "TE";
+      document.getElementById("menuLang").textContent = state.lang;
+      document.getElementById("heroTitle").textContent = isTe ? "12 నిమిషాల్లో అన్నీ డెలివరీ + ఆన్‌లైన్ స్టోర్స్" : "Everything in 12 Mins + Online Stores";
+      document.getElementById("secServices").textContent = isTe ? "అన్ని సేవలు & సూపర్ యాప్" : "All Services & Super-App";
+      document.getElementById("secPartners").textContent = isTe ? "లైవ్ పార్టనర్ షాపులు & వెబ్‌సైట్లు" : "Live Partner Shops & Online Websites";
+      document.getElementById("secDeals").textContent = isTe ? "⚡ ఫ్లాష్ డీల్స్ & ఉత్పత్తులు" : "⚡ Flash Deals & Express Catalog";
+      showToast(isTe ? "తెలుగు భాష ఎంచుకోబడింది" : "Switched to English");
+    }
+
+    function copyRef() {
+      navigator.clipboard && navigator.clipboard.writeText("VEGA100").catch(() => {});
+      showToast("Referral code VEGA100 copied!");
+    }
+
+    function openMenu() {
+      closeAllOverlays();
+      document.getElementById("overlay").classList.add("open");
+      document.getElementById("menuDrawer").classList.add("open");
+    }
+    function openCart() {
+      closeAllOverlays();
+      renderCartDrawer();
+      document.getElementById("overlay").classList.add("open");
+      document.getElementById("cartDrawer").classList.add("open");
+    }
+    function openModal(id) {
+      closeAllOverlays();
+      if (id === "ordersModal") renderOrders();
+      if (id === "addressModal") renderAddresses();
+      document.getElementById("overlay").classList.add("open");
+      document.getElementById(id).classList.add("open");
+    }
+    function closeAllOverlays() {
+      document.getElementById("overlay").classList.remove("open");
+      document.getElementById("menuDrawer").classList.remove("open");
+      document.getElementById("cartDrawer").classList.remove("open");
+      document.querySelectorAll(".modal-box").forEach(m => m.classList.remove("open"));
+    }
+    function scrollToTop() { window.scrollTo({ top: 0, behavior: "smooth" }); }
+
+    function renderAll() {
+      renderServices();
+      renderPartners();
+      renderProducts();
+      renderWalletUI();
+      renderCartDrawer();
+      renderAddresses();
+    }
+
+    loadFirebaseData();
+  </script>
 </body>
 </html>
